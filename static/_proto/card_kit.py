@@ -20,20 +20,67 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent
 RATIO = 460 / 215
 _lama = None
-_sam = None
+_sessions = {}
+
+
+def device():
+    """La carte graphique si PyTorch la voit, sinon le processeur."""
+    import torch
+
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def session(model):
+    """Une session rembg par modèle, sur la carte graphique quand elle est là.
+
+    PyTorch est importé d'abord : ses DLL CUDA servent aussi à ONNX Runtime.
+    """
+    if model not in _sessions:
+        import torch  # noqa: F401
+        import onnxruntime as ort
+        from rembg import new_session
+
+        # L'arène CUDA ne grandit qu'au besoin : sinon BiRefNet garde près de 4 Go et LaMa, faute
+        # de place, déborde en mémoire partagée (vingt fois plus lent).
+        cuda = ("CUDAExecutionProvider", {"arena_extend_strategy": "kSameAsRequested"})
+        providers = [cuda, "CPUExecutionProvider"]
+        if "CUDAExecutionProvider" not in ort.get_available_providers():
+            providers = ["CPUExecutionProvider"]
+        made = new_session(model, providers=providers)
+        # La session SAM de rembg ignore `providers` : ses deux réseaux sont refaits ici.
+        for part in ("encoder", "decoder"):
+            net = getattr(made, part, None)
+            if net is not None and len(providers) > 1 and net.get_providers()[0] != "CUDAExecutionProvider":
+                setattr(made, part, ort.InferenceSession(net._model_path, providers=providers))
+        _sessions[model] = made
+    return _sessions[model]
+
+
+def release(*models):
+    """Rend la mémoire de la carte graphique : elle ne tient pas tous les modèles à la fois."""
+    import gc
+
+    for model in models:
+        _sessions.pop(model, None)
+    gc.collect()
+    import torch
+
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def lama(picture, hole):
-    """Remplit `hole` avec LaMa, sur CPU."""
+    """Remplit `hole` avec LaMa, sur la carte graphique quand elle est là."""
     global _lama
     if _lama is None:
         import torch
         from simple_lama_inpainting import SimpleLama
 
         # Le modèle publié est sérialisé pour CUDA.
+        target = device()
         load = torch.jit.load
-        torch.jit.load = lambda path, **kw: load(path, map_location="cpu")
-        _lama = SimpleLama(device=torch.device("cpu"))
+        torch.jit.load = lambda path, **kw: load(path, map_location=target)
+        _lama = SimpleLama(device=target)
     result = _lama(Image.fromarray(picture), Image.fromarray((hole > 0).astype(np.uint8) * 255))
     return np.asarray(result.convert("RGB"))[: picture.shape[0], : picture.shape[1]]
 
@@ -54,12 +101,12 @@ class Card:
         """Le sujet, détouré par BiRefNet. `box` relance le détourage sur une zone agrandie."""
         path = self.work / f"matte-{'-'.join(map(str, box)) if box else 'full'}.png"
         if not path.exists():
-            from rembg import new_session, remove
+            from rembg import remove
 
             picture = Image.fromarray(self.rgb)
             if box:
                 picture = picture.crop(box)
-            remove(picture, session=new_session(model), only_mask=True).save(path)
+            remove(picture, session=session(model), only_mask=True).save(path)
         alpha = np.asarray(Image.open(path).convert("L")).astype(np.float32) / 255
         if box:
             full = np.zeros((self.height, self.width), np.float32)
@@ -95,11 +142,6 @@ class Card:
         cx0, cy0 = max(0, x0 - pad), max(0, y0 - pad)
         cx1, cy1 = min(self.width, x1 + pad), min(self.height, y1 + pad)
         if not path.exists():
-            global _sam
-            if _sam is None:
-                from rembg import new_session
-
-                _sam = new_session("sam")
             from rembg import remove
 
             crop = Image.fromarray(self.rgb[cy0:cy1, cx0:cx1])
@@ -116,7 +158,7 @@ class Card:
             prompt.append(
                 {"type": "rectangle", "data": [(x0 - cx0) * zoom, (y0 - cy0) * zoom, (x1 - cx0) * zoom, (y1 - cy0) * zoom]}
             )
-            mask = remove(big, session=_sam, only_mask=True, sam_prompt=prompt).convert("L")
+            mask = remove(big, session=session("sam"), only_mask=True, sam_prompt=prompt).convert("L")
             mask.resize(crop.size, Image.LANCZOS).save(path)
         alpha = np.zeros((self.height, self.width), np.float32)
         alpha[cy0:cy1, cx0:cx1] = np.asarray(Image.open(path)).astype(np.float32) / 255
@@ -134,6 +176,99 @@ class Card:
     def behind(self, core, front, reach=30):
         """Prolonge `core` sous `front` de `reach` pixels : la matière qu'un geste découvre."""
         return np.clip(core + self.grow(core, reach).astype(np.float32) * front, 0, 1)
+
+    def skin(self, alpha, bones, rigid=None, step=6, sharpness=2.5, smooth=1.5):
+        """Les poids d'un calque pour ses os, comme l'« auto weights » de Spine. Chaque point de la
+        matière suit l'os le plus proche **en restant dans la matière** : un bras collé au torse
+        n'emporte pas le torse. Un segment d'os bouge d'un bloc, seule l'articulation plie.
+
+        `bones` liste des dictionnaires `{id, origin, tip}`. `rigid` donne, par os, un masque qui
+        lui appartient entièrement (visage, arme). `sharpness` règle la largeur des transitions, en
+        cases de la grille. Renvoie le champ `skin` d'un calque de la scène."""
+        import base64
+
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import dijkstra
+
+        ys, xs = np.nonzero(alpha > 0.02)
+        x0, y0 = max(0, int(xs.min()) - step), max(0, int(ys.min()) - step)
+        cols = (min(self.width, int(xs.max()) + step) - x0) // step + 2
+        rows = (min(self.height, int(ys.max()) + step) - y0) // step + 2
+        gy, gx = np.mgrid[0:rows, 0:cols]
+        px = np.clip(x0 + gx * step, 0, self.width - 1)
+        py = np.clip(y0 + gy * step, 0, self.height - 1)
+        solid = cv2.dilate((alpha > 0.3).astype(np.uint8), np.ones((5, 5), np.uint8))[py, px] > 0
+        # Traverser le vide coûte cher : la matière seule relie les os.
+        cost = np.where(solid, 1.0, 14.0).ravel()
+        index = np.arange(rows * cols).reshape(rows, cols)
+        edges = []
+        for dy, dx, length in ((0, 1, 1.0), (1, 0, 1.0), (1, 1, 1.414), (1, -1, 1.414)):
+            c0, c1 = max(0, -dx), cols - max(0, dx)
+            a = index[0 : rows - dy, c0:c1].ravel()
+            b = index[dy:rows, c0 + dx : c1 + dx].ravel()
+            w = length * (cost[a] + cost[b]) / 2
+            edges.append((a, b, w))
+        a = np.concatenate([e[0] for e in edges])
+        b = np.concatenate([e[1] for e in edges])
+        w = np.concatenate([e[2] for e in edges])
+        graph = coo_matrix((w, (a, b)), shape=(rows * cols, rows * cols)).tocsr()
+        distance = []
+        for bone in bones:
+            ox, oy = bone["origin"]
+            tx, ty = bone.get("tip", bone["origin"])
+            count = min(cols + rows, max(2, int(np.hypot(tx - ox, ty - oy) / step) + 1))
+            seeds = set()
+            for k in np.linspace(0, 1, count):
+                sx = int(round((ox + (tx - ox) * k - x0) / step))
+                sy = int(round((oy + (ty - oy) * k - y0) / step))
+                if 0 <= sx < cols and 0 <= sy < rows:
+                    seeds.add(int(index[sy, sx]))
+            if not seeds:
+                # Un pivot peut être hors du calque. Amorcer la grille du côté de l'articulation.
+                sx = min(cols - 1, max(0, round((ox - x0) / step)))
+                sy = min(rows - 1, max(0, round((oy - y0) / step)))
+                seeds.add(int(index[sy, sx]))
+            reach = dijkstra(graph, directed=False, indices=sorted(seeds), min_only=True)
+            distance.append(reach.reshape(rows, cols))
+        distance = np.stack(distance)
+        # Chaque point suit l'os le plus proche ; les autres comptent seulement s'ils sont presque
+        # aussi proches. La transition garde la même largeur, même loin des os (bout d'une palme).
+        nearest = distance.min(axis=0, keepdims=True)
+        weight = np.exp(-(distance - nearest) / sharpness)
+        weight /= weight.sum(axis=0, keepdims=True)
+        if smooth:
+            weight = np.stack([cv2.GaussianBlur(layer.astype(np.float32), (0, 0), smooth) for layer in weight])
+            weight /= np.maximum(weight.sum(axis=0, keepdims=True), 1e-6)
+        for bone_id, mask in (rigid or {}).items():
+            k = [bone["id"] for bone in bones].index(bone_id)
+            # Une pièce rigide se raccorde sur une dizaine de pixels : le cou plie sans casser.
+            own = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 7)[py, px]
+            weight = weight * (1 - own)[None]
+            weight[k] += own
+        data = np.clip(weight * 255, 0, 255).round().astype(np.uint8)
+        return {
+            "bones": [bone["id"] for bone in bones],
+            "lattice": [x0, y0, step, int(cols), int(rows)],
+            "weights": [base64.b64encode(layer.tobytes()).decode() for layer in data],
+        }
+
+    def weight_view(self, alpha, skin, path):
+        """Une carte de chaleur des poids, une couleur par os, pour la vérification."""
+        import base64
+
+        x0, y0, step, cols, rows = skin["lattice"]
+        palette = np.array([[230, 60, 60], [60, 200, 90], [70, 120, 240], [240, 200, 40], [200, 80, 220],
+                            [40, 210, 220], [250, 130, 40], [150, 150, 150], [120, 240, 120], [240, 120, 180]], np.float32)
+        tint = np.zeros((rows, cols, 3), np.float32)
+        for k, text in enumerate(skin["weights"]):
+            grid = np.frombuffer(base64.b64decode(text), np.uint8).reshape(rows, cols) / 255.0
+            tint += grid[..., None] * palette[k % len(palette)]
+        tint = cv2.resize(tint, (cols * step, rows * step), interpolation=cv2.INTER_LINEAR)
+        out = (self.rgb * 0.35).astype(np.float32)
+        h, w = min(tint.shape[0], self.height - y0), min(tint.shape[1], self.width - x0)
+        mix = alpha[y0 : y0 + h, x0 : x0 + w, None]
+        out[y0 : y0 + h, x0 : x0 + w] = out[y0 : y0 + h, x0 : x0 + w] * (1 - mix) + (tint[:h, :w] * 0.8 + self.rgb[y0 : y0 + h, x0 : x0 + w] * 0.25) * mix
+        Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(path)
 
     # --- Matière ---
 
@@ -305,6 +440,7 @@ class Card:
         worst = float(np.percentile(window[window > 0], 97)) if (window > 0).any() else 0.0
         at = np.unravel_index(window.argmax(), window.shape)
         print(f"  décor : raccord {worst:.0f} (97e centile), pire {window.max():.0f} vers ({at[1] + x}, {at[0] + y})")
+        return {"seam": round(worst, 1), "worst": round(float(window.max()), 1), "at": [int(at[1] + x), int(at[0] + y)]}
 
     # --- Exports ---
 
@@ -342,6 +478,12 @@ class Card:
                 entry["mesh"]["filled"] = ["".join("1" if v > 0.35 else "0" for v in line) for line in share]
         return picture
 
+    def vfx(self, file, label, mask, colors, crop=True):
+        """Une matière peinte à faire vivre (`"vfx": true`) : posée sur la carte, elle ne change rien
+        au repos. Elle reste hors de la pose de contrôle."""
+        self.layer(file, label, mask, colors, crop=crop)
+        self.layers.pop()
+
     def finish(self, background):
         """Le fond, le master et l'image fixe au cadrage de `view` (miroir compris)."""
         backdrop = Image.fromarray(background)
@@ -349,7 +491,7 @@ class Card:
         # Les calques sont déclarés du fond vers l'avant.
         write = run_path(str(ROOT / "prepare-layered-masters.py"))["write_master"]
         stack = list(reversed(self.layers))
-        write(self.dir.name, stack + [("Décor reconstruit", backdrop.convert("RGBA"))])
+        write(str(self.dir), stack + [("Décor reconstruit", backdrop.convert("RGBA"))])
         (self.dir / "scene.json").write_text(
             json.dumps(self.scene, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
@@ -381,3 +523,4 @@ class Card:
             f"{self.dir.name} : écart moyen {window.mean():.2f}, "
             f"{100 * (window > 24).mean():.2f} % au-dessus de 24, {size / 1e6:.2f} Mo"
         )
+        return {"gap": round(float(window.mean()), 2), "bytes": size}

@@ -16,21 +16,32 @@
  * - `signals` : des grandeurs nommées, comme le vent ou un regard, faites d'une base,
  *   d'oscillations `[amplitude, vitesse, phase]`, d'accents pondérés, d'étapes `[début, fin,
  *   poids]` (une transition qui reste acquise) et de flashs `[début, sommet, fin, poids]`.
+ * - `skeleton` : des os articulés (origine, parent, mouvements, regard) ; un calque maillé les suit
+ *   par `skin` (des poids par os sur une grille), comme dans Spine ou Live2D.
+ * - `flow` fait vivre la matière peinte d'un calque (feu, fumée, eau, nuages, bulles) dans le shader ;
+ *   `flicker` fait vaciller un calque ; `vfx` le réserve aux effets ; `blend` choisit son mélange.
  * - `clip` : un calque découpé par un contour posé dans le repère d'un autre (un œil dans son
  *   logement). `mirror` retourne toute la carte ; `fill` colore la marge.
  * - Une Relief (niveau 2) ne bouge qu'en parallaxe : mouvements, ondulations et effets sont
  *   réservés aux Vivantes et Mythiques.
  * - `effects` : des effets du catalogue (`EFFECTS`), dessinés avant un calque (`before`), attachés
- *   à un calque dont ils suivent le mouvement (`attach`), ou au premier plan.
+ *   à un calque dont ils suivent le mouvement (`attach`), ou au premier plan. `place` (`x`, `y`,
+ *   `angle` en degrés, `scale`) déplace, tourne et agrandit n'importe quel effet autour du centre de
+ *   sa boîte (`effectBounds`) : c'est ce que règle l'atelier. `off` éteint un effet sans l'ôter.
  * - `intro` : une intro du catalogue (`INTROS`), avec ses paramètres.
  *
  * Le lecteur accepte `data-card-time` (boucle figée), `data-card-intro-time` (intro figée),
  * `data-card-joint` (un seul calque animé) et `data-card-effects="off"`.
+ * L'atelier utilise `data-card-rig="test"` pour les poses manuelles sans boucle ni effets.
  */
-export async function loadCardScene(folder) {
-  const response = await fetch(new URL('scene.json', folder));
-  if (!response.ok) throw new Error('Données de scène indisponibles');
-  const scene = await response.json();
+export async function loadCardScene(folder, given) {
+  // `given` : une scène déjà en mémoire (l'atelier la modifie pendant que la carte tourne).
+  let scene = given;
+  if (!scene) {
+    const response = await fetch(new URL('scene.json', folder));
+    if (!response.ok) throw new Error('Données de scène indisponibles');
+    scene = await response.json();
+  }
   const image = async (file) => {
     const node = new Image();
     node.src = new URL(file, folder);
@@ -311,12 +322,12 @@ function deformPoint(x, y, deformers, state, layer) {
  * s'en approchent le plus, avec un fondu de `feather` pixels autour. Les zones `soft` (paupière)
  * s'ajoutent ensuite, à l'intérieur.
  */
-function guardMoves(scene, layer, deformers, state) {
+function guardMoves(scene, layer, base) {
   return (scene.guards ?? [])
     .filter((guard) => guard.layer === layer.id)
     .map((guard) => {
       const points = guard.polygon;
-      const moved = points.map(([x, y]) => deformPoint(x, y, deformers, state, layer));
+      const moved = points.map(([x, y]) => base(x, y));
       const middle = (list) =>
         list.reduce(([sx, sy], [x, y]) => [sx + x / list.length, sy + y / list.length], [0, 0]);
       const [cx, cy] = middle(points);
@@ -343,13 +354,142 @@ function guardMoves(scene, layer, deformers, state) {
 }
 
 /** La place d'un point d'un calque maillé : zones, pièces rigides, puis zones souples. */
+/* ---------- Squelette ---------- */
+
+/**
+ * Les os d'une scène (`skeleton.bones`) : chacun a une `origin` (l'articulation), un `tip`
+ * facultatif, un `parent`, des mouvements (`motion`, comme un calque : angle, dx, dy, sx, sy) et un
+ * regard vers le pointeur (`look: [dx, dy, angle]`). Renvoie la matrice monde de chaque os
+ * `[a, b, c, d, e, f]` (x' = a·x + c·y + e).
+ */
+function bonePose(scene, state) {
+  const bones = scene.skeleton?.bones ?? [];
+  const byId = new Map(bones.map((bone) => [bone.id, bone]));
+  const world = new Map();
+  const multiply = (m, n) => [
+    m[0] * n[0] + m[2] * n[1],
+    m[1] * n[0] + m[3] * n[1],
+    m[0] * n[2] + m[2] * n[3],
+    m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4],
+    m[1] * n[4] + m[3] * n[5] + m[5],
+  ];
+  const resolve = (bone) => {
+    if (world.has(bone.id)) return world.get(bone.id);
+    let angle = 0,
+      dx = 0,
+      dy = 0,
+      sx = 0,
+      sy = 0;
+    if (state.animated || state.isolated) {
+      for (const term of bone.motion ?? []) {
+        const amount = termAmount(term, { id: bone.id }, state, bone.id);
+        angle += (term.angle ?? 0) * amount;
+        dx += (term.dx ?? 0) * amount;
+        dy += (term.dy ?? 0) * amount;
+        sx += (term.sx ?? 0) * amount;
+        sy += (term.sy ?? 0) * amount;
+      }
+      if (bone.look && !state.isolated) {
+        dx += bone.look[0] * state.pointer.x;
+        dy += bone.look[1] * state.pointer.y;
+        angle += (bone.look[2] ?? 0) * state.pointer.x;
+      }
+    }
+    // `pose` : un angle fixe (radians) posé par l'atelier pour éprouver une articulation.
+    angle += bone.pose ?? 0;
+    const [ox, oy] = bone.origin;
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle);
+    const [kx, ky] = [1 + sx, 1 + sy];
+    // Autour de l'articulation : étirer, tourner, puis déplacer.
+    const local = [
+      cos * kx,
+      sin * kx,
+      -sin * ky,
+      cos * ky,
+      ox + dx - (cos * kx * ox - sin * ky * oy),
+      oy + dy - (sin * kx * ox + cos * ky * oy),
+    ];
+    const parent = bone.parent ? byId.get(bone.parent) : null;
+    const matrix = parent ? multiply(resolve(parent), local) : local;
+    world.set(bone.id, matrix);
+    return matrix;
+  };
+  for (const bone of bones) resolve(bone);
+  return world;
+}
+
+/** Les poids d'un calque (`skin`), décodés une fois : une grille d'octets par os. */
+const skinWeights = new WeakMap();
+function skinLattice(skin) {
+  let lattice = skinWeights.get(skin);
+  if (!lattice) {
+    const decode = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+    lattice = skin.weights.map(decode);
+    skinWeights.set(skin, lattice);
+  }
+  return lattice;
+}
+
+/**
+ * Le skinning d'un calque : chaque point suit ses os selon ses poids (jusqu'à quatre os forts par
+ * point), le reste du poids le laisse à sa place. `skin.lattice` est `[x0, y0, pas, colonnes, lignes]`.
+ */
+function skinPlacer(scene, layer, state) {
+  const skin = layer.skin;
+  if (!skin) return null;
+  const pose = bonePose(scene, state);
+  const lattice = skinLattice(skin);
+  const matrices = skin.bones.map((id) => pose.get(id));
+  const [x0, y0, step, cols, rows] = skin.lattice;
+  return (x, y) => {
+    const gx = Math.max(0, Math.min(cols - 1.001, (x - x0) / step));
+    const gy = Math.max(0, Math.min(rows - 1.001, (y - y0) / step));
+    const i = Math.floor(gx),
+      j = Math.floor(gy);
+    const fx = gx - i,
+      fy = gy - j;
+    let px = 0,
+      py = 0,
+      total = 0;
+    for (let b = 0; b < lattice.length; b++) {
+      const grid = lattice[b];
+      const at = j * cols + i;
+      const weight =
+        ((grid[at] * (1 - fx) + grid[at + 1] * fx) * (1 - fy) +
+          (grid[at + cols] * (1 - fx) + grid[at + cols + 1] * fx) * fy) /
+        255;
+      if (weight < 0.002) continue;
+      const m = matrices[b];
+      if (!m) continue;
+      px += weight * (m[0] * x + m[2] * y + m[4]);
+      py += weight * (m[1] * x + m[3] * y + m[5]);
+      total += weight;
+    }
+    // Des poids arrondis peuvent dépasser 1 : on les ramène à 1, sinon le point glisse d'une
+    // fraction de ses coordonnées. En dessous de 1, le reste du poids le laisse à sa place.
+    if (total >= 1) return [px / total, py / total];
+    return [px + (1 - total) * x, py + (1 - total) * y];
+  };
+}
+
 function meshPlacer(scene, layer, state) {
-  const deform = layer.mesh.deform;
+  const skin = skinPlacer(scene, layer, state);
+  if (state.rigOnly) return skin ?? ((x, y) => [x, y]);
+  const deform = layer.mesh.deform ?? [];
   const firm = deform.filter((entry) => !entry.soft);
   const soft = deform.filter((entry) => entry.soft);
-  const guards = guardMoves(scene, layer, firm, state);
+  // Le squelette d'abord, puis les zones : une zone affine le geste des os.
+  const base = (x, y) => {
+    const [sx, sy] = skin ? skin(x, y) : [x, y];
+    if (!firm.length) return [sx, sy];
+    const [zx, zy] = deformPoint(x, y, firm, state, layer);
+    return [sx + zx - x, sy + zy - y];
+  };
+  const guards = guardMoves(scene, layer, base);
   return (x, y) => {
-    let [px, py] = deformPoint(x, y, firm, state, layer);
+    let [px, py] = base(x, y);
     let total = 0;
     let sx = 0;
     let sy = 0;
@@ -390,7 +530,7 @@ export function sceneStrain(scene) {
     if (!layer.mesh) continue;
     const firm = {
       ...layer,
-      mesh: { ...layer.mesh, deform: layer.mesh.deform.filter((d) => !d.soft) },
+      mesh: { ...layer.mesh, deform: (layer.mesh.deform ?? []).filter((d) => !d.soft) },
     };
     const guards = (scene.guards ?? []).filter((guard) => guard.layer === layer.id);
     const inner = guards.map((guard) => ({ polygon: guard.polygon, feather: 0.01 }));
@@ -486,6 +626,144 @@ function filledCells(image, mesh, columns, bands) {
  * translucide. Sans WebGL, le dessin 2D par triangles prend le relais.
  */
 let meshStage;
+const STAGE_VERTEX = `#version 300 es
+  in vec2 place, source;
+  uniform vec3 rowX, rowY;
+  uniform vec2 board, size, origin;
+  out vec2 uv, spot;
+  void main() {
+    uv = source / size;
+    spot = source + origin;
+    vec3 point = vec3(place, 1.0);
+    vec2 pixel = vec2(dot(rowX, point), dot(rowY, point));
+    gl_Position = vec4(pixel.x / board.x * 2.0 - 1.0, 1.0 - pixel.y / board.y * 2.0, 0.0, 1.0);
+  }`;
+const STAGE_FRAGMENT = `#version 300 es
+  precision highp float;
+  in vec2 uv, spot;
+  uniform sampler2D picture;
+  uniform vec2 size;
+  uniform int mode;
+  uniform float time;
+  uniform vec4 flow, flow2, swirl, box, tune;
+  uniform vec3 colorA, colorB, colorC;
+  out vec4 color;
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+  float fbm(vec2 p) {
+    float sum = 0.0, weight = 0.5;
+    for (int i = 0; i < 4; i++) {
+      sum += weight * noise(p);
+      p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3;
+      weight *= 0.5;
+    }
+    return sum / 0.9375;
+  }
+
+  // La matière peinte ondule : le bruit voyage avec le courant, les bords restent nets.
+  vec4 warped() {
+    vec2 q = (spot - flow.xy * time) * flow.w;
+    vec2 n = vec2(fbm(q), fbm(q + vec2(37.2, 17.9))) - 0.5;
+    n += 0.5 * (vec2(fbm(q * 2.3 + 11.0), fbm(q * 2.3 + 53.0)) - 0.5);
+    return texture(picture, uv + n * 2.0 * flow.z / size);
+  }
+  // La matière peinte s'écoule : deux copies entraînées, l'une prend le relais de l'autre.
+  vec4 advected() {
+    vec2 around = spot - swirl.xy;
+    float reach = swirl.z > 0.0 ? 1.0 - smoothstep(0.35, 1.0, length(around) / swirl.z) : 0.0;
+    vec2 course = flow.xy + swirl.w * reach * vec2(-around.y, around.x);
+    vec2 q = spot * flow.w;
+    vec2 curl = vec2(noise(q + vec2(0.0, time * 0.22)), noise(q + vec2(41.0, -time * 0.19))) - 0.5;
+    float lag = noise(spot * flow.w * 0.7 + 9.0);
+    float a = fract(time * flow2.x + lag), b = fract(a + 0.5);
+    vec2 path = course / flow2.x + curl * 2.0 * flow.z;
+    vec4 first = texture(picture, uv - path * (a - 0.5) / size);
+    vec4 second = texture(picture, uv - path * (b - 0.5) / size);
+    return mix(first, second, smoothstep(0.0, 1.0, abs(2.0 * a - 1.0)));
+  }
+
+  vec3 ramp(float heat) {
+    vec3 tone = mix(colorA, colorB, smoothstep(0.15, 0.5, heat));
+    return mix(tone, colorC, smoothstep(0.5, 0.92, heat));
+  }
+
+  vec4 field() {
+    vec2 u = (spot - box.xy) / box.zw;
+    vec2 side = abs(u * 2.0 - 1.0);
+    if (mode == 10) {
+      // Brouillard, fumée, neige soufflée : des volutes qui glissent et se déforment.
+      float mask = 1.0 - smoothstep(0.35, 1.0, length(side));
+      vec2 q = (spot - flow.xy * time) * flow.w;
+      vec2 bend = vec2(fbm(q * 0.6 + time * 0.07), fbm(q * 0.6 + 19.0 - time * 0.06));
+      float cloud = fbm(q + 1.9 * bend);
+      float a = mask * smoothstep(tune.x, tune.y, cloud) * tune.z;
+      return vec4(mix(colorA, colorB, cloud) * a, a);
+    }
+    float up = 1.0 - u.y;
+    if (mode == 11) {
+      // Feu : des langues qui montent, se creusent et se détachent.
+      vec2 q = vec2(spot.x, spot.y * 0.72) * flow.w;
+      q.y += time * flow.y * flow.w * 0.72;
+      q.x += (fbm(q * 0.5) - 0.5) * 1.6 - flow.x * up * 0.02;
+      float n = fbm(q + vec2(fbm(q * 1.7 + time * 0.3), 0.0) * 0.9);
+      float edge = 1.0 - smoothstep(0.45, 1.0, side.x + (n - 0.5) * 0.35);
+      float heat = (1.12 - up * 1.3) * edge + (n - 0.5) * (0.55 + up * 1.25);
+      heat *= smoothstep(0.0, 0.08, u.y) * edge;
+      float a = smoothstep(0.12, 0.42, heat) * tune.z;
+      if (tune.w > 0.5) {
+        a = smoothstep(0.30, 0.33, heat) * tune.z;
+        heat = heat > 0.56 ? 1.0 : 0.35;
+      }
+      return vec4(ramp(clamp(heat, 0.0, 1.0)) * a, a);
+    }
+    if (mode == 12) {
+      // Une petite flamme : goutte étroite qui se couche et vacille.
+      float sway = (noise(vec2(time * 2.3, 3.0)) - 0.5) * 0.7 + (noise(vec2(time * 6.1, 8.0)) - 0.5) * 0.3;
+      float tall = 0.86 + 0.14 * noise(vec2(time * 4.7, 1.0));
+      float v = up / tall;
+      float x = (u.x - 0.5) * 2.0 - sway * v * v * 0.8;
+      x += (noise(vec2(v * 4.0 - time * 5.0, 2.0)) - 0.5) * 0.35 * v;
+      float width = 0.42 * pow(max(v, 0.0) + 0.02, 0.45) * pow(max(1.0 - v, 0.0), 0.75) * 1.6;
+      float body = 1.0 - smoothstep(width * 0.45, width + 0.02, abs(x));
+      body *= step(0.0, v) * step(v, 1.0);
+      float heat = body * (1.05 - v * 0.55);
+      float a = smoothstep(0.02, 0.5, body) * tune.z;
+      return vec4(ramp(clamp(heat, 0.0, 1.0)) * a, a);
+    }
+    // Panache : une fumée qui naît étroite, s'élargit et se disperse.
+    float spread = mix(0.18, 1.0, pow(up, 0.75));
+    float lean = flow.x * up * up * 0.01;
+    float across = abs((u.x - 0.5) * 2.0 - lean) / spread;
+    vec2 q = spot * flow.w;
+    q.y += time * flow.y * flow.w;
+    float puff = fbm(q + 1.8 * vec2(fbm(q * 0.7 + 5.0), fbm(q * 0.7 - time * 0.1)));
+    float mask = (1.0 - smoothstep(0.35, 1.0, across + (puff - 0.5) * 0.5));
+    mask *= smoothstep(0.0, 0.12, up) * (1.0 - smoothstep(0.45, 1.0, up));
+    float a = mask * smoothstep(tune.x, tune.y, puff) * tune.z;
+    return vec4(mix(colorA, colorB, puff) * a, a);
+  }
+
+  void main() {
+    if (mode >= 10) color = field();
+    else {
+      color = mode == 1 ? warped() : mode == 2 ? advected() : texture(picture, uv);
+      if (flow2.y > 0.0) {
+        // Une lueur qui court dans la matière.
+        float beat = fbm(spot * flow2.z - flow.xy * time * flow2.z - vec2(0.0, time * 0.4));
+        color *= clamp(1.0 + flow2.y * (beat - 0.5) * 2.4, 0.0, 2.0);
+      }
+    }
+  }`;
 function openMeshStage() {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', {
@@ -501,37 +779,13 @@ function openMeshStage() {
     return handle;
   };
   const program = gl.createProgram();
-  gl.attachShader(
-    program,
-    shader(
-      gl.VERTEX_SHADER,
-      `#version 300 es
-      in vec2 place, source;
-      uniform vec3 rowX, rowY;
-      uniform vec2 board, size;
-      out vec2 uv;
-      void main() {
-        uv = source / size;
-        vec3 point = vec3(place, 1.0);
-        vec2 pixel = vec2(dot(rowX, point), dot(rowY, point));
-        gl_Position = vec4(pixel.x / board.x * 2.0 - 1.0, 1.0 - pixel.y / board.y * 2.0, 0.0, 1.0);
-      }`,
-    ),
-  );
-  gl.attachShader(
-    program,
-    shader(
-      gl.FRAGMENT_SHADER,
-      `#version 300 es
-      precision highp float;
-      in vec2 uv;
-      uniform sampler2D picture;
-      out vec4 color;
-      void main() { color = texture(picture, uv); }`,
-    ),
-  );
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, STAGE_VERTEX));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, STAGE_FRAGMENT));
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.warn('Moteur de cartes', gl.getProgramInfoLog(program));
+    return null;
+  }
   gl.useProgram(program);
   gl.disable(gl.BLEND);
   const attribute = (name) => {
@@ -540,50 +794,90 @@ function openMeshStage() {
     gl.enableVertexAttribArray(location);
     return { location, buffer };
   };
+  const names =
+    'rowX rowY board size origin mode time flow flow2 swirl box tune colorA colorB colorC'.split(
+      ' ',
+    );
   return {
     canvas,
     gl,
     place: attribute('place'),
     source: attribute('source'),
-    uniform: Object.fromEntries(
-      ['rowX', 'rowY', 'board', 'size'].map((name) => [name, gl.getUniformLocation(program, name)]),
-    ),
+    uniform: Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])),
     textures: new WeakMap(),
   };
 }
 
-/** Dessine les triangles `(source → placed)` ; renvoie `false` si WebGL n'est pas disponible. */
-function drawTriangles(target, image, sources, places) {
+/** La zone de l'écran couverte par des points, agrandie d'un pixel et bornée au canvas. */
+function screenBox(matrix, points, width, height) {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < points.length; i += 2) {
+    const x = matrix.a * points[i] + matrix.c * points[i + 1] + matrix.e;
+    const y = matrix.b * points[i] + matrix.d * points[i + 1] + matrix.f;
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  left = Math.max(0, Math.floor(left) - 1);
+  top = Math.max(0, Math.floor(top) - 1);
+  return [
+    left,
+    top,
+    Math.min(width, Math.ceil(right) + 1) - left,
+    Math.min(height, Math.ceil(bottom) + 1) - top,
+  ];
+}
+
+/**
+ * Dessine les triangles `(sources → places)` avec le shader commun, puis les copie dans la carte.
+ * Sans `image`, c'est un champ calculé (brouillard, feu…), rendu à résolution réduite (`detail`).
+ * Renvoie `false` si WebGL n'est pas disponible.
+ */
+function drawTriangles(target, image, sources, places, options = {}) {
   if (meshStage === undefined || meshStage?.gl.isContextLost()) meshStage = openMeshStage();
   if (!meshStage) return false;
   const { canvas, gl, place, source, uniform, textures } = meshStage;
   const { width, height } = target.canvas;
-  if (canvas.width < width || canvas.height < height) {
-    canvas.width = Math.max(canvas.width, width);
-    canvas.height = Math.max(canvas.height, height);
+  const matrix = target.getTransform();
+  const [left, top, wide, tall] = screenBox(matrix, places, width, height);
+  if (wide <= 0 || tall <= 0) return true;
+  const detail = options.detail ?? 1;
+  const [bw, bh] = [Math.ceil(wide * detail), Math.ceil(tall * detail)];
+  if (canvas.width < bw || canvas.height < bh) {
+    canvas.width = Math.max(canvas.width, bw);
+    canvas.height = Math.max(canvas.height, bh);
   }
-  let texture = textures.get(image);
-  if (texture) gl.bindTexture(gl.TEXTURE_2D, texture);
-  else {
-    texture = gl.createTexture();
-    textures.set(image, texture);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (image) {
+    let texture = textures.get(image);
+    if (texture) gl.bindTexture(gl.TEXTURE_2D, texture);
+    else {
+      texture = gl.createTexture();
+      textures.set(image, texture);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
   }
-  gl.viewport(0, canvas.height - height, width, height);
+  gl.viewport(0, canvas.height - bh, bw, bh);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
-  const matrix = target.getTransform();
-  gl.uniform3f(uniform.rowX, matrix.a, matrix.c, matrix.e);
-  gl.uniform3f(uniform.rowY, matrix.b, matrix.d, matrix.f);
-  gl.uniform2f(uniform.board, width, height);
-  gl.uniform2f(uniform.size, image.width, image.height);
+  gl.uniform3f(uniform.rowX, matrix.a * detail, matrix.c * detail, (matrix.e - left) * detail);
+  gl.uniform3f(uniform.rowY, matrix.b * detail, matrix.d * detail, (matrix.f - top) * detail);
+  gl.uniform2f(uniform.board, bw, bh);
+  gl.uniform2f(uniform.size, image?.width ?? 1, image?.height ?? 1);
+  gl.uniform2f(uniform.origin, ...(options.origin ?? [0, 0]));
+  gl.uniform1i(uniform.mode, options.mode ?? 0);
+  gl.uniform1f(uniform.time, options.time ?? 0);
+  for (const name of ['flow', 'flow2', 'swirl', 'box', 'tune'])
+    gl.uniform4f(uniform[name], ...(options[name] ?? [0, 0, 0, 0]));
+  for (const name of ['colorA', 'colorB', 'colorC'])
+    gl.uniform3f(uniform[name], ...(options[name] ?? [255, 255, 255]).map((value) => value / 255));
   for (const [attribute, data] of [
     [place, places],
     [source, sources],
@@ -595,9 +889,69 @@ function drawTriangles(target, image, sources, places) {
   gl.drawArrays(gl.TRIANGLES, 0, sources.length / 2);
   target.save();
   target.setTransform(1, 0, 0, 1, 0, 0);
-  target.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+  target.drawImage(canvas, 0, 0, bw, bh, left, top, wide, tall);
   target.restore();
   return true;
+}
+
+const quad = (x, y, w, h) => [x, y, x + w, y, x, y + h, x + w, y, x + w, y + h, x, y + h];
+
+/**
+ * La matière peinte qui vit (`layer.flow`). `"type": "warp"` fait onduler les formes sans les
+ * flouter (flamme dessinée, eau, tissu de lumière) ; `"advect"` les entraîne sans fin (fumée, nuages,
+ * bulles, portail avec `swirl`). `velocity` en pixels par seconde, `amp` la turbulence en pixels,
+ * `scale` la taille des tourbillons, `rate` les relais par seconde, `pulse` la lueur qui y court.
+ */
+function flowOptions(layer, state, origin) {
+  const {
+    type,
+    velocity = [0, 0],
+    amp = 6,
+    scale = 60,
+    rate = 0.35,
+    pulse = 0,
+    beat = 70,
+    swirl,
+  } = layer.flow;
+  const boost = 1 + (layer.flow.boost?.amount ?? 0) * driven(state, layer.flow.boost?.curve);
+  return {
+    mode: type === 'warp' ? 1 : type === 'advect' ? 2 : 0,
+    time: state.elapsed,
+    origin,
+    flow: [...velocity, amp * boost, 1 / scale],
+    flow2: [rate, pulse * boost, 1 / beat, 0],
+    swirl: swirl ? [...swirl.center, swirl.radius, swirl.turn] : [0, 0, 0, 0],
+  };
+}
+
+function drawFlow(ctx, image, layer, state) {
+  const origin = layer.origin ?? [0, 0];
+  return drawTriangles(
+    ctx,
+    image,
+    quad(0, 0, image.width, image.height),
+    quad(...origin, image.width, image.height),
+    flowOptions(layer, state, origin),
+  );
+}
+
+/** Un champ calculé sur un rectangle : `fog` (10), `fire` (11), `flame` (12), `plume` (13). */
+function drawField(ctx, fx, state, mode, defaults = {}) {
+  const o = { ...defaults, ...fx };
+  const alpha = (o.alpha ?? 0.6) * (1 + (o.boost?.amount ?? 0) * driven(state, o.boost?.curve));
+  if (alpha <= 0) return;
+  const corners = quad(...o.rect);
+  drawTriangles(ctx, null, corners, corners, {
+    mode,
+    time: state.elapsed + (o.phase ?? 0),
+    detail: o.detail ?? 0.5,
+    box: o.rect,
+    flow: [...(o.velocity ?? [0, 60]), 0, 1 / (o.scale ?? 60)],
+    tune: [o.low ?? 0.4, o.high ?? 0.8, alpha, o.cel ? 1 : 0],
+    colorA: o.colors[0],
+    colorB: o.colors[1] ?? o.colors[0],
+    colorC: o.colors[2] ?? o.colors[1] ?? o.colors[0],
+  });
 }
 
 function drawMesh(ctx, image, mesh, state, layer) {
@@ -634,7 +988,8 @@ function drawMesh(ctx, image, mesh, state, layer) {
     }
   }
   const flat = (points) => corners.flatMap((index) => points[index]);
-  if (drawTriangles(ctx, image, flat(source), flat(placed))) return;
+  const live = layer.flow && state.animated && state.vfx ? flowOptions(layer, state, [0, 0]) : {};
+  if (drawTriangles(ctx, image, flat(source), flat(placed), live)) return;
   for (let k = 0; k < corners.length; k += 3) {
     const [a, b, c] = corners.slice(k, k + 3);
     drawTriangle(ctx, image, source[a], source[b], source[c], placed[a], placed[b], placed[c]);
@@ -701,6 +1056,89 @@ function drawTriangle(ctx, image, s0, s1, s2, d0, d1, d2) {
 }
 
 /* ---------- Effets ---------- */
+
+/** Des images fabriquées une fois : lueur douce, bulle, bouffée de fumée. */
+const spriteCache = new Map();
+function sprite(key, size, paint) {
+  let made = spriteCache.get(key);
+  if (!made) {
+    made = document.createElement('canvas');
+    made.width = made.height = size;
+    paint(made.getContext('2d'), size);
+    spriteCache.set(key, made);
+  }
+  return made;
+}
+const softSprite = (color) =>
+  sprite(`soft-${color}`, 64, (g) => {
+    const glow = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    glow.addColorStop(0, rgba(color, 1));
+    glow.addColorStop(0.25, rgba(color, 0.62));
+    glow.addColorStop(0.6, rgba(color, 0.14));
+    glow.addColorStop(1, rgba(color, 0));
+    g.fillStyle = glow;
+    g.fillRect(0, 0, 64, 64);
+  });
+const bubbleSprite = (color) =>
+  sprite(`bubble-${color}`, 96, (g) => {
+    const body = g.createRadialGradient(48, 48, 10, 48, 48, 45);
+    body.addColorStop(0, rgba(color, 0.02));
+    body.addColorStop(0.62, rgba(color, 0.1));
+    body.addColorStop(0.88, rgba(color, 0.55));
+    body.addColorStop(0.97, 'rgba(255, 255, 255, 0.75)');
+    body.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = body;
+    g.fillRect(0, 0, 96, 96);
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(48, 48, 34, Math.PI * 1.08, Math.PI * 1.46);
+    g.stroke();
+    g.strokeStyle = rgba(color, 0.75);
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(48, 48, 36, Math.PI * 0.15, Math.PI * 0.42);
+    g.stroke();
+    const spark = g.createRadialGradient(33, 30, 0, 33, 30, 9);
+    spark.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    spark.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = spark;
+    g.fillRect(22, 20, 22, 22);
+  });
+const puffSprite = (color, variant) =>
+  sprite(`puff-${color}-${variant}`, 128, (g) => {
+    // Des lobes superposés, puis creusés : une volute plutôt qu'un disque.
+    for (let i = 0; i < 26; i++) {
+      const angle = seed(i + variant * 31) * Math.PI * 2;
+      const away = 34 * Math.sqrt(seed(i * 3 + variant * 17 + 5));
+      const size = 12 + 20 * seed(i * 7 + variant * 11 + 2);
+      const [x, y] = [64 + Math.cos(angle) * away, 64 + Math.sin(angle) * away];
+      const lobe = g.createRadialGradient(x, y, 0, x, y, size);
+      lobe.addColorStop(0, rgba(color, 0.2));
+      lobe.addColorStop(1, rgba(color, 0));
+      g.fillStyle = lobe;
+      g.fillRect(x - size, y - size, size * 2, size * 2);
+    }
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 9; i++) {
+      const angle = seed(i + variant * 53 + 9) * Math.PI * 2;
+      const away = 20 + 34 * seed(i * 5 + variant * 23 + 1);
+      const size = 9 + 12 * seed(i + variant * 7 + 4);
+      const [x, y] = [64 + Math.cos(angle) * away, 64 + Math.sin(angle) * away];
+      const hole = g.createRadialGradient(x, y, 0, x, y, size);
+      hole.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+      hole.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = hole;
+      g.fillRect(x - size, y - size, size * 2, size * 2);
+    }
+  });
+/** Un hasard stable par particule, sans motif visible. */
+const rand = (index, salt = 0) => {
+  const value = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+const mixColor = (a, b, k) => a.map((value, i) => Math.round(value + (b[i] - value) * k));
 
 /** La parallaxe du fond, pour les effets peints dans le décor. */
 const backgroundShift = (scene, pointer, elapsed = 0, animated = false) => {
@@ -1054,68 +1492,344 @@ const EFFECTS = {
     ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
   },
 
+  /** Brouillard, fumée, neige ou poussière soufflée : des volutes animées dans `rect`. */
+  fog(ctx, fx, state) {
+    drawField(ctx, fx, state, 10, {
+      scale: 130,
+      velocity: [24, -4],
+      alpha: 0.3,
+      low: 0.38,
+      high: 0.78,
+    });
+  },
+  /** Un feu qui monte dans `rect` ; `cel` lui donne deux aplats, comme un dessin animé. */
+  fire(ctx, fx, state) {
+    drawField(ctx, fx, state, 11, {
+      scale: 46,
+      velocity: [0, 150],
+      alpha: 0.9,
+      colors: [
+        [196, 38, 8],
+        [255, 138, 30],
+        [255, 238, 176],
+      ],
+    });
+  },
+  /** Une petite flamme de briquet ou de bougie, la mèche au bas de `rect`. */
+  flame(ctx, fx, state) {
+    drawField(ctx, fx, state, 12, {
+      detail: 1,
+      alpha: 1,
+      colors: [
+        [255, 120, 20],
+        [255, 190, 70],
+        [255, 250, 220],
+      ],
+    });
+  },
+  /** Un panache de fumée qui part du bas de `rect`. */
+  plume(ctx, fx, state) {
+    drawField(ctx, fx, state, 13, {
+      scale: 70,
+      velocity: [0, 34],
+      alpha: 0.5,
+      low: 0.3,
+      high: 0.75,
+    });
+  },
+
   /**
-   * Un coup de feu : éclair en étoile dans l'axe du canon, gerbe d'étincelles, puis fumée qui
-   * s'élève. `at` est la bouche, `angle` la direction, `window` les instants de l'éclair.
+   * Des particules portées par l'air dans `area` : braises, neige, poussière. Elles suivent un
+   * courant (`wind`, en pixels par seconde) et des remous propres à chacune, sur trois profondeurs.
    */
-  muzzle(ctx, fx, state) {
-    const [cx, cy] = fx.at;
-    const size = fx.size ?? 90;
-    const start = fx.start;
-    const age = state.t - start;
-    if (age < 0 || age > 2) return;
-    ctx.translate(cx, cy);
-    ctx.rotate(fx.angle ?? 0);
-    const flash = Math.max(0, 1 - age / 0.13);
-    if (flash > 0) {
-      const spike = (angle, length, width) => {
-        ctx.save();
-        ctx.rotate(angle);
-        const light = ctx.createLinearGradient(0, 0, length, 0);
-        light.addColorStop(0, `rgba(255, 250, 222, ${flash})`);
-        light.addColorStop(0.35, `rgba(255, 205, 98, ${flash * 0.9})`);
-        light.addColorStop(1, 'rgba(255, 112, 24, 0)');
-        ctx.fillStyle = light;
+  drift(ctx, fx, state) {
+    const [ax, ay, aw, ah] = fx.area;
+    const [wx, wy] = fx.wind ?? [10, -40];
+    const [small, large] = fx.size ?? [1.2, 3.4];
+    const colors = fx.colors;
+    const time = state.elapsed;
+    const lift = 1 + (fx.boost?.amount ?? 0) * driven(state, fx.boost?.curve);
+    const wrap = (value, span) => ((value % span) + span) % span;
+    for (let i = 0; i < (fx.count ?? 40); i++) {
+      const near = rand(i, 1);
+      const pace = 0.55 + near * 0.9;
+      const turn = (fx.sway ?? 18) * (0.5 + rand(i, 2));
+      const beat = 0.5 + rand(i, 3) * 1.1;
+      const phase = rand(i, 4) * 6.28;
+      const wave = (at) => [
+        turn * (Math.sin(at * beat + phase) + 0.5 * Math.sin(at * beat * 2.3 + phase * 1.7)),
+        turn * 0.55 * Math.cos(at * beat * 1.3 + phase * 2.1),
+      ];
+      const [sx, sy] = wave(time);
+      const x = wrap(rand(i, 5) * aw + wx * pace * time, aw);
+      const y = wrap(rand(i, 6) * ah + wy * pace * time, ah);
+      const inside = Math.min(x / aw, 1 - x / aw, y / ah, 1 - y / ah);
+      const edge = ease(0, 0.14, inside);
+      let alpha = edge * (0.35 + 0.65 * near) * (fx.alpha ?? 0.9) * lift;
+      if (fx.kind === 'ember') {
+        alpha *= 0.45 + 0.55 * Math.abs(Math.sin(time * (2.2 + rand(i, 7) * 5) + phase));
+      } else if (fx.kind === 'glitter') {
+        alpha *= Math.max(0, Math.sin(time * (1 + rand(i, 7) * 2) + phase)) ** 6;
+      }
+      const parallax = (fx.depth ?? 8) * (0.4 + near);
+      const px = ax + x + sx + parallax * state.pointer.x;
+      const py = ay + y + sy + parallax * 0.4 * state.pointer.y;
+      // Un visage (`clear: [[x, y, rayon]]`) reste dégagé.
+      for (const [cx, cy, reach] of fx.clear ?? [])
+        alpha *= ease(0.7, 1.15, Math.hypot(px - cx, py - cy) / reach);
+      if (alpha < 0.02) continue;
+      const size = small + (large - small) * near * near;
+      const color = colors[i % colors.length];
+      ctx.globalAlpha = Math.min(1, alpha);
+      const [bx, by] = wave(time - 0.03);
+      const vx = (sx - bx) / 0.03 + wx * pace;
+      const vy = (sy - by) / 0.03 + wy * pace;
+      const speed = Math.hypot(vx, vy);
+      const stretch = fx.streak ? Math.min(fx.streak, 1 + speed * 0.012) : 1;
+      ctx.save();
+      ctx.translate(px, py);
+      if (stretch > 1) ctx.rotate(Math.atan2(vy, vx));
+      const reach = size * 2.6;
+      ctx.drawImage(softSprite(color), -reach * stretch, -reach, reach * 2 * stretch, reach * 2);
+      if (fx.core !== false) {
+        ctx.fillStyle = rgba(mixColor(color, [255, 255, 255], fx.kind === 'ember' ? 0.55 : 0.8), 1);
         ctx.beginPath();
-        ctx.moveTo(0, -width);
-        ctx.quadraticCurveTo(length * 0.4, -width * 0.8, length, 0);
-        ctx.quadraticCurveTo(length * 0.4, width * 0.8, 0, width);
+        ctx.ellipse(0, 0, size * 0.55 * stretch, size * 0.55, 0, 0, 6.2832);
         ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  /**
+   * Des bulles qui montent par bouffées depuis `at` : elles gonflent, ondulent, s'écrasent un peu
+   * en accélérant et éclatent. `every` règle la respiration.
+   */
+  bubbles(ctx, fx, state) {
+    const { at, every = 3.4, count = 34, life = 3.6, rise = 92, drift = [0, 0], spread = 26 } = fx;
+    const [small, large] = fx.size ?? [2.5, 11];
+    const image = bubbleSprite(fx.color ?? [140, 220, 255]);
+    // Plusieurs bouffées vivent ensemble : le cycle couvre la vie d'une bulle.
+    const breaths = Math.max(1, Math.ceil((life + 0.9) / every));
+    const cycle = breaths * every;
+    for (let i = 0; i < count * breaths; i++) {
+      const born = (i % breaths) * every + rand(i, 1) ** 1.6 * (fx.puff ?? 0.9);
+      const age = (((state.elapsed - born) % cycle) + cycle) % cycle;
+      const span = life * (0.55 + 0.45 * rand(i, 2));
+      if (age > span) continue;
+      const size = small + (large - small) * rand(i, 3) ** 2.4;
+      // Les grosses montent plus vite ; toutes démarrent poussées par le souffle.
+      const speed = rise * (0.55 + 0.75 * (size / large) ** 0.5);
+      const push = (1 - Math.exp(-age * 2.4)) / 2.4;
+      const angle = (fx.angle ?? -0.6) + (rand(i, 4) - 0.5) * (fx.fan ?? 1.5);
+      const jet = (fx.jet ?? 110) * (0.4 + rand(i, 5));
+      const sway =
+        Math.sin(age * (3.2 + rand(i, 6) * 3) + i) * (2 + size * 0.9) * ease(0, 0.8, age);
+      const px =
+        at[0] + (rand(i, 7) - 0.5) * spread + Math.cos(angle) * jet * push + drift[0] * age + sway;
+      const py =
+        at[1] +
+        (rand(i, 8) - 0.5) * spread * 0.6 +
+        Math.sin(angle) * jet * push +
+        drift[1] * age -
+        speed * age * ease(0, 0.7, age + 0.2);
+      const grow = ease(0, 0.35, age) * (0.85 + 0.25 * (age / span));
+      const pop = ease(span - 0.16, span, age);
+      const squash = 0.12 * Math.sin(age * 9 + i * 1.7);
+      const rx = size * grow * (1 + squash) * (1 + 0.35 * pop);
+      const ry = size * grow * (1 - squash) * (1 + 0.35 * pop);
+      ctx.globalAlpha = (1 - pop) * (fx.alpha ?? 0.95) * (0.55 + 0.45 * rand(i, 9));
+      ctx.drawImage(image, px - rx, py - ry, rx * 2, ry * 2);
+    }
+  },
+
+  /**
+   * Des morceaux peints de l'image qui montent et se renouvellent : `pieces` liste leur zone dans le
+   * sprite, puis leur place `[sx, sy, largeur, hauteur, x, y]`. Chacun garde sa forme,
+   * ondule et s'efface pendant qu'un autre naît : l'ensemble reste plein.
+   */
+  rise(ctx, fx, state, images) {
+    const image = images[state.scene.sprites[fx.sprite].file];
+    const copies = fx.copies ?? 2;
+    const life = fx.life ?? 4;
+    for (const [index, [sx, sy, w, h, x, y]] of fx.pieces.entries()) {
+      for (let k = 0; k < copies; k++) {
+        const id = index * 7 + k;
+        const age = (state.elapsed / life + rand(index, 1) + k / copies) % 1;
+        const travel = age - 0.5;
+        const sway = Math.sin(state.elapsed * (0.9 + rand(id, 2)) + id) * (fx.sway ?? 5);
+        const pace = 0.7 + rand(index, 3) * 0.6;
+        const scale = 0.88 + 0.24 * age;
+        ctx.globalAlpha = Math.sin(Math.PI * age) ** 0.8 * (fx.alpha ?? 1);
+        ctx.save();
+        ctx.translate(
+          x + w / 2 + (fx.velocity?.[0] ?? 0) * life * travel * pace + sway,
+          y + h / 2 + (fx.velocity?.[1] ?? -30) * life * travel * pace,
+        );
+        ctx.rotate(Math.sin(state.elapsed * 0.7 + id) * 0.07);
+        ctx.scale(scale, scale);
+        ctx.drawImage(image, sx, sy, w, h, -w / 2, -h / 2, w, h);
         ctx.restore();
-      };
-      spike(0, size * 1.5, size * 0.13);
-      spike(0.55, size * 0.75, size * 0.08);
-      spike(-0.55, size * 0.75, size * 0.08);
-      spike(1.25, size * 0.42, size * 0.06);
-      spike(-1.25, size * 0.42, size * 0.06);
+      }
     }
-    for (let i = 0; i < 14; i++) {
-      const life = 0.22 + seed(i) * 0.4;
-      if (age > life) continue;
-      const spread = (seed(i + 3) - 0.5) * 1.1;
-      const reach = size * (0.5 + seed(i + 9) * 1.9) * Math.sqrt(age / life);
-      const px = Math.cos(spread) * reach;
-      const py = Math.sin(spread) * reach + 60 * age * age;
-      ctx.fillStyle = `rgba(255, ${170 + Math.round(seed(i + 1) * 70)}, 90, ${1 - age / life})`;
-      ctx.beginPath();
-      ctx.arc(px, py, 1 + seed(i + 5) * 1.3, 0, Math.PI * 2);
-      ctx.fill();
+  },
+
+  /**
+   * Une gerbe d'étincelles à un instant donné : chacune part d'un jet, freine dans l'air, retombe,
+   * s'étire selon sa vitesse et refroidit du blanc au rouge. `starts` liste les instants.
+   */
+  burst(ctx, fx, state) {
+    const { at, angle = -1.57, spread = 1.2, count = 40, gravity = 620, drag = 2.2 } = fx;
+    const [slow, fast] = fx.speed ?? [120, 620];
+    const [short, long] = fx.life ?? [0.25, 0.9];
+    const hot = fx.hot ?? [255, 244, 214];
+    const cool = fx.cool ?? [255, 96, 20];
+    ctx.lineCap = 'round';
+    for (const [k, start] of fx.starts.entries()) {
+      const age = state.t - start;
+      if (age < 0 || age > long) continue;
+      const flash = Math.max(0, 1 - age / 0.12);
+      if (flash > 0 && fx.flash !== 0) {
+        const size = (fx.flash ?? 70) * (0.7 + 0.3 * flash);
+        ctx.globalAlpha = flash;
+        ctx.drawImage(softSprite(hot), at[0] - size, at[1] - size, size * 2, size * 2);
+      }
+      for (let i = 0; i < count; i++) {
+        const id = i + k * 97;
+        const life = short + (long - short) * rand(id, 1) ** 1.5;
+        if (age > life) continue;
+        const aim = angle + (rand(id, 2) + rand(id, 3) - 1) * spread;
+        const speed = slow + (fast - slow) * rand(id, 4) ** 1.4;
+        const fade = Math.exp(-drag * age);
+        const fall = gravity / drag;
+        const vx0 = Math.cos(aim) * speed;
+        const vy0 = Math.sin(aim) * speed;
+        const x = at[0] + (vx0 * (1 - fade)) / drag;
+        const y = at[1] + ((vy0 - fall) * (1 - fade)) / drag + fall * age;
+        const vx = vx0 * fade;
+        const vy = (vy0 - fall) * fade + fall;
+        const worn = age / life;
+        const trail = fx.trail ?? 0.03;
+        const heat = mixColor(hot, cool, Math.min(1, worn * 1.25));
+        const alpha = (1 - worn) ** 0.6;
+        ctx.globalAlpha = alpha * 0.4;
+        ctx.strokeStyle = rgba(cool, 1);
+        ctx.lineWidth = (fx.width ?? 1.6) * 2.6 * (1 - worn * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x - vx * trail, y - vy * trail);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = rgba(heat, 1);
+        ctx.lineWidth = (fx.width ?? 1.6) * (1 - worn * 0.5);
+        ctx.stroke();
+      }
     }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.rotate(-(fx.angle ?? 0));
-    for (let i = 0; i < 5; i++) {
-      const grown = age - 0.06 - i * 0.05;
-      if (grown < 0) continue;
-      const radius = size * (0.1 + 0.22 * grown + i * 0.02);
-      const px = Math.cos(fx.angle ?? 0) * size * (0.2 + i * 0.1) + 14 * Math.sin(i + grown * 2);
-      const py = Math.sin(fx.angle ?? 0) * size * 0.2 - grown * (34 + i * 7);
-      const alpha = 0.2 * Math.max(0, 1 - grown / 1.5) * Math.min(1, grown * 8);
-      const puff = ctx.createRadialGradient(px, py, 0, px, py, radius);
-      puff.addColorStop(0, `rgba(214, 203, 190, ${alpha})`);
-      puff.addColorStop(1, 'rgba(214, 203, 190, 0)');
-      ctx.fillStyle = puff;
-      ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
+  },
+
+  /** Une bouffée de fumée ou de poussière qui s'ouvre et se disperse à un instant donné. */
+  puff(ctx, fx, state) {
+    const { at, count = 9, life = 1.6, size = 70, angle = -1.57, spread = 1.6 } = fx;
+    const color = fx.color ?? [214, 206, 196];
+    for (const [k, start] of fx.starts.entries()) {
+      const age = state.t - start;
+      if (age < 0 || age > life) continue;
+      for (let i = 0; i < count; i++) {
+        const id = i + k * 41;
+        const span = life * (0.55 + 0.45 * rand(id, 1));
+        if (age > span) continue;
+        const worn = age / span;
+        const aim = angle + (rand(id, 2) - 0.5) * spread;
+        const far = (fx.reach ?? 70) * (0.3 + rand(id, 3)) * (1 - Math.exp(-age * 3.2));
+        const radius = size * (0.25 + 0.75 * rand(id, 4)) * (0.35 + 0.9 * worn ** 0.6);
+        ctx.globalAlpha = (fx.alpha ?? 0.5) * ease(0, 0.08, worn) * (1 - worn) ** 1.5;
+        ctx.save();
+        ctx.translate(
+          at[0] + Math.cos(aim) * far + (fx.wind?.[0] ?? 0) * age,
+          at[1] + Math.sin(aim) * far + (fx.wind?.[1] ?? -14) * age,
+        );
+        ctx.rotate(rand(id, 5) * 6.28 + age * (rand(id, 6) - 0.5) * 1.2);
+        ctx.drawImage(puffSprite(color, id % 4), -radius, -radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
     }
+  },
+
+  /** Un coup de feu : lumière jetée sur la scène, gerbe dans l'axe, étincelles, puis fumée. */
+  muzzle(ctx, fx, state, images) {
+    const { at, size = 90, start, angle = 0 } = fx;
+    const age = state.t - start;
+    if (age < 0 || age > 2.2) return;
+    EFFECTS.puff(
+      ctx,
+      {
+        at,
+        starts: [start + 0.03],
+        count: 10,
+        life: 1.9,
+        size: size * 0.6,
+        angle,
+        spread: 0.7,
+        reach: size,
+        color: [232, 224, 212],
+        alpha: 0.5,
+        wind: [6, -26],
+      },
+      state,
+      images,
+    );
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 1;
+    const flash = Math.max(0, 1 - age / 0.15);
+    if (flash > 0) {
+      const glow = size * 2.6;
+      ctx.globalAlpha = flash * 0.55;
+      ctx.drawImage(softSprite([255, 170, 80]), at[0] - glow, at[1] - glow, glow * 2, glow * 2);
+      ctx.save();
+      ctx.translate(...at);
+      ctx.rotate(angle);
+      // Une gerbe de lumière : des jets étirés, longs dans l'axe du canon, courts sur les côtés.
+      for (let i = 0; i < 13; i++) {
+        const aim = i < 6 ? (rand(i, 11) - 0.5) * 0.5 : (rand(i, 12) - 0.5) * 3.4;
+        const reach = size * (i < 6 ? 0.9 + rand(i, 13) * 0.9 : 0.28 + rand(i, 13) * 0.4);
+        const thick = size * (i < 6 ? 0.2 : 0.11) * (0.7 + rand(i, 14) * 0.6);
+        ctx.save();
+        ctx.rotate(aim);
+        for (const [scale, tint, alpha] of [
+          [1, [255, 104, 22], 0.5],
+          [0.78, [255, 178, 70], 0.75],
+          [0.5, [255, 246, 214], 0.95],
+        ]) {
+          ctx.globalAlpha = Math.min(1, flash * 1.4) * alpha;
+          ctx.drawImage(
+            softSprite(tint),
+            -reach * 0.12,
+            -thick * scale,
+            reach * scale * (0.7 + 0.3 * flash),
+            thick * scale * 2,
+          );
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    EFFECTS.burst(
+      ctx,
+      {
+        at,
+        starts: [start],
+        angle,
+        spread: 0.55,
+        count: 34,
+        speed: [160, 900],
+        life: [0.15, 0.6],
+        drag: 3.4,
+        gravity: 420,
+        flash: 0,
+      },
+      state,
+      images,
+    );
   },
 
   /** Des poussières qui descendent le long d'un rayon de lumière oblique. */
@@ -1156,15 +1870,79 @@ const EFFECTS = {
   },
 };
 
+/**
+ * Le scintillement d'un calque : `{ "base", "depth", "speed", "steps" }`. Avec `steps`, la lumière
+ * saute d'un niveau à l'autre (tir, néon, parasite) ; sans, elle vacille comme une flamme.
+ */
+function flickerLevel({ base = 0.7, depth = 0.3, speed = 9, steps = 0, curve, amount = 0 }, state) {
+  const t = state.elapsed * speed;
+  const value = steps
+    ? rand(Math.floor(t), steps)
+    : 0.5 + 0.28 * Math.sin(t) + 0.22 * Math.sin(t * 1.73 + 1.1) + 0.12 * Math.sin(t * 3.1 + 2.3);
+  return clamp01(base + depth * (value * 2 - 1) + amount * driven(state, curve));
+}
+
+/**
+ * La boîte `[x, y, largeur, hauteur]` qu'un effet occupe au repos, en pixels de la source, d'après
+ * ses champs de position ; `null` pour un effet qui couvre toute la carte.
+ */
+export function effectBounds(fx) {
+  const around = ([x, y], r) => [x - r, y - r, 2 * r, 2 * r];
+  const union = (boxes) => {
+    const x0 = Math.min(...boxes.map((b) => b[0]));
+    const y0 = Math.min(...boxes.map((b) => b[1]));
+    const x1 = Math.max(...boxes.map((b) => b[0] + b[2]));
+    const y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
+    return [x0, y0, x1 - x0, y1 - y0];
+  };
+  if (fx.rect) return fx.rect;
+  if (fx.area) return fx.area;
+  if (fx.center) return around(fx.center, fx.radius ?? 120);
+  if (fx.at && fx.type === 'bubbles') {
+    const rise = (fx.rise ?? 92) * (fx.life ?? 3.6) * 0.8;
+    const side = Math.max(40, fx.spread ?? 26);
+    return [fx.at[0] - side, fx.at[1] - rise, side * 2, rise + side];
+  }
+  if (fx.at) return around(fx.at, Math.max(40, fx.reach ?? fx.size ?? 60));
+  if (Array.isArray(fx.from)) {
+    const r = fx.radius ?? 22;
+    return union([around(fx.from, r), around(fx.to ?? fx.from, r)]);
+  }
+  if (fx.origin) return around(fx.origin, 80);
+  if (fx.top) {
+    const length = fx.length ?? 595;
+    const spread = fx.spread ?? 174;
+    return [fx.top[0] - spread, fx.top[1], spread * 2 + Math.abs(fx.slope ?? 0) * length, length];
+  }
+  const xs = fx.roots ?? fx.sources ?? fx.span;
+  if (xs && fx.y !== undefined) {
+    const tall = fx.height ?? fx.rise ?? 300;
+    return [Math.min(...xs), fx.y - tall, Math.max(...xs) - Math.min(...xs), tall];
+  }
+  if (fx.pieces) return union(fx.pieces.map((piece) => piece.slice(4, 6).concat(piece.slice(2, 4))));
+  return null;
+}
+
 function drawEffect(ctx, fx, state, images) {
+  if (fx.off) return;
   if (fx.hideDuringIntro && state.intro >= 0 && state.intro < state.introClear) return;
   ctx.save();
+  if (fx.flicker) ctx.globalAlpha = flickerLevel(fx.flicker, state);
   ctx.globalCompositeOperation = fx.blend ?? 'screen';
   if (fx.parallax === 'background') {
     ctx.translate(...backgroundShift(state.scene, state.pointer, state.elapsed, state.animated));
   }
   // Dans le repère d'un calque, sans son découpage : un faisceau déborde de l'œil qui l'émet.
   if (fx.frame) state.runtime.apply(ctx, fx.frame, state);
+  if (fx.place) {
+    const { x = 0, y = 0, angle = 0, scale = 1 } = fx.place;
+    const [bx, by, bw, bh] = effectBounds(fx) ?? state.scene.view;
+    const [cx, cy] = [bx + bw / 2, by + bh / 2];
+    ctx.translate(cx + x, cy + y);
+    ctx.rotate((angle * Math.PI) / 180);
+    ctx.scale(scale, scale);
+    ctx.translate(-cx, -cy);
+  }
   EFFECTS[fx.type](ctx, fx, state, images);
   ctx.restore();
 }
@@ -2324,16 +3102,23 @@ function mount(canvas, level, scene, images) {
     pointer.x += (target.x - pointer.x) * 0.1;
     pointer.y += (target.y - pointer.y) * 0.1;
 
+    const rigOnly = canvas.dataset.cardRig === 'test';
     const clock = animated ? Number(canvas.dataset.cardTime ?? elapsed) : 0;
     const isolated = canvas.dataset.cardJoint ?? null;
     // En miroir, la parallaxe horizontale suit toujours le pointeur à l'écran.
-    const look = { x: pointer.x * direction, y: pointer.y };
-    const state = frameState(scene, clock, look, introTime, isolated, animated);
+    const look =
+      rigOnly || canvas.dataset.cardPointer === 'off'
+        ? { x: 0, y: 0 }
+        : { x: pointer.x * direction, y: pointer.y };
+    const animateScene = animated && !rigOnly;
+    const state = frameState(scene, clock, look, introTime, isolated, animateScene);
+    state.rigOnly = rigOnly;
     state.introClear = intro?.clear ?? 0;
     state.runtime = runtime;
+    const showEffects = animateScene && !isolated && canvas.dataset.cardEffects !== 'off';
+    state.vfx = showEffects;
     if (introTime >= 0 && intro.signals && !isolated)
       Object.assign(state.signals, intro.signals(introTime));
-    const showEffects = animated && !isolated && canvas.dataset.cardEffects !== 'off';
 
     ctx.setTransform((direction * width) / vw, 0, 0, height / vh, scene.mirror ? width : 0, 0);
     ctx.fillStyle = scene.fill ?? '#000';
@@ -2347,12 +3132,18 @@ function mount(canvas, level, scene, images) {
     ctx.save();
     if (lift) ctx.translate(0, lift);
 
-    drawBackground(backgroundShift(scene, look, clock, animated));
+    drawBackground(backgroundShift(scene, look, clock, animateScene));
     for (const layer of scene.layers) {
       if (showEffects)
         for (const fx of before.get(layer.id) ?? []) drawEffect(ctx, fx, state, images);
       if (!layer.file) continue;
+      // Un calque d'effet n'existe qu'avec les effets : la Relief garde l'image peinte.
+      if (layer.vfx && !showEffects) continue;
+      // À l'inverse, `still` cède la place à l'effet animé qui le remplace.
+      if (layer.still && showEffects) continue;
       ctx.save();
+      if (layer.blend) ctx.globalCompositeOperation = layer.blend;
+      if (layer.flicker && !rigOnly) ctx.globalAlpha = flickerLevel(layer.flicker, state);
       if (layer.clip) {
         const viewTransform = ctx.getTransform();
         applyLayer(ctx, layers, layers.get(layer.clip.frame), state);
@@ -2360,9 +3151,11 @@ function mount(canvas, level, scene, images) {
         ctx.setTransform(viewTransform);
       }
       applyLayer(ctx, layers, layer, state);
-      if (layer.sway && animated && !isolated) drawSway(ctx, images[layer.file], layer.sway, state);
-      else if (layer.mesh && (animated || isolated)) {
+      if (layer.sway && animateScene && !isolated) drawSway(ctx, images[layer.file], layer.sway, state);
+      else if (layer.mesh && (animateScene || isolated || (rigOnly && layer.skin))) {
         drawMesh(ctx, images[layer.file], layer.mesh, state, layer);
+      } else if (layer.flow && showEffects && drawFlow(ctx, images[layer.file], layer, state)) {
+        // Dessiné par le shader.
       } else if (layer.crop) {
         const [cx, cy, cw, ch] = layer.crop;
         ctx.drawImage(images[layer.file], cx, cy, cw, ch, cx, cy, cw, ch);
@@ -2392,4 +3185,11 @@ function mount(canvas, level, scene, images) {
     surface.removeEventListener('pointerleave', leave);
     canvas.removeEventListener('achievers:card-replay', replay);
   };
+}
+
+/** La place d'un point d'un calque maillé à un instant donné : pour l'atelier et les contrôles. */
+export function meshPoint(scene, layerId, elapsed, pointer, x, y) {
+  const layer = scene.layers.find((entry) => entry.id === layerId);
+  const state = frameState(scene, elapsed, pointer, -1, null, true);
+  return meshPlacer(scene, layer, state)(x, y);
 }

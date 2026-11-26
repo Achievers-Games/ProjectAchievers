@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atelier des cartes</title>
+    <link rel="stylesheet" href="/ui/style.css" />
+  </head>
+  <body data-tab="decoupe">
+    <header>
+      <strong>Atelier des cartes</strong>
+      <nav class="tabs" aria-label="Étapes">
+        <button data-tab="decoupe" aria-current="page">Découpe</button>
+        <button data-tab="vfx">VFX</button>
+        <button data-tab="animation">Animation</button>
+      </nav>
+      <span id="busy" hidden>Calcul en cours…</span>
+    </header>
+
+    <aside id="queue">
+      <h2>File</h2>
+      <div class="filters">
+        <select id="filter" aria-label="Filtrer la file">
+          <option value="">Toutes</option>
+          <option>à revoir</option>
+          <option>en attente</option>
+          <option>en cours</option>
+          <option>validée</option>
+          <option>rejetée</option>
+          <option>erreur</option>
+        </select>
+      </div>
+      <ul id="items"></ul>
+    </aside>
+
+    <main>
+      <div class="toolbar" data-pane="decoupe">
+        <div class="group" role="radiogroup" aria-label="Vue">
+          <button data-view="masks" class="on">Masques</button>
+          <button data-view="background">Décor seul</button>
+          <button data-view="card">Carte</button>
+        </div>
+        <div class="group masks-only" role="radiogroup" aria-label="Outil">
+          <button data-tool="brush" class="on" title="Ajouter à la pièce (B)">Pinceau</button>
+          <button data-tool="erase" title="Retirer de la pièce (E)">Gomme</button>
+          <button data-tool="sam" title="Clic : la pièce, Alt+clic : hors de la pièce (S)">
+            SAM
+          </button>
+          <button data-tool="frame" title="Déplacer le cadrage (F)">Cadrage</button>
+        </div>
+        <label class="masks-only"
+          >Taille <input id="size" type="range" min="2" max="120" value="18"
+        /></label>
+        <label class="masks-only"><input id="exclusive" type="checkbox" checked /> Exclusif</label>
+        <div class="group card-only" hidden>
+          <button data-level="2">Relief</button>
+          <button data-level="3" class="on">Vivante</button>
+          <label><input id="effects" type="checkbox" checked /> Effets</label>
+        </div>
+        <span class="spacer"></span>
+        <button id="undo" title="Annuler (Ctrl+Z)">Annuler</button>
+        <button id="rebuild" class="primary" title="Enregistrer et refaire la carte (Ctrl+S)">
+          Enregistrer
+        </button>
+      </div>
+      <div class="toolbar" data-pane="vfx">
+        <button id="vfx-play" title="Lecture ou pause (Espace)">Pause</button>
+        <input id="vfx-time" type="range" min="0" max="7.6" step="0.02" value="0" aria-label="Instant" />
+        <span id="vfx-clock" class="state">0,00 s</span>
+        <label><input id="vfx-effects" type="checkbox" checked /> Effets</label>
+        <label><input id="vfx-pointer" type="checkbox" /> Parallaxe</label>
+        <label><input id="vfx-boxes" type="checkbox" checked /> Cadres</label>
+        <span class="spacer"></span>
+        <button id="vfx-undo" title="Annuler (Ctrl+Z)">Annuler</button>
+        <button id="vfx-save" class="primary" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+      </div>
+      <div class="toolbar" data-pane="animation">
+        <button id="anim-play" title="Lecture ou pause (Espace)">Pause</button>
+        <input id="anim-time" type="range" min="0" max="7.6" step="0.02" value="0" aria-label="Instant" />
+        <span id="anim-clock" class="state">0,00 s</span>
+        <div class="group" aria-label="Mode">
+          <button data-anim-mode="bones" class="on" title="Os (O)">Os</button>
+          <button data-anim-mode="weights" title="Poids (P)">Poids</button>
+          <button data-anim-mode="preview">Boucle</button>
+        </div>
+        <label><input id="anim-pointer" type="checkbox" /> Parallaxe</label>
+        <label><input id="anim-effects" type="checkbox" /> VFX</label>
+        <span class="spacer"></span>
+        <button id="anim-undo" title="Annuler (Ctrl+Z)">Annuler</button>
+        <button id="anim-save" class="primary" title="Enregistrer (Ctrl+S)">Enregistrer</button>
+      </div>
+      <div id="stage">
+        <canvas id="view"></canvas>
+        <div id="card-host" hidden>
+          <div id="surface"><canvas id="card"></canvas></div>
+        </div>
+        <div id="vfx-host" hidden>
+          <div id="vfx-surface"><canvas id="vfx-card"></canvas><canvas id="gizmo"></canvas></div>
+        </div>
+        <div id="anim-host" hidden>
+          <div id="anim-surface"><canvas id="anim-card"></canvas><canvas id="anim-overlay"></canvas></div>
+        </div>
+        <p id="empty">Choisis une image dans la file.</p>
+        <div id="sam-bar" hidden>
+          <span id="sam-count">0 point</span>
+          <button id="sam-run" class="primary">Découper</button>
+          <button id="sam-new">En nouvelle pièce</button>
+          <button id="sam-clear">Effacer les points</button>
+        </div>
+      </div>
+    </main>
+
+    <aside id="side">
+      <section data-pane="decoupe">
+      <h2>Pièces</h2>
+      <ul id="pieces"></ul>
+      <button id="add-piece">Nouvelle pièce</button>
+      <h2>Cadrage</h2>
+      <label><input id="mirror" type="checkbox" /> Miroir (sujet à gauche)</label>
+      <h2>Contrôles</h2>
+      <ul id="checks"></ul>
+      <div class="decide">
+        <button id="validate" class="primary">Valider</button>
+        <button id="reject">Rejeter</button>
+        <button id="retry">Refaire l'automatique</button>
+      </div>
+      <p class="hint">
+        Molette : zoom · Espace + glisser : déplacer · B, E, S, F : outils · Ctrl+Z : annuler ·
+        Ctrl+S : enregistrer
+      </p>
+      </section>
+      <section data-pane="vfx">
+        <h2>Effets</h2>
+        <ul id="fx-list"></ul>
+        <div class="row-add">
+          <select id="fx-preset" aria-label="Effet à ajouter"></select>
+          <button id="fx-add">Ajouter</button>
+        </div>
+        <div id="fx-edit"></div>
+        <h2>Matières peintes</h2>
+        <ul id="flow-list"></ul>
+        <div class="decide">
+          <button id="vfx-auto">Refaire l'automatique</button>
+        </div>
+        <p class="hint">
+          Clic : choisir un effet · Glisser : déplacer · Coins : taille · Rond : rotation · Suppr :
+          enlever · Espace : lecture/pause · Ctrl+Z, Ctrl+S
+        </p>
+      </section>
+      <section data-pane="animation">
+        <h2>Os</h2>
+        <div class="row-add">
+          <select id="bone-piece" aria-label="Pièce à articuler"></select>
+          <button id="bone-add">Ajouter un os</button>
+        </div>
+        <p id="anim-status" class="hint" role="status" hidden></p>
+        <ul id="bone-list"></ul>
+        <div id="bone-edit"></div>
+        <div id="weight-tools" hidden>
+          <h2>Pinceau de poids</h2>
+          <label>Taille <input id="weight-size" type="range" min="6" max="160" value="40" /></label>
+          <label>Force <input id="weight-strength" type="range" min="5" max="100" value="35" /></label>
+          <p class="hint">Glisser : donner à l'os · Alt ou clic droit : lui retirer</p>
+        </div>
+        <h2>Contrôle</h2>
+        <ul id="strain"></ul>
+        <div class="decide">
+          <button id="anim-measure">Mesurer l'étirement</button>
+          <button id="anim-auto">Refaire le rig auto</button>
+        </div>
+        <p class="hint">
+          Os : glisser une articulation ou un bout · Tester : plier l'os pour voir le dessin suivre ·
+          Poids : peindre l'influence de l'os choisi · O, P : modes · Espace : lecture/pause
+        </p>
+      </section>
+    </aside>
+    <script type="module" src="/ui/app.js"></script>
+  </body>
+</html>
