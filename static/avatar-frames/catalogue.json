@@ -1,0 +1,29 @@
+{
+  "eclipse": {
+    "name": "Éclipse",
+    "status": "reserved-for-future-season",
+    "decisionDate": "2026-12-01",
+    "preview": "/avatar-frames/eclipse/index.html",
+    "directory": "static/avatar-frames/eclipse",
+    "note": "Retenu par l’utilisateur. Conserver pour une autre saison ; ne pas remplacer par les essais Finish Them."
+  },
+  "scorpion": {
+    "name": "Finish Them — chaînes",
+    "status": "approved-animated",
+    "seasonRewardPoints": 2000,
+    "decisionDate": "2026-12-02",
+    "preview": "/avatar-frames/scorpion/index.html",
+    "sitePreview": "/dev/cadres-avatar",
+    "siteViewport": { "widthPercent": 122, "marginPercent": 11, "reserveLayoutSpace": true },
+    "note": "Version animée retenue par l’utilisateur : capture hors champ, arrivée avec choc, diagonales successives avec étincelles, puis défilement continu des maillons. Conserver cette version."
+  },
+  "scorpion-static": {
+    "name": "Finish Them — chaîne ondulée",
+    "status": "approved-static",
+    "decisionDate": "2026-12-02",
+    "seasonRewardPoints": 500,
+    "preview": "/avatar-frames/scorpion-static/index.html",
+    "directory": "static/avatar-frames/scorpion-static",
+    "note": "Variante fixe séparée : chaîne métallique ondulée autour de l’avatar et harpon intégré au contour."
+  }
+}

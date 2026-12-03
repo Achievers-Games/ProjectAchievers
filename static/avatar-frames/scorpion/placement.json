@@ -1,0 +1,28 @@
+{
+  "name": "Finish Them — Capturé",
+  "viewport": {
+    "width": 1200,
+    "height": 768
+  },
+  "portrait": {
+    "cx": 600,
+    "cy": 384,
+    "diameter": 380
+  },
+  "introSeconds": 2,
+  "loopSeconds": 4,
+  "motionRequiresPortrait": true,
+  "component": "src/lib/components/ScorpionAvatar.svelte",
+  "componentViewport": {
+    "widthPercent": 122,
+    "marginPercent": 11,
+    "reserveLayoutSpace": true
+  },
+  "loopAsset": {
+    "src": "loop.webp",
+    "viewport": 600,
+    "portraitDiameter": 380,
+    "widthPercent": 157.89473684210526,
+    "insetPercent": -28.947368421052634
+  }
+}

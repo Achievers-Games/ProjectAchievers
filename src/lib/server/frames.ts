@@ -1,6 +1,10 @@
 import { COLLECTOR_CARDS } from '#lib/frames';
 import { db } from './db';
-import { allCollectors } from './queries';
+import { allCollectors, seasonStats } from './queries';
+import { SEASON } from '#lib/season';
+import { grantSeasonFrames } from './season-frames';
+import { grantSeasonBanners } from './season-banners';
+import { grantSeasonTitles } from './titles';
 
 const GRANT_EVERY = 30 * 60_000;
 let lastGrant = 0;
@@ -17,7 +21,7 @@ export async function grantFramesThrottled() {
 
 /** Attribue les cadres mérités. Un cadre obtenu reste acquis, même après avoir quitté le podium. */
 export async function grantFrames() {
-  const ranking = await allCollectors();
+  const [ranking, season] = await Promise.all([allCollectors(), seasonStats(SEASON)]);
 
   await db.userFrame.createMany({
     data: ranking.flatMap(({ id: userId, cards }, index) => [
@@ -26,4 +30,7 @@ export async function grantFrames() {
     ]),
     skipDuplicates: true,
   });
+  await grantSeasonFrames(season.ranking);
+  await grantSeasonTitles(season.ranking);
+  await grantSeasonBanners(season.ranking, season.unlocked >= SEASON.goal);
 }

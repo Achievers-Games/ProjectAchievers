@@ -29,6 +29,11 @@ import { pushPublicKey } from '#lib/server/push';
 import { enqueueSync, refreshAccounts, SYNC_DELAYS } from '#lib/server/sync/queue';
 import type { Actions, PageServerLoad } from './$types';
 import { m } from '#lib/paraglide/messages';
+import { SEASON } from '#lib/season';
+import { seasonStats } from '#lib/server/queries';
+import { publicCache } from '#lib/server/public-cache';
+import { grantSeasonFrames } from '#lib/server/season-frames';
+import { grantSeasonTitles, equipProfileTitle } from '#lib/server/titles';
 
 const log = logger('Compte');
 
@@ -57,6 +62,14 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
   depends('app:sync');
   const user = requireUser(locals);
   const pendingMerge = readMerge(cookies, user.id);
+  const season = await publicCache.read('season', () => seasonStats(SEASON));
+  const score = season.ranking.find((row) => row.id === user.id)?.points ?? 0;
+  await grantSeasonFrames([{ id: user.id, points: score }]);
+  await grantSeasonTitles([{ id: user.id, points: score }]);
+  const titles = await db.userTitle.findMany({
+    where: { userId: user.id },
+    select: { title: true },
+  });
 
   const [profile, accounts, sessions, pending, merge, earned, partners, oauthApps] =
     await Promise.all([
@@ -64,6 +77,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
         where: { id: user.id },
         select: {
           displayName: true,
+          profileTitle: true,
           handle: true,
           avatarUrl: true,
           avatarMotionUrl: true,
@@ -116,6 +130,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
     profile,
     pushKey: pushPublicKey(),
     frames: earned.map((row) => row.frame),
+    titles: titles.map(({ title }) => title),
     merge,
     accounts,
     partners,
@@ -319,6 +334,13 @@ export const actions: Actions = {
       data: { frame: frame || null, frameMotionUrl: null },
     });
     return { success: m.frame_saved() };
+  },
+
+  title: async ({ request, locals }) => {
+    const user = requireUser(locals);
+    const title = String((await request.formData()).get('title') ?? '');
+    if (!(await equipProfileTitle(user.id, title))) return fail(403, { error: m.title_locked() });
+    return { success: m.title_saved() };
   },
 
   visibility: async ({ request, locals }) => {

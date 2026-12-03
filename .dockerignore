@@ -11,3 +11,6 @@ test-results
 e2e
 # L'atelier des cartes : les cartes publiées vivent sur le NAS, servies sous /cartes.
 static/_proto
+# Prototype réservé à une prochaine saison ; les originaux de fabrication restent dans Git.
+static/avatar-frames/eclipse
+static/season-banners/**/source-*.png

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test, login, ready } from './helpers';
+import { test, login, ready, dismissedSeason } from './helpers';
 
 /** Les pages que les parcours ne croisaient jamais : elles cassent sans que rien ne le signale. */
 test.describe('pages délaissées', () => {
@@ -69,6 +69,7 @@ test.describe('pages délaissées', () => {
       }
 
       const other = await browser.newContext();
+      await dismissedSeason(other);
       const friend = await other.newPage();
       await friend.goto('/auth/dev?compte=lea');
       await friend.goto('/amis');

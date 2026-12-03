@@ -1910,6 +1910,7 @@
 }
 .social-badge {
   @apply inline-grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent;
+  background-color: color-mix(in srgb, rgb(var(--accent)) 82%, #000);
 }
 .chat-page {
   height: calc(100dvh - 11rem);

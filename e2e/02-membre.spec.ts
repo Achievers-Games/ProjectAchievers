@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test, closePops, login, ready } from './helpers';
+import { test, closePops, login, ready, dismissedSeason } from './helpers';
 
 test.describe('membre', () => {
   test('voit son tableau de bord', async ({ page }) => {
@@ -319,6 +319,7 @@ test.describe('membre', () => {
 
     // Un autre compte ne voit pas ce jeu sur le profil.
     const visitor = await page.context().browser()?.newContext();
+    if (visitor) await dismissedSeason(visitor);
     const other = await visitor?.newPage();
     await other?.goto(new URL('/u/marco', page.url()).href);
     if (other)
@@ -511,6 +512,7 @@ test.describe('membre', () => {
     await expect(mine.getByRole('button', { name: 'Traduire' })).toHaveCount(0);
 
     const visitor = await browser.newPage({ locale: 'fr-FR' });
+    await dismissedSeason(visitor.context());
     // Les commentaires se traduisent par leur propre action, translateComment.
     await visitor.route('**/*translateComment', (route) =>
       route.fulfill({
@@ -548,6 +550,7 @@ test.describe('membre', () => {
 
     // La traduction d'office est réservée aux membres : un robot anonyme épuisait le quota.
     const readerContext = await browser.newContext({ locale: 'en-US' });
+    await dismissedSeason(readerContext);
     const reader = await readerContext.newPage();
     await reader.goto('/auth/dev?compte=marco');
     await reader.route('**/*translateComment', (route) =>
@@ -733,6 +736,7 @@ test.describe('membre', () => {
     await expect(page.getByRole('link', { name: 'Demande en attente' })).toBeVisible();
 
     const other = await browser.newContext();
+    await dismissedSeason(other);
     const friend = await other.newPage();
     await friend.goto('/auth/dev?compte=marco');
     await friend.goto('/messages');
@@ -992,6 +996,7 @@ test.describe('membre', () => {
 
   test('signale une demande d’ami en direct sur le site', async ({ page, browser }) => {
     const other = await browser.newContext();
+    await dismissedSeason(other);
     const friend = await other.newPage();
     await friend.goto('/auth/dev?compte=lea');
     // Le flux en direct doit être ouvert avant la demande.

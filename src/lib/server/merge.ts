@@ -12,6 +12,8 @@ const MERGE_ATTEMPTS = 3;
 /** Tables qui n'acceptent qu'une ligne par utilisateur et par élément. */
 const PER_USER_TABLES = [
   ['UserFrame', 'frame'],
+  ['UserBanner', 'banner'],
+  ['UserTitle', 'title'],
   ['SiteUnlock', 'code'],
   ['PinnedGame', 'gameId'],
   ['DismissedSuggestion', 'gameId'],

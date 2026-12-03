@@ -135,10 +135,12 @@ export async function userProfile(handle: string, viewerId: string | null, showA
       id: true,
       ...publicUser,
       showcaseCustom: true,
+      profileTitle: true,
       backgroundOff: true,
       backgroundSteam: true,
       backgroundGame: chosenGameSelect(handle),
       bannerOff: true,
+      bannerReward: true,
       bannerSteam: true,
       bannerGame: chosenGameSelect(handle),
       isPublic: true,
@@ -210,6 +212,7 @@ export async function userProfile(handle: string, viewerId: string | null, showA
     backgroundOff,
     backgroundSteam,
     bannerGame,
+    bannerReward,
     bannerOff,
     bannerSteam,
     accounts,
@@ -229,6 +232,7 @@ export async function userProfile(handle: string, viewerId: string | null, showA
     },
     stats,
     showcase,
+    rewardBanner: bannerReward,
     // La bannière et le fond se choisissent chacun de leur côté.
     banner: profileArt(
       { off: bannerOff, steam: bannerSteam, game: bannerGame },

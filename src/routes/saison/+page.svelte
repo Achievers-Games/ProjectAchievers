@@ -8,7 +8,10 @@
   import GameCard from '#lib/components/GameCard.svelte';
   import Progress from '#lib/components/Progress.svelte';
   import { formatDate, formatNumber, formatPercent } from '#lib/labels';
-  import { RARITY_POINTS, type SeasonState } from '#lib/season';
+  import { RARITY_POINTS, SEASON_FRAME_REWARDS, type SeasonState } from '#lib/season';
+  import PlayerTitle from '#lib/components/PlayerTitle.svelte';
+  import { SEASON_TITLE_REWARD } from '#lib/season';
+  import FinishThemBanner from '#lib/components/FinishThemBanner.svelte';
 
   const MINUTE = 60_000;
 
@@ -113,6 +116,18 @@
     </div>
     <Progress value={goalPercent} label={m.season_goal_title()} tier={1} />
     <p class="text-sm text-muted">{m.season_goal_text({ goal: formatNumber(data.goal) })}</p>
+    <div class="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div class="relative isolate aspect-[3/1] overflow-hidden rounded-lg border border-line">
+        <FinishThemBanner />
+      </div>
+      <div class="space-y-2">
+        <h3 class="font-semibold">{m.season_banner_name()}</h3>
+        <p class="text-sm text-muted">{m.season_banner_description()}</p>
+        {#if data.user && data.unlocked >= data.goal && data.points > 0}
+          <a class="btn" href="/compte/fond?cible=banniere">{m.season_banner_equip()}</a>
+        {/if}
+      </div>
+    </div>
   </section>
 
   <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -127,6 +142,7 @@
       </div>
       <ol class="card divide-y divide-line">
         {#each steps as step, index (step.points)}
+          {@const rewardFrame = SEASON_FRAME_REWARDS.find((reward) => reward.tier === index + 1)}
           <li
             class="flex items-center gap-3 p-4"
             class:opacity-60={index >= reached && !!data.user}
@@ -134,7 +150,20 @@
             <span class="tabular w-16 shrink-0 text-sm font-bold text-gold">
               {formatNumber(step.points)}
             </span>
-            <span class="min-w-0">
+            <span class="flex w-16 shrink-0 justify-center" aria-hidden="true">
+              {#if rewardFrame}
+                <Avatar
+                  name={data.user?.displayName ?? 'Achievers'}
+                  src={data.user?.avatarUrl ?? null}
+                  frame={rewardFrame.frame}
+                  play="always"
+                  size={48}
+                />
+              {:else}
+                <span class="text-center"><PlayerTitle title={SEASON_TITLE_REWARD} compact /></span>
+              {/if}
+            </span>
+            <span class="min-w-0 flex-1">
               <span class="block font-medium">{step.name}</span>
               <span class="block text-sm text-muted">{step.reward}</span>
             </span>

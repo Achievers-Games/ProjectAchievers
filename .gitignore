@@ -23,6 +23,7 @@ Thumbs.db
 # Client Prisma généré (npm install le recrée) ; seul le tsconfig qui le protège reste suivi.
 prisma/generated/*
 !prisma/generated/tsconfig.json
+project.inlang/cache/
 
 # Fabrication des cartes animées : fichiers maîtres, images d'origine et essais restent en local.
 # Tout ce qui est sous static/ serait servi publiquement par le site.

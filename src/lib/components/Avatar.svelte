@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { m } from '#lib/paraglide/messages';
   import { online } from '#lib/stores/presence';
+  import ScorpionAvatar from './ScorpionAvatar.svelte';
 
   interface Person {
     /** Sans identifiant, pas de pastille : c'est le cas des aperçus. */
@@ -54,8 +55,22 @@
   const playing = $derived(allowed && (play === 'always' || hovering));
   const shown = $derived(look.motion && playing ? look.motion : look.src);
   /** Un cadre importé est une image ; ceux du site sont dessinés en CSS. */
-  const overlay = $derived(look.frame?.startsWith('https://') ? look.frame : null);
-  const overlayShown = $derived(look.frameMotion && playing ? look.frameMotion : overlay);
+  const overlay = $derived(
+    look.frame === 'scorpion-static'
+      ? '/avatar-frames/scorpion-static/frame.svg'
+      : look.frame?.startsWith('https://')
+        ? look.frame
+        : null,
+  );
+  const overlayShown = $derived(
+    look.frame === 'scorpion'
+      ? null
+      : look.frame === 'scorpion-static'
+        ? overlay
+        : look.frameMotion && playing
+          ? look.frameMotion
+          : overlay,
+  );
 </script>
 
 {#snippet picture()}
@@ -82,11 +97,14 @@
 <!-- Le survol ne fait que démarrer une animation décorative : rien à reproduire au clavier. -->
 <span
   class="relative inline-grid h-fit w-fit shrink-0"
+  data-avatar-replay={look.frame === 'scorpion' ? '' : undefined}
   role="presentation"
   onmouseenter={() => (hovering = true)}
   onmouseleave={() => (hovering = false)}
 >
-  {#if look.frame && !overlay}
+  {#if look.frame === 'scorpion'}
+    <ScorpionAvatar src={shown} name={look.name} {size} animate={playing} />
+  {:else if look.frame && !overlay}
     <span class="avatar-frame" data-frame={look.frame}>{@render picture()}</span>
   {:else}
     {@render picture()}

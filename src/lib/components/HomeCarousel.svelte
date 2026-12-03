@@ -172,7 +172,7 @@
         {/if}
         {#if slide.id === 'cadres'}
           <div class="carousel-frames" aria-hidden="true">
-            {#each FRAMES as frame (frame)}
+            {#each [...FRAMES].reverse().slice(0, 8) as frame (frame)}
               <Avatar
                 name="Achievers"
                 src={member ? avatar : banners.leader?.avatarUrl}

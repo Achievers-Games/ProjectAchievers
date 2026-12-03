@@ -1,9 +1,21 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Page, type BrowserContext } from '@playwright/test';
+
+export const dismissedSeason = (context: BrowserContext) =>
+  context.addInitScript(() => {
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key: string) {
+      return key.startsWith('season-opening:') ? 'seen' : getItem.call(this, key);
+    };
+  });
 
 /** Tout test échoue si la page journalise une erreur : un écran vide ne passe plus inaperçu. */
-export const test = base.extend<{ consoleGuard: void }>({
+export const test = base.extend<{ consoleGuard: void; seasonOpening: boolean }>({
+  seasonOpening: [false, { option: true }],
   consoleGuard: [
-    async ({ page }, use) => {
+    async ({ page, context, seasonOpening }, use) => {
+      // Existing journeys start after the seasonal announcement has been dismissed.
+      // Announcement tests opt in to a fresh visitor, including all secondary tabs.
+      if (!seasonOpening) await dismissedSeason(context);
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => {

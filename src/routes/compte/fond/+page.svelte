@@ -11,6 +11,8 @@
   import Wallpaper from '@lucide/svelte/icons/wallpaper';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Avatar from '#lib/components/Avatar.svelte';
+  import FinishThemBanner from '#lib/components/FinishThemBanner.svelte';
+  import { SEASON_BANNER_REWARD } from '#lib/season';
   import Empty from '#lib/components/Empty.svelte';
   import { cssArt } from '#lib/art';
   import { submitWithToast } from '#lib/forms';
@@ -25,6 +27,7 @@
 
   /** Ce que porte une cible aujourd'hui, en quelques mots : « Auto · Hades », « Fond Steam »… */
   function lookLabel({ mode, art }: Look) {
+    if (mode === 'reward') return m.season_banner_name();
     if (mode === 'off') return m.appearance_none();
     if (mode === 'steam') return m.appearance_steam();
     if (mode === 'auto')
@@ -176,10 +179,12 @@
     <a
       href="?cible=banniere"
       class="look-banner"
+      class:isolate={true}
       aria-current={isBanner ? 'page' : undefined}
       aria-label="{m.banner_title()} : {lookLabel(data.preview.banner)}"
       style:--art={data.preview.banner.art ? cssArt(data.preview.banner.art.images) : undefined}
     >
+      {#if data.bannerReward === SEASON_BANNER_REWARD}<FinishThemBanner />{/if}
       {#if data.preview.person}
         <Avatar person={data.preview.person} size={44} />
         <span class="look-name">{data.preview.person.displayName}</span>
@@ -207,6 +212,26 @@
       </a>
     {/each}
   </nav>
+
+  {#if isBanner && data.banners.includes(SEASON_BANNER_REWARD)}
+    <section class="card space-y-3 overflow-hidden p-4" aria-labelledby="season-banner-choice">
+      <div class="relative isolate aspect-[3/1] overflow-hidden rounded-lg">
+        <FinishThemBanner />
+      </div>
+      <h2 id="season-banner-choice">{m.season_banner_name()}</h2>
+      <p class="text-sm text-muted">{m.season_banner_description()}</p>
+      <form method="POST" action="?/reward" use:enhance={submit}>
+        <button
+          class="btn"
+          name="banner"
+          value={SEASON_BANNER_REWARD}
+          disabled={data.mode === 'reward'}
+        >
+          {data.mode === 'reward' ? m.season_banner_equipped() : m.season_banner_equip()}
+        </button>
+      </form>
+    </section>
+  {/if}
 
   <section class="space-y-3">
     <h2>{m.appearance_source()}</h2>

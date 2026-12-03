@@ -1,0 +1,9 @@
+ALTER TABLE "User" ADD COLUMN "profileTitle" TEXT;
+
+CREATE TABLE "UserTitle" (
+  "userId" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "earnedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "UserTitle_pkey" PRIMARY KEY ("userId", "title"),
+  CONSTRAINT "UserTitle_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);

@@ -24,6 +24,22 @@ export const SEASON: Season = {
   completionBonus: 500,
 };
 
+/** Cadres permanents de Finish Them, aux deuxième et troisième paliers. */
+export const SEASON_FRAME_REWARDS = [
+  { tier: 2, frame: 'scorpion-static' },
+  { tier: 3, frame: 'scorpion' },
+] as const;
+
+export const SEASON_BANNER_REWARD = 'finish-them-arena';
+export const SEASON_TITLE_REWARD = 'first-blood';
+export const SEASON_ANNOUNCEMENT_ID = 'finish-them-2026-12';
+
+export function seasonFramesFor(points: number, season: Season = SEASON) {
+  return SEASON_FRAME_REWARDS.filter((reward) => points >= season.tiers[reward.tier - 1]).map(
+    (reward) => reward.frame,
+  );
+}
+
 export type SeasonState = 'soon' | 'running' | 'ended';
 
 export function seasonState(season: Season, now = Date.now()): SeasonState {

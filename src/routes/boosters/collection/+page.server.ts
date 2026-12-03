@@ -40,7 +40,7 @@ export const actions: Actions = {
     }
     await db.user.update({
       where: { id: user.id },
-      data: { bannerEditionId: editionId || null },
+      data: { bannerEditionId: editionId || null, ...(editionId && { bannerReward: null }) },
     });
     return { success: editionId ? m.collection_banner_equipped() : m.collection_banner_removed() };
   },
