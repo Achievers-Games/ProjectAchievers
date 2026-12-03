@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { db } from '#lib/server/db';
 import { env } from '#lib/server/env';
 import { baseLocale, locales } from '#lib/paraglide/runtime';
 import { localizedPath } from '#lib/localized-path';
+import { sitemapEntries, type SitemapEntry } from '#lib/server/queries/sitemap';
 import type { RequestHandler } from './$types';
 
 const CACHE_MS = 3_600_000;
@@ -20,84 +20,13 @@ const XML_ENTITIES: Record<string, string> = {
 const escapeXml = (value: string) =>
   value.replace(/[&<>'"]/g, (char) => XML_ENTITIES[char] ?? char);
 
-type Entry = { path: string; updated?: Date };
-
-let cache: { entries: Entry[]; at: number; xml: Map<string, string> } | null = null;
-
-const later = (a: Date | undefined, b: Date) => (a && a > b ? a : b);
-
-async function entries(): Promise<Entry[]> {
-  const [games, users, clans, guides, achievementGuides, achievements] = await Promise.all([
-    db.game.findMany({
-      where: { adultOnly: false },
-      select: { id: true, slug: true, createdAt: true },
-      take: 40_000,
-    }),
-    db.user.findMany({ where: { isPublic: true }, select: { handle: true }, take: 10_000 }),
-    db.clan.findMany({ select: { slug: true }, take: 10_000 }),
-    db.guide.findMany({
-      where: { status: 'PUBLISHED', game: { adultOnly: false } },
-      select: { id: true, updatedAt: true, gameId: true, game: { select: { slug: true } } },
-      take: 20_000,
-    }),
-    db.guide.findMany({
-      where: { status: 'PUBLISHED', achievement: { game: { adultOnly: false } } },
-      select: { updatedAt: true, achievementId: true, achievement: { select: { gameId: true } } },
-      take: 80_000,
-    }),
-    // Seuls les succès visibles qui ont un guide : une fiche vide n'apporte rien aux moteurs.
-    db.achievement.findMany({
-      where: {
-        hidden: false,
-        game: { adultOnly: false },
-        guides: { some: { status: 'PUBLISHED' } },
-      },
-      select: { id: true },
-      take: 40_000,
-    }),
-  ]);
-  // Des dates qui ne bougent qu'avec ce que la page montre : l'apparition du jeu et ses guides.
-  // `Game.updatedAt` ne convient pas, les vérifications de fond le touchent chaque jour, et un
-  // `lastmod` qui change sans cesse est ignoré par Google.
-  const gameUpdated = new Map<string, Date>();
-  const achievementUpdated = new Map<string, Date>();
-  for (const g of guides) {
-    if (g.gameId) gameUpdated.set(g.gameId, later(gameUpdated.get(g.gameId), g.updatedAt));
-  }
-  for (const g of achievementGuides) {
-    if (!g.achievementId || !g.achievement) continue;
-    const { gameId } = g.achievement;
-    gameUpdated.set(gameId, later(gameUpdated.get(gameId), g.updatedAt));
-    achievementUpdated.set(
-      g.achievementId,
-      later(achievementUpdated.get(g.achievementId), g.updatedAt),
-    );
-  }
-  return [
-    ...['/', '/jeux', '/communaute', '/clans', '/classement', '/saison', '/developpeurs'].map(
-      (path) => ({ path }),
-    ),
-    ...games.map((g) => ({
-      path: `/jeux/${g.slug}`,
-      updated: later(gameUpdated.get(g.id), g.createdAt),
-    })),
-    ...guides.flatMap((g) =>
-      g.game ? [{ path: `/jeux/${g.game.slug}/guides/${g.id}`, updated: g.updatedAt }] : [],
-    ),
-    ...achievements.map((a) => ({
-      path: `/succes/${a.id}`,
-      updated: achievementUpdated.get(a.id),
-    })),
-    ...users.map((u) => ({ path: `/u/${u.handle}` })),
-    ...clans.map((c) => ({ path: `/clans/${c.slug}` })),
-  ];
-}
+let cache: { entries: SitemapEntry[]; at: number; xml: Map<string, string> } | null = null;
 
 /**
  * Chaque page une fois, à son adresse française (sans préfixe), avec ses versions dans toutes les langues
  * (hreflang) : les moteurs découvrent ainsi les huit langues sans un plan huit fois plus long.
  */
-const urlset = (origin: string, list: Entry[]) =>
+const urlset = (origin: string, list: SitemapEntry[]) =>
   `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${list
     .map(({ path, updated }) => {
       const alternates = locales
@@ -121,7 +50,7 @@ const sitemapIndex = (origin: string, files: number) =>
 export const GET: RequestHandler = async ({ url }) => {
   // Le plan du site change lentement : une heure de cache suffit, pour tous les visiteurs.
   if (!cache || Date.now() - cache.at > CACHE_MS) {
-    cache = { entries: await entries(), at: Date.now(), xml: new Map() };
+    cache = { entries: await sitemapEntries(), at: Date.now(), xml: new Map() };
   }
   const origin = env().ORIGIN;
   const files = Math.ceil(cache.entries.length / PER_FILE);

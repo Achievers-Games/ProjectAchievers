@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { readSmallBody } from '#lib/server/body';
-import { db } from '#lib/server/db';
-import { sitePop } from '#lib/server/site-achievements';
+import { setTimeZone } from '#lib/server/account-settings';
+import { sitePop, unlockedSiteCodes } from '#lib/server/site-achievements';
 import { m } from '#lib/paraglide/messages';
 import type { RequestHandler } from './$types';
 
@@ -11,15 +11,12 @@ const MAX_ZONE = 64;
 export const GET: RequestHandler = async ({ locals, url }) => {
   if (!locals.user) error(401, m.login_required());
   const codes = (url.searchParams.get('codes') ?? '').split(',').slice(0, 100);
-  const rows = await db.siteUnlock.findMany({
-    where: { userId: locals.user.id, code: { in: codes } },
-    select: { code: true },
-  });
+  const unlocked = await unlockedSiteCodes(locals.user.id, codes);
   // Un clic sur l'annonce mène à la carte du succès, sur la page des succès du joueur.
   return json(
-    rows.map((row) => ({
-      ...sitePop(row.code),
-      href: `/u/${locals.user!.handle}/succes#succes-${row.code}`,
+    unlocked.map((code) => ({
+      ...sitePop(code),
+      href: `/u/${locals.user!.handle}/succes#succes-${code}`,
     })),
   );
 };
@@ -42,6 +39,6 @@ export const POST: RequestHandler = async ({ locals, request }) => {
   const timeZone = await readSmallBody(request, MAX_BODY);
   if (timeZone === null) error(413, m.action_failed());
   if (!isTimeZone(timeZone)) error(400, m.action_failed());
-  await db.user.update({ where: { id: locals.user.id }, data: { timeZone } });
+  await setTimeZone(locals.user.id, timeZone);
   return new Response(null, { status: 204 });
 };

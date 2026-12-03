@@ -74,6 +74,60 @@ export const editableGuides = (user: { id: string; role: string }) =>
     ],
   }) satisfies Prisma.GuideWhereInput;
 
+type GuideGame = { id: string; familyKey: string | null };
+
+/** Le guide existe et appartient à une version de ce jeu : une autre adresse ne l'ouvre pas. */
+export async function guideOfGame(id: string, game: GuideGame) {
+  return (await db.guide.count({ where: { id, ...gameGuidesWhere(game) } })) > 0;
+}
+
+/** L'auteur reprend son guide ; un modérateur reprend aussi les guides officiels. */
+export function editableGuide(id: string, user: { id: string; role: string }, game: GuideGame) {
+  return db.guide.findFirst({
+    where: { AND: [{ id, ...gameGuidesWhere(game) }, editableGuides(user)] },
+    select: { id: true, title: true, contentMd: true, curatedKey: true },
+  });
+}
+
+export function createGuide(
+  gameId: string,
+  authorId: string,
+  data: { title: string; contentMd: string; locale: string },
+) {
+  return db.guide.create({ data: { gameId, authorId, ...data }, select: { id: true } });
+}
+
+/**
+ * Un guide tel que sa page le montre : son auteur, la version de ce jeu où il a été écrit, et
+ * pour le lecteur connecté son vote et ses cases cochées. La traduction dans `locale` y est
+ * jointe si elle existe déjà.
+ */
+export function guideForPage(
+  id: string,
+  game: GuideGame,
+  viewerId: string | undefined,
+  locale: string,
+) {
+  return db.guide.findFirst({
+    where: { id, ...gameGuidesWhere(game) },
+    include: {
+      author: { select: publicUser },
+      game: { select: { slug: true } },
+      votes: viewerId ? { where: { userId: viewerId }, select: { value: true } } : false,
+      checks: viewerId ? { where: { userId: viewerId }, select: { item: true } } : false,
+      translations: { where: { locale }, select: { contentMd: true }, take: 1 },
+    },
+  });
+}
+
+/** Le texte original d'un guide, pour le traduire à la demande. */
+export function guideSource(id: string, game: GuideGame) {
+  return db.guide.findFirst({
+    where: { id, ...gameGuidesWhere(game) },
+    select: { contentMd: true, curatedKey: true },
+  });
+}
+
 /** Le texte change : ses traductions ne valent plus, les votes restent acquis. */
 export async function editGuide(
   id: string,

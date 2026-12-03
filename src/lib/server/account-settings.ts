@@ -94,6 +94,11 @@ export async function setShowAdult(userId: string, showAdult: boolean) {
   await db.user.update({ where: { id: userId }, data: { showAdult } });
 }
 
+/** Le fuseau du navigateur, pour les succès liés à l'heure du joueur. */
+export async function setTimeZone(userId: string, timeZone: string) {
+  await db.user.update({ where: { id: userId }, data: { timeZone } });
+}
+
 /** Ferme une autre session du joueur ; la session en cours n'est jamais concernée. */
 export async function revokeSession(userId: string, currentSessionId: string, id: string) {
   await db.session.deleteMany({ where: { id, userId, NOT: { id: currentSessionId } } });

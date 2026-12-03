@@ -154,6 +154,15 @@ export const sitePop = (code: string) => ({
   tier: tierOf(code),
 });
 
+/** Parmi ces codes, ceux que le joueur a réellement obtenus. */
+export async function unlockedSiteCodes(userId: string, codes: string[]) {
+  const rows = await db.siteUnlock.findMany({
+    where: { userId, code: { in: codes } },
+    select: { code: true },
+  });
+  return rows.map((row) => row.code);
+}
+
 export const siteAchievementCount = (userId: string) =>
   db.siteUnlock.count({ where: { userId, code: { notIn: [...EVENT_CODES] } } });
 

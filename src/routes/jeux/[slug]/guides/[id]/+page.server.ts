@@ -2,21 +2,21 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireLogin } from '#lib/server/auth';
 import { commentLimit } from '#lib/comments';
-import { db } from '#lib/server/db';
 import { censor } from '#lib/profanity';
 import { guideLinks } from '#lib/server/guide-links';
 import { guideEdition } from '#lib/server/guide-editions';
 import { guideTermNames } from '#lib/server/guide-terms';
 import { resolveGuideTerms } from '#lib/guide-term-markup';
 import { renderGuide } from '#lib/server/markdown';
-import { publicUser } from '#lib/server/queries';
 import {
   canEditOfficial,
   checkGuideItem,
   countChecklist,
   deleteGuide,
-  gameGuidesWhere,
+  guideForPage,
   guideGame,
+  guideOfGame,
+  guideSource,
   isBuried,
   reportGuide,
   voteGuide,
@@ -56,8 +56,7 @@ async function renderer(
 /** Le guide doit appartenir à une version de ce jeu : une autre adresse ne l'ouvre pas. */
 async function findGuide(slug: string, id: string, locals: App.Locals) {
   const game = await guideGame(slug, locals.user);
-  const guide = await db.guide.count({ where: { id, ...gameGuidesWhere(game) } });
-  if (!guide) error(404, m.gone());
+  if (!(await guideOfGame(id, game))) error(404, m.gone());
   return game;
 }
 
@@ -66,16 +65,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   const clean = forViewer(locals.user);
   const game = await guideGame(params.slug, locals.user);
   const locale = getLocale();
-  const guide = await db.guide.findFirst({
-    where: { id: params.id, ...gameGuidesWhere(game) },
-    include: {
-      author: { select: publicUser },
-      game: { select: { slug: true } },
-      votes: viewerId ? { where: { userId: viewerId }, select: { value: true } } : false,
-      checks: viewerId ? { where: { userId: viewerId }, select: { item: true } } : false,
-      translations: { where: { locale }, select: { contentMd: true }, take: 1 },
-    },
-  });
+  const guide = await guideForPage(params.id, game, viewerId, locale);
   if (!guide) error(404, m.gone());
   const edition = guideEdition(guide, locale);
 
@@ -139,8 +129,7 @@ export const actions: Actions = {
   ...commentActions(async ({ params, locals }) => {
     if (!params.slug || !params.id) return null;
     const game = await guideGame(params.slug, locals.user);
-    const exists = await db.guide.count({ where: { id: params.id, ...gameGuidesWhere(game) } });
-    return exists ? { guideId: params.id } : null;
+    return (await guideOfGame(params.id, game)) ? { guideId: params.id } : null;
   }),
 
   vote: async ({ request, params, locals, url }) => {
@@ -183,10 +172,7 @@ export const actions: Actions = {
   translate: async ({ params, locals, getClientAddress }) => {
     if (!canTranslate()) return fail(400, { error: m.translate_failed() });
     const game = await guideGame(params.slug, locals.user);
-    const source = await db.guide.findFirst({
-      where: { id: params.id, ...gameGuidesWhere(game) },
-      select: { contentMd: true, curatedKey: true },
-    });
+    const source = await guideSource(params.id, game);
     if (!source) return fail(404, { error: m.gone() });
     if (source.curatedKey !== null) return fail(400, { error: m.translate_failed() });
     try {
