@@ -5,7 +5,6 @@ import {
   getProfileFromUserName,
   type AuthorizationPayload,
 } from 'psn-api';
-import { randomBytes } from 'node:crypto';
 import { psnNpsso } from '../psn-npsso';
 import { notePsnToken } from '../service-token';
 
@@ -110,10 +109,4 @@ export async function findPsnProfile(onlineId: string, fresh = false): Promise<P
   }
 }
 
-/** Code à coller dans la bio PSN : prouve que le visiteur contrôle ce profil. */
-export const newPsnCode = () => `PA-${randomBytes(3).toString('hex').toUpperCase()}`;
-
-/** Le code doit être un mot entier : `PA-ABC123` ne valide pas `XPA-ABC1234`. */
-export function bioContainsCode(aboutMe: string, code: string): boolean {
-  return new RegExp(`(^|[^A-Z0-9-])${code}($|[^A-Z0-9-])`, 'i').test(aboutMe);
-}
+export { newBioCode as newPsnCode, bioContainsCode } from '../bio-proof';

@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
+from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import server  # noqa: E402
@@ -59,9 +60,8 @@ class QueueTests(unittest.TestCase):
 
     def test_missing_source_does_not_enqueue_a_broken_job(self):
         self.add_item().unlink()
-        with self.assertRaises(server.HTTPException) as error:
-            self.routes["/api/queue/{name}/retry"]("demo")
-        self.assertEqual(error.exception.status_code, 404)
+        response = TestClient(server.app_for(self.queue)).post("/api/queue/demo/retry")
+        self.assertEqual(response.status_code, 404)
         self.assertEqual(self.queue.items["demo"]["status"], "à revoir")
 
     def test_rebuild_retry_does_not_require_the_original_input(self):
@@ -99,6 +99,7 @@ class QueueTests(unittest.TestCase):
             saved = pipeline.read_project(folder)
             self.assertEqual(saved["order"], "manual")
             pipeline.rebuild(folder, [])
+            self.queue.complete("demo")
             self.assertEqual([layer["id"] for layer in scenes[-1]["layers"]], ["head", "body"])
             self.assertEqual([p["id"] for p in pipeline.read_project(folder)["pieces"]], ["head", "body"])
             # L'ancien point d'entrée de sauvegarde respecte le même contrat.

@@ -1,10 +1,11 @@
 import { Prisma, type Platform, type Provider } from '#prisma';
-import { SEASON, seasonState } from '#lib/season';
+import { SEASON } from '#lib/season';
 import { FRIEND_SERIES, type FriendKey, type SiteCode } from '#lib/site-achievements';
 import { db } from './db';
 import { countChecklist } from './guides';
-import { RARE_CARD, seasonStats, userCards } from './queries';
-import { markBursts, type FriendProof, type SeasonFacts, type SiteFacts } from './site-rules';
+import { RARE_CARD, userCards } from './queries';
+import { markBursts, type FriendProof, type SiteFacts } from './site-rules';
+import { seasonFacts } from './season';
 
 /**
  * Tout ce que le site sait d'un joueur pour juger ses succès : une lecture de la base par
@@ -15,29 +16,7 @@ export const GAME_PROVIDERS: Provider[] = ['STEAM', 'PSN', 'XBOX', 'RETRO', 'BLI
 export const GAME_PLAYER = { accounts: { some: { provider: { in: GAME_PROVIDERS } } } };
 /** Plus ancien, c'est une valeur par défaut de plateforme, pas une vraie date. */
 const FIRST_REAL_DATE = new Date('2000-01-01T00:00:00Z');
-const SEASON_CACHE = 10 * 60 * 1000;
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-
-let seasonCache: { at: number; stats: Awaited<ReturnType<typeof seasonStats>> } | null = null;
-
-async function seasonFacts(userId: string, now: number): Promise<SeasonFacts | null> {
-  const state = seasonState(SEASON, now);
-  if (state === 'soon') return null;
-  if (!seasonCache || now - seasonCache.at > SEASON_CACHE) {
-    seasonCache = { at: now, stats: await seasonStats(SEASON) };
-  }
-  const { ranking, unlocked } = seasonCache.stats;
-  const rank = ranking.filter((row) => row.isPublic).findIndex((row) => row.id === userId);
-  return {
-    startsAt: SEASON.startsAt.getTime(),
-    endsAt: SEASON.endsAt.getTime(),
-    tiers: SEASON.tiers,
-    points: ranking.find((row) => row.id === userId)?.points ?? 0,
-    rank: rank < 0 ? null : rank + 1,
-    ended: state === 'ended',
-    goalReached: unlocked >= SEASON.goal,
-  };
-}
 
 async function finishedGuide(userId: string) {
   const checked = await db.guideCheck.groupBy({

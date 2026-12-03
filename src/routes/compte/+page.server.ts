@@ -1,41 +1,28 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { themeOf } from '#lib/theme';
 import { z } from 'zod';
-import type { Provider } from '#prisma';
+import { Provider } from '#prisma';
+import { syncLinkedAccount, unlinkAccount } from '#lib/server/account-links';
+import { equipProfileFrame } from '#lib/server/appearance';
 import { profileSchema, updateProfile } from '#lib/server/accounts';
 import { requireLogin } from '#lib/server/auth';
 import { secureCookie } from '#lib/server/cookies';
-import {
-  bioSearchTooFast,
-  finishBioCheck,
-  pendingBioCheck,
-  startBioCheck,
-} from '#lib/server/bio-check';
+import { bioActions } from './bio-actions.server';
 import { db } from '#lib/server/db';
-import { logger } from '#lib/logger';
 import { clearMerge, mergePreview, mergeUsers, readMerge } from '#lib/server/merge';
-import { availableProviders, OAUTH_PROVIDERS } from '#lib/server/providers';
-import { bioContainsCode, findPsnProfile } from '#lib/server/providers/psn';
-import { findRetroProfile } from '#lib/server/providers/retro';
+import { availableProviders } from '#lib/server/providers';
 import { destroySession } from '#lib/server/session';
 import { grantSiteAchievement } from '#lib/server/site-achievements';
 import { leaveClan } from '#lib/server/social';
 import { activePartnerLinks, unlinkPartner as removePartnerLink } from '#lib/server/partner-link';
 import { activeGrants, revokeGrant } from '#lib/server/oauth-provider';
 import { queueAccountDeletion, queueAccountEvent } from '#lib/server/partner-webhooks';
-import { lockSteamAccount } from '#lib/server/steam-integrity';
 import { forgetPresence } from '#lib/server/presence';
 import { pushPublicKey } from '#lib/server/push';
-import { enqueueSync, refreshAccounts, SYNC_DELAYS } from '#lib/server/sync/queue';
 import type { Actions, PageServerLoad } from './$types';
 import { m } from '#lib/paraglide/messages';
-import { SEASON } from '#lib/season';
-import { seasonStats } from '#lib/server/queries';
-import { publicCache } from '#lib/server/public-cache';
-import { grantSeasonFrames } from '#lib/server/season-frames';
-import { grantSeasonTitles, equipProfileTitle } from '#lib/server/titles';
-
-const log = logger('Compte');
+import { rewardedSeasonStats } from '#lib/server/season';
+import { equipProfileTitle } from '#lib/server/titles';
 
 const NOTICES: Record<string, () => string> = {
   provider_taken: m.provider_taken,
@@ -53,25 +40,15 @@ const PROFILE_ERRORS = {
   avatar_unknown: m.profile_avatar_unknown,
 };
 
-/** Tout fournisseur qui ouvre une session, Epic et Blizzard compris. */
-const LOGIN_PROVIDERS: Provider[] = Object.values(OAUTH_PROVIDERS);
-
 const requireUser = (locals: App.Locals) => requireLogin(locals, '/compte');
 
 export const load: PageServerLoad = async ({ locals, url, cookies, depends }) => {
   depends('app:sync');
   const user = requireUser(locals);
   const pendingMerge = readMerge(cookies, user.id);
-  const season = await publicCache.read('season', () => seasonStats(SEASON));
-  const score = season.ranking.find((row) => row.id === user.id)?.points ?? 0;
-  await grantSeasonFrames([{ id: user.id, points: score }]);
-  await grantSeasonTitles([{ id: user.id, points: score }]);
-  const titles = await db.userTitle.findMany({
-    where: { userId: user.id },
-    select: { title: true },
-  });
+  await rewardedSeasonStats();
 
-  const [profile, accounts, sessions, pending, merge, earned, partners, oauthApps] =
+  const [profile, accounts, sessions, pending, merge, earned, partners, oauthApps, titles] =
     await Promise.all([
       db.user.findUniqueOrThrow({
         where: { id: user.id },
@@ -119,6 +96,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
       db.userFrame.findMany({ where: { userId: user.id }, select: { frame: true } }),
       activePartnerLinks(user.id),
       activeGrants(user.id),
+      db.userTitle.findMany({ where: { userId: user.id }, select: { title: true } }),
     ]);
 
   const activeCheck = (provider: Provider) =>
@@ -144,26 +122,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
   };
 };
 
-const onlineId = z
-  .string()
-  .trim()
-  .regex(/^[a-zA-Z][a-zA-Z0-9_-]{2,15}$/, { error: () => m.psn_id_invalid() });
-
-const retroName = z
-  .string()
-  .trim()
-  .regex(/^[a-zA-Z0-9]{2,20}$/, { error: () => m.retro_id_invalid() });
-
-const providerSchema = z.enum([
-  'STEAM',
-  'PSN',
-  'XBOX',
-  'DISCORD',
-  'GOOGLE',
-  'RETRO',
-  'EPIC',
-  'BLIZZARD',
-]);
+const providerSchema = z.enum(Provider);
 
 export const actions: Actions = {
   profile: async ({ request, locals }) => {
@@ -192,74 +151,21 @@ export const actions: Actions = {
     const user = requireUser(locals);
     const provider = providerSchema.safeParse((await request.formData()).get('provider'));
     if (!provider.success) return fail(400, { error: m.account_unknown() });
-    const account = await db.linkedAccount.findUnique({
-      where: { userId_provider: { userId: user.id, provider: provider.data } },
-      select: { syncStatus: true },
-    });
-    if (!account) return fail(404, { error: m.account_not_linked() });
-    if (account.syncStatus === 'QUEUED' || account.syncStatus === 'SYNCING') {
-      return fail(409, { error: m.sync_already() });
-    }
-    // Même délai que le bouton global ; un compte à reconnecter peut toujours réessayer.
-    const started =
-      account.syncStatus === 'NEEDS_RELINK'
-        ? await enqueueSync(user.id, provider.data)
-        : (await refreshAccounts(user.id, SYNC_DELAYS.manual, false, provider.data)) > 0;
-    return started ? { success: m.sync_started() } : fail(429, { error: m.refresh_wait() });
+    const failure = await syncLinkedAccount(user.id, provider.data);
+    if (failure === 'not_linked') return fail(404, { error: m.account_not_linked() });
+    if (failure === 'busy') return fail(409, { error: m.sync_already() });
+    if (failure === 'wait') return fail(429, { error: m.refresh_wait() });
+    return { success: m.sync_started() };
   },
 
   unlink: async ({ request, locals }) => {
     const user = requireUser(locals);
     const provider = providerSchema.safeParse((await request.formData()).get('provider'));
     if (!provider.success) return fail(400, { error: m.account_unknown() });
-
-    const accounts = await db.linkedAccount.findMany({
-      where: { userId: user.id },
-      select: { provider: true, providerUserId: true, syncStatus: true, frameUrl: true },
-    });
-    const target = accounts.find((a) => a.provider === provider.data);
-    if (!target) return fail(404, { error: m.account_not_linked() });
-    if (target.syncStatus === 'QUEUED' || target.syncStatus === 'SYNCING') {
-      return fail(409, {
-        error: m.sync_wait(),
-      });
-    }
-
-    const remainingLogin = accounts.some(
-      (a) => a.provider !== provider.data && LOGIN_PROVIDERS.includes(a.provider),
-    );
-    if (!remainingLogin) {
-      return fail(409, {
-        error: m.keep_one_login(),
-      });
-    }
-
-    await db.$transaction(async (tx) => {
-      if (provider.data === 'STEAM') {
-        await lockSteamAccount(tx, target.providerUserId);
-        await tx.steamIntegrityReview.updateMany({
-          where: { userId: user.id, steamId: target.providerUserId },
-          data: { userId: null },
-        });
-      }
-      if (target.frameUrl) {
-        await tx.user.updateMany({
-          where: { id: user.id, frame: target.frameUrl },
-          data: { frame: null, frameMotionUrl: null },
-        });
-      }
-      await tx.linkedAccount.delete({
-        where: { userId_provider: { userId: user.id, provider: provider.data } },
-      });
-      if (provider.data !== 'DISCORD' && provider.data !== 'GOOGLE' && provider.data !== 'EPIC') {
-        const platform = provider.data;
-        await tx.pinnedGame.deleteMany({ where: { userId: user.id, game: { platform } } });
-        await tx.userAchievement.deleteMany({
-          where: { userId: user.id, achievement: { game: { platform } } },
-        });
-        await tx.userGame.deleteMany({ where: { userId: user.id, game: { platform } } });
-      }
-    });
+    const failure = await unlinkAccount(user.id, provider.data);
+    if (failure === 'not_linked') return fail(404, { error: m.account_not_linked() });
+    if (failure === 'busy') return fail(409, { error: m.sync_wait() });
+    if (failure === 'last_login') return fail(409, { error: m.keep_one_login() });
     return { success: m.account_unlinked() };
   },
 
@@ -309,30 +215,7 @@ export const actions: Actions = {
   frame: async ({ request, locals }) => {
     const user = requireUser(locals);
     const frame = String((await request.formData()).get('frame') ?? '');
-    const provider = providerSchema.safeParse(frame.replace('compte:', ''));
-    if (frame.startsWith('compte:')) {
-      // Seul le cadre d'un compte lié est accepté : aucune adresse libre n'atteint les profils.
-      const account = provider.success
-        ? await db.linkedAccount.findFirst({
-            where: { userId: user.id, provider: provider.data, frameUrl: { not: null } },
-            select: { frameUrl: true, frameMotionUrl: true },
-          })
-        : null;
-      if (!account) return fail(403, { error: m.frame_unknown() });
-      await db.user.update({
-        where: { id: user.id },
-        data: { frame: account.frameUrl, frameMotionUrl: account.frameMotionUrl },
-      });
-      return { success: m.frame_saved() };
-    }
-    if (frame) {
-      const owned = await db.userFrame.count({ where: { userId: user.id, frame } });
-      if (!owned) return fail(403, { error: m.frame_unknown() });
-    }
-    await db.user.update({
-      where: { id: user.id },
-      data: { frame: frame || null, frameMotionUrl: null },
-    });
+    if (!(await equipProfileFrame(user.id, frame))) return fail(403, { error: m.frame_unknown() });
     return { success: m.frame_saved() };
   },
 
@@ -416,104 +299,7 @@ export const actions: Actions = {
     return { success: m.count_sessions_closed({ count }) };
   },
 
-  psnStart: async ({ request, locals }) => {
-    const user = requireUser(locals);
-    const parsed = onlineId.safeParse((await request.formData()).get('onlineId'));
-    if (!parsed.success) return fail(400, { error: parsed.error.issues[0]?.message });
-    if (bioSearchTooFast(user.id)) return fail(429, { error: m.too_fast() });
-
-    let profile;
-    try {
-      profile = await findPsnProfile(parsed.data);
-    } catch (cause) {
-      log.error('Recherche PSN :', cause);
-      return fail(502, { error: m.psn_down() });
-    }
-    if (!profile) return fail(404, { error: m.psn_not_found() });
-    await startBioCheck(user.id, 'PSN', profile.onlineId, profile.accountId);
-  },
-
-  psnConfirm: async ({ locals, cookies }) => {
-    const user = requireUser(locals);
-    const pending = await pendingBioCheck(user.id, 'PSN');
-    if (!pending) return fail(410, { error: m.psn_code_expired() });
-
-    let profile;
-    try {
-      profile = await findPsnProfile(pending.onlineId, true);
-    } catch (cause) {
-      log.error('Vérification PSN :', cause);
-      return fail(502, { error: m.psn_down() });
-    }
-    if (!profile || profile.accountId !== pending.accountId) {
-      return fail(404, { error: m.psn_changed() });
-    }
-    if (!bioContainsCode(profile.aboutMe, pending.code)) {
-      return fail(409, { error: m.psn_code_missing({ code: pending.code }) });
-    }
-
-    return finishBioCheck(
-      user.id,
-      cookies,
-      {
-        provider: 'PSN',
-        providerUserId: profile.accountId,
-        displayName: profile.onlineId,
-        avatarUrl: profile.avatarUrl,
-        profileUrl: `https://psnprofiles.com/${encodeURIComponent(profile.onlineId)}`,
-      },
-      m.psn_linked,
-    );
-  },
-
-  retroStart: async ({ request, locals }) => {
-    const user = requireUser(locals);
-    const parsed = retroName.safeParse((await request.formData()).get('username'));
-    if (!parsed.success) return fail(400, { error: parsed.error.issues[0]?.message });
-    if (bioSearchTooFast(user.id)) return fail(429, { error: m.too_fast() });
-
-    const profile = await findRetroProfile(parsed.data).catch((cause) => {
-      log.error('Recherche RetroAchievements :', cause);
-      return undefined;
-    });
-    if (profile === undefined) return fail(502, { error: m.retro_down() });
-    if (!profile) return fail(404, { error: m.retro_not_found() });
-    await startBioCheck(user.id, 'RETRO', profile.username, profile.ulid);
-  },
-
-  retroConfirm: async ({ locals, cookies }) => {
-    const user = requireUser(locals);
-    const pending = await pendingBioCheck(user.id, 'RETRO');
-    if (!pending) return fail(410, { error: m.psn_code_expired() });
-
-    const profile = await findRetroProfile(pending.accountId).catch((cause) => {
-      log.error('Vérification RetroAchievements :', cause);
-      return undefined;
-    });
-    if (profile === undefined) return fail(502, { error: m.retro_down() });
-    if (!profile) return fail(404, { error: m.retro_not_found() });
-    if (!bioContainsCode(profile.motto, pending.code)) {
-      return fail(409, { error: m.retro_code_missing({ code: pending.code }) });
-    }
-
-    return finishBioCheck(
-      user.id,
-      cookies,
-      {
-        provider: 'RETRO',
-        providerUserId: profile.ulid,
-        displayName: profile.username,
-        avatarUrl: profile.avatarUrl,
-        profileUrl: `https://retroachievements.org/user/${encodeURIComponent(profile.username)}`,
-      },
-      m.retro_linked,
-    );
-  },
-
-  psnCancel: async ({ locals }) => {
-    const user = requireUser(locals);
-    await db.psnVerification.deleteMany({ where: { userId: user.id } });
-  },
+  ...bioActions,
 
   delete: async ({ request, locals, cookies }) => {
     const user = requireUser(locals);

@@ -364,13 +364,17 @@ test.describe('membre', () => {
 
   test('comprend comment monter de niveau', async ({ page }) => {
     await login(page);
+    await ready(page);
     await page.goto('/jeux?filtre=platine');
+    // Les liens existent déjà dans le HTML serveur ; les imports doivent finir avant de repartir.
+    await ready(page);
     await expect(page.getByRole('link', { name: 'Diamant', exact: true })).toHaveAttribute(
       'aria-current',
       'true',
     );
     // Les deux groupes se combinent : « Non 100 % » garde le niveau choisi.
     await page.goto('/jeux?filtre=restants&niveau=diamant');
+    await ready(page);
     for (const name of ['Diamant', 'Non 100 %']) {
       await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
         'aria-current',

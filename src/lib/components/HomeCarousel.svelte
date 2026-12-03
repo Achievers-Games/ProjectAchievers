@@ -1,7 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import CarouselArrows from './CarouselArrows.svelte';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import { formatPercent } from '#lib/labels';
   import { FRAMES } from '#lib/frames';
@@ -37,9 +36,13 @@
     game?.images.map((image) => `url("${encodeURI(image)}")`).join(', ');
 
   let track = $state<HTMLDivElement>();
+  const trackId = $props.id();
   let active = $state(0);
-  let paused = $state(false);
+  let hovered = $state(false);
+  let focused = $state(false);
   let dragging = $state(false);
+  let reducedMotion = $state(false);
+  let measuredWidth = 0;
 
   const signIn = '/connexion';
   /** Lure, le site partenaire qui trouve quoi lancer : la source dit d'où vient le visiteur. */
@@ -83,12 +86,12 @@
     },
   ]);
 
-  function show(index: number) {
+  function show(index: number, instant = false) {
     if (!track) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     track.scrollTo({
       left: index * track.clientWidth,
-      behavior: reduced ? 'auto' : 'smooth',
+      behavior: reduced || instant ? 'instant' : 'smooth',
     });
   }
 
@@ -96,11 +99,38 @@
 
   // Le défilement suit aussi le doigt : l'indicateur se recale sur ce qui est visible.
   function onScroll() {
-    if (track) active = Math.round(track.scrollLeft / track.clientWidth);
+    // Un redimensionnement peut émettre `scroll` avant le ResizeObserver :
+    // conserver l'index tant que la nouvelle largeur n'a pas été alignée.
+    if (track?.clientWidth && track.clientWidth === measuredWidth)
+      active = Math.max(
+        0,
+        Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)),
+      );
   }
 
   $effect(() => {
-    if (paused || dragging || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (reducedMotion = media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  });
+
+  $effect(() => {
+    const node = track;
+    if (!node) return;
+    measuredWidth = node.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (node.clientWidth === measuredWidth) return;
+      measuredWidth = node.clientWidth;
+      show(active, true);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  });
+
+  $effect(() => {
+    if (hovered || focused || dragging || reducedMotion) return;
     const timer = setInterval(() => shift(1), AUTOPLAY);
     return () => clearInterval(timer);
   });
@@ -110,12 +140,15 @@
   class="carousel"
   aria-roledescription="carousel"
   aria-label={m.carousel_label()}
-  onmouseenter={() => (paused = true)}
-  onmouseleave={() => (paused = false)}
-  onfocusin={() => (paused = true)}
-  onfocusout={() => (paused = false)}
+  onmouseenter={() => (hovered = true)}
+  onmouseleave={() => (hovered = false)}
+  onfocusin={() => (focused = true)}
+  onfocusout={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) focused = false;
+  }}
 >
   <div
+    id={trackId}
     class="carousel-track"
     bind:this={track}
     onscroll={onScroll}
@@ -188,22 +221,13 @@
     {/each}
   </div>
 
-  <button
-    type="button"
-    class="carousel-arrow left-2"
-    aria-label={m.carousel_prev()}
-    onclick={() => shift(-1)}
-  >
-    <ChevronLeft size={18} aria-hidden="true" />
-  </button>
-  <button
-    type="button"
-    class="carousel-arrow right-2"
-    aria-label={m.carousel_next()}
-    onclick={() => shift(1)}
-  >
-    <ChevronRight size={18} aria-hidden="true" />
-  </button>
+  <CarouselArrows
+    controls={trackId}
+    previous={() => shift(-1)}
+    next={() => shift(1)}
+    previousLabel={m.carousel_prev()}
+    nextLabel={m.carousel_next()}
+  />
 
   <div class="carousel-dots">
     {#each slides as slide, index (slide.id)}

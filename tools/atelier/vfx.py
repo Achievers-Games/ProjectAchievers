@@ -80,7 +80,7 @@ def faces(pieces, masks):
 
 def auto_effects(folder):
     """Pose les effets automatiques dans `scene.json` ; ceux faits à la main restent."""
-    from pipeline import TAGS, load_mask, read_project
+    from project_store import TAGS, load_mask, read_project
 
     folder = Path(folder)
     project = read_project(folder)
@@ -195,7 +195,7 @@ def presets(view):
 
 def save(folder, body):
     """Les effets et les flows réglés dans l'onglet VFX, écrits tels quels dans `scene.json`."""
-    from pipeline import read_project, write_project
+    from project_store import read_project, write_project
 
     folder = Path(folder)
     path = folder / "scene.json"

@@ -1,50 +1,12 @@
 import type { Platform } from '#prisma';
-import { gameArt } from '#lib/art';
 import { db } from '../db';
 import { groupLibrary } from '../library';
 import { bestCards, chosenCards } from './library';
 import { publicCache } from '../public-cache';
 import { MAX_SHOWCASE, publicGames } from './shared';
 import type { Collector } from './leaderboard';
-import { chosenGameSelect, profileArt } from './profile';
-
-export interface BannerGame {
-  name: string;
-  slug: string;
-  images: string[];
-  completion: number | null;
-  /** La première image est faite pour un écran entier : elle peut couvrir toute la page. */
-  cover: boolean;
-}
-
-/** Les grandes images d'un jeu, lues sur la boutique Steam. */
-export interface GameArt {
-  /** Le fond de sa page boutique, ou une capture : pour un fond plein écran. */
-  artUrl?: string | null;
-  /** Sa grande image de bibliothèque, un bandeau sans logo : pour une bannière. */
-  heroUrl?: string | null;
-}
-
-/**
- * Les images d'un jeu, la meilleure devant, les autres en secours si elle manque. Une bannière
- * (en-tête du profil, carte de joueur, carrousel) prend le bandeau de bibliothèque ; un fond de
- * page prend le fond de la page boutique, composé pour passer derrière du texte.
- */
-export const toBanner = (
-  game: { name: string; slug: string; headerUrl: string; completion?: number | null } & GameArt,
-  use: 'banner' | 'background' = 'banner',
-): BannerGame => {
-  const fallback = gameArt(game.headerUrl);
-  const best = use === 'banner' ? [game.heroUrl, game.artUrl] : [game.artUrl, game.heroUrl];
-  const images = [...new Set([...best.filter((url): url is string => Boolean(url)), ...fallback])];
-  return {
-    name: game.name,
-    slug: game.slug,
-    images,
-    completion: game.completion ?? null,
-    cover: use === 'background' && Boolean(game.artUrl),
-  };
-};
+import { chosenGameSelect, profileArt, toBanner, type GameArt } from '../profile-art';
+export { toBanner, type BannerGame, type GameArt } from '../profile-art';
 
 /** Les grandes images de quelques jeux, par adresse : les cartes de vitrine ne les ont pas. */
 export async function artBySlug(slugs: string[]) {

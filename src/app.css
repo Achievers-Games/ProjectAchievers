@@ -439,6 +439,13 @@
   animation: live-pulse 1.6s ease-out infinite;
 }
 /* On fait glisser le fil au doigt comme à la souris : aucune barre de défilement. */
+.scroll-rail {
+  @apply relative min-w-0;
+}
+/* Les flèches ont leur propre place : elles ne recouvrent ni les cartes ni leurs actions. */
+.scroll-rail[data-overflow='true'] {
+  padding-inline: 3.25rem;
+}
 .live-rail {
   @apply flex gap-3 overflow-x-auto pb-2;
   scrollbar-width: none;
@@ -461,6 +468,8 @@
   @apply w-60 shrink-0 sm:w-64;
 }
 .live-rail > li {
+  flex-shrink: 0;
+  max-width: 100%;
   scroll-snap-align: start;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -486,7 +495,7 @@
   @apply grid h-10 w-10 shrink-0 place-items-center rounded-md bg-raised text-muted;
 }
 .drop-tile {
-  @apply relative block w-56 shrink-0 overflow-hidden rounded-md;
+  @apply relative block w-56 max-w-full shrink-0 overflow-hidden rounded-md;
   /* Les effets d'exemplaires reprennent la couleur du niveau, comme le cadre et le halo. */
   --glow: var(--tier-glow);
   border: 2px solid transparent;
@@ -1742,7 +1751,11 @@
   @apply text-base font-semibold italic text-white;
 }
 .carousel-arrow {
-  @apply absolute top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/70;
+  @apply absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white transition-colors enabled:hover:bg-black/80 disabled:cursor-default disabled:opacity-30;
+}
+.carousel-arrow:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
 }
 .carousel-dots {
   @apply absolute bottom-3 right-4 flex gap-1.5;

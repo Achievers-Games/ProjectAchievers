@@ -1,88 +1,16 @@
 import { db } from '../db';
 import { env } from '../env';
-import { RETRO_MEDIA, retroGet } from '../providers/retro';
+import { RETRO_MEDIA } from '../providers/retro';
 import { syncGames } from './errors';
-import { saveAchievements, saveProgress, upsertGame, type AchievementInput } from './store';
+import { saveAchievements, saveProgress, upsertGame } from './store';
+import { mapRetroAchievement, retroUnlocks } from './retro-data';
+import { fetchGames, fetchGame } from './retro-reader';
 import type { ProviderSync } from './types';
 
-const PAGE = 500;
+export { mapRetroAchievement, retroUnlocks } from './retro-data';
+
 /** « Events » et « Hubs » du site RetroAchievements : ce ne sont pas des jeux. */
 const VIRTUAL_CONSOLES = new Set([100, 101]);
-
-interface RetroGameSummary {
-  GameID: number;
-  Title: string;
-  ImageIcon?: string;
-  ConsoleID?: number;
-  MaxPossible: number;
-  NumAwardedHardcore: number;
-  MostRecentAwardedDate?: string | null;
-}
-
-interface RetroAchievement {
-  ID: number;
-  Title: string;
-  Description?: string;
-  Points?: number;
-  BadgeName?: string;
-  NumAwardedHardcore?: number;
-  DateEarnedHardcore?: string;
-}
-
-interface RetroGame {
-  ImageIcon?: string;
-  ImageTitle?: string;
-  NumDistinctPlayersHardcore?: number;
-  Achievements?: Record<string, RetroAchievement>;
-}
-
-export function mapRetroAchievement(a: RetroAchievement, players: number): AchievementInput {
-  return {
-    platformAchievementId: String(a.ID),
-    name: a.Title,
-    description: a.Description ?? '',
-    iconUrl: a.BadgeName ? `${RETRO_MEDIA}/Badge/${a.BadgeName}.png` : null,
-    iconLockedUrl: a.BadgeName ? `${RETRO_MEDIA}/Badge/${a.BadgeName}_lock.png` : null,
-    hidden: false,
-    trophyType: 'ACHIEVEMENT',
-    globalRarity: players > 0 ? ((a.NumAwardedHardcore ?? 0) / players) * 100 : null,
-    points: a.Points ?? 0,
-  };
-}
-
-/** Le mode hardcore interdit sauvegardes d'état et triche : seul lui compte sur le site. */
-export const retroUnlocks = (achievements: RetroAchievement[]) =>
-  achievements.flatMap((a) =>
-    a.DateEarnedHardcore
-      ? [
-          {
-            platformAchievementId: String(a.ID),
-            unlockedAt: new Date(`${a.DateEarnedHardcore.replace(' ', 'T')}Z`),
-          },
-        ]
-      : [],
-  );
-
-async function fetchGames(ulid: string) {
-  const games: RetroGameSummary[] = [];
-  for (let offset = 0; ; offset += PAGE) {
-    const response = await retroGet('API_GetUserCompletionProgress.php', {
-      u: ulid,
-      c: PAGE,
-      o: offset,
-    });
-    if (!response.ok) throw new Error(`RetroAchievements a répondu ${response.status}`);
-    const page = (await response.json()) as { Total?: number; Results?: RetroGameSummary[] };
-    games.push(...(page.Results ?? []));
-    if (!page.Results?.length || games.length >= (page.Total ?? 0)) return games;
-  }
-}
-
-async function fetchGame(ulid: string, gameId: number) {
-  const response = await retroGet('API_GetGameInfoAndUserProgress.php', { u: ulid, g: gameId });
-  if (!response.ok) throw new Error(`RetroAchievements a répondu ${response.status}`);
-  return (await response.json()) as RetroGame;
-}
 
 export const syncRetro: ProviderSync = async ({
   userId,
@@ -98,9 +26,12 @@ export const syncRetro: ProviderSync = async ({
 
   const previous = await db.userGame.findMany({
     where: { userId, game: { platform: 'RETRO' } },
-    select: { unlockedCount: true, game: { select: { platformGameId: true } } },
+    select: {
+      unlockedCount: true,
+      game: { select: { platformGameId: true, totalAchievements: true } },
+    },
   });
-  const known = new Map(previous.map((row) => [row.game.platformGameId, row.unlockedCount]));
+  const known = new Map(previous.map((row) => [row.game.platformGameId, row]));
 
   let achievements = 0;
 
@@ -115,10 +46,19 @@ export const syncRetro: ProviderSync = async ({
     },
     async (summary) => {
       const gameId = String(summary.GameID);
-      // Sans déblocage hardcore de plus, inutile de relire le jeu.
-      if (known.get(gameId) === summary.NumAwardedHardcore) return;
+      // Relire aussi les catalogues agrandis, même sans nouveau déblocage hardcore.
+      const saved = known.get(gameId);
+      if (
+        saved?.unlockedCount === summary.NumAwardedHardcore &&
+        saved.game.totalAchievements === summary.MaxPossible
+      )
+        return;
 
       const detail = await fetchGame(ulid, summary.GameID);
+      const catalog = Object.values(detail.Achievements ?? {});
+      if (catalog.length < summary.MaxPossible) {
+        throw new Error('RetroAchievements : catalogue de succès incomplet');
+      }
       const image = detail.ImageTitle ?? detail.ImageIcon ?? summary.ImageIcon;
       const game = await upsertGame({
         platform: 'RETRO',
@@ -128,7 +68,6 @@ export const syncRetro: ProviderSync = async ({
         headerUrl: image ? `${RETRO_MEDIA}${image}` : null,
       });
 
-      const catalog = Object.values(detail.Achievements ?? {});
       const players = detail.NumDistinctPlayersHardcore ?? 0;
       await saveAchievements(
         game.id,

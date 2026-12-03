@@ -37,7 +37,7 @@
 
 <section class="home-panel" aria-labelledby={id}>
   <h2 {id}>{title}</h2>
-  <GameRail {items} key={(item) => item.game.id}>
+  <GameRail {items} labelledby={id} key={(item) => item.game.id}>
     {#snippet item(entry)}
       {#if dismissed.has(entry.game.id)}
         <div

@@ -152,17 +152,18 @@ export async function applyAccountLook(
   account: { id: string; userId: string; avatarUrl: string | null; frameUrl: string | null },
   look: AccountLook,
   avatarUrl = account.avatarUrl,
+  client: Prisma.TransactionClient = db,
 ) {
-  await db.linkedAccount.update({ where: { id: account.id }, data: { ...look, avatarUrl } });
+  await client.linkedAccount.update({ where: { id: account.id }, data: { ...look, avatarUrl } });
   if (account.avatarUrl) {
-    await db.user.updateMany({
+    await client.user.updateMany({
       where: { id: account.userId, avatarUrl: account.avatarUrl },
       data: { avatarUrl, avatarMotionUrl: look.avatarMotionUrl },
     });
   }
   // Un cadre retiré de la plateforme disparaît aussi du profil qui l'avait équipé.
   if (account.frameUrl) {
-    await db.user.updateMany({
+    await client.user.updateMany({
       where: { id: account.userId, frame: account.frameUrl },
       data: { frame: look.frameUrl, frameMotionUrl: look.frameMotionUrl },
     });
@@ -170,12 +171,12 @@ export async function applyAccountLook(
 }
 
 /** Reste valide pour le formulaire de profil : de 3 à 24 caractères, suffixe compris. */
-async function uniqueHandle(name: string): Promise<string> {
+async function uniqueHandle(name: string, client: Prisma.TransactionClient): Promise<string> {
   const slug = slugify(name).slice(0, 20).replace(/-+$/, '');
   const base = slug.length >= 3 ? slug : 'chasseur';
   for (let suffix = 1; suffix < 1000; suffix++) {
     const handle = suffix === 1 ? base : `${base}-${suffix}`;
-    if (!(await db.user.findUnique({ where: { handle }, select: { id: true } }))) return handle;
+    if (!(await client.user.findUnique({ where: { handle }, select: { id: true } }))) return handle;
   }
   throw new Error('Impossible de générer un identifiant unique');
 }
@@ -203,20 +204,31 @@ export async function resolveIdentity(
   }
 }
 
-async function resolveOnce(identity: Identity, currentUserId: string | null): Promise<LinkResult> {
+/** La transaction appelante gère les reprises après un conflit d'unicité. */
+export const resolveIdentityInTransaction = (
+  client: Prisma.TransactionClient,
+  identity: Identity,
+  currentUserId: string,
+) => resolveOnce(identity, currentUserId, client);
+
+async function resolveOnce(
+  identity: Identity,
+  currentUserId: string | null,
+  client: Prisma.TransactionClient = db,
+): Promise<LinkResult> {
   const where = {
     provider_providerUserId: {
       provider: identity.provider,
       providerUserId: identity.providerUserId,
     },
   };
-  const existing = await db.linkedAccount.findUnique({ where });
+  const existing = await client.linkedAccount.findUnique({ where });
 
   if (existing) {
     if (currentUserId && existing.userId !== currentUserId) {
       return { ok: false, reason: 'already_linked', ownerId: existing.userId };
     }
-    await db.linkedAccount.update({
+    await client.linkedAccount.update({
       where,
       data: {
         ...accountData(identity),
@@ -224,17 +236,17 @@ async function resolveOnce(identity: Identity, currentUserId: string | null): Pr
         ...(existing.syncStatus === 'NEEDS_RELINK' && { syncStatus: 'IDLE', syncError: null }),
       },
     });
-    await applyAccountLook(existing, identityLook(identity, existing), identity.avatarUrl);
+    await applyAccountLook(existing, identityLook(identity, existing), identity.avatarUrl, client);
     return { ok: true, userId: existing.userId, created: false };
   }
 
   if (currentUserId) {
-    const sameProvider = await db.linkedAccount.findUnique({
+    const sameProvider = await client.linkedAccount.findUnique({
       where: { userId_provider: { userId: currentUserId, provider: identity.provider } },
     });
     if (sameProvider) return { ok: false, reason: 'provider_taken' };
 
-    await db.linkedAccount.create({
+    await client.linkedAccount.create({
       data: {
         ...accountData(identity),
         userId: currentUserId,
@@ -249,9 +261,9 @@ async function resolveOnce(identity: Identity, currentUserId: string | null): Pr
   const displayName = isProfane(identity.displayName, getLocale())
     ? 'Chasseur'
     : identity.displayName;
-  const user = await db.user.create({
+  const user = await client.user.create({
     data: {
-      handle: await uniqueHandle(displayName),
+      handle: await uniqueHandle(displayName, client),
       displayName,
       avatarUrl: identity.avatarUrl,
       avatarMotionUrl: identity.avatarMotionUrl,

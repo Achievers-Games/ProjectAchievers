@@ -1,7 +1,7 @@
 import { db } from './db';
 import { userStats } from './queries/stats';
 import { artBySlug, showcaseHead } from './queries/banners';
-import { chosenGameSelect, profileArt } from './queries/profile';
+import { chosenGameSelect, profileArt } from './profile-art';
 import { m } from '#lib/paraglide/messages';
 import { formatNumber } from '#lib/labels';
 import { logger } from '#lib/logger';

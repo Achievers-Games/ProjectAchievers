@@ -34,9 +34,7 @@ import { publicGames, visibleGames } from './queries';
 import { publishChat } from './sync/events';
 import { evaluateSite, type SiteProof } from './site-rules';
 import { GAME_PLAYER, GAME_PROVIDERS, loadFacts } from './site-facts';
-import { grantSeasonFrames } from './season-frames';
-import { grantSeasonBanners } from './season-banners';
-import { grantSeasonTitles } from './titles';
+import { grantSeasonRewards } from './season';
 
 const log = logger('Succès du site');
 const SECRETS_FOR_LAST_WORD = 10;
@@ -63,10 +61,8 @@ export async function checkSiteAchievements(userId: string) {
   const settled = new Set(rows.filter((row) => row.proof !== null).map((row) => row.code));
   const facts = await loadFacts(userId, settled);
   if (!facts) return [];
-  if (facts.season) await grantSeasonFrames([{ id: userId, points: facts.season.points }]);
-  if (facts.season) await grantSeasonTitles([{ id: userId, points: facts.season.points }]);
   if (facts.season)
-    await grantSeasonBanners(
+    await grantSeasonRewards(
       [{ id: userId, points: facts.season.points }],
       facts.season.goalReached,
     );

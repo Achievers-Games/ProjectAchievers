@@ -169,6 +169,30 @@ centre de sa boîte (`effectBounds`) ; `off` l'éteint sans l'ôter.
 - **Mesurer l'étirement** échantillonne la boucle. Examiner aussi les visages, les accessoires
   et les appuis dans le rendu. Changer d'onglet ou de carte enregistre les retouches d'animation.
 
+## Organisation du moteur
+
+| Module             | Responsabilité                                                            |
+| ------------------ | ------------------------------------------------------------------------- |
+| `server.py`        | Arguments, lancement du serveur local et liaison avec la fenêtre Windows. |
+| `http_api.py`      | Routes HTTP, session de l’application et fichiers servis.                 |
+| `work_queue.py`    | File persistante, réservation des tâches, reprise et archivage.           |
+| `processing.py`    | Exécution des préparations, imports v2 et reconstructions.                |
+| `workshop.py`      | Validation et sauvegarde des projets et masques.                          |
+| `project_store.py` | Format des projets et écritures atomiques.                                |
+| `parallax.py`      | Cadrage, profondeur, plans et appuis des pièces.                          |
+| `pipeline.py`      | Orchestration de la fabrication d’une carte.                              |
+
+Les URL et le format des dossiers existants restent identiques. Les fonctions historiques de
+`pipeline.py` utilisées par les scripts de fabrication restent disponibles. La file peut se
+charger sans FastAPI ni modèle ; ses instantanés ne permettent pas de modifier son état interne.
+
+Les tests utilisent l’environnement Python des cartes avec `httpx`. Ils vérifient les contrats
+HTTP, les sauvegardes, les reprises et deux scènes de référence, sans lancer les modèles IA :
+
+```powershell
+rtk proxy "$env:USERPROFILE\.venvs\cards\Scripts\python.exe" -B -I -m unittest discover -s tools/atelier -p "test_*.py"
+```
+
 ## Pré-requis
 
 L'environnement Python des cartes (`~/.venvs/cards`) avec rembg, simple-lama-inpainting, pymatting,

@@ -6,9 +6,8 @@
   import ActivityReactions from './ActivityReactions.svelte';
   import CardFx from './CardFx.svelte';
   import CompleteBadge from './CompleteBadge.svelte';
-  import { dragScroll } from '#lib/actions/drag-scroll';
   import { pauseEffects } from '#lib/actions/pause-effects';
-  import RailArrows from './RailArrows.svelte';
+  import HorizontalRail from './HorizontalRail.svelte';
   import { subscribeJson } from '#lib/sse';
   import type { CardDrop } from '#lib/collection';
   import type { ActivityReactions as ReactionSummary } from '#lib/activity';
@@ -18,8 +17,6 @@
 
   type LiveDrop = CardDrop & { reactions?: ReactionSummary };
   let { initial, signedIn = false }: { initial: LiveDrop[]; signedIn?: boolean } = $props();
-
-  let rail = $state<HTMLUListElement | null>(null);
 
   let live = $state<LiveDrop[]>([]);
 
@@ -53,48 +50,45 @@
   {#if drops.length === 0}
     <p class="text-sm text-muted">{m.live_empty()}</p>
   {:else}
-    <div class="relative min-w-0">
-      <ul class="live-rail" aria-live="polite" bind:this={rail} use:dragScroll>
-        {#each drops as drop (keyOf(drop))}
-          <li animate:flip={{ duration: 250 }} in:fly={{ x: -40, duration: 300 }}>
-            <a
-              href="/jeux/{drop.game.slug}"
-              class="drop-tile"
-              use:pauseEffects
-              data-tier={tierOf(drop)}
-              data-copies={copiesOf(drop) > 1 ? copiesOf(drop) : undefined}
-            >
-              {#if drop.game.headerUrl}
-                <img src={drop.game.headerUrl} alt="" loading="lazy" class="drop-image" />
-              {/if}
-              {#if copiesOf(drop) > 1}
-                <CardFx copies={copiesOf(drop)} image={drop.game.headerUrl} />
-              {/if}
-              <span class="drop-body">
-                <span class="flex items-center gap-1.5">
-                  <Avatar person={drop.user} size={18} />
-                  <span class="truncate text-xs font-semibold">{drop.user.displayName}</span>
-                </span>
-                <span class="drop-title block truncate text-sm font-bold">{drop.game.name}</span>
-                <span class="flex items-center justify-between gap-2">
-                  <CompleteBadge tier={tierOf(drop)} copies={copiesOf(drop)} />
-                  <span class="text-xs text-muted">{formatRelative(drop.unlockedAt)}</span>
-                </span>
+    <HorizontalRail labelledby="direct" live="polite">
+      {#each drops as drop (keyOf(drop))}
+        <li animate:flip={{ duration: 250 }} in:fly={{ x: -40, duration: 300 }}>
+          <a
+            href="/jeux/{drop.game.slug}"
+            class="drop-tile"
+            use:pauseEffects
+            data-tier={tierOf(drop)}
+            data-copies={copiesOf(drop) > 1 ? copiesOf(drop) : undefined}
+          >
+            {#if drop.game.headerUrl}
+              <img src={drop.game.headerUrl} alt="" loading="lazy" class="drop-image" />
+            {/if}
+            {#if copiesOf(drop) > 1}
+              <CardFx copies={copiesOf(drop)} image={drop.game.headerUrl} />
+            {/if}
+            <span class="drop-body">
+              <span class="flex items-center gap-1.5">
+                <Avatar person={drop.user} size={18} />
+                <span class="truncate text-xs font-semibold">{drop.user.displayName}</span>
               </span>
-            </a>
-            <div class="mt-1 px-1">
-              <ActivityReactions
-                kind="card"
-                handle={drop.user.handle}
-                id={drop.game.slug}
-                summary={drop.reactions}
-                {signedIn}
-              />
-            </div>
-          </li>
-        {/each}
-      </ul>
-      <RailArrows {rail} />
-    </div>
+              <span class="drop-title block truncate text-sm font-bold">{drop.game.name}</span>
+              <span class="flex items-center justify-between gap-2">
+                <CompleteBadge tier={tierOf(drop)} copies={copiesOf(drop)} />
+                <span class="text-xs text-muted">{formatRelative(drop.unlockedAt)}</span>
+              </span>
+            </span>
+          </a>
+          <div class="mt-1 px-1">
+            <ActivityReactions
+              kind="card"
+              handle={drop.user.handle}
+              id={drop.game.slug}
+              summary={drop.reactions}
+              {signedIn}
+            />
+          </div>
+        </li>
+      {/each}
+    </HorizontalRail>
   {/if}
 </section>

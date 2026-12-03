@@ -1,22 +1,29 @@
 import { COLLECTOR_CARDS } from '#lib/frames';
 import { db } from './db';
-import { allCollectors, seasonStats } from './queries';
+import { allCollectors } from './queries';
+import { seasonStats } from './queries/season';
 import { SEASON } from '#lib/season';
-import { grantSeasonFrames } from './season-frames';
-import { grantSeasonBanners } from './season-banners';
-import { grantSeasonTitles } from './titles';
+import { grantSeasonRewards } from './season';
 
 const GRANT_EVERY = 30 * 60_000;
-let lastGrant = 0;
+let lastGrant = -Infinity;
+let inFlight: Promise<void> | null = null;
 
 /**
  * Les synchronisations de compte sont fréquentes, et le classement complet coûte cher :
  * le relire à chaque sync n'apporterait rien de plus qu'une fois par demi-heure.
  */
 export async function grantFramesThrottled() {
+  if (inFlight) return inFlight;
   if (Date.now() - lastGrant < GRANT_EVERY) return;
-  lastGrant = Date.now();
-  await grantFrames();
+  inFlight = grantFrames()
+    .then(() => {
+      lastGrant = Date.now();
+    })
+    .finally(() => {
+      inFlight = null;
+    });
+  return inFlight;
 }
 
 /** Attribue les cadres mérités. Un cadre obtenu reste acquis, même après avoir quitté le podium. */
@@ -30,7 +37,5 @@ export async function grantFrames() {
     ]),
     skipDuplicates: true,
   });
-  await grantSeasonFrames(season.ranking);
-  await grantSeasonTitles(season.ranking);
-  await grantSeasonBanners(season.ranking, season.unlocked >= SEASON.goal);
+  await grantSeasonRewards(season.ranking, season.unlocked >= SEASON.goal);
 }

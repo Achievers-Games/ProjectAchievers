@@ -246,7 +246,7 @@ def follow_layer(card, layer, bone, mask):
 
 def attach_limbs(card, project, layers, skeleton, folder):
     """Rattache chaque pièce membre à l'os de son porteur."""
-    from pipeline import load_mask
+    from project_store import load_mask
 
     shape = (card.height, card.width)
     carriers = {p["id"]: load_mask(folder, p["id"], shape) for p in project["pieces"]
@@ -266,7 +266,7 @@ def attach_limbs(card, project, layers, skeleton, folder):
 def auto_rig(folder):
     """Le squelette et les poids de chaque personnage et créature de la carte."""
     from card_kit import Card
-    from pipeline import load_mask, read_project
+    from project_store import load_mask, read_project
 
     folder = Path(folder)
     project = read_project(folder)
@@ -305,7 +305,7 @@ def auto_rig(folder):
 
 def update_skins(card, layer_ids):
     """Recalcule les poids des pièces modifiées et retire les os des calques supprimés."""
-    from pipeline import load_mask
+    from project_store import load_mask
 
     layers = {layer["id"]: layer for layer in card.scene["layers"]}
     bones = card.scene.get("skeleton", {}).get("bones", [])
@@ -362,7 +362,7 @@ def validate_bones(bones, layer_ids, limit):
 
 def apply_follows(card, follows):
     """Les os choisis pour les pièces rattachées ; `null` détache la pièce."""
-    from pipeline import load_mask
+    from project_store import load_mask
 
     by_id = {bone["id"]: bone for bone in card.scene.get("skeleton", {}).get("bones", [])}
     for layer in card.scene["layers"]:

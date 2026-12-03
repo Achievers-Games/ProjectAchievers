@@ -1,5 +1,5 @@
 import { db } from './db';
-import { onePerFamily } from './queries';
+import { onePerFamily } from './profile-art';
 
 /** Une page de la grille : la page suivante se charge en approchant du bas. */
 export const APPEARANCE_PAGE = 48;

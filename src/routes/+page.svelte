@@ -5,17 +5,11 @@
   import Seo from '#lib/components/Seo.svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
-  import Lock from '@lucide/svelte/icons/lock';
-  import ActivityReactions from '#lib/components/ActivityReactions.svelte';
-  import { dragScroll } from '#lib/actions/drag-scroll';
-  import RailArrows from '#lib/components/RailArrows.svelte';
-  import { unlockHref } from '#lib/activity';
-  import AchievementIcon from '#lib/components/AchievementIcon.svelte';
   import Empty from '#lib/components/Empty.svelte';
-  import Avatar from '#lib/components/Avatar.svelte';
   import GameCard from '#lib/components/GameCard.svelte';
+  import FriendUnlocks from '#lib/components/FriendUnlocks.svelte';
+  import FriendsPlaying from '#lib/components/FriendsPlaying.svelte';
   import GameRail from '#lib/components/GameRail.svelte';
-  import { formatRarity, formatRelative } from '#lib/labels';
   import HomeCarousel from '#lib/components/HomeCarousel.svelte';
   import HomeGuides from '#lib/components/HomeGuides.svelte';
   import LiveCards from '#lib/components/LiveCards.svelte';
@@ -25,7 +19,6 @@
   import StatGrid from '#lib/components/StatGrid.svelte';
   import SteamReviewBanner from '#lib/components/SteamReviewBanner.svelte';
   import SuggestionRail from '#lib/components/SuggestionRail.svelte';
-  import UnlockComments from '#lib/components/UnlockComments.svelte';
   import UnlockDiscussion from '#lib/components/UnlockDiscussion.svelte';
 
   let { data } = $props();
@@ -35,7 +28,6 @@
    */
   const backdrop = untrack(() => data.backdrop);
   let unlockDialog = $state<HTMLDialogElement>();
-  let rail = $state<HTMLUListElement | null>(null);
   const threadQuery = $derived(
     data.thread ? unlockQuery(data.thread.user.handle, data.thread.achievementId) : '',
   );
@@ -96,104 +88,8 @@
 
     <div class="home-panel"><LiveCards initial={data.cards} signedIn /></div>
 
-    <section class="home-panel" aria-labelledby="amis-jouent">
-      <div class="flex items-baseline justify-between gap-4">
-        <h2 id="amis-jouent">{m.home_friends_playing()}</h2>
-        <a href="/amis" class="text-sm text-muted hover:text-ink">{m.nav_friends()}</a>
-      </div>
-      {#if data.friends.length}
-        <GameRail items={data.friends} key={(row) => `${row.user.handle}-${row.game.id}`}>
-          {#snippet item(row)}
-            <div class="space-y-1.5">
-              <a
-                href="/u/{row.user.handle}"
-                class="flex min-w-0 items-center gap-1.5 text-xs hover:text-ink"
-              >
-                <Avatar person={row.user} size={20} />
-                <span class="truncate font-semibold">{row.user.displayName}</span>
-                {#if row.lastPlayedAt}
-                  <span class="ml-auto shrink-0 text-muted">{formatRelative(row.lastPlayedAt)}</span
-                  >
-                {/if}
-              </a>
-              <GameCard
-                game={row.game}
-                progress={row}
-                tier={row.game.tier ?? 1}
-                href="/jeux/{row.game.slug}?joueur={encodeURIComponent(row.user.handle)}"
-              />
-            </div>
-          {/snippet}
-        </GameRail>
-      {:else}
-        <p class="text-sm text-muted">{m.home_friends_playing_empty()}</p>
-      {/if}
-    </section>
-
-    <section class="home-panel space-y-3" aria-labelledby="amis-succes">
-      <h2 id="amis-succes">{m.home_friend_unlocks()}</h2>
-      {#if data.unlocks.length}
-        <div class="relative min-w-0">
-          <ul class="live-rail" bind:this={rail} use:dragScroll>
-            {#each data.unlocks as row (`${row.user.handle}/${row.achievementId}`)}
-              <li class="unlock-item">
-                <a
-                  href={unlockHref(row.user.handle, row.achievementId)}
-                  onclick={(event) => openUnlock(event, row.user.handle, row.achievementId)}
-                  class="unlock-tile"
-                >
-                  <span class="flex items-center gap-1.5">
-                    <Avatar person={row.user} size={18} />
-                    <span class="truncate text-xs font-semibold">{row.user.displayName}</span>
-                    <span class="ml-auto shrink-0 text-xs text-muted"
-                      >{formatRelative(row.unlockedAt)}</span
-                    >
-                  </span>
-                  <span class="flex items-center gap-2">
-                    {#if row.iconUrl}
-                      <AchievementIcon src={row.iconUrl} size={40} />
-                    {:else}
-                      <span class="unlock-secret" aria-hidden="true"><Lock size={16} /></span>
-                    {/if}
-                    <span class="min-w-0">
-                      <span class="block truncate text-sm font-semibold"
-                        >{row.name ?? m.achievement_hidden()}</span
-                      >
-                      <span class="block truncate text-xs text-muted">{row.game.name}</span>
-                    </span>
-                  </span>
-                  {#if row.rarity != null}
-                    <span class="tabular text-xs text-muted"
-                      >{m.achievement_rarity({ value: formatRarity(row.rarity) })}</span
-                    >
-                  {/if}
-                </a>
-                <div class="mt-1 flex items-center gap-2 px-1">
-                  <ActivityReactions
-                    kind="unlock"
-                    handle={row.user.handle}
-                    id={row.achievementId}
-                    summary={row.reactions}
-                    signedIn
-                  />
-                  <div class="ml-auto">
-                    <UnlockComments
-                      handle={row.user.handle}
-                      id={row.achievementId}
-                      count={row.count}
-                      onclick={(event) => openUnlock(event, row.user.handle, row.achievementId)}
-                    />
-                  </div>
-                </div>
-              </li>
-            {/each}
-          </ul>
-          <RailArrows {rail} />
-        </div>
-      {:else}
-        <p class="text-sm text-muted">{m.home_friend_unlocks_empty()}</p>
-      {/if}
-    </section>
+    <FriendsPlaying items={data.friends} />
+    <FriendUnlocks items={data.unlocks} open={openUnlock} />
 
     {#if data.thread}
       <dialog
@@ -216,7 +112,7 @@
     {:else if data.home.almost.length}
       <section class="home-panel" aria-labelledby="presque">
         <h2 id="presque">{m.home_almost()}</h2>
-        <GameRail items={data.home.almost} key={(row) => row.game.id}>
+        <GameRail labelledby="presque" items={data.home.almost} key={(row) => row.game.id}>
           {#snippet item(row)}
             <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
           {/snippet}
@@ -231,7 +127,7 @@
     {#if data.home.recent.length}
       <section class="home-panel" aria-labelledby="derniers">
         <h2 id="derniers">{m.home_recent()}</h2>
-        <GameRail items={data.home.recent} key={(row) => row.game.id}>
+        <GameRail labelledby="derniers" items={data.home.recent} key={(row) => row.game.id}>
           {#snippet item(row)}
             <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
           {/snippet}
