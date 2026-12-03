@@ -4,10 +4,11 @@
   import { onMount, type Snippet } from 'svelte';
   import CardBack from '#lib/components/CardBack.svelte';
   import CardInspection from '#lib/components/CardInspection.svelte';
-  import ThemedCardFrame from '#lib/components/ThemedCardFrame.svelte';
   import FantasyCardTitle from '#lib/components/FantasyCardTitle.svelte';
+  import BoosterPack from '#lib/components/booster/BoosterPack.svelte';
+  import BoosterRecap from '#lib/components/booster/BoosterRecap.svelte';
+  import MythiqueScene from '#lib/components/booster/MythiqueScene.svelte';
   import { cardTilt } from '#lib/card-tilt';
-  import { packTear } from '#lib/pack-tear';
   import { dealFromPack, DEAL_DURATION, DEAL_STAGGER } from '#lib/deal-from-pack';
   import { RATES } from '#lib/boosters';
   import {
@@ -19,6 +20,33 @@
     type Focus,
     type Shot,
   } from '#lib/animated-card';
+  import {
+    AUTO_RELIEF_TURN,
+    AUTO_SHOT_SCALE,
+    AUTO_VIVANTE_CHARGE,
+    AUTO_VIVANTE_TURN,
+    bestEdition,
+    CLUE_END,
+    CLUE_GAP,
+    CLUE_START,
+    clueTexts,
+    DEFAULT_SHOTS,
+    editionName,
+    FADE_IN,
+    FADE_OUT,
+    RANK,
+    smallBurst,
+    TEAR,
+    VIVANTE_CHARGE,
+    type MythiquePhase,
+    type RevealCard,
+    type RevealStage,
+  } from '#lib/booster-reveal/reveal';
+  import {
+    createBoosterSound,
+    savedSoundChoice,
+    type BoosterEffect,
+  } from '#lib/booster-reveal/sound';
   import type { BoosterKind, EditionKind } from '#prisma';
 
   /**
@@ -28,21 +56,6 @@
    * animée pendant que le son joue, et la carte entière seulement à la fin. C'est le moment le plus
    * rare du site.
    */
-  interface Clues {
-    genres: string[];
-    achievements: number;
-    medianMinutes: number | null;
-  }
-  interface RevealCard {
-    editionId?: string;
-    bannerCompletion?: number | null;
-    kind: EditionKind;
-    duplicate: boolean;
-    shards: number;
-    game: { name: string; headerUrl: string | null } | null;
-    assetPath?: string | null;
-    clues?: Clues | null;
-  }
   let {
     cards,
     kind,
@@ -60,55 +73,12 @@
     collectionHref?: string | null;
     inspectionActions?: Snippet<[RevealCard]>;
   } = $props();
-  let openingNext = $state(false);
-
-  const RANK: Record<EditionKind, number> = { RELIEF: 0, VIVANTE: 1, MYTHIQUE: 2 };
-  const SOUND_KEY = 'achievers:booster-sound';
-  const TEAR = 750;
-  /** La Mythique grandit avant le premier indice, entre deux indices, puis après le dernier. */
-  const CLUE_START = 700;
-  const CLUE_GAP = 1100;
-  const CLUE_END = 900;
-  /** Courte montée lumineuse de la Vivante avant son retournement. */
-  const VIVANTE_CHARGE = 340;
-  const AUTO_VIVANTE_CHARGE = 170;
-  const AUTO_RELIEF_TURN = 280;
-  const AUTO_VIVANTE_TURN = 400;
-  const AUTO_SHOT_SCALE = 0.68;
-  /**
-   * Le fondu au noir entre deux plans : il commence pendant le travelling et atteint le noir
-   * complet au moment où le mouvement s'arrête. Le plan suivant ressort du noir plus vite.
-   */
-  const FADE_IN = 700;
-  const FADE_OUT = 300;
-  /** Un mouvement de caméra qui démarre et s'arrête en douceur. */
-  const EASE = 'cubic-bezier(0.45, 0, 0.55, 1)';
-  /**
-   * Les plans par défaut, sans manifeste : un travelling horizontal sur le bas de la carte, un
-   * travelling vertical sur sa droite, puis un dézoom depuis le centre jusqu'à la carte entière.
-   * Chaque plan montre plus large que le précédent : plus on en voit, mieux on la reconnaît.
-   */
-  const DEFAULT_SHOTS: Shot[] = [
-    {
-      from: { x: 0.02, y: 0.96, zoom: 1.85 },
-      to: { x: 0.38, y: 0.96, zoom: 1.85 },
-      duration: 1700,
-    },
-    {
-      from: { x: 0.96, y: 0.15, zoom: 1.65 },
-      to: { x: 0.96, y: 0.65, zoom: 1.65 },
-      duration: 1700,
-    },
-    { from: { x: 0.5, y: 0.45, zoom: 1.5 }, to: { x: 0.5, y: 0.5, zoom: 1 }, duration: 1900 },
-  ];
-
-  type Phase = 'charge' | 'focus' | 'burst';
 
   let dialog = $state<HTMLDialogElement>();
-  let stage = $state<'pack' | 'tearing' | 'unpacking' | 'cards' | 'mythique' | 'done'>('pack');
+  let stage = $state<RevealStage>('pack');
   let packNode = $state<HTMLButtonElement>();
   let packRect = $state<{ x: number; y: number; width: number; height: number } | null>(null);
-  let phase = $state<Phase>('charge');
+  let phase = $state<MythiquePhase>('charge');
   let introPending = $state(false);
   /** Le moment où la Mythique animée est prête : son intro, et son filet, partent de là. */
   let mythiqueReadyAt: number | null = null;
@@ -158,12 +128,7 @@
     cancelAnimationFrame(cameraFrame);
   }
 
-  const best = $derived(
-    cards.reduce<EditionKind>(
-      (top, card) => (RANK[card.kind] > RANK[top] ? card.kind : top),
-      'RELIEF',
-    ),
-  );
+  const best = $derived(bestEdition(cards));
   const mythique = $derived(
     mythiqueIndex === null ? cards.find((card) => card.kind === 'MYTHIQUE') : cards[mythiqueIndex],
   );
@@ -185,40 +150,14 @@
     introPending = false;
   }
 
-  function watchCardIntro(node: HTMLElement) {
-    node.addEventListener('card-intro-reveal', finishCardIntro);
-    return { destroy: () => node.removeEventListener('card-intro-reveal', finishCardIntro) };
-  }
-  const gained = $derived(cards.reduce((sum, card) => sum + card.shards, 0));
-  const fresh = $derived(cards.filter((card) => !card.duplicate).length);
-  const duplicates = $derived(cards.filter((card) => card.duplicate));
-
-  const editionName: Record<EditionKind, () => string> = {
-    RELIEF: () => m.edition_relief(),
-    VIVANTE: () => m.edition_vivante(),
-    MYTHIQUE: () => m.edition_mythique(),
-  };
   const percent = (value: number, digits = 2) =>
     new Intl.NumberFormat(getLocale(), {
       style: 'percent',
       maximumFractionDigits: digits,
     }).format(value);
   const odds = $derived(percent(RATES[kind].MYTHIQUE));
-  const genreName = (key: string) =>
-    (m as unknown as Record<string, (() => string) | undefined>)[`genre_${key}`]?.() ?? key;
-
-  /** Les indices d'une Mythique, un par clic : le genre, le nombre de succès, le temps du 100 %. */
-  const teasers = $derived.by((): string[] => {
-    const clues = mythique?.clues;
-    if (!clues) return [];
-    const items: string[] = [];
-    if (clues.genres.length)
-      items.push(m.booster_clue_genre({ genre: clues.genres.map(genreName).join(' · ') }));
-    if (clues.achievements) items.push(m.booster_clue_achievements({ count: clues.achievements }));
-    if (clues.medianMinutes)
-      items.push(m.booster_clue_time({ hours: Math.max(1, Math.round(clues.medianMinutes / 60)) }));
-    return items;
-  });
+  /** Les indices d'une Mythique : le genre, le nombre de succès, le temps du 100 %. */
+  const teasers = $derived(clueTexts(mythique?.clues));
   const shownTeasers = $derived(teasers.slice(0, teased));
   /** La montée de la Mythique dure le temps de lire ses indices, un par un. */
   const clueStart = $derived(autoReveal ? 260 : CLUE_START);
@@ -230,157 +169,29 @@
   const fadeIn = $derived(autoReveal ? 390 : FADE_IN);
   const fadeOut = $derived(autoReveal ? 240 : FADE_OUT);
   const shots = $derived(manifest?.shots?.length ? manifest.shots : DEFAULT_SHOTS);
-  const revealFrame = $derived(manifest?.frame ?? null);
 
-  // Particules fixes : la même gerbe à chaque fois, calculée une seule fois.
-  const burst = (count: number, reach: number) =>
-    Array.from({ length: count }, (_, index) => ({
-      angle: (index / count) * 360 + ((index * 37) % 17),
-      distance: reach * (0.55 + ((index * 53) % 45) / 100),
-      size: 3 + ((index * 29) % 5),
-      delay: (index * 11) % 120,
-    }));
-  const smallBurst = burst(26, 150);
-  const bigBurst = burst(72, 420);
-  const embers = Array.from({ length: 40 }, (_, index) => ({
-    left: (index * 37) % 100,
-    delay: (index * 53) % 2600,
-    duration: 2600 + ((index * 97) % 2200),
-    drift: ((index * 71) % 160) - 80,
+  const sounds = createBoosterSound(() => ({
+    reduced,
+    autoReveal,
+    teased,
+    vivanteCharge,
+    charge,
   }));
+  const play = (effect: BoosterEffect) => sounds.play(effect);
+  const stopGameSound = () => sounds.stopGameSound();
 
-  // Sons synthétisés : rien à charger, et rien ne joue avant un geste du joueur.
-  let audio: AudioContext | undefined;
-  let output: GainNode | undefined;
-  let gameSound: HTMLAudioElement | undefined;
-  function tone(freq: number, at: number, duration: number, type: OscillatorType, gain: number) {
-    if (!audio || !output) return;
-    const osc = audio.createOscillator();
-    const env = audio.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, at);
-    env.gain.setValueAtTime(0, at);
-    env.gain.linearRampToValueAtTime(gain, at + 0.02);
-    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    osc.connect(env).connect(output);
-    osc.start(at);
-    osc.stop(at + duration + 0.05);
-  }
-  function rustle(at: number, duration: number, frequency: number, volume: number) {
-    if (!audio || !output) return;
-    const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const source = audio.createBufferSource();
-    const filter = audio.createBiquadFilter();
-    const envelope = audio.createGain();
-    source.buffer = buffer;
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(frequency, at);
-    filter.frequency.exponentialRampToValueAtTime(frequency * 0.5, at + duration);
-    envelope.gain.setValueAtTime(0, at);
-    envelope.gain.linearRampToValueAtTime(volume, at + 0.012);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    source.connect(filter).connect(envelope).connect(output);
-    source.start(at);
-  }
-  function play(
-    effect: 'tear' | 'deal' | 'flip' | 'swell' | 'vivante' | 'charge' | 'clue' | 'mythique',
-  ) {
-    if (!sound) return;
-    try {
-      audio ??= new AudioContext();
-      if (!output) {
-        output = audio.createGain();
-        output.connect(audio.destination);
-      }
-      if (audio.state === 'suspended') void audio.resume().catch(() => {});
-    } catch {
-      return;
-    }
-    const at = audio.currentTime;
-    if (effect === 'tear') {
-      const pitch = 0.92 + Math.random() * 0.16;
-      rustle(at, 0.19, 1700 * pitch, 0.16);
-      rustle(at + 0.09, 0.38, 3100 * pitch, 0.26);
-      rustle(at + 0.37, 0.28, 2250 * pitch, 0.15);
-    } else if (effect === 'deal') {
-      rustle(at, 0.14, 1400 + Math.random() * 500, 0.16);
-      tone(180 + Math.random() * 45, at + 0.045, 0.07, 'sine', 0.035);
-    } else if (effect === 'flip') {
-      const strike = at + (reduced ? 0 : autoReveal ? 0.16 : 0.3);
-      tone(880, strike, 0.22, 'sine', 0.075);
-      tone(2137, strike, 0.13, 'sine', 0.032);
-      tone(3461, strike, 0.08, 'sine', 0.017);
-    } else if (effect === 'clue') {
-      // Chaque indice monte d'un ton : la tension grimpe avec eux.
-      tone(392 * 2 ** (teased / 6), at, 0.5, 'sine', 0.07);
-      tone(784 * 2 ** (teased / 6), at + 0.04, 0.35, 'triangle', 0.03);
-    } else if (effect === 'swell') {
-      // Une montée courte qui annonce la Vivante.
-      const osc = audio.createOscillator();
-      const env = audio.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220, at);
-      const end = at + vivanteCharge / 1000;
-      osc.frequency.exponentialRampToValueAtTime(520, end);
-      env.gain.setValueAtTime(0.0001, at);
-      env.gain.exponentialRampToValueAtTime(0.05, end);
-      env.gain.exponentialRampToValueAtTime(0.0001, end + 0.08);
-      osc.connect(env).connect(output);
-      osc.start(at);
-      osc.stop(end + 0.1);
-    } else if (effect === 'vivante') {
-      const awake = at + (reduced ? 0 : autoReveal ? 0.13 : 0.22);
-      [392, 587, 784, 988].forEach((freq, i) => tone(freq, awake + i * 0.19, 0.9, 'sine', 0.046));
-    } else if (effect === 'charge') {
-      const osc = audio.createOscillator();
-      const env = audio.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(110, at);
-      osc.frequency.exponentialRampToValueAtTime(660, at + charge / 1000);
-      env.gain.setValueAtTime(0.0001, at);
-      env.gain.exponentialRampToValueAtTime(0.04, at + charge / 1000);
-      env.gain.exponentialRampToValueAtTime(0.0001, at + charge / 1000 + 0.1);
-      osc.connect(env).connect(output);
-      osc.start(at);
-      osc.stop(at + charge / 1000 + 0.15);
-    } else {
-      [523, 659, 784, 1047, 1319, 1568].forEach((freq, i) =>
-        tone(freq, at + i * 0.07, 1.8, 'triangle', 0.07),
-      );
-      tone(130, at, 1.6, 'sine', 0.12);
-    }
-  }
-  /** Le son propre au jeu, s'il en a un ; sinon la fanfare de la Mythique. */
-  function stopGameSound() {
-    gameSound?.pause();
-    gameSound = undefined;
-  }
-
+  /** Le son propre au jeu pendant les plans de caméra, s'il en a un ; sinon la fanfare. */
   function playReveal(withTravelling: boolean) {
-    if (!sound) return;
-    if (withTravelling && mythique?.assetPath && manifest?.sound) {
-      const clip = new Audio(soundUrl(mythique.assetPath, manifest.sound));
-      gameSound = clip;
-      clip.volume = 0.65;
-      clip.play().catch(() => {
-        if (gameSound !== clip) return;
-        stopGameSound();
-        play('mythique');
-      });
-    } else play('mythique');
+    sounds.playReveal(
+      withTravelling && mythique?.assetPath && manifest?.sound
+        ? soundUrl(mythique.assetPath, manifest.sound)
+        : null,
+    );
   }
 
   function toggleSound() {
     sound = !sound;
-    if (output) output.gain.value = Number(sound);
-    if (!sound) stopGameSound();
-    try {
-      localStorage.setItem(SOUND_KEY, sound ? 'on' : 'off');
-    } catch {
-      // Sans stockage, le choix vaut pour cette ouverture.
-    }
+    sounds.setEnabled(sound);
   }
 
   onMount(() => {
@@ -388,11 +199,8 @@
     reduced = motion.matches;
     const updateMotion = () => (reduced = motion.matches);
     motion.addEventListener('change', updateMotion);
-    try {
-      sound = localStorage.getItem(SOUND_KEY) !== 'off';
-    } catch {
-      sound = true;
-    }
+    sound = savedSoundChoice();
+    sounds.setEnabled(sound, false);
     revealed = cards.map(() => false);
     autoTurned = cards.map(() => false);
     charging = cards.map(() => false);
@@ -412,8 +220,7 @@
       root.style.overflow = overflow;
       timers.forEach(clearTimeout);
       stopCamera();
-      stopGameSound();
-      void audio?.close();
+      sounds.close();
     };
   });
 
@@ -787,40 +594,15 @@
     </button>
 
     {#if stage === 'pack' || stage === 'tearing' || stage === 'unpacking'}
-      <button
-        bind:this={packNode}
-        type="button"
-        class="pack"
-        use:cardTilt={!reduced && stage === 'pack'}
-        use:packTear={tear}
-        class:tearing={stage === 'tearing'}
-        class:unpacking={stage === 'unpacking'}
-        style:--pack-left="{packRect?.x ?? 0}px"
-        style:--pack-top="{packRect?.y ?? 0}px"
-        style:--pack-width="{packRect?.width ?? 0}px"
-        style:--pack-height="{packRect?.height ?? 0}px"
-        data-kind={kind.toLowerCase()}
-        onclick={tear}
-        disabled={stage !== 'pack'}
-        aria-label={m.booster_tap_open()}
-      >
-        <span class="tilt-surface">
-          <span class="aura" aria-hidden="true"></span>
-          <span class="pack-seal" aria-hidden="true"></span>
-          <span class="pack-body" aria-hidden="true">
-            <CardBack edition="RELIEF" />
-            <span class="pack-foil"></span>
-            <span class="pack-edition"
-              >{kind === 'GOLDEN' ? m.boosters_golden() : m.boosters_title()}</span
-            >
-            <span class="pack-logo">Achievers</span>
-            <span class="pack-count">{cards.length}<span class="pack-stack">▱</span></span>
-          </span>
-          <span class="pack-top" aria-hidden="true"><span>⌄<br />⌄</span></span>
-          <span class="pack-fold" aria-hidden="true"></span>
-          <span class="leak" aria-hidden="true"></span>
-        </span>
-      </button>
+      <BoosterPack
+        bind:node={packNode}
+        {kind}
+        count={cards.length}
+        {stage}
+        {reduced}
+        rect={packRect}
+        ontear={tear}
+      />
       {#if stage !== 'unpacking'}<p class="hint">{m.booster_drag_open()}</p>{/if}
     {/if}
     {#if stage !== 'pack' && stage !== 'tearing'}
@@ -956,207 +738,32 @@
           >
         </span>
       {:else if stage === 'done'}
-        <!-- Les nouvelles cartes rejoignent la collection ; les doublons fondent en éclats. -->
-        <section class="collection-recap" aria-live="polite">
-          <div class="collection-tray">
-            <h3 class="recap-label">{m.booster_recap_new({ count: fresh })}</h3>
-            <ul class="collection-miniatures">
-              {#each cards.filter((card) => !card.duplicate) as card, index (index)}
-                <li
-                  class="collection-mini"
-                  data-edition={card.kind.toLowerCase()}
-                  style:--index={index}
-                  title="{card.game?.name ?? '—'} · {editionName[card.kind]()}"
-                >
-                  {#if card.game?.headerUrl}<img
-                      src={card.game.headerUrl}
-                      alt="{card.game.name} · {editionName[card.kind]()}"
-                    />{:else}<span>✦</span>{/if}
-                </li>
-              {/each}
-              {#if fresh === 0}<li class="empty-collection">—</li>{/if}
-            </ul>
-          </div>
-          {#if duplicates.length}
-            <div class="collection-tray duplicates">
-              <h3 class="recap-label">
-                {m.booster_recap_duplicates({ count: duplicates.length })}
-              </h3>
-              <ul class="collection-miniatures">
-                {#each duplicates as card, index (index)}
-                  <li
-                    class="collection-mini is-duplicate"
-                    style:--index={fresh + index}
-                    title="{card.game?.name ?? '—'} · {m.boosters_duplicate({
-                      count: card.shards,
-                    })}"
-                  >
-                    {#if card.game?.headerUrl}<img
-                        src={card.game.headerUrl}
-                        alt="{card.game.name} · {m.boosters_duplicate({ count: card.shards })}"
-                      />{:else}<span>✦</span>{/if}
-                    <span class="mini-gain" aria-hidden="true">+{card.shards}</span>
-                  </li>
-                {/each}
-              </ul>
-              <p class="shard-total">
-                <span aria-hidden="true">◆</span>{m.booster_recap_recycled({ count: gained })}
-              </p>
-            </div>
-          {/if}
-        </section>
-        <div class="recap-actions">
-          {#if next}
-            <button
-              type="button"
-              class="btn btn-primary"
-              disabled={openingNext}
-              onclick={() => {
-                openingNext = true;
-                next.open();
-              }}>{next.label}</button
-            >
-          {/if}
-          {#if collectionHref}
-            <a href={collectionHref} class="btn" onclick={close}>{m.collection_link()}</a>
-          {/if}
-          <button type="button" class="btn" class:btn-primary={!next} onclick={close}
-            >{m.booster_close()}</button
-          >
-        </div>
+        <BoosterRecap {cards} {next} {collectionHref} onclose={close} />
       {/if}
     {/if}
 
     {#if stage === 'mythique' && mythique}
-      <div
-        class="mythique"
-        class:intro-pending={introPending}
-        data-phase={phase}
-        data-atmosphere={manifest?.atmosphere ?? 'sparks'}
-        style:--game-glow={manifest?.glow ?? '#fbbf24'}
-        role="presentation"
-      >
-        <div class="rays" aria-hidden="true"></div>
-        <div class="flash" aria-hidden="true"></div>
-        {#if phase === 'burst' && !introPending}
-          <div class="burst big" aria-hidden="true">
-            {#each bigBurst as p, i (i)}
-              <i
-                style:--angle="{p.angle}deg"
-                style:--distance="{p.distance}px"
-                style:--size="{p.size + 2}px"
-                style:--delay="{p.delay}ms"
-              ></i>
-            {/each}
-          </div>
-          <div class="embers" aria-hidden="true">
-            {#each embers as ember, i (i)}
-              <span
-                style:left="{ember.left}%"
-                style:--drift="{ember.drift}px"
-                style:animation-delay="{ember.delay}ms"
-                style:animation-duration="{ember.duration}ms"
-              ></span>
-            {/each}
-          </div>
-        {/if}
-
-        {#if phase === 'charge'}
-          <!-- Les indices au-dessus de la carte, du plus vague au plus parlant. -->
-          <ul class="clues" aria-live="polite">
-            {#each shownTeasers as clue, i (i)}<li class="clue">{clue}</li>{/each}
-          </ul>
-        {/if}
-
-        <button
-          type="button"
-          class="hero"
-          use:cardTilt={!reduced && phase !== 'focus'}
-          onclick={advanceMythique}
-          disabled={phase === 'burst'}
-          aria-label={m.booster_tap_flip()}
-        >
-          <span class="tilt-surface">
-            <span class="hero-card" class:flipped={phase !== 'charge'} style:--charge="{charge}ms">
-              <span class="back" aria-hidden="true"><CardBack edition="MYTHIQUE" /></span>
-              <span class="front mythique-front" data-frame-theme={revealFrame ?? undefined}>
-                <span
-                  class="lens"
-                  use:watchCardIntro
-                  data-card-quality="close-up"
-                  data-card-intro={phase === 'burst' && !reduced && revealInIntro ? '' : undefined}
-                  style:transform-origin={view ? `${view.x * 100}% ${view.y * 100}%` : '50% 50%'}
-                  style:transform={view ? `scale(${view.zoom})` : 'none'}
-                  style:transition={moving
-                    ? `transform ${moving}ms ${EASE}, transform-origin ${moving}ms ${EASE}`
-                    : 'none'}
-                >
-                  <!-- Montée dès les indices, face cachée : ses textures et son rendu sont prêts
-                       quand elle se retourne, même chargés de loin. -->
-                  {@render art(mythique, true, () => (mythiqueReadyAt = performance.now()))}
-                </span>
-                {#if phase === 'focus'}<span class="holo" aria-hidden="true"></span>{/if}
-                <span class="frame-light" aria-hidden="true"></span>
-                {#if !revealFrame}
-                  <span class="front-ornament" aria-hidden="true">✦</span>
-                {/if}
-                {#if phase === 'burst' && !introPending}
-                  {#if revealFrame}
-                    <FantasyCardTitle
-                      name={mythique.game?.name ?? '—'}
-                      theme={revealFrame}
-                      reveal
-                    />
-                  {:else}
-                    <span class="plaque"
-                      ><span class="name">{mythique.game?.name ?? '—'}</span><span class="badge"
-                        >{m.edition_mythique()}</span
-                      ></span
-                    >
-                  {/if}
-                {/if}
-                <!-- Le noir passe au-dessus du reflet : rien ne brille pendant le fondu. -->
-                <span
-                  class="blackout"
-                  class:on={blackout}
-                  style:transition-duration="{blackout ? fadeIn : fadeOut}ms"
-                  aria-hidden="true"
-                ></span>
-              </span>
-              {#if phase === 'burst' && revealFrame && !introPending}
-                <span class="hero-themed-frame"
-                  ><ThemedCardFrame theme={revealFrame} kind="MYTHIQUE" reveal /></span
-                >
-              {/if}
-            </span>
-          </span>
-        </button>
-
-        {#if phase === 'focus'}
-          <button type="button" class="btn skip" onclick={finishMythique}>
-            {m.reveal_skip()}
-          </button>
-        {/if}
-
-        {#if phase === 'burst'}
-          <div class="mythique-text" inert={introPending} aria-live="assertive">
-            <p class="title">
-              {#each m.booster_mythique_title().split('') as letter, i (i)}
-                <!-- Une lettre animée faite d'un seul espace s'écraserait : espace insécable. -->
-                <span style:--i={i}>{letter === ' ' ? ' ' : letter}</span>
-              {/each}
-            </p>
-            <p class="game">{mythique.game?.name ?? ''}</p>
-            <p class="odds">{m.booster_mythique_odds({ odds })}</p>
-            {#if mythique.duplicate}
-              <p class="odds">{m.boosters_duplicate({ count: mythique.shards })}</p>
-            {/if}
-            <button type="button" class="btn btn-primary" onclick={leaveMythique}>
-              {m.booster_continue()}
-            </button>
-          </div>
-        {/if}
-      </div>
+      <MythiqueScene
+        card={mythique}
+        {phase}
+        {manifest}
+        clues={shownTeasers}
+        {charge}
+        {view}
+        {moving}
+        {blackout}
+        {fadeIn}
+        {fadeOut}
+        {reduced}
+        {introPending}
+        {revealInIntro}
+        {odds}
+        onadvance={advanceMythique}
+        onskip={finishMythique}
+        oncontinue={leaveMythique}
+        onready={() => (mythiqueReadyAt = performance.now())}
+        onintroreveal={finishCardIntro}
+      />
     {/if}
     {#if inspectedIndex !== null}
       <CardInspection
@@ -1189,11 +796,6 @@
 </dialog>
 
 <style>
-  @property --peel {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0;
-  }
   @property --turn {
     syntax: '<angle>';
     inherits: false;
@@ -1268,245 +870,6 @@
     gap: 0.5rem;
   }
 
-  /* Le sachet. Sa lueur annonce la meilleure carte, comme une étoile filante. */
-  .pack {
-    --glow: var(--relief);
-    --pack-ink: #8be7ee;
-    position: relative;
-    width: min(620px, 86vw, 115vh);
-    aspect-ratio: 2 / 1;
-    perspective: 1200px;
-    border: 0;
-    background: none;
-    padding: 0;
-    cursor: pointer;
-    touch-action: none;
-    user-select: none;
-    animation: float 3s ease-in-out infinite;
-  }
-  .pack > .tilt-surface {
-    position: absolute;
-    inset: 0;
-  }
-  .pack:focus-visible {
-    outline: 2px solid var(--pack-ink);
-    outline-offset: 12px;
-    border-radius: 12px;
-  }
-  .pack:global([data-dragging]) {
-    animation: none;
-  }
-  .pack:global([data-dragging]) .leak {
-    opacity: calc(var(--peel) * 1.6);
-  }
-  .pack[data-kind='golden'] {
-    --pack-ink: #e8cd91;
-  }
-  .booster-dialog[data-best='vivante'] .pack {
-    --glow: var(--vivante);
-  }
-  .booster-dialog[data-best='mythique'] .pack {
-    --glow: var(--mythique);
-  }
-  .aura {
-    position: absolute;
-    inset: -30%;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--glow) 55%, transparent),
-      transparent 65%
-    );
-    filter: blur(10px);
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-  .pack-top,
-  .pack-seal {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 7%;
-    background:
-      repeating-linear-gradient(0deg, #ffffff12 0 1px, transparent 1px 5px),
-      linear-gradient(90deg, #101923, #4e6472 48%, #17232d 72%, #080e16);
-    border: 1px solid color-mix(in srgb, var(--pack-ink) 45%, #26323d);
-    box-shadow: inset 0 0 12px #0009;
-  }
-  .pack-seal {
-    left: 0;
-    border-radius: 4px 0 0 4px;
-  }
-  .pack-top {
-    right: 0;
-    width: 9%;
-    z-index: 3;
-    display: grid;
-    place-items: center;
-    border-radius: 0 4px 4px 0;
-    border-left: 1px dashed var(--pack-ink);
-    clip-path: inset(calc(var(--peel) * 100%) 0 0);
-    cursor: grab;
-  }
-  .pack-top > span {
-    position: absolute;
-    top: 5%;
-    color: var(--pack-ink);
-    font-size: clamp(12px, 2vw, 20px);
-    line-height: 0.7;
-    text-shadow: 0 0 12px var(--pack-ink);
-  }
-  .pack-fold {
-    position: absolute;
-    right: 0;
-    top: 0;
-    z-index: 5;
-    width: 9%;
-    height: 100%;
-    transform-origin: top center;
-    transform: translateY(calc(var(--peel) * 100%))
-      rotate(calc(var(--peel) * -32deg + var(--peel-side, 0deg))) skewX(calc(var(--peel) * 8deg))
-      scaleY(var(--peel));
-    opacity: min(1, calc(var(--peel) * 12));
-    background:
-      linear-gradient(170deg, #03070d 0%, #d6e5ec 5%, #6c818d 12%, transparent 28%),
-      repeating-linear-gradient(0deg, #ffffff18 0 1px, transparent 1px 5px),
-      linear-gradient(110deg, #21343e, #d5e4ea 38%, #758c98 65%, #e3edf2 82%, #30434e);
-    border: 1px solid #c6dce8;
-    border-radius: 35% 65% 22% 40% / 4% 12% 24% 18%;
-    box-shadow:
-      -6px 8px 12px #0009,
-      inset 0 2px 3px #ffffffbb;
-    pointer-events: none;
-  }
-  .pack-fold::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background:
-      radial-gradient(ellipse at 0% 72%, #0007, transparent 65%),
-      linear-gradient(90deg, transparent 72%, #fff8 86%, #0005);
-  }
-  .pack-body {
-    position: absolute;
-    inset: 0 9% 0 6%;
-    overflow: hidden;
-    border-block: 1px solid color-mix(in srgb, var(--pack-ink) 60%, #26323d);
-    border-radius: 5px;
-    background: #101017;
-    box-shadow:
-      0 18px 35px #0009,
-      0 0 35px color-mix(in srgb, var(--glow) 30%, transparent);
-  }
-  .pack-body :global(.card-back) {
-    inset: 8% -1%;
-  }
-  .pack-foil {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(90deg, #0008, transparent 7% 92%, #000a),
-      linear-gradient(180deg, #ffffff22, transparent 4% 94%, #ffffff28),
-      linear-gradient(112deg, transparent 32%, #bfe9ff20 45%, #ffffff38 49%, transparent 57%);
-    background-size:
-      100% 100%,
-      100% 100%,
-      250% 100%;
-    background-position:
-      0 0,
-      0 0,
-      var(--foil-x, 50%) 50%;
-    mix-blend-mode: screen;
-  }
-  .pack[data-kind='golden'] .pack-foil {
-    background-color: #d4a54a20;
-    mix-blend-mode: lighten;
-  }
-  .pack-edition,
-  .pack-logo,
-  .pack-count {
-    position: absolute;
-    color: var(--pack-ink);
-    text-shadow: 0 2px 5px #000;
-  }
-  .pack-edition {
-    top: 4%;
-    left: 8%;
-    font-size: clamp(8px, 1.4vw, 11px);
-    text-transform: uppercase;
-    letter-spacing: 0.25em;
-  }
-  .pack-logo {
-    bottom: 2%;
-    left: 50%;
-    transform: translateX(-50%);
-    font-weight: 800;
-    font-style: italic;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    font-size: clamp(11px, 2.1vw, 17px);
-  }
-  .pack-count {
-    right: 8%;
-    top: 3%;
-    display: flex;
-    align-items: center;
-    gap: 0.35em;
-    font-size: clamp(12px, 2vw, 18px);
-    font-weight: 800;
-  }
-  .pack-stack {
-    font-size: 1.4em;
-  }
-  .leak {
-    position: absolute;
-    right: 8%;
-    top: 0;
-    height: calc(var(--peel) * 100%);
-    width: 4px;
-    background: var(--glow);
-    filter: blur(6px);
-    opacity: 0;
-  }
-  .pack.tearing {
-    animation: peel-open 0.6s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
-  }
-  .pack.tearing .pack-fold {
-    animation: fold-fade 0.65s ease forwards;
-  }
-  .pack.tearing .leak {
-    animation: leak 0.75s ease-out forwards;
-  }
-  .pack.unpacking {
-    position: fixed;
-    left: var(--pack-left);
-    top: var(--pack-top);
-    width: var(--pack-width);
-    height: var(--pack-height);
-    aspect-ratio: auto;
-    z-index: 6;
-    pointer-events: none;
-    animation: empty-pack 650ms ease 850ms both;
-  }
-  .pack.unpacking .pack-top,
-  .pack.unpacking .pack-fold,
-  .pack.unpacking .leak {
-    display: none;
-  }
-  .pack.unpacking::after {
-    content: '';
-    position: absolute;
-    right: 8.5%;
-    top: 6%;
-    height: 88%;
-    width: 1.5%;
-    border-left: 1px solid #cce8f0;
-    border-radius: 50%;
-    background: #02050b;
-    box-shadow:
-      -5px 0 10px #0009,
-      2px 0 8px #8be7ee55;
-  }
   .waiting {
     visibility: hidden;
   }
@@ -1585,7 +948,8 @@
     transform: rotateY(0deg);
     transition: transform 0.48s cubic-bezier(0.32, 0.1, 0.35, 1);
   }
-  .tilt-surface {
+  /* Partagé avec les sous-composants : sachet et Mythique s'inclinent de même. */
+  :global(.booster-dialog .tilt-surface) {
     display: block;
     transform-style: preserve-3d;
     transform: translateY(var(--hover-lift, 0px)) rotateX(var(--tilt-x, 0deg))
@@ -1611,15 +975,16 @@
   .card.revealed {
     transform: rotateY(180deg);
   }
-  .back,
-  .front {
+  /* Les faces de carte, communes à la grille et à la Mythique (MythiqueScene). */
+  :global(.booster-dialog .back),
+  :global(.booster-dialog .front) {
     position: absolute;
     inset: 0;
     border-radius: 0.9rem;
     backface-visibility: hidden;
     overflow: hidden;
   }
-  .back {
+  :global(.booster-dialog .back) {
     display: grid;
     place-items: center;
     border: 1px solid color-mix(in srgb, var(--edition) 70%, white);
@@ -1739,7 +1104,7 @@
   .card[data-edition='mythique'] .back {
     box-shadow: 0 0 40px var(--mythique);
   }
-  .front {
+  :global(.booster-dialog .front) {
     display: flex;
     flex-direction: column;
     transform: rotateY(180deg);
@@ -1748,7 +1113,7 @@
     box-shadow: 0 0 30px color-mix(in srgb, var(--edition) 55%, transparent);
     text-align: left;
   }
-  .front::before {
+  :global(.booster-dialog .front::before) {
     content: '';
     position: absolute;
     inset: 4px;
@@ -1758,7 +1123,7 @@
     pointer-events: none;
     box-shadow: inset 0 0 0 3px #02080bb3;
   }
-  .front::after {
+  :global(.booster-dialog .front::after) {
     content: '';
     position: absolute;
     inset: 0;
@@ -1782,18 +1147,16 @@
       inset 0 0 12px #22c7da55,
       0 0 5px #62e8c166;
   }
-  .card[data-edition='mythique'] .front,
-  .mythique-front {
+  .card[data-edition='mythique'] .front {
     background: #07111f url('/cards/backs/mythique.webp') center / 100% 100%;
   }
-  .card[data-edition='mythique'] .front::before,
-  .mythique-front::before {
+  .card[data-edition='mythique'] .front::before {
     border: 2px ridge #bad2df;
     box-shadow:
       inset 0 0 12px #00ccff55,
       0 0 4px #b9f4ff99;
   }
-  .front-ornament {
+  :global(.booster-dialog .front-ornament) {
     position: absolute;
     z-index: 4;
     top: -0.25em;
@@ -1804,7 +1167,7 @@
     text-shadow: 0 0 8px #34cce9;
     pointer-events: none;
   }
-  .frame-light {
+  :global(.booster-dialog .frame-light) {
     position: absolute;
     inset: 0;
     z-index: 5;
@@ -1833,8 +1196,7 @@
     border-radius: 0.4rem;
     box-shadow: inset 0 0 16px #000;
   }
-  .art img,
-  .lens img {
+  .art img {
     display: block;
     width: 100%;
     height: 100%;
@@ -1850,8 +1212,7 @@
   .art canvas {
     transform: scale(1.035);
   }
-  .art canvas,
-  .lens canvas {
+  .art canvas {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1859,18 +1220,17 @@
     opacity: 0;
     transition: opacity 0.5s;
   }
-  .art :global(canvas[data-ready]),
-  .lens :global(canvas[data-ready]) {
+  .art :global(canvas[data-ready]) {
     opacity: 1;
   }
-  .badge {
+  :global(.booster-dialog .badge) {
     font-size: clamp(7px, 0.7vw, 10px);
     letter-spacing: 0.18em;
     text-transform: uppercase;
     font-weight: 700;
     color: #a9dce4;
   }
-  .plaque {
+  :global(.booster-dialog .plaque) {
     position: absolute;
     z-index: 4;
     inset: auto 10% 5%;
@@ -1888,7 +1248,7 @@
       inset 0 1px #d5f1ff40;
     clip-path: polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%);
   }
-  .name {
+  :global(.booster-dialog .name) {
     display: block;
     max-width: 100%;
     font-size: clamp(9px, 1vw, 15px);
@@ -1909,117 +1269,6 @@
   }
   .result-status.is-duplicate {
     color: #d5c69d;
-  }
-  /* Le récapitulatif : les nouvelles cartes d'un côté, les doublons recyclés de l'autre. */
-  .collection-recap {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 1rem 1.75rem;
-    width: min(680px, 100%);
-    padding: 1rem 1.5rem;
-    border: 1px solid #7ddbe638;
-    border-radius: 1rem;
-    background: linear-gradient(120deg, #0c1f2ee0, #0c131de0);
-    box-shadow:
-      inset 0 1px #c9f7ff18,
-      0 12px 30px #0005;
-    animation: rise-in 600ms ease both;
-  }
-  .collection-tray {
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-  .collection-tray.duplicates {
-    padding-left: 1.75rem;
-    border-left: 1px solid #7ddbe626;
-  }
-  .recap-label {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    color: #c9f2f7;
-  }
-  .duplicates .recap-label {
-    color: #9db3bc;
-  }
-  .collection-miniatures {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .collection-mini {
-    --edition: var(--relief);
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 56px;
-    aspect-ratio: 920 / 600;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--edition) 75%, white);
-    border-radius: 4px;
-    animation: collect 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--index) * 130ms);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--edition) 40%, transparent);
-  }
-  .collection-mini[data-edition='vivante'] {
-    --edition: var(--vivante);
-  }
-  .collection-mini[data-edition='mythique'] {
-    --edition: var(--mythique);
-  }
-  .collection-mini img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* Un doublon reste visible, éteint : on voit ce qui a été recyclé et ce que ça a rapporté. */
-  .collection-mini.is-duplicate {
-    border-color: #5d7480;
-    box-shadow: none;
-  }
-  .collection-mini.is-duplicate img {
-    filter: grayscale(1) brightness(0.55);
-  }
-  .mini-gain {
-    position: absolute;
-    inset: auto 2px 2px auto;
-    padding: 0 4px;
-    border-radius: 3px;
-    background: #061017d9;
-    color: #70e8e7;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-  .shard-total {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    color: #e8d8ab;
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-  .shard-total > span {
-    color: #70e8e7;
-    text-shadow: 0 0 14px #32d9ff;
-  }
-  .empty-collection {
-    color: #66828e;
-  }
-  .recap-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
   }
   .slot.collected > .tilt-surface {
     animation: collection-settle 800ms ease;
@@ -2055,13 +1304,14 @@
     border-width: 6px;
     animation-duration: 0.9s;
   }
-  .burst {
+  /* La gerbe sert aussi à la Mythique. */
+  :global(.booster-dialog .burst) {
     position: absolute;
     left: 50%;
     top: 50%;
     pointer-events: none;
   }
-  .burst i {
+  :global(.booster-dialog .burst i) {
     position: absolute;
     width: var(--size);
     height: var(--size);
@@ -2095,375 +1345,6 @@
     pointer-events: none;
     animation: gain 1.2s ease-out forwards;
   }
-
-  /* La scène de la Mythique. */
-  .mythique {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.25rem;
-    padding: 1rem;
-  }
-  .mythique[data-phase='charge'] {
-    background: radial-gradient(
-      circle at 50% 42%,
-      color-mix(in srgb, var(--game-glow) 10%, transparent),
-      transparent 55%
-    );
-  }
-  .mythique[data-phase='burst'] {
-    background: radial-gradient(
-      circle at 50% 42%,
-      color-mix(in srgb, var(--game-glow) 25%, transparent),
-      transparent 60%
-    );
-  }
-  .mythique :is(.rays, .flash, .burst.big, .embers) {
-    z-index: 0;
-  }
-  .rays {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: 220vmax;
-    height: 220vmax;
-    margin: -110vmax 0 0 -110vmax;
-    background: repeating-conic-gradient(
-      color-mix(in srgb, var(--game-glow) 32%, transparent) 0 8deg,
-      transparent 8deg 22deg
-    );
-    mask: radial-gradient(circle, black 0, transparent 55%);
-    opacity: 0;
-    transition: opacity 0.6s;
-    pointer-events: none;
-  }
-  .mythique[data-phase='burst'] .rays {
-    opacity: 1;
-    animation: spin 18s linear infinite;
-  }
-  .flash {
-    position: absolute;
-    inset: 0;
-    background: white;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .mythique[data-phase='focus'] .flash,
-  .mythique[data-phase='burst'] .flash {
-    animation: flash 0.9s ease-out forwards;
-  }
-  .burst.big {
-    top: 42%;
-  }
-  .burst.big i {
-    background: var(--game-glow);
-    box-shadow: 0 0 12px var(--game-glow);
-    animation-duration: 1.4s;
-  }
-  .embers {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .embers span {
-    position: absolute;
-    bottom: -10px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--game-glow);
-    box-shadow: 0 0 10px var(--game-glow);
-    animation: rise linear infinite;
-  }
-  .mythique[data-atmosphere='sparks'] .embers span {
-    width: 2px;
-    height: 12px;
-  }
-  .mythique[data-atmosphere='wisps'] .embers span {
-    width: 8px;
-    height: 14px;
-    filter: blur(2px);
-    opacity: 0.7;
-  }
-  .mythique[data-atmosphere='ash'] .embers span {
-    width: 4px;
-    height: 4px;
-    border-radius: 1px;
-    opacity: 0.6;
-  }
-  .hero {
-    position: relative;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    perspective: 1600px;
-    cursor: pointer;
-    z-index: 2;
-  }
-  .hero:disabled {
-    cursor: default;
-    opacity: 1;
-  }
-  .hero-card {
-    position: relative;
-    display: block;
-    /* L'image d'un jeu est un bandeau : la carte en grand garde ce format, pour la montrer entière. */
-    width: min(560px, 86vw, 90vh);
-    aspect-ratio: 920 / 430;
-    transform-style: preserve-3d;
-    transition: transform 0.9s cubic-bezier(0.2, 1.4, 0.4, 1);
-  }
-  .mythique[data-phase='charge'] .hero-card {
-    animation: charge var(--charge) cubic-bezier(0.5, 0, 0.75, 0.6) forwards;
-  }
-  .hero-card.flipped {
-    transform: rotateY(180deg) scale(1.08);
-  }
-  .auto-reveal .hero-card {
-    transition-duration: 530ms;
-  }
-  .hero-themed-frame {
-    position: absolute;
-    inset: 0;
-    transform: rotateY(180deg);
-    transform-style: preserve-3d;
-    pointer-events: none;
-  }
-  .hero-card .back {
-    --edition: var(--mythique);
-    box-shadow: 0 0 80px var(--mythique);
-  }
-  .hero-card .front {
-    border: 3px solid var(--mythique);
-    box-shadow:
-      0 0 60px var(--mythique),
-      0 0 140px rgb(251 191 36 / 0.5);
-  }
-  .hero-card .front .lens {
-    inset: 10px;
-    overflow: hidden;
-    border-radius: 0.5rem;
-  }
-  .hero-card .front[data-frame-theme] {
-    border: 0;
-    background: #101d25;
-  }
-  .hero-card .front[data-frame-theme='underworld'] {
-    background: #21131c;
-  }
-  .hero-card .front[data-frame-theme]::before,
-  .hero-card .front[data-frame-theme]::after,
-  .hero-card .front[data-frame-theme] .frame-light {
-    display: none;
-  }
-  .hero-card .front[data-frame-theme] .lens {
-    inset: 0;
-    border-radius: inherit;
-  }
-  .hero-card .plaque {
-    inset-inline: 18%;
-    bottom: 4%;
-    min-height: 14%;
-    background: linear-gradient(120deg, #142431f0, #080f19f0 48%, #243e4cf0);
-  }
-  /* La caméra : son mouvement est réglé plan par plan, depuis le script. */
-  .lens {
-    position: absolute;
-    inset: 0;
-  }
-  /* Le fondu au noir entre deux plans. */
-  .blackout {
-    position: absolute;
-    inset: 0;
-    background: black;
-    opacity: 0;
-    transition: opacity 380ms ease-in;
-    pointer-events: none;
-  }
-  .blackout.on {
-    opacity: 1;
-  }
-  /* Pendant les gros plans, la carte prend plus de place : on regarde ses détails de près. */
-  .mythique[data-phase='focus'] .hero-card {
-    transform: rotateY(180deg) scale(1.25);
-  }
-  .holo {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        115deg,
-        transparent 25%,
-        rgb(255 255 255 / 0.55) 40%,
-        rgb(147 197 253 / 0.4) 48%,
-        rgb(244 114 182 / 0.4) 56%,
-        transparent 70%
-      )
-      0 0 / 250% 100%;
-    mix-blend-mode: screen;
-    animation: foil 2.2s linear infinite;
-    pointer-events: none;
-  }
-  /* Les indices au-dessus de la carte : rien ne passe derrière elle. */
-  .clues {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 0.75rem;
-    width: min(760px, 94vw);
-    min-height: 2.4rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    pointer-events: none;
-  }
-  .clue {
-    animation: teaser 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  }
-  .clue {
-    display: inline-block;
-    padding: 0.4rem 0.8rem;
-    border: 1px solid rgb(251 191 36 / 0.6);
-    border-radius: 0.6rem;
-    font-weight: 700;
-    color: #fde68a;
-    background: rgb(20 14 2 / 0.75);
-    box-shadow: 0 0 18px rgb(251 191 36 / 0.35);
-  }
-  .skip {
-    position: absolute;
-    bottom: 8%;
-  }
-  .mythique-text {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    animation: rise-in 0.6s ease-out 0.4s both;
-  }
-  .intro-pending .mythique-text {
-    animation: none;
-    visibility: hidden;
-  }
-  .intro-pending :is(.rays, .flash) {
-    display: none;
-  }
-  .intro-pending .lens img {
-    visibility: hidden;
-  }
-  .title {
-    margin: 0;
-    font-size: clamp(2.5rem, 9vw, 5rem);
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    line-height: 1;
-    text-transform: uppercase;
-    filter: drop-shadow(0 0 18px rgb(251 191 36 / 0.7));
-  }
-  /* Le dégradé va sur chaque lettre : une lettre animée a son propre calque, que le dégradé
-     du titre entier ne traverse pas. */
-  .title span {
-    display: inline-block;
-    background: linear-gradient(180deg, #fff7d6, #fbbf24 55%, #b45309);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: letter 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-    animation-delay: calc(0.5s + var(--i) * 0.05s);
-  }
-  .game {
-    margin: 0.25rem 0 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-  }
-  .odds {
-    margin: 0.25rem 0 1rem;
-    color: rgb(255 255 255 / 0.75);
-  }
-
-  @keyframes twinkle {
-    to {
-      opacity: 0.8;
-    }
-  }
-  @keyframes float {
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-  @keyframes pulse {
-    50% {
-      opacity: 0.6;
-      scale: 1.08;
-    }
-  }
-  @keyframes foil {
-    to {
-      background-position:
-        -250% 0,
-        0 0;
-    }
-  }
-  @keyframes peel-open {
-    to {
-      --peel: 1;
-    }
-  }
-  @keyframes fold-fade {
-    70% {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes leak {
-    40% {
-      width: 12px;
-      opacity: 1;
-    }
-    to {
-      width: 12%;
-      opacity: 0;
-    }
-  }
-  @keyframes empty-pack {
-    to {
-      transform: translate(-4%, 22%) rotate(-4deg) scale(0.94);
-      opacity: 0;
-    }
-  }
-  @keyframes collect {
-    from {
-      opacity: 0;
-      transform: translateY(-55px) scale(1.5) rotate(-8deg);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1) rotate(0);
-    }
-  }
-  @keyframes collection-settle {
-    45% {
-      filter: brightness(1.2);
-    }
-  }
-  @keyframes dissolve {
-    30% {
-      filter: brightness(1.8) saturate(0.4);
-    }
-    to {
-      opacity: 0.18;
-      filter: blur(2px) saturate(0.1);
-      transform: scale(0.88) translateY(12px);
-    }
-  }
   @media (max-width: 640px) {
     .stage {
       padding: 3.5rem 0.75rem 1.5rem;
@@ -2483,34 +1364,36 @@
       width: calc(50% - 0.25rem);
       justify-self: center;
     }
-    .front::before {
+    :global(.booster-dialog .front::before) {
       inset: 3px;
     }
     .art {
       inset: 7px 7px 25%;
     }
-    .plaque {
+    :global(.booster-dialog .plaque) {
       inset-inline: 8%;
       padding: 3px 5px;
       gap: 1px;
     }
-    .collection-recap {
-      padding: 0.8rem;
-      gap: 0.8rem;
+  }
+  @keyframes twinkle {
+    to {
+      opacity: 0.8;
     }
-    .collection-mini {
-      width: 42px;
+  }
+  @keyframes collection-settle {
+    45% {
+      filter: brightness(1.2);
     }
-    .collection-tray.duplicates {
-      padding: 0.8rem 0 0;
-      border-left: 0;
-      border-top: 1px solid #7ddbe626;
+  }
+  @keyframes dissolve {
+    30% {
+      filter: brightness(1.8) saturate(0.4);
     }
-    .hero-card.flipped {
-      transform: rotateY(180deg);
-    }
-    .mythique[data-phase='focus'] .hero-card {
-      transform: rotateY(180deg) scale(1.05);
+    to {
+      opacity: 0.18;
+      filter: blur(2px) saturate(0.1);
+      transform: scale(0.88) translateY(12px);
     }
   }
   @keyframes glow {
@@ -2644,58 +1527,10 @@
       opacity: 0;
     }
   }
-  @keyframes charge {
-    from {
-      transform: scale(0.45);
-      filter: brightness(1);
-    }
-    to {
-      transform: scale(1);
-      filter: brightness(1.8);
-    }
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes flash {
-    from {
-      opacity: 0.95;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes rise {
-    from {
-      transform: translate(0, 0);
-      opacity: 0;
-    }
-    15% {
-      opacity: 1;
-    }
-    to {
-      transform: translate(var(--drift), -105vh);
-      opacity: 0;
-    }
-  }
   @keyframes rise-in {
     from {
       opacity: 0;
       transform: translateY(20px);
-    }
-  }
-  @keyframes letter {
-    from {
-      opacity: 0;
-      transform: translateY(-60px) scale(1.6);
-    }
-  }
-  @keyframes teaser {
-    from {
-      opacity: 0;
-      transform: scale(0.4) translateY(20px);
     }
   }
 
@@ -2713,10 +1548,7 @@
   }
   .reduced .glint,
   .reduced .wake,
-  .reduced .burst,
-  .reduced .embers,
-  .reduced .rays,
-  .reduced .flash {
+  .reduced .burst {
     display: none;
   }
 </style>
