@@ -16,11 +16,13 @@ import { syncCardCatalogue } from '../card-catalogue';
 import { grantMissingStarters } from '../shards';
 import { backfillCompletionTimes } from '../completion-time';
 import { reviewNewPlayers } from '../site-achievements';
-import { fillWowCatalog } from './blizzard';
+import { fillWowCatalog } from './blizzard-catalog';
 import { refreshDiscordAccounts } from './discord';
-import { fillHiddenDescriptions, refreshStaleSchemas, syncSteamGroups } from './steam';
+import { fillHiddenDescriptions, refreshStaleSchemas, syncSteamGroups } from './steam-schema-tasks';
 import { artGames, rateGames, tagGames } from './content';
 import { SYNCERS } from './registry';
+import { auditSteamHistory, recheckBlockedSteam } from './steam-audit';
+import { steamDailyPass } from './steam-catchup';
 import { enqueueSync } from './scheduling';
 
 const log = logger('Synchronisation');
@@ -113,8 +115,6 @@ async function requeueStaleAccounts(now: Date) {
 
 /** Un échec est journalisé : le compte repassera le lendemain. */
 async function steamPass(userId: string) {
-  // Import différé : le suivi en direct dépend lui-même de cette file.
-  const { steamDailyPass } = await import('./live');
   try {
     await backgroundWork('Tournée Steam', () => steamDailyPass(userId), 0);
     await db.linkedAccount.updateMany({
@@ -196,7 +196,6 @@ export async function sweep() {
 
 /** Entretien du catalogue toutes les cinq minutes, par lots qui rendent le budget de fond. */
 export async function maintainContent() {
-  const { auditSteamHistory, recheckBlockedSteam } = await import('./live');
   await backgroundWork('Contrôle rétroactif Steam', () => auditSteamHistory(), 0);
   // Les joueurs absents aussi : un jeu remis à zéro sans revenir sur le site se débloque.
   await backgroundWork('Jeux Steam bloqués', () => recheckBlockedSteam(), 0);

@@ -10,13 +10,6 @@ import { maintainContent, sweep } from './maintenance';
 import { runSync } from './runner';
 import type { SyncJob } from './types';
 
-// Façade publique : les appels existants conservent leurs imports.
-export { enqueueSync, refreshAccounts, autoRefresh, SYNC_DELAYS } from './scheduling';
-export { runSync } from './runner';
-export { runLiveGame } from './live-game';
-export { staleAccounts } from './maintenance';
-export { stopWorkers } from './broker';
-
 const log = logger('Synchronisation');
 
 /** Démarre le traitement des synchronisations dans le processus du site. */

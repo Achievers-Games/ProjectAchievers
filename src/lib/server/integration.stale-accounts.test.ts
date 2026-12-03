@@ -3,7 +3,7 @@ import 'dotenv/config';
 import { describe, expect, it } from 'vitest';
 import type { SyncStatus } from '#prisma';
 import { db } from './db';
-import { staleAccounts } from './sync/queue';
+import { staleAccounts } from './sync/maintenance';
 import { PREFIX, setupIntegration } from './test-helpers';
 
 setupIntegration();

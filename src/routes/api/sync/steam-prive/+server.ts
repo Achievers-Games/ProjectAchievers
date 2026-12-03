@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { checkSteamPrivacy } from '#lib/server/sync/live';
+import { checkSteamPrivacy } from '#lib/server/sync/steam-privacy';
 import type { RequestHandler } from './$types';
 import { m } from '#lib/paraglide/messages';
 

@@ -1,7 +1,7 @@
 import type { Provider } from '#prisma';
 import type { ProviderSync } from './types';
 import { syncBlizzard } from './blizzard';
-import { syncSteam } from './steam';
+import { syncSteam } from './steam-import';
 import { syncPsn } from './psn';
 import { syncRetro } from './retro';
 import { syncXbox } from './xbox';

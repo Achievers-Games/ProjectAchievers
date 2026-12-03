@@ -2,7 +2,7 @@ import type { Prisma } from '#prisma';
 import { db } from '../db';
 import { familyKey } from '../family';
 import { fetchRetry, sleep } from './errors';
-import { importSteamEdition } from './steam';
+import { importSteamEdition } from './steam-catalog';
 
 const STORE = 'https://store.steampowered.com/api/appdetails';
 /** La boutique tolère environ 200 requêtes par tranche de 5 minutes. */

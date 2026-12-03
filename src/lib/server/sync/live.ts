@@ -12,11 +12,6 @@ import { importUnknown, catchUp, clearRequestedGames, pruneRequestedGames } from
 import { accountSelect, refreshLook, type SteamAccount } from './steam-look';
 import { recheckBlockedSteam } from './steam-audit';
 
-// Façade publique conservée pour les routes et les tâches de fond.
-export { checkSteamPrivacy, afterSteamSync } from './steam-privacy';
-export { steamDailyPass } from './steam-catchup';
-export { recheckBlockedSteam, auditSteamHistory } from './steam-audit';
-
 /**
  * Steam n'envoie aucune notification : le site va voir, le moins souvent possible.
  * - toutes les 10 s, pour tout joueur qui a une page ouverte, même en arrière-plan (il joue

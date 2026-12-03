@@ -4,8 +4,8 @@ import { db } from './db';
 import { notifications, unseenNotices } from './notifications';
 import { excludedSteamUnlocks } from './steam-integrity';
 import { addSteamProof } from './steam-proof';
-import { auditSteamHistory, recheckBlockedSteam } from './sync/live';
-import { fetchUnlockList } from './sync/steam';
+import { auditSteamHistory, recheckBlockedSteam } from './sync/steam-audit';
+import { fetchUnlockList } from './sync/steam-http';
 import {
   resolveSteamReview,
   REMOVAL_CONFIRM,

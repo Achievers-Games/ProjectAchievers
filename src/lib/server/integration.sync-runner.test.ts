@@ -35,7 +35,8 @@ vi.mock('./shards', async (original) => ({
   ...(await original<typeof import('./shards')>()),
   grantStarter: mocks.starter,
 }));
-vi.mock('./sync/live', () => ({ steamDailyPass: mocks.daily, afterSteamSync: mocks.after }));
+vi.mock('./sync/steam-catchup', () => ({ steamDailyPass: mocks.daily }));
+vi.mock('./sync/steam-privacy', () => ({ afterSteamSync: mocks.after }));
 vi.mock('./workload', () => ({
   backgroundWork: async (
     _name: string,

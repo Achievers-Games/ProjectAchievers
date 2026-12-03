@@ -6,7 +6,7 @@ import { db } from './db';
 import { KNOWN_DLC, withKnownDlc } from './dlc-achievements';
 import { env } from './env';
 import { saveAchievements, saveProgress, upsertGame } from './sync/store';
-import { steamGroupsNow, syncSteamGroups } from './sync/steam';
+import { steamGroupsNow, syncSteamGroups } from './sync/steam-schema-tasks';
 import { PREFIX, setupIntegration } from './test-helpers';
 
 setupIntegration();

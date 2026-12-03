@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { refreshAccounts, SYNC_DELAYS } from '#lib/server/sync/queue';
+import { refreshAccounts, SYNC_DELAYS } from '#lib/server/sync/scheduling';
 import type { RequestHandler } from './$types';
 import { m } from '#lib/paraglide/messages';
 

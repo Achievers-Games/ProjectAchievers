@@ -3,7 +3,7 @@ import { pushPublicKey } from '#lib/server/push';
 import { themeOf } from '#lib/theme';
 import { pendingInvites, unreadCount } from '#lib/server/social';
 import { unseenNotices } from '#lib/server/notifications';
-import { steamPrivacy } from '#lib/server/sync/steam';
+import { steamPrivacy } from '#lib/server/sync/steam-http';
 import { steamReviewState } from '#lib/steam-review-state';
 import type { LayoutServerLoad } from './$types';
 import { SEASON, SEASON_ANNOUNCEMENT_ID, seasonState } from '#lib/season';

@@ -9,16 +9,6 @@ import { WOW_NAME, SC2_NAME, mergeUnlocks } from './blizzard-data';
 import { fetchCharacterUnlocks, fetchSc2Profiles, fetchSc2Unlocks } from './blizzard-reader';
 import { refreshWowCatalog, refreshSc2Catalog, fillWowCatalog } from './blizzard-catalog';
 
-export {
-  wowUnlocks,
-  sc2Unlocks,
-  mergeUnlocks,
-  isRealSc2Achievement,
-  mapSc2Achievement,
-} from './blizzard-data';
-export { fetchBlizzardTexts } from './blizzard-reader';
-export { fillWowCatalog } from './blizzard-catalog';
-
 const log = logger('WoW');
 const concurrency = () => env().SYNC_GAME_CONCURRENCY;
 

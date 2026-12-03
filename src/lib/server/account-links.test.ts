@@ -3,7 +3,7 @@ import { syncLinkedAccount } from './account-links';
 
 const mocks = vi.hoisted(() => ({ account: vi.fn(), enqueue: vi.fn(), refresh: vi.fn() }));
 vi.mock('./db', () => ({ db: { linkedAccount: { findUnique: mocks.account } } }));
-vi.mock('./sync/queue', () => ({
+vi.mock('./sync/scheduling', () => ({
   enqueueSync: mocks.enqueue,
   refreshAccounts: mocks.refresh,
   SYNC_DELAYS: { manual: 600_000 },

@@ -1,5 +1,5 @@
 import { db } from '../db';
-import type { TopAchievement } from './steam';
+import type { TopAchievement } from './steam-http';
 
 /**
  * GetTopAchievementsForGames voit un succès quelques secondes après son déblocage, mais ne donne

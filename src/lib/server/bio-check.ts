@@ -5,7 +5,7 @@ import { db } from './db';
 import { bioProfile, validBioName, type BioProvider } from './bio-profiles';
 import { bioContainsCode, newBioCode } from './bio-proof';
 import { rateLimit } from './rate-limit';
-import { enqueueSync } from './sync/queue';
+import { enqueueSync } from './sync/scheduling';
 
 const CODE_LIFETIME = 30 * 60 * 1000;
 const log = logger('Vérification de profil');

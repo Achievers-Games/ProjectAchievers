@@ -7,7 +7,7 @@ import { fetchSteamIdentity, verifySteamResponse } from '#lib/server/providers/s
 import { createSession } from '#lib/server/session';
 import { logger } from '#lib/logger';
 import { autoLinkLure, lureConfigured } from '#lib/server/partner-link';
-import { enqueueSync } from '#lib/server/sync/queue';
+import { enqueueSync } from '#lib/server/sync/scheduling';
 import { recordAuthEvent, type AuthErrorReason } from '#lib/server/auth-events';
 import type { RequestHandler } from './$types';
 import { m } from '#lib/paraglide/messages';

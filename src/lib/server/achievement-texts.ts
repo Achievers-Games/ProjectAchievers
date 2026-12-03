@@ -5,9 +5,9 @@ import { rateLimit } from './rate-limit';
 import { logger } from '#lib/logger';
 
 const log = logger('Textes');
-import { fetchBlizzardTexts } from './sync/blizzard';
-import { fetchPsnTexts } from './sync/psn';
-import { fetchSteamTexts } from './sync/steam';
+import { fetchBlizzardTexts } from './sync/blizzard-reader';
+import { fetchPsnTexts } from './sync/psn-reader';
+import { fetchSteamTexts } from './sync/steam-schema';
 
 export interface AchievementText {
   platformAchievementId: string;

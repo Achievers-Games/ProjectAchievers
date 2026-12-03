@@ -7,8 +7,6 @@ import { mapRetroAchievement, retroUnlocks } from './retro-data';
 import { fetchGames, fetchGame } from './retro-reader';
 import type { ProviderSync } from './types';
 
-export { mapRetroAchievement, retroUnlocks } from './retro-data';
-
 /** « Events » et « Hubs » du site RetroAchievements : ce ne sont pas des jeux. */
 const VIRTUAL_CONSOLES = new Set([100, 101]);
 

@@ -2,7 +2,7 @@ import type { Provider } from '#prisma';
 import { db } from './db';
 import { OAUTH_PROVIDERS } from './providers';
 import { lockSteamAccount } from './steam-integrity';
-import { enqueueSync, refreshAccounts, SYNC_DELAYS } from './sync/queue';
+import { enqueueSync, refreshAccounts, SYNC_DELAYS } from './sync/scheduling';
 
 /** Tout fournisseur qui ouvre une session, Epic et Blizzard compris. */
 const LOGIN_PROVIDERS = new Set<Provider>(Object.values(OAUTH_PROVIDERS));

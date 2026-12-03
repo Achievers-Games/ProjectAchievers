@@ -1,6 +1,6 @@
 import { db } from '../db';
 import { enqueueSync } from './scheduling';
-import { steamPrivacy, steamVisibility, type SteamPrivacy } from './steam';
+import { steamPrivacy, steamVisibility, type SteamPrivacy } from './steam-http';
 
 /** La fenêtre des jeux cachés demande toutes les 5 s : jamais plus d'un appel Steam par 4 s. */
 const PRIVACY_EVERY = 4_000;

@@ -7,18 +7,17 @@ import { refreshLook, accountSelect, type SteamAccount } from './steam-look';
 import { resyncUnhidden } from './steam-privacy';
 import {
   achievementCounts,
-  addSteamGame,
   fetchLibrary,
   fetchOwnedApps,
   fetchRecentGames,
   fetchTopAchievements,
   steamPrivacy,
-  steamAppInfo,
-  steamPlayedAt,
-  recentlyPlayedAt,
   type OwnedGame,
   type TopGame,
-} from './steam';
+} from './steam-http';
+import { addSteamGame } from './steam-catalog';
+import { steamAppInfo } from './steam-storefront';
+import { steamPlayedAt, recentlyPlayedAt } from './steam-progress';
 
 const log = logger('Succès en direct');
 

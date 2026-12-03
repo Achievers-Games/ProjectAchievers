@@ -23,8 +23,8 @@ vi.mock('./providers/retro', async (original) => ({
   ...(await original<typeof import('./providers/retro')>()),
   findRetroProfile: mocks.retro,
 }));
-vi.mock('./sync/queue', async (original) => ({
-  ...(await original<typeof import('./sync/queue')>()),
+vi.mock('./sync/scheduling', async (original) => ({
+  ...(await original<typeof import('./sync/scheduling')>()),
   enqueueSync: mocks.sync,
 }));
 setupIntegration();

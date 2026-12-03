@@ -2,7 +2,7 @@
 import 'dotenv/config';
 import { describe, expect, it, vi } from 'vitest';
 import { db } from './db';
-import { refreshStaleSchemas } from './sync/steam';
+import { refreshStaleSchemas } from './sync/steam-schema-tasks';
 import { REMOVAL_CONFIRM, saveAchievements, saveProgress, upsertGame } from './sync/store';
 import { PREFIX, setupIntegration } from './test-helpers';
 

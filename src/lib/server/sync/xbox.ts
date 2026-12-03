@@ -11,15 +11,6 @@ import { syncXboxPlaytime } from './xbox-playtime';
 import { connect } from './xbox-session';
 import type { ProviderSync } from './types';
 
-export {
-  mapXboxAchievement,
-  mapXbox360Achievement,
-  xboxUnlocks,
-  hasAchievements,
-  xboxImage,
-  xboxMinutes,
-} from './xbox-data';
-
 const log = logger('Xbox');
 const PLAYTIME_EVERY = 6 * 60 * 60 * 1000;
 

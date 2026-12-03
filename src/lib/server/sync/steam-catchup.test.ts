@@ -17,18 +17,17 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../db', () => ({
   db: { linkedAccount: { findUnique: mocks.profile }, userGame: { findMany: mocks.rows } },
 }));
-vi.mock('./steam', () => ({
+vi.mock('./steam-http', () => ({
   achievementCounts: mocks.counts,
-  addSteamGame: mocks.add,
   fetchOwnedApps: mocks.owned,
-  steamAppInfo: mocks.app,
   fetchLibrary: mocks.library,
   fetchRecentGames: mocks.recent,
   fetchTopAchievements: vi.fn(),
   steamPrivacy: () => null,
-  steamPlayedAt: vi.fn(),
-  recentlyPlayedAt: vi.fn(),
 }));
+vi.mock('./steam-catalog', () => ({ addSteamGame: mocks.add }));
+vi.mock('./steam-storefront', () => ({ steamAppInfo: mocks.app }));
+vi.mock('./steam-progress', () => ({ steamPlayedAt: vi.fn(), recentlyPlayedAt: vi.fn() }));
 vi.mock('./live-game', () => ({ runLiveGame: mocks.live }));
 vi.mock('./store', () => ({ REMOVAL_CONFIRM: 60_000 }));
 vi.mock('./steam-look', () => ({ refreshLook: mocks.look, accountSelect: {} }));

@@ -5,12 +5,13 @@ import {
   mergeUnlocks,
   sc2Unlocks,
   wowUnlocks,
-} from './blizzard';
-import { mapRetroAchievement, retroUnlocks } from './retro';
+} from './blizzard-data';
+import { mapRetroAchievement, retroUnlocks } from './retro-data';
 import { isComplete } from '#lib/collection';
 import { fetchRetry, mapLimit, SyncError } from './errors';
-import { assertPsnResponse, mapTrophy, noteLaunch } from './psn';
-import { mapSchema, recentlyPlayedAt, steamPlayedAt, unchangedSince } from './steam';
+import { assertPsnResponse, mapTrophy, noteLaunch } from './psn-data';
+import { mapSchema } from './steam-schema';
+import { recentlyPlayedAt, steamPlayedAt, unchangedSince } from './steam-progress';
 import {
   hasAchievements,
   mapXbox360Achievement,
@@ -18,7 +19,7 @@ import {
   xboxImage,
   xboxMinutes,
   xboxUnlocks,
-} from './xbox';
+} from './xbox-data';
 
 describe('cartes', () => {
   it('ne donne une carte qu’à un vrai 100 %, même avec le trophée platine', () => {

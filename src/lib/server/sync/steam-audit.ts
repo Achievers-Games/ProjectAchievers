@@ -1,7 +1,7 @@
 import { db } from '../db';
 import { logger } from '#lib/logger';
 import { availableProviders } from '../providers';
-import { fetchOwnedApps, fetchUnlockList, fetchUnlocks, type OwnedGame } from './steam';
+import { fetchOwnedApps, fetchUnlockList, fetchUnlocks, type OwnedGame } from './steam-http';
 import { saveProgress } from './store';
 import { SyncError } from './errors';
 

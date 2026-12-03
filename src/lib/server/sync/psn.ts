@@ -10,9 +10,6 @@ import { allTitles, readPsnTitle } from './psn-reader';
 import { syncPsnPlaytime } from './psn-playtime';
 import type { ProviderSync } from './types';
 
-export { mapTrophy, noteLaunch, assertPsnResponse } from './psn-data';
-export { fetchPsnTexts } from './psn-reader';
-
 const log = logger('PlayStation');
 const PLAYTIME_EVERY = 6 * 60 * 60 * 1000;
 

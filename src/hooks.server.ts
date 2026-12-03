@@ -19,7 +19,9 @@ import { validateSession } from '#lib/server/session';
 import { logger } from '#lib/logger';
 import { invalidatePublicCache } from '#lib/server/public-cache';
 import { startLiveGames } from '#lib/server/sync/live';
-import { autoRefresh, startWorkers, stopWorkers } from '#lib/server/sync/queue';
+import { autoRefresh } from '#lib/server/sync/scheduling';
+import { startWorkers } from '#lib/server/sync/workers';
+import { stopWorkers } from '#lib/server/sync/broker';
 import { db } from '#lib/server/db';
 import { startWorkloadMonitor } from '#lib/server/workload';
 

@@ -7,6 +7,8 @@ import { SyncError } from './errors';
 import { publishSync, type SyncEvent } from './events';
 import { recentUnlocks } from './store';
 import { SYNCERS } from './registry';
+import { steamDailyPass } from './steam-catchup';
+import { afterSteamSync } from './steam-privacy';
 import {
   rareCards,
   syncUser,
@@ -34,8 +36,6 @@ function reportSync(userId: string, event: SyncEvent) {
  * cartes compris, comme en jouant. Le décompte final n'en refait donc pas l'annonce.
  */
 async function steamLightPass(userId: string) {
-  // Import différé : le suivi en direct dépend lui-même de cette file.
-  const { steamDailyPass } = await import('./live');
   await steamDailyPass(userId);
   const games = await db.userGame.count({ where: { userId, game: { platform: 'STEAM' } } });
   return { games, achievements: 0 };
@@ -50,7 +50,6 @@ export function runSync(job: SyncJob) {
         .finally(async () => {
           if (job.provider !== 'STEAM') return;
           try {
-            const { afterSteamSync } = await import('./live');
             await afterSteamSync(job.userId);
           } catch (cause) {
             log.error('Suivi Steam :', cause);

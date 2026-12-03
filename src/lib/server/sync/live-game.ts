@@ -10,7 +10,7 @@ import {
   MAX_REWARDS,
 } from './announcements';
 import { publishChat, publishSync } from './events';
-import { fetchTopGame, fetchUnlocks, type TopGame } from './steam';
+import { fetchTopGame, fetchUnlocks, type TopGame } from './steam-http';
 import { matchTopAchievements } from './steam-match';
 import { REMOVAL_CONFIRM, saveProgress } from './store';
 

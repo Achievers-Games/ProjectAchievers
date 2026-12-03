@@ -15,7 +15,7 @@ import {
   steamUnlockKey,
   type SteamTrust,
 } from '#lib/server/steam-integrity';
-import { recheckBlockedSteam } from '#lib/server/sync/live';
+import { recheckBlockedSteam } from '#lib/server/sync/steam-audit';
 import { resolveSteamReview } from '#lib/server/sync/store';
 import { logger } from '#lib/logger';
 

@@ -21,7 +21,8 @@ import { COMPLETION_TIME_DISPLAY_SAMPLE, completionTimes } from '#lib/server/com
 import { achievementPart } from '#lib/shards';
 import { artNow } from '#lib/server/sync/content';
 import { dlcName } from '#lib/server/dlc-siblings';
-import { steamGroupsNow } from '#lib/server/sync/steam';
+import { steamGroupsNow } from '#lib/server/sync/steam-schema-tasks';
+import { recheckBlockedSteam } from '#lib/server/sync/steam-audit';
 import { unlockCommentCounts } from '#lib/server/activity';
 import type { Actions, PageServerLoad } from './$types';
 import { m } from '#lib/paraglide/messages';
@@ -217,9 +218,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   // Le joueur revient voir son jeu bloqué, souvent juste après la remise à zéro : relu tout de
   // suite, la page se met à jour d'elle-même quand le blocage tombe.
   if (viewerId && steamReview?.status !== 'APPROVED' && steamReview && (!player || player.self)) {
-    void import('#lib/server/sync/live').then(({ recheckBlockedSteam }) =>
-      recheckBlockedSteam([viewerId]).catch(() => undefined),
-    );
+    void recheckBlockedSteam([viewerId]).catch(() => undefined);
   }
   const mine = new Map(unlocks.map((u) => [u.achievementId, u.unlockedAt]));
   const excluded =
