@@ -571,18 +571,19 @@ test.describe('membre', () => {
     await login(page);
     await page.goto('/compte');
     await ready(page);
-    await expect(page.getByRole('radio', { name: /Collectionneur/ })).toBeDisabled();
+    const frames = page.locator('form[action="?/frame"]');
+    await expect(frames.getByRole('radio', { name: /Collectionneur/ })).toBeDisabled();
 
-    await page.getByRole('radio', { name: /Place 1/ }).check();
-    await page.getByRole('button', { name: 'Enregistrer' }).nth(1).click();
+    await frames.getByRole('radio', { name: /Place 1/ }).check();
+    await frames.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.getByText('Cadre enregistré.')).toBeVisible();
     await page.goto('/classement');
     await expect(page.locator('.avatar-frame[data-frame="podium-1"]').first()).toBeVisible();
 
     await page.goto('/compte');
     await ready(page);
-    await page.getByRole('radio', { name: 'Aucun' }).check();
-    await page.getByRole('button', { name: 'Enregistrer' }).nth(1).click();
+    await frames.getByRole('radio', { name: 'Aucun', exact: true }).check();
+    await frames.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.getByText('Cadre enregistré.')).toBeVisible();
   });
 
