@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Finish Them · Chaîne ondulée</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b0d12;
+      color: #e5dfd3;
+      font:
+        14px 'Segoe UI',
+        system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 980px;
+      margin: auto;
+      padding: 52px 32px;
+    }
+    .overline {
+      color: #aa8a5e;
+      letter-spacing: 0.25em;
+      font-size: 10px;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 57px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      margin: 19px 0 15px;
+    }
+    h1 span {
+      color: #caa978;
+    }
+    p {
+      color: #918c84;
+      line-height: 1.8;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      margin: 48px 0;
+      padding: 40px 12px 55px;
+      border-bottom: 1px solid #2e2820;
+    }
+    .avatar {
+      position: relative;
+      flex-shrink: 0;
+      width: var(--size);
+      height: var(--size);
+    }
+    .hero {
+      margin: 0 auto;
+    }
+    .portrait {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .frame {
+      position: absolute;
+      inset: -11%;
+      width: 122%;
+      height: 122%;
+      max-width: none;
+      pointer-events: none;
+    }
+    h2 {
+      font-size: 25px;
+      line-height: 1.4;
+      font-weight: 400;
+    }
+    .tag {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: #ac9676;
+    }
+    .sizes {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      flex-wrap: wrap;
+      padding: 16px 10px 38px;
+    }
+    .sample {
+      text-align: center;
+    }
+    small {
+      display: block;
+      font-size: 10px;
+      color: #8e8477;
+      margin-top: 22px;
+    }
+    button,
+    a {
+      font: inherit;
+      display: inline-block;
+      background: #211b14;
+      color: #d4be9e;
+      border: 1px solid #51432d;
+      padding: 11px 15px;
+      text-decoration: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 8px 8px 0 0;
+    }
+    button[aria-pressed='true'] {
+      border-color: #c5a778;
+      color: #f5ddba;
+    }
+    button:hover,
+    a:hover {
+      border-color: #b99561;
+    }
+    .switch {
+      margin-top: 22px;
+    }
+    .footer {
+      border-top: 1px solid #2e2820;
+      padding-top: 22px;
+    }
+    .footer p {
+      font-size: 12px;
+    }
+    @media (max-width: 640px) {
+      main {
+        padding: 32px 22px;
+      }
+      .stage {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        padding: 24px 0 36px;
+      }
+      .hero {
+        --size: 224px !important;
+      }
+      .sizes {
+        gap: 30px;
+      }
+    }
+  </style>
+  <main>
+    <div class="overline">FINISH THEM / CADRE FIXE</div>
+    <h1>Chaîne <span>ondulée.</span></h1>
+    <p>Une chaîne d’acier souple, refermée par le harpon.</p>
+    <section class="stage">
+      <div class="avatar hero" style="--size: 256px">
+        <img
+          class="portrait"
+          src="../../saison/frames/finish-them/portrait-demo.png"
+          alt="Avatar de démonstration"
+        /><img class="frame" src="frame.svg" alt="Cadre fixe en chaîne ondulée" />
+      </div>
+      <div>
+        <div class="tag">ACIER / MAILLONS / HARPON</div>
+        <h2>Le même univers.<br />Une silhouette plus souple.</h2>
+        <p>
+          Les maillons suivent un contour ondulé autour du portrait. Le harpon s’intègre à la
+          chaîne, sur le côté.
+        </p>
+        <div class="switch">
+          <button id="warrior" aria-pressed="true">Combattant</button
+          ><button id="member" aria-pressed="false">Avatar du site</button>
+        </div>
+      </div>
+    </section>
+    <div class="tag">AUX TAILLES DU SITE</div>
+    <div class="sizes">
+      <div class="sample">
+        <div class="avatar" style="--size: 28px">
+          <img
+            class="portrait"
+            src="../../saison/frames/finish-them/portrait-demo.png"
+            alt="Avatar de démonstration"
+          /><img class="frame" src="frame.svg" alt="Cadre fixe en chaîne ondulée" />
+        </div>
+        <small>28 px</small>
+      </div>
+      <div class="sample">
+        <div class="avatar" style="--size: 36px">
+          <img
+            class="portrait"
+            src="../../saison/frames/finish-them/demo-avatar.jpg"
+            alt="Avatar de démonstration"
+          /><img class="frame" src="frame.svg" alt="Cadre fixe en chaîne ondulée" />
+        </div>
+        <small>36 px</small>
+      </div>
+      <div class="sample">
+        <div class="avatar" style="--size: 64px">
+          <img
+            class="portrait"
+            src="../../saison/frames/finish-them/portrait-demo.png"
+            alt="Avatar de démonstration"
+          /><img class="frame" src="frame.svg" alt="Cadre fixe en chaîne ondulée" />
+        </div>
+        <small>64 px</small>
+      </div>
+      <div class="sample">
+        <div class="avatar" style="--size: 96px">
+          <img
+            class="portrait"
+            src="../../saison/frames/finish-them/demo-avatar.jpg"
+            alt="Avatar de démonstration"
+          /><img class="frame" src="frame.svg" alt="Cadre fixe en chaîne ondulée" />
+        </div>
+        <small>96 px</small>
+      </div>
+      <div class="sample">
+        <div class="avatar" style="--size: 112px">
+          <img
+            class="portrait"
+            src="../../saison/frames/finish-them/portrait-demo.png"
+            alt="Avatar de démonstration"
+          /><img class="frame" src="frame.svg" alt="Cadre fixe en chaîne ondulée" />
+        </div>
+        <small>112 px</small>
+      </div>
+    </div>
+    <div class="footer">
+      <p>
+        Image fixe · centre et fond transparents · source vectorielle 512 × 512<br />Placement
+        compatible avec les cadres du site : largeur 122 %, décalage −11 %.
+      </p>
+      <a href="frame.svg" download>Cadre SVG</a
+      ><a href="frame.png" download>Cadre PNG transparent</a
+      ><a href="../scorpion/index.html">Version animée validée</a>
+    </div>
+  </main>
+  <script>
+    const photos = {
+      warrior: '../../saison/frames/finish-them/portrait-demo.png',
+      member: '../../saison/frames/finish-them/demo-avatar.jpg',
+    };
+    for (const key of Object.keys(photos))
+      document.getElementById(key).onclick = () => {
+        document.querySelector('.hero .portrait').src = photos[key];
+        for (const k of Object.keys(photos))
+          document.getElementById(k).setAttribute('aria-pressed', String(k === key));
+      };
+  </script>
+</html>

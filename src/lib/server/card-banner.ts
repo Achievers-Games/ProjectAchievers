@@ -55,7 +55,9 @@ export async function resolveCardBanner(userId: string, editionId: string) {
 export async function profileCardBanner(userId: string) {
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { bannerEditionId: true },
+    select: { bannerEditionId: true, bannerReward: true },
   });
-  return user?.bannerEditionId ? resolveCardBanner(userId, user.bannerEditionId) : null;
+  return user?.bannerEditionId && !user.bannerReward
+    ? resolveCardBanner(userId, user.bannerEditionId)
+    : null;
 }

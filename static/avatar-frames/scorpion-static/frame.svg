@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+<title>Finish Them — chaîne ondulée</title><desc>Cadre fixe en chaîne d’acier ondulée, fermé par le harpon de Scorpion. Fond et centre transparents.</desc>
+<defs>
+<linearGradient id="metal" x1="-3" y1="-8" x2="3" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#e1d8be"/><stop offset=".17" stop-color="#98978d"/><stop offset=".39" stop-color="#343842"/><stop offset=".53" stop-color="#90949a"/><stop offset=".7" stop-color="#3b3a3b"/><stop offset="1" stop-color="#14151c"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="-19" x2="0" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#e6d4a0"/><stop offset=".28" stop-color="#5d6163"/><stop offset=".47" stop-color="#d0c8b3"/><stop offset=".54" stop-color="#4e4b46"/><stop offset="1" stop-color="#141821"/></linearGradient>
+<g id="face"><ellipse rx="10.7" ry="6.4" stroke="#050609" stroke-width="6"/><ellipse rx="10.7" ry="6.4" stroke="url(#metal)" stroke-width="3.4"/><path d="M-10.7 -.6A10.7 6.05 0 0 1 9 -3.4" stroke="#f2dfb6" stroke-opacity=".62" stroke-width=".95" stroke-linecap="round"/><path d="M9.1 .4A8.6 4.8 0 0 1 -8.1 .4" stroke="#06080d" stroke-opacity=".8" stroke-width=".8"/></g>
+<g id="edge"><ellipse rx="10.4" ry="2.45" stroke="#050609" stroke-width="5.9"/><ellipse rx="10.4" ry="2.45" stroke="url(#metal)" stroke-width="3.5"/><path d="M-10.2 -.5Q0 -4.5 9.5 -1.3" stroke="#e9d8b8" stroke-opacity=".56" stroke-width=".85" stroke-linecap="round"/></g>
+</defs>
+<use href="#face" transform="translate(256.000 42.781) rotate(-26.893)"/>
+<use href="#edge" transform="translate(268.153 37.569) rotate(-18.319)"/>
+<use href="#face" transform="translate(281.074 34.863) rotate(-4.019)"/>
+<use href="#edge" transform="translate(294.214 35.904) rotate(13.475)"/>
+<use href="#face" transform="translate(306.428 40.885) rotate(29.799)"/>
+<use href="#edge" transform="translate(317.084 48.698) rotate(41.466)"/>
+<use href="#face" transform="translate(326.476 58.016) rotate(47.155)"/>
+<use href="#edge" transform="translate(335.399 67.792) rotate(46.972)"/>
+<use href="#face" transform="translate(344.937 76.954) rotate(39.162)"/>
+<use href="#edge" transform="translate(356.056 84.073) rotate(25.368)"/>
+<use href="#face" transform="translate(368.522 88.459) rotate(14.663)"/>
+<use href="#edge" transform="translate(381.446 91.307) rotate(11.568)"/>
+<use href="#face" transform="translate(394.343 94.270) rotate(15.378)"/>
+<use href="#edge" transform="translate(406.794 98.715) rotate(24.714)"/>
+<use href="#face" transform="translate(417.959 105.749) rotate(40.419)"/>
+<use href="#edge" transform="translate(426.549 115.745) rotate(58.682)"/>
+<use href="#face" transform="translate(431.810 127.846) rotate(73.862)"/>
+<use href="#edge" transform="translate(434.278 140.833) rotate(83.580)"/>
+<use href="#face" transform="translate(435.132 154.038) rotate(87.928)"/>
+<use href="#edge" transform="translate(435.729 167.259) rotate(85.763)"/>
+<use href="#face" transform="translate(437.757 180.320) rotate(75.155)"/>
+<use href="#edge" transform="translate(442.755 192.535) rotate(60.610)"/>
+<use href="#face" transform="translate(450.301 203.392) rotate(51.323)"/>
+<use href="#edge" transform="translate(458.750 213.580) rotate(50.437)"/>
+<use href="#face" transform="translate(466.799 224.081) rotate(55.566)"/>
+<use href="#edge" transform="translate(473.291 235.592) rotate(66.687)"/>
+<use href="#face" transform="translate(476.868 248.289) rotate(82.602)"/>
+<use href="#edge" transform="translate(476.446 261.463) rotate(100.764)"/>
+<use href="#face" transform="translate(472.282 273.989) rotate(115.034)"/>
+<use href="#edge" transform="translate(465.682 285.448) rotate(123.814)"/>
+<use href="#face" transform="translate(457.978 296.208) rotate(126.401)"/>
+<use href="#edge" transform="translate(450.407 307.061) rotate(121.926)"/>
+<use href="#face" transform="translate(444.506 318.880) rotate(110.199)"/>
+<use href="#edge" transform="translate(441.559 331.753) rotate(96.437)"/>
+<use href="#face" transform="translate(440.901 344.965) rotate(90.403)"/>
+<use href="#edge" transform="translate(440.815 358.201) rotate(91.269)"/>
+<use href="#edge" transform="translate(396.512 415.002) rotate(165.873)"/>
+<use href="#face" transform="translate(383.600 417.905) rotate(167.746)"/>
+<use href="#edge" transform="translate(370.764 421.120) rotate(162.990)"/>
+<use href="#face" transform="translate(358.601 426.269) rotate(150.519)"/>
+<use href="#edge" transform="translate(347.999 434.145) rotate(137.491)"/>
+<use href="#face" transform="translate(338.834 443.686) rotate(131.716)"/>
+<use href="#edge" transform="translate(329.972 453.517) rotate(133.483)"/>
+<use href="#face" transform="translate(320.337 462.577) rotate(141.010)"/>
+<use href="#edge" transform="translate(309.214 469.693) rotate(154.435)"/>
+<use href="#face" transform="translate(296.585 473.474) rotate(172.361)"/>
+<use href="#edge" transform="translate(283.400 473.218) rotate(-170.491)"/>
+<use href="#face" transform="translate(270.676 469.661) rotate(-159.075)"/>
+<use href="#edge" transform="translate(258.646 464.157) rotate(-152.781)"/>
+<use href="#face" transform="translate(246.934 457.992) rotate(-152.799)"/>
+<use href="#edge" transform="translate(234.868 452.575) rotate(-160.145)"/>
+<use href="#face" transform="translate(221.991 449.678) rotate(-174.909)"/>
+<use href="#edge" transform="translate(208.782 449.988) rotate(173.358)"/>
+<use href="#face" transform="translate(195.709 452.041) rotate(169.983)"/>
+<use href="#edge" transform="translate(182.634 454.084) rotate(173.240)"/>
+<use href="#face" transform="translate(169.427 454.716) rotate(-178.003)"/>
+<use href="#edge" transform="translate(156.394 452.625) rotate(-162.834)"/>
+<use href="#face" transform="translate(144.528 446.887) rotate(-145.402)"/>
+<use href="#edge" transform="translate(134.928 437.838) rotate(-128.973)"/>
+<use href="#face" transform="translate(127.679 426.787) rotate(-118.329)"/>
+<use href="#edge" transform="translate(121.957 414.856) rotate(-113.792)"/>
+<use href="#face" transform="translate(116.557 402.773) rotate(-115.661)"/>
+<use href="#edge" transform="translate(109.987 391.302) rotate(-125.335)"/>
+<use href="#face" transform="translate(101.069 381.568) rotate(-139.338)"/>
+<use href="#edge" transform="translate(90.287 373.915) rotate(-148.338)"/>
+<use href="#face" transform="translate(78.874 367.213) rotate(-149.669)"/>
+<use href="#edge" transform="translate(67.691 360.140) rotate(-144.631)"/>
+<use href="#face" transform="translate(57.560 351.652) rotate(-134.305)"/>
+<use href="#edge" transform="translate(49.652 341.091) rotate(-118.616)"/>
+<use href="#face" transform="translate(45.261 328.664) rotate(-100.216)"/>
+<use href="#edge" transform="translate(44.673 315.479) rotate(-85.319)"/>
+<use href="#face" transform="translate(46.904 302.448) rotate(-76.027)"/>
+<use href="#edge" transform="translate(50.633 289.751) rotate(-72.196)"/>
+<use href="#face" transform="translate(54.541 277.107) rotate(-74.759)"/>
+<use href="#edge" transform="translate(57.032 264.126) rotate(-84.957)"/>
+<use href="#face" transform="translate(56.556 250.933) rotate(-98.878)"/>
+<use href="#edge" transform="translate(53.394 238.093) rotate(-107.269)"/>
+<use href="#face" transform="translate(49.270 225.516) rotate(-107.910)"/>
+<use href="#edge" transform="translate(45.739 212.766) rotate(-102.108)"/>
+<use href="#face" transform="translate(44.174 199.646) rotate(-90.381)"/>
+<use href="#edge" transform="translate(45.910 186.572) rotate(-74.064)"/>
+<use href="#face" transform="translate(51.549 174.658) rotate(-56.048)"/>
+<use href="#edge" transform="translate(60.274 164.747) rotate(-42.321)"/>
+<use href="#face" transform="translate(70.728 156.646) rotate(-34.126)"/>
+<use href="#edge" transform="translate(81.874 149.511) rotate(-32.020)"/>
+<use href="#face" transform="translate(92.875 142.158) rotate(-36.750)"/>
+<use href="#edge" transform="translate(102.578 133.198) rotate(-49.525)"/>
+<use href="#face" transform="translate(109.755 122.117) rotate(-63.692)"/>
+<use href="#edge" transform="translate(114.855 109.910) rotate(-69.695)"/>
+<use href="#face" transform="translate(119.462 97.502) rotate(-68.474)"/>
+<use href="#edge" transform="translate(124.964 85.473) rotate(-61.510)"/>
+<use href="#face" transform="translate(132.452 74.593) rotate(-48.666)"/>
+<use href="#edge" transform="translate(142.534 66.098) rotate(-30.995)"/>
+<use href="#face" transform="translate(154.736 61.101) rotate(-14.192)"/>
+<use href="#edge" transform="translate(167.843 59.465) rotate(-1.528)"/>
+<use href="#face" transform="translate(181.059 60.039) rotate(5.331)"/>
+<use href="#edge" transform="translate(194.219 61.454) rotate(5.839)"/>
+<use href="#face" transform="translate(207.428 62.146) rotate(-1.345)"/>
+<use href="#edge" transform="translate(220.508 60.352) rotate(-14.983)"/>
+<use href="#face" transform="translate(232.824 55.565) rotate(-26.494)"/>
+<use href="#edge" transform="translate(244.423 49.194) rotate(-29.965)"/>
+<g transform="translate(429.787 396.535) rotate(128.970)">
+<path d="M-44 0L-8 -12L3 -21L0 -5L25 -4L25 4L0 5L3 21L-8 12Z" fill="url(#steel)" stroke="#14151b" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-40 0H-3L21 -2" stroke="#f9e4b5" stroke-width="1"/>
+<ellipse cx="29" rx="7" ry="5" stroke="#80735a" stroke-width="3.5"/>
+<path d="M6 -4L9 4M16 -4L19 4" stroke="#262931" stroke-width="2"/><path d="M11 -4L14 4" stroke="#b29a6e" stroke-width="2"/>
+</g></svg>

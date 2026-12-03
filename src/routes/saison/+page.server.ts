@@ -1,6 +1,9 @@
 import { SEASON, seasonState } from '#lib/season';
 import { listGames, seasonStats } from '#lib/server/queries';
 import { publicCache } from '#lib/server/public-cache';
+import { grantSeasonFrames } from '#lib/server/season-frames';
+import { grantSeasonBanners } from '#lib/server/season-banners';
+import { grantSeasonTitles } from '#lib/server/titles';
 import type { PageServerLoad } from './$types';
 
 const WAITING_GAMES = 4;
@@ -26,6 +29,9 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
       : null,
   ]);
   const own = stats.ranking.find((row) => row.id === userId);
+  if (userId) await grantSeasonFrames([{ id: userId, points: own?.points ?? 0 }]);
+  await grantSeasonBanners(stats.ranking, stats.unlocked >= SEASON.goal);
+  await grantSeasonTitles(stats.ranking);
 
   return {
     state: seasonState(SEASON),

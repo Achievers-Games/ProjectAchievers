@@ -1,4 +1,5 @@
 import { m } from '#lib/paraglide/messages';
+import { SEASON, SEASON_FRAME_REWARDS } from '#lib/season';
 
 /** Du plus simple au plus prestigieux. L'identifiant sert aussi de classe visuelle. */
 export const FRAMES = [
@@ -9,6 +10,8 @@ export const FRAMES = [
   'podium-3',
   'podium-2',
   'podium-1',
+  'scorpion-static',
+  'scorpion',
 ] as const;
 
 type Frame = (typeof FRAMES)[number];
@@ -29,6 +32,8 @@ export const clanFrameFor = (unlocks: number) =>
   CLAN_FRAMES.findLast((step) => unlocks >= step.unlocks)?.frame ?? null;
 
 export function frameLabel(frame: Frame) {
+  if (frame === 'scorpion-static') return m.frame_finish_them_static();
+  if (frame === 'scorpion') return m.frame_finish_them_animated();
   if (frame === 'collector') return m.frame_collector();
   if (frame === 'clan-1') return m.frame_clan_1();
   if (frame === 'clan-2') return m.frame_clan_2();
@@ -37,6 +42,8 @@ export function frameLabel(frame: Frame) {
 }
 
 export function frameHint(frame: Frame) {
+  const season = SEASON_FRAME_REWARDS.find((reward) => reward.frame === frame);
+  if (season) return m.frame_season_how({ count: SEASON.tiers[season.tier - 1] });
   const clan = CLAN_FRAMES.find((step) => step.frame === frame);
   if (clan) return m.frame_clan_how({ count: clan.unlocks });
   return frame === 'collector' ? m.frame_collector_how() : m.frame_podium_how();

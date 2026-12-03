@@ -4,6 +4,7 @@
   import PushSettings from '#lib/components/PushSettings.svelte';
   import DangerZone from '#lib/components/compte/DangerZone.svelte';
   import FramePicker from '#lib/components/compte/FramePicker.svelte';
+  import TitlePicker from '#lib/components/compte/TitlePicker.svelte';
   import LinkedAccounts from '#lib/components/compte/LinkedAccounts.svelte';
   import PartnerLinks from '#lib/components/compte/PartnerLinks.svelte';
   import OAuthApps from '#lib/components/compte/OAuthApps.svelte';
@@ -133,6 +134,7 @@
   <ProfileForm profile={data.profile} {avatars} />
 
   <FramePicker profile={data.profile} accounts={data.accounts} frames={data.frames} />
+  <TitlePicker equipped={data.profile.profileTitle} titles={data.titles} />
 
   <LinkedAccounts
     accounts={data.accounts}

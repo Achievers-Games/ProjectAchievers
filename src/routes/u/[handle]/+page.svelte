@@ -11,6 +11,9 @@
   import Discussion from '#lib/components/Discussion.svelte';
   import ProfileShare from '#lib/components/ProfileShare.svelte';
   import ProfileCardArt from '#lib/components/ProfileCardArt.svelte';
+  import FinishThemBanner from '#lib/components/FinishThemBanner.svelte';
+  import PlayerTitle from '#lib/components/PlayerTitle.svelte';
+  import { SEASON_BANNER_REWARD } from '#lib/season';
   import CardInspection from '#lib/components/CardInspection.svelte';
   import PlaytimeBreakdown, { type PlaytimeLine } from '#lib/components/PlaytimeBreakdown.svelte';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
@@ -157,7 +160,9 @@
     data-art={data.cardBanner || profile.banner ? '' : undefined}
     data-card-banner={data.cardBanner ? '' : undefined}
   >
-    {#if data.cardBanner}
+    {#if profile.rewardBanner === SEASON_BANNER_REWARD}
+      <FinishThemBanner />
+    {:else if data.cardBanner}
       {#key data.cardBanner.assetPath}
         <ProfileCardArt assetPath={data.cardBanner.assetPath} kind={data.cardBanner.kind} />
       {/key}
@@ -187,6 +192,9 @@
           {m.ach_profile_link({ count: data.siteAchievements, total: SITE_TOTAL })}
         </a>
       </div>
+      {#if profile.user.profileTitle}<div class="my-2">
+          <PlayerTitle title={profile.user.profileTitle} />
+        </div>{/if}
       {#if playing}
         <a
           href="/jeux/{playing.slug}"

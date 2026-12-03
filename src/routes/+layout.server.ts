@@ -6,6 +6,7 @@ import { unseenNotices } from '#lib/server/notifications';
 import { steamPrivacy } from '#lib/server/sync/steam';
 import { steamReviewState } from '#lib/steam-review-state';
 import type { LayoutServerLoad } from './$types';
+import { SEASON, SEASON_ANNOUNCEMENT_ID, seasonState } from '#lib/season';
 
 const REVIEW_DAYS = 30;
 
@@ -66,6 +67,15 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends }) => {
       ])
     : [0, { friends: 0, clans: 0 }, 0, null, []];
   return {
+    seasonAnnouncement:
+      seasonState(SEASON) === 'running'
+        ? {
+            id: SEASON_ANNOUNCEMENT_ID,
+            tiers: SEASON.tiers,
+            goal: SEASON.goal,
+            endsAt: SEASON.endsAt,
+          }
+        : null,
     unread,
     invites,
     notices: { unseen },

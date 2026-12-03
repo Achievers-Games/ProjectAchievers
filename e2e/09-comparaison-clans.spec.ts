@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { test, closePops, login, ready } from './helpers';
+import { test, closePops, login, ready, dismissedSeason } from './helpers';
 
 test.describe('comparaison par jeu', () => {
   test('ouvre la comparaison depuis un profil, filtre, puis quitte', async ({ page }) => {
@@ -58,6 +58,7 @@ test.describe('comparaison par jeu', () => {
       await add.click();
       await expect(page.getByText('Demande envoyée.')).toBeVisible();
       const context = await browser.newContext();
+      await dismissedSeason(context);
       try {
         const marco = await context.newPage();
         await marco.goto('/auth/dev?compte=marco');
@@ -172,6 +173,7 @@ test.describe('clans', () => {
 
     // Un joueur sans clan demande à rejoindre depuis le classement.
     const marcoContext = await browser.newContext();
+    await dismissedSeason(marcoContext);
     const marco = await marcoContext.newPage();
     await marco.goto('/auth/dev?compte=marco');
     // Une tentative précédente a pu le laisser membre : la liste ne lui proposerait plus de rejoindre.
@@ -213,6 +215,7 @@ test.describe('clans', () => {
 
     // Un officier reçoit et accepte à son tour une demande.
     const leaContext = await browser.newContext();
+    await dismissedSeason(leaContext);
     const lea = await leaContext.newPage();
     await lea.goto('/auth/dev?compte=lea');
     await leaveAnyClan(lea);

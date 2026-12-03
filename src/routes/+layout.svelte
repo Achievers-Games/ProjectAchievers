@@ -21,6 +21,7 @@
   import PushPrompt from '#lib/components/PushPrompt.svelte';
   import SteamPrivacyPrompt from '#lib/components/SteamPrivacyPrompt.svelte';
   import SteamReviewPrompt from '#lib/components/SteamReviewPrompt.svelte';
+  import SeasonOpeningPrompt from '#lib/components/SeasonOpeningPrompt.svelte';
   import RewardReveal from '#lib/components/RewardReveal.svelte';
   import Toasts from '#lib/components/Toasts.svelte';
   import AchievementPop from '#lib/components/AchievementPop.svelte';
@@ -361,6 +362,9 @@
   <SteamReviewPrompt userId={data.user.id} reviews={data.steamReviews} />
 {/if}
 <CommandPalette bind:open={paletteOpen} />
+{#if page.url.pathname !== '/dev/annonce-saison'}
+  <SeasonOpeningPrompt announcement={data.seasonAnnouncement} user={data.user} />
+{/if}
 <RewardReveal />
 <Toasts />
 <AchievementPop />

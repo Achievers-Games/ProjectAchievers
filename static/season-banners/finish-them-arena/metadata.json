@@ -1,0 +1,12 @@
+{
+  "id": "finish-them-arena",
+  "name": "Bannière animée Finish Them",
+  "status": "approved",
+  "proposedReward": "Finish Them — objectif commun",
+  "previewRoute": "/dev/banniere-saison",
+  "introSeconds": 3.2,
+  "loopSeconds": 6,
+  "reducedMotion": "open arena, still",
+  "generationMode": "built-in image_gen",
+  "prompts": "generation-prompts.txt"
+}

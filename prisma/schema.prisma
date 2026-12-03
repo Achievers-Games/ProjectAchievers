@@ -163,6 +163,8 @@ model User {
   id                  String       @id @default(cuid())
   handle              String       @unique
   displayName         String
+  /// Titre de profil équipé, parmi les titres acquis.
+  profileTitle        String?
   avatarUrl           String?
   /// Version animée de `avatarUrl`, chargée seulement quand elle doit jouer.
   avatarMotionUrl     String?
@@ -187,6 +189,8 @@ model User {
   bannerGame          Game?        @relation("ProfileBanner", fields: [bannerGameId], references: [id], onDelete: SetNull)
   bannerSteam         Boolean      @default(false)
   bannerOff           Boolean      @default(false)
+  /// Récompense de saison choisie ; son attribution ne l'équipe jamais automatiquement.
+  bannerReward        String?
   /// Affiche les jeux centrés sur le contenu sexuel, masqués par défaut.
   showAdult           Boolean      @default(false)
   /// Montre les messages tels qu'ils ont été écrits ; sinon, les grossièretés sont masquées.
@@ -221,6 +225,8 @@ model User {
   reports         Report[]
   syncRuns        SyncRun[]
   frames          UserFrame[]
+  banners         UserBanner[]
+  titles          UserTitle[]
   siteUnlocks     SiteUnlock[]
   pinned          PinnedGame[]
   dismissed       DismissedSuggestion[]
@@ -550,6 +556,24 @@ model BoosterOpening {
   createdAt DateTime      @default(now())
 
   @@index([userId, createdAt])
+}
+
+model UserTitle {
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title    String
+  earnedAt DateTime @default(now())
+
+  @@id([userId, title])
+}
+
+model UserBanner {
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  banner   String
+  earnedAt DateTime @default(now())
+
+  @@id([userId, banner])
 }
 
 model UserFrame {

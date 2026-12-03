@@ -6,6 +6,10 @@ import { fetchSteamLook } from '#lib/server/providers/steam';
 import { userProfile, type ProfileBackground } from '#lib/server/queries';
 import { appearanceEligibility, appearanceGames } from '#lib/server/appearance-games';
 import type { Actions, PageServerLoad } from './$types';
+import { SEASON, SEASON_BANNER_REWARD } from '#lib/season';
+import { seasonStats } from '#lib/server/queries';
+import { publicCache } from '#lib/server/public-cache';
+import { grantSeasonBanners } from '#lib/server/season-banners';
 
 const requireUser = (locals: App.Locals) => requireLogin(locals, '/compte/fond');
 
@@ -21,15 +25,16 @@ type Target = keyof typeof TARGETS;
 
 const targetOf = (value: unknown): Target => (value === 'fond' ? 'fond' : 'banniere');
 
-type Mode = 'auto' | 'steam' | 'game' | 'off';
+type Mode = 'auto' | 'steam' | 'game' | 'off' | 'reward';
 
 /** Ce que le joueur a réglé pour une cible : retirée, son fond Steam, un jeu, ou la vitrine. */
 const modeOf = (
   profile: Record<'bannerOff' | 'bannerSteam' | 'backgroundOff' | 'backgroundSteam', boolean> &
-    Record<'bannerGameId' | 'backgroundGameId', string | null>,
+    Record<'bannerGameId' | 'backgroundGameId', string | null> & { bannerReward: string | null },
   target: Target,
 ): Mode => {
   const fields = TARGETS[target];
+  if (target === 'banniere' && profile.bannerReward) return 'reward';
   if (profile[fields.off]) return 'off';
   if (profile[fields.steam]) return 'steam';
   return profile[fields.game] ? 'game' : 'auto';
@@ -66,6 +71,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const q = url.searchParams.get('q')?.trim().slice(0, 80) || '';
   const target = targetOf(url.searchParams.get('cible'));
   const fields = TARGETS[target];
+  const season = await publicCache.read('season', () => seasonStats(SEASON));
+  await grantSeasonBanners(season.ranking, season.unlocked >= SEASON.goal);
+  const banners = await db.userBanner.findMany({
+    where: { userId: user.id },
+    select: { banner: true },
+  });
 
   const [profile, steam, look] = await Promise.all([
     db.user.findUniqueOrThrow({
@@ -76,6 +87,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         backgroundSteam: true,
         backgroundGameId: true,
         bannerOff: true,
+        bannerReward: true,
         bannerSteam: true,
         bannerGameId: true,
       },
@@ -87,6 +99,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const chosen = profile[fields.game];
   return {
     q,
+    banners: banners.map(({ banner }) => banner),
+    bannerReward: profile.bannerReward,
     target,
     handle: profile.handle,
     mode: modeOf(profile, target),
@@ -102,6 +116,29 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions: Actions = {
+  reward: async ({ request, locals }) => {
+    const user = requireUser(locals);
+    const form = await request.formData();
+    const banner = String(form.get('banner') ?? '');
+    if (
+      banner !== SEASON_BANNER_REWARD ||
+      !(await db.userBanner.findUnique({
+        where: { userId_banner: { userId: user.id, banner } },
+      }))
+    )
+      return fail(403, { error: m.season_banner_locked() });
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        bannerReward: banner,
+        bannerEditionId: null,
+        bannerOff: false,
+        bannerSteam: false,
+        bannerGameId: null,
+      },
+    });
+    return { success: m.background_saved() };
+  },
   /** Le fond du profil Steam, le premier jeu de la vitrine, ou rien. */
   mode: async ({ request, locals }) => {
     const user = requireUser(locals);
@@ -116,7 +153,7 @@ export const actions: Actions = {
         data: {
           [fields.steam]: true,
           [fields.off]: false,
-          ...(target === 'banniere' && { bannerEditionId: null }),
+          ...(target === 'banniere' && { bannerEditionId: null, bannerReward: null }),
         },
       });
     } else {
@@ -126,7 +163,7 @@ export const actions: Actions = {
           [fields.off]: mode === 'off',
           [fields.steam]: false,
           [fields.game]: null,
-          ...(target === 'banniere' && { bannerEditionId: null }),
+          ...(target === 'banniere' && { bannerEditionId: null, bannerReward: null }),
         },
       });
     }
@@ -150,7 +187,7 @@ export const actions: Actions = {
         [fields.off]: false,
         [fields.steam]: false,
         [fields.game]: gameId,
-        ...(target === 'banniere' && { bannerEditionId: null }),
+        ...(target === 'banniere' && { bannerEditionId: null, bannerReward: null }),
       },
     });
     return { success: m.background_saved() };
