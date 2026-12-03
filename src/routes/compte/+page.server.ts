@@ -8,16 +8,23 @@ import { profileSchema, updateProfile } from '#lib/server/accounts';
 import { requireLogin } from '#lib/server/auth';
 import { secureCookie } from '#lib/server/cookies';
 import { bioActions } from './bio-actions.server';
-import { db } from '#lib/server/db';
+import {
+  accountOverview,
+  deleteAccount,
+  revokeOtherSessions,
+  revokeSession,
+  setAllowProfanity,
+  setProfileVisibility,
+  setPushPreferences,
+  setShowAdult,
+  setShowOnline,
+} from '#lib/server/account-settings';
 import { clearMerge, mergePreview, mergeUsers, readMerge } from '#lib/server/merge';
 import { availableProviders } from '#lib/server/providers';
 import { destroySession } from '#lib/server/session';
 import { grantSiteAchievement } from '#lib/server/site-achievements';
-import { leaveClan } from '#lib/server/social';
 import { activePartnerLinks, unlinkPartner as removePartnerLink } from '#lib/server/partner-link';
 import { activeGrants, revokeGrant } from '#lib/server/oauth-provider';
-import { queueAccountDeletion, queueAccountEvent } from '#lib/server/partner-webhooks';
-import { forgetPresence } from '#lib/server/presence';
 import { pushPublicKey } from '#lib/server/push';
 import type { Actions, PageServerLoad } from './$types';
 import { m } from '#lib/paraglide/messages';
@@ -48,56 +55,13 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
   const pendingMerge = readMerge(cookies, user.id);
   await rewardedSeasonStats();
 
-  const [profile, accounts, sessions, pending, merge, earned, partners, oauthApps, titles] =
-    await Promise.all([
-      db.user.findUniqueOrThrow({
-        where: { id: user.id },
-        select: {
-          displayName: true,
-          profileTitle: true,
-          handle: true,
-          avatarUrl: true,
-          avatarMotionUrl: true,
-          frame: true,
-          frameMotionUrl: true,
-          isPublic: true,
-          showOnline: true,
-          showAdult: true,
-          allowProfanity: true,
-          pushMessages: true,
-          pushInvites: true,
-          pushEvents: true,
-        },
-      }),
-      db.linkedAccount.findMany({
-        where: { userId: user.id },
-        select: {
-          id: true,
-          provider: true,
-          displayName: true,
-          avatarUrl: true,
-          avatarMotionUrl: true,
-          frameUrl: true,
-          frameMotionUrl: true,
-          syncStatus: true,
-          syncError: true,
-          lastSyncedAt: true,
-          liveCheckedAt: true,
-          playtimeHidden: true,
-        },
-      }),
-      db.session.findMany({
-        where: { userId: user.id, expiresAt: { gt: new Date() } },
-        orderBy: { lastUsedAt: 'desc' },
-        select: { id: true, userAgent: true, createdAt: true, lastUsedAt: true },
-      }),
-      db.psnVerification.findUnique({ where: { userId: user.id } }),
-      pendingMerge ? mergePreview(pendingMerge) : null,
-      db.userFrame.findMany({ where: { userId: user.id }, select: { frame: true } }),
-      activePartnerLinks(user.id),
-      activeGrants(user.id),
-      db.userTitle.findMany({ where: { userId: user.id }, select: { title: true } }),
-    ]);
+  const [overview, merge, partners, oauthApps] = await Promise.all([
+    accountOverview(user.id, user.sessionId),
+    pendingMerge ? mergePreview(pendingMerge) : null,
+    activePartnerLinks(user.id),
+    activeGrants(user.id),
+  ]);
+  const { profile, accounts, sessions, verification: pending, frames, titles } = overview;
 
   const activeCheck = (provider: Provider) =>
     pending?.provider === provider && pending.expiresAt > new Date()
@@ -107,13 +71,13 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
   return {
     profile,
     pushKey: pushPublicKey(),
-    frames: earned.map((row) => row.frame),
-    titles: titles.map(({ title }) => title),
+    frames,
+    titles,
     merge,
     accounts,
     partners,
     oauthApps,
-    sessions: sessions.map((s) => ({ ...s, current: s.id === user.sessionId })),
+    sessions,
     providers: availableProviders(),
     psn: activeCheck('PSN'),
     retro: activeCheck('RETRO'),
@@ -229,25 +193,17 @@ export const actions: Actions = {
   visibility: async ({ request, locals }) => {
     const user = requireUser(locals);
     const isPublic = (await request.formData()).get('isPublic') === 'on';
-    const { count } = await db.user.updateMany({
-      where: { id: user.id, isPublic: !isPublic },
-      data: { isPublic },
-    });
-    if (count) await queueAccountEvent(user.id, 'user.updated');
-    forgetPresence();
+    await setProfileVisibility(user.id, isPublic);
     return { success: isPublic ? m.profile_public_ok() : m.profile_private_ok() };
   },
 
   notifications: async ({ request, locals }) => {
     const user = requireUser(locals);
     const form = await request.formData();
-    await db.user.update({
-      where: { id: user.id },
-      data: {
-        pushMessages: form.get('messages') === 'on',
-        pushInvites: form.get('invites') === 'on',
-        pushEvents: form.get('events') === 'on',
-      },
+    await setPushPreferences(user.id, {
+      messages: form.get('messages') === 'on',
+      invites: form.get('invites') === 'on',
+      events: form.get('events') === 'on',
     });
     return { success: m.push_saved() };
   },
@@ -255,22 +211,21 @@ export const actions: Actions = {
   presence: async ({ request, locals }) => {
     const user = requireUser(locals);
     const showOnline = (await request.formData()).get('showOnline') === 'on';
-    await db.user.update({ where: { id: user.id }, data: { showOnline } });
-    forgetPresence();
+    await setShowOnline(user.id, showOnline);
     return { success: m.online_status_saved() };
   },
 
   profanity: async ({ request, locals }) => {
     const user = requireUser(locals);
     const allowProfanity = (await request.formData()).get('allowProfanity') === 'on';
-    await db.user.update({ where: { id: user.id }, data: { allowProfanity } });
+    await setAllowProfanity(user.id, allowProfanity);
     return { success: allowProfanity ? m.profanity_off() : m.profanity_on() };
   },
 
   adult: async ({ request, locals }) => {
     const user = requireUser(locals);
     const showAdult = (await request.formData()).get('showAdult') === 'on';
-    await db.user.update({ where: { id: user.id }, data: { showAdult } });
+    await setShowAdult(user.id, showAdult);
     return { success: showAdult ? m.adult_on() : m.adult_off() };
   },
 
@@ -287,15 +242,13 @@ export const actions: Actions = {
   revokeSession: async ({ request, locals }) => {
     const user = requireUser(locals);
     const id = String((await request.formData()).get('id'));
-    await db.session.deleteMany({ where: { id, userId: user.id, NOT: { id: user.sessionId } } });
+    await revokeSession(user.id, user.sessionId, id);
     return { success: m.session_revoked() };
   },
 
   revokeOthers: async ({ locals }) => {
     const user = requireUser(locals);
-    const { count } = await db.session.deleteMany({
-      where: { userId: user.id, NOT: { id: user.sessionId } },
-    });
+    const count = await revokeOtherSessions(user.id, user.sessionId);
     return { success: m.count_sessions_closed({ count }) };
   },
 
@@ -306,17 +259,7 @@ export const actions: Actions = {
     if ((await request.formData()).get('confirmation') !== user.handle) {
       return fail(400, { error: m.delete_account_confirm() });
     }
-    await db.psnVerification.deleteMany({ where: { userId: user.id } });
-    await leaveClan(user.id);
-    // Avant la suppression : après, plus rien ne dit quels partenaires suivaient ce joueur.
-    await queueAccountDeletion(user.id);
-    await db.$transaction([
-      // Une discussion à deux ne survit pas à l'un des deux : elle resterait orpheline.
-      db.conversation.deleteMany({
-        where: { directKey: { not: null }, members: { some: { userId: user.id } } },
-      }),
-      db.user.delete({ where: { id: user.id } }),
-    ]);
+    await deleteAccount(user.id);
     // En dernier : si la suppression échoue, le joueur reste connecté et peut réessayer.
     await destroySession(cookies);
     redirect(303, '/');

@@ -8,6 +8,7 @@ import { m } from '#lib/paraglide/messages';
 import { getLocale } from '#lib/paraglide/runtime';
 import { requireLogin } from './auth';
 import { db } from './db';
+import { fileReport } from './moderation/reports';
 import { renderMarkdown } from './markdown';
 import { publicUser } from './queries/shared';
 import { rateLimit } from './rate-limit';
@@ -257,17 +258,7 @@ export function commentActions(target: (event: RequestEvent) => Promise<CommentT
       });
       if (!exists) return fail(404, { error: m.gone() });
 
-      await db.report.upsert({
-        where: {
-          reporterId_targetType_targetId: {
-            reporterId: user.id,
-            targetType: 'COMMENT',
-            targetId: id,
-          },
-        },
-        update: { reason: reason.data },
-        create: { targetType: 'COMMENT', targetId: id, reason: reason.data, reporterId: user.id },
-      });
+      await fileReport(user.id, 'COMMENT', id, reason.data);
       return { success: m.report_sent() };
     },
   };

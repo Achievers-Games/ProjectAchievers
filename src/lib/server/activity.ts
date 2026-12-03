@@ -237,3 +237,33 @@ export async function loadUnlockDiscussion(
     canTranslate: canTranslate(),
   };
 }
+
+/** Pose, change ou retire la réaction du visiteur sur la carte d'un joueur. */
+export async function setLiveReaction(
+  key: { ownerId: string; gameId: string; userId: string },
+  emoji: ActivityEmoji,
+  active: boolean,
+) {
+  if (active) {
+    await db.liveReaction.upsert({
+      where: { ownerId_gameId_userId: key },
+      create: { ...key, emoji },
+      update: { emoji },
+    });
+  } else await db.liveReaction.deleteMany({ where: { ...key, emoji } });
+}
+
+/** Pose, change ou retire la réaction du visiteur sur le succès obtenu par un joueur. */
+export async function setUnlockReaction(
+  key: { ownerId: string; achievementId: string; userId: string },
+  emoji: ActivityEmoji,
+  active: boolean,
+) {
+  if (active) {
+    await db.unlockReaction.upsert({
+      where: { ownerId_achievementId_userId: key },
+      create: { ...key, emoji },
+      update: { emoji },
+    });
+  } else await db.unlockReaction.deleteMany({ where: { ...key, emoji } });
+}

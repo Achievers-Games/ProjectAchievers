@@ -365,3 +365,14 @@ export async function setClanRole(
   await db.clanMember.update({ where: { userId: memberId }, data: { role } });
   return null;
 }
+
+export const clanIdBySlug = async (slug: string) =>
+  (await db.clan.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+
+/** Un emblème déplacé disparaît ; le chef peut en envoyer un autre. */
+export async function removeClanImage(slug: string) {
+  await db.clan.updateMany({
+    where: { slug },
+    data: { image: null, imageType: null, imageAt: null, imagePending: false },
+  });
+}

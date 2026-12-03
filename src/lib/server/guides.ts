@@ -3,6 +3,7 @@ import type { Prisma } from '#prisma';
 import { m } from '#lib/paraglide/messages';
 import { getLocale } from '#lib/paraglide/runtime';
 import { db } from './db';
+import { fileReport } from './moderation/reports';
 import { guideEdition } from './guide-editions';
 import { publicUser, visibleGames } from './queries/shared';
 
@@ -118,13 +119,7 @@ export async function checkGuideItem(
 /** Un signalement par joueur et par guide : le renvoyer met la raison à jour. */
 export async function reportGuide(guideId: string, reporterId: string, reason: string) {
   if (!(await db.guide.count({ where: { id: guideId } }))) return false;
-  await db.report.upsert({
-    where: {
-      reporterId_targetType_targetId: { reporterId, targetType: 'GUIDE', targetId: guideId },
-    },
-    update: { reason },
-    create: { reporterId, targetType: 'GUIDE', targetId: guideId, reason },
-  });
+  await fileReport(reporterId, 'GUIDE', guideId, reason);
   return true;
 }
 

@@ -1,6 +1,7 @@
 import { getLocale } from '#lib/paraglide/runtime';
 import { censor } from '#lib/profanity';
 import { db } from '../db';
+import { fileReport } from '../moderation/reports';
 import { notify } from '../push';
 import { publishChat } from '../sync/events';
 import { relationWith } from './friends';
@@ -220,16 +221,6 @@ export async function reportMessage(userId: string, messageId: string, reason: s
     where: { id: messageId, conversation: { members: { some: { userId } } } },
   });
   if (!message) return false;
-  await db.report.upsert({
-    where: {
-      reporterId_targetType_targetId: {
-        reporterId: userId,
-        targetType: 'MESSAGE',
-        targetId: messageId,
-      },
-    },
-    update: { reason },
-    create: { reporterId: userId, targetType: 'MESSAGE', targetId: messageId, reason },
-  });
+  await fileReport(userId, 'MESSAGE', messageId, reason);
   return true;
 }

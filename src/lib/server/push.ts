@@ -156,3 +156,28 @@ export async function announceSeason(season: Season = SEASON, now = Date.now()) 
     url: '/saison',
   }));
 }
+
+/** Un navigateur s'abonne, ou renouvelle ses clés : une adresse ne sert qu'à un abonnement. */
+export async function savePushSubscription(
+  user: { id: string; sessionId: string },
+  endpoint: string,
+  keys: { p256dh: string; auth: string },
+  locale: string,
+) {
+  const data = {
+    userId: user.id,
+    sessionId: user.sessionId,
+    p256dh: keys.p256dh,
+    auth: keys.auth,
+    locale,
+  };
+  await db.pushSubscription.upsert({
+    where: { endpoint },
+    update: data,
+    create: { ...data, endpoint },
+  });
+}
+
+export async function removePushSubscription(userId: string, endpoint: string) {
+  await db.pushSubscription.deleteMany({ where: { endpoint, userId } });
+}

@@ -2,20 +2,25 @@ import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireLogin } from '#lib/server/auth';
 import { commentLimit } from '#lib/comments';
-import { db } from '#lib/server/db';
 import { serverTiming } from '#lib/server/server-timing';
 import { censor } from '#lib/profanity';
 import { guideLinks } from '#lib/server/guide-links';
 import { guideEdition } from '#lib/server/guide-editions';
 import { guideTermNames } from '#lib/server/guide-terms';
 import { renderGuide, renderMarkdown } from '#lib/server/markdown';
-import { publicUser, visibleGames } from '#lib/server/queries';
+import {
+  achievementExists,
+  achievementGuides,
+  achievementPage,
+  publicUnlockerCount,
+  publishAchievementGuide,
+  translationSource,
+} from '#lib/server/queries/achievement-page';
+import { reportContent } from '#lib/server/moderation/reports';
 import { ensureGameTexts, localizeAchievements } from '#lib/server/achievement-texts';
 import { logger } from '#lib/logger';
 import { rateLimit } from '#lib/server/rate-limit';
-import { announce } from '#lib/server/indexnow';
 import {
-  GUIDE_ORDER,
   canEditOfficial,
   checkGuideItem,
   deleteGuide,
@@ -41,23 +46,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   const viewerId = locals.user?.id;
   const clean = forViewer(locals.user);
   const revealed = url.searchParams.has('caches');
-  const achievement = await db.achievement.findUnique({
-    where: { id: params.id },
-    include: {
-      game: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          adultOnly: true,
-          platform: true,
-          platformGameId: true,
-          familyKey: true,
-        },
-      },
-      unlocks: viewerId ? { where: { userId: viewerId }, select: { unlockedAt: true } } : false,
-    },
-  });
+  const achievement = await achievementPage(params.id, viewerId);
   if (!achievement || (achievement.game.adultOnly && !locals.user?.showAdult)) {
     error(404, m.achievement_not_found());
   }
@@ -67,7 +56,6 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   await ensureGameTexts(achievement.game, locale);
   const [text = achievement] = await localizeAchievements([achievement], locale);
   mark('achievement_texts');
-  const translations = { where: { locale }, select: { contentMd: true }, take: 1 };
 
   /** Traduit d'office ce qui vient d'une autre langue : les textes anciens gardent le bouton seul. */
   const translation = (
@@ -93,20 +81,9 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   };
 
   const [guides, comments, unlockers] = await Promise.all([
-    db.guide.findMany({
-      where: { achievementId: params.id, status: 'PUBLISHED' },
-      orderBy: GUIDE_ORDER,
-      include: {
-        author: {
-          select: publicUser,
-        },
-        votes: viewerId ? { where: { userId: viewerId }, select: { value: true } } : false,
-        checks: viewerId ? { where: { userId: viewerId }, select: { item: true } } : false,
-        translations,
-      },
-    }),
+    achievementGuides(params.id, locale, viewerId),
     loadComments({ achievementId: params.id }, locals.user, commentLimit(url)),
-    db.userAchievement.count({ where: { achievementId: params.id, user: { isPublic: true } } }),
+    publicUnlockerCount(params.id),
   ]);
 
   mark('achievement_related');
@@ -212,8 +189,6 @@ const checkSchema = z.object({
   checked: z.literal('1').optional(),
 });
 
-const achievementExists = async (id: string) => (await db.achievement.count({ where: { id } })) > 0;
-
 export const actions: Actions = {
   // La discussion du succès : commenter, réagir, supprimer, traduire et signaler un commentaire.
   ...commentActions(async ({ params }) =>
@@ -226,22 +201,9 @@ export const actions: Actions = {
     const content = body(20_000).safeParse(form.get('content'));
     if (!content.success) return fail(400, { error: content.error.issues[0]?.message });
     if (tooFast(user.id)) return fail(429, { error: m.too_fast() });
-    const target = await db.achievement.findUnique({
-      where: { id: params.id },
-      select: { hidden: true, game: { select: { adultOnly: true } } },
-    });
-    if (!target) return fail(404, { error: m.gone() });
-
-    await db.guide.create({
-      data: {
-        achievementId: params.id,
-        authorId: user.id,
-        contentMd: content.data,
-        locale: getLocale(),
-      },
-    });
-    // Mêmes règles que le plan du site : ni succès caché, ni jeu réservé aux adultes.
-    if (!target.hidden && !target.game.adultOnly) announce(`/succes/${params.id}`);
+    if (!(await publishAchievementGuide(params.id, user.id, content.data, getLocale()))) {
+      return fail(404, { error: m.gone() });
+    }
     return { success: m.guide_published() };
   },
 
@@ -288,27 +250,9 @@ export const actions: Actions = {
     if (!parsed.success || !canTranslate()) return fail(400, { error: m.translate_failed() });
 
     const { targetType, targetId } = parsed.data;
-    // Comme la page : un jeu réservé aux adultes reste introuvable pour qui ne les affiche pas.
-    const where = {
-      id: targetId,
-      achievementId: params.id,
-      status: 'PUBLISHED' as const,
-      achievement: { game: visibleGames(locals.user?.showAdult) },
-    };
-    const guide =
-      targetType === 'GUIDE'
-        ? await db.guide.findFirst({
-            where,
-            select: { contentMd: true, curatedKey: true },
-          })
-        : null;
-    const source =
-      guide ??
-      (targetType === 'COMMENT'
-        ? await db.comment.findFirst({ where, select: { contentMd: true } })
-        : null);
+    const source = await translationSource(params.id, targetType, targetId, locals.user?.showAdult);
     if (!source) return fail(404, { error: m.gone() });
-    if (guide && guide.curatedKey !== null) return fail(400, { error: m.translate_failed() });
+    if (source.official) return fail(400, { error: m.translate_failed() });
 
     const target = targetType === 'GUIDE' ? { guideId: targetId } : { commentId: targetId };
     try {
@@ -320,8 +264,7 @@ export const actions: Actions = {
       );
       if (translated === null) return fail(429, { error: m.translate_failed() });
       const text = forViewer(locals.user)(translated, getLocale());
-      if (!guide) return { html: renderMarkdown(text) };
-      return { html: renderGuide(text) };
+      return { html: targetType === 'GUIDE' ? renderGuide(text) : renderMarkdown(text) };
     } catch (cause) {
       log.error('Traduction :', cause);
       return fail(503, { error: m.translate_failed() });
@@ -334,23 +277,10 @@ export const actions: Actions = {
     if (!parsed.success) return fail(400, { error: m.report_reason_missing() });
     if (tooFast(user.id, 'signalement')) return fail(429, { error: m.too_fast() });
 
-    const { targetType, targetId } = parsed.data;
-    const where = { id: targetId };
-    const exists =
-      targetType === 'GUIDE' ? await db.guide.count({ where }) : await db.comment.count({ where });
-    if (!exists) return fail(404, { error: m.gone() });
-
-    await db.report.upsert({
-      where: {
-        reporterId_targetType_targetId: {
-          reporterId: user.id,
-          targetType: parsed.data.targetType,
-          targetId: parsed.data.targetId,
-        },
-      },
-      update: { reason: parsed.data.reason },
-      create: { ...parsed.data, reporterId: user.id },
-    });
+    const { targetType, targetId, reason } = parsed.data;
+    if (!(await reportContent(user.id, targetType, targetId, reason))) {
+      return fail(404, { error: m.gone() });
+    }
     return { success: m.report_sent() };
   },
 };

@@ -3,10 +3,11 @@ import { z } from 'zod';
 import {
   cardReactionTarget,
   liveReactions,
+  setLiveReaction,
+  setUnlockReaction,
   unlockReactions,
   unlockThreadFor,
 } from '#lib/server/activity';
-import { db } from '#lib/server/db';
 import { ACTIVITY_EMOJIS } from '#lib/activity';
 import { rateLimit } from '#lib/server/rate-limit';
 import type { RequestHandler } from './$types';
@@ -31,13 +32,7 @@ export const POST: RequestHandler = async ({ locals, request }) => {
     const card = await cardReactionTarget(viewer, handle, id);
     if (!card) error(404);
     const where = { ownerId: card.userId, gameId: card.gameId, userId: viewer.id };
-    if (active) {
-      await db.liveReaction.upsert({
-        where: { ownerId_gameId_userId: where },
-        create: { ...where, emoji },
-        update: { emoji },
-      });
-    } else await db.liveReaction.deleteMany({ where: { ...where, emoji } });
+    await setLiveReaction(where, emoji, active);
     const summaries = await liveReactions(
       [{ ownerId: where.ownerId, gameId: where.gameId }],
       viewer.id,
@@ -48,12 +43,6 @@ export const POST: RequestHandler = async ({ locals, request }) => {
   const unlock = await unlockThreadFor(viewer, handle, id);
   if (!unlock) error(404);
   const where = { ownerId: unlock.userId, achievementId: unlock.achievement.id, userId: viewer.id };
-  if (active) {
-    await db.unlockReaction.upsert({
-      where: { ownerId_achievementId_userId: where },
-      create: { ...where, emoji },
-      update: { emoji },
-    });
-  } else await db.unlockReaction.deleteMany({ where: { ...where, emoji } });
+  await setUnlockReaction(where, emoji, active);
   return json(await unlockReactions(where.ownerId, where.achievementId, viewer.id));
 };

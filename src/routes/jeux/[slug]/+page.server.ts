@@ -1,13 +1,24 @@
 import { error, fail } from '@sveltejs/kit';
 import { copiesFor, copyKey, nextCopy } from '#lib/collection';
-import { db } from '#lib/server/db';
 import { serverTiming } from '#lib/server/server-timing';
 import { ensureGameTexts } from '#lib/server/achievement-texts';
-import { compareGame, seasonStartedGames, visibleGames } from '#lib/server/queries';
+import { compareGame, seasonStartedGames } from '#lib/server/queries';
 import { gamePlayer } from '#lib/server/queries/compare';
 import { friendList } from '#lib/server/social';
-import { GUIDE_ORDER, countChecklist, gameGuidesWhere, isBuried } from '#lib/server/guides';
-import { publicUser } from '#lib/server/queries';
+import { countChecklist, isBuried } from '#lib/server/guides';
+import {
+  friendsOwning,
+  gameAchievements,
+  gameBySlug,
+  gameGuides,
+  gameIdBySlug,
+  gameProgress,
+  gameUnlocks,
+  latestSteamReview,
+  otherVersions,
+  publicPlayerCount,
+  setGameHidden,
+} from '#lib/server/queries/game-page';
 import { censor } from '#lib/profanity';
 import { compareAchievements, compareBucket } from '#lib/compare';
 import { SEASON, seasonState } from '#lib/season';
@@ -26,8 +37,6 @@ import { recheckBlockedSteam } from '#lib/server/sync/steam-audit';
 import { unlockCommentCounts } from '#lib/server/activity';
 import type { Actions, PageServerLoad } from './$types';
 import { m } from '#lib/paraglide/messages';
-
-const OFFICIAL_GUIDE = { curatedKey: { not: null }, status: 'PUBLISHED' } as const;
 
 /**
  * Le relevé des manquables : celui de cette version, sinon celui d'une autre version du jeu,
@@ -58,9 +67,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   const { mark } = timing;
   depends('app:sync');
   const revealed = url.searchParams.has('caches');
-  const game = await db.game.findUnique({
-    where: { slug: params.slug },
-  });
+  const game = await gameBySlug(params.slug);
   if (!game || (game.adultOnly && !locals.user?.showAdult)) {
     error(404, m.game_not_found());
   }
@@ -80,28 +87,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   const locale = getLocale();
   const achievementQuery = async () => {
     await timing.time('game_texts', () => ensureGameTexts(game, locale));
-    return timing.time('game_achievements', () =>
-      db.achievement.findMany({
-        where: { gameId: game.id },
-        orderBy: [{ globalRarity: { sort: 'desc', nulls: 'last' } }, { name: 'asc' }],
-        select: {
-          id: true,
-          platformAchievementId: true,
-          name: true,
-          description: true,
-          hidden: true,
-          trophyType: true,
-          globalRarity: true,
-          groupId: true,
-          groupName: true,
-          iconUrl: true,
-          iconLockedUrl: true,
-          missable: true,
-          translations: { where: { locale }, select: { name: true, description: true } },
-          guides: { where: OFFICIAL_GUIDE, select: { id: true }, take: 1 },
-        },
-      }),
-    );
+    return timing.time('game_achievements', () => gameAchievements(game.id, locale));
   };
   const [
     progress,
@@ -117,103 +103,32 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     player,
     steamReview,
   ] = await Promise.all([
-    locals.user
-      ? db.userGame.findUnique({
-          where: { userId_gameId: { userId: locals.user.id, gameId: game.id } },
-        })
-      : null,
-    locals.user
-      ? db.userAchievement.findMany({
-          where: { userId: locals.user.id, achievement: { gameId: game.id } },
-          select: { achievementId: true, unlockedAt: true },
-        })
-      : [],
-    db.userGame.count({ where: { gameId: game.id, user: { isPublic: true } } }),
-    game.familyKey
-      ? db.game.findMany({
-          where: {
-            familyKey: game.familyKey,
-            NOT: { id: game.id },
-            ...visibleGames(locals.user?.showAdult),
-          },
-          select: {
-            id: true,
-            slug: true,
-            name: true,
-            platform: true,
-            console: true,
-            tier: true,
-            guideReviewedAt: true,
-            _count: { select: { achievements: { where: { missable: true } } } },
-            players: {
-              where: { userId: locals.user?.id ?? '' },
-              select: { completion: true },
-            },
-          },
-        })
-      : [],
+    locals.user ? gameProgress(locals.user.id, game.id) : null,
+    locals.user ? gameUnlocks(locals.user.id, game.id) : [],
+    publicPlayerCount(game.id),
+    otherVersions(game, locals.user),
     locals.user && withHandle
       ? compareGame({ viewerId: locals.user.id, gameId: game.id, handle: withHandle })
       : null,
     locals.user ? friendList(locals.user.id) : [],
-    db.guide.findMany({
-      where: gameGuidesWhere(game),
-      orderBy: GUIDE_ORDER,
-      take: 50,
-      select: {
-        id: true,
-        title: true,
-        contentMd: true,
-        locale: true,
-        score: true,
-        curatedKey: true,
-        createdAt: true,
-        updatedAt: true,
-        author: { select: publicUser },
-        _count: { select: { checks: { where: { userId: viewerId ?? '' } } } },
-      },
-    }),
+    gameGuides(game, viewerId),
     // La fiche Lure du jeu et son temps pour le 100 %, si Lure le connaît : jamais attendu.
     lureGameFor(game).catch(() => null),
     completionTimes([game.id], undefined, undefined, COMPLETION_TIME_DISPLAY_SAMPLE),
     achievementQuery(),
     ofHandle ? gamePlayer({ viewerId: viewerId ?? null, gameId: game.id, handle: ofHandle }) : null,
-    viewerId && game.platform === 'STEAM'
-      ? db.steamIntegrityReview.findFirst({
-          where: { userId: viewerId, gameId: game.id },
-          orderBy: { openedAt: 'desc' },
-          select: {
-            status: true,
-            suspendedAt: true,
-            snapshot: true,
-            proofAt: true,
-            flagged: true,
-            reviewOnly: true,
-            rejected: true,
-          },
-        })
-      : null,
+    viewerId && game.platform === 'STEAM' ? latestSteamReview(viewerId, game.id) : null,
   ]);
   const completionTime = times.get(game.id) ?? null;
 
   // Seuls les amis qui possèdent cette version ont quelque chose à comparer.
   mark('game_related');
-  const owning = new Set(
-    locals.user && friends.length
-      ? (
-          await db.userGame.findMany({
-            where: {
-              gameId: game.id,
-              hidden: false,
-              userId: { in: friends.map((friend) => friend.id) },
-              // Un profil privé ne se compare pas : le proposer ne mènerait qu'à une page vide.
-              user: { isPublic: true },
-            },
-            select: { userId: true },
-          })
-        ).map((row) => row.userId)
-      : [],
-  );
+  const owning = locals.user
+    ? await friendsOwning(
+        game.id,
+        friends.map((friend) => friend.id),
+      )
+    : new Set<string>();
 
   // Le joueur revient voir son jeu bloqué, souvent juste après la remise à zéro : relu tout de
   // suite, la page se met à jour d'elle-même quand le blocage tombe.
@@ -468,13 +383,13 @@ export const actions: Actions = {
     if (!rateLimit(`preuve-steam:${locals.user.id}`, 5, 3_600_000)) {
       return fail(429, { error: m.steam_proof_too_many() });
     }
-    const game = await db.game.findUnique({ where: { slug: params.slug }, select: { id: true } });
-    if (!game) return fail(404, { error: m.game_not_found() });
+    const gameId = await gameIdBySlug(params.slug);
+    if (!gameId) return fail(404, { error: m.game_not_found() });
     const form = await request.formData();
     const file = form.get('image');
     const result = await addSteamProof(
       locals.user.id,
-      game.id,
+      gameId,
       String(form.get('message') ?? ''),
       file instanceof File ? file : null,
     );
@@ -485,20 +400,10 @@ export const actions: Actions = {
   /** Cache ou remontre un jeu : toutes ses versions, car elles forment une seule carte. */
   hide: async ({ request, params, locals }) => {
     if (!locals.user) return fail(401, { error: m.login_required() });
-    const game = await db.game.findUnique({
-      where: { slug: params.slug },
-      select: { id: true, familyKey: true },
-    });
-    if (!game) return fail(404, { error: m.game_not_found() });
-
     const hidden = (await request.formData()).get('hidden') === '1';
-    await db.userGame.updateMany({
-      where: {
-        userId: locals.user.id,
-        game: game.familyKey ? { familyKey: game.familyKey } : { id: game.id },
-      },
-      data: { hidden },
-    });
+    if (!(await setGameHidden(locals.user.id, params.slug, hidden))) {
+      return fail(404, { error: m.game_not_found() });
+    }
     return {
       success: hidden ? m.game_hidden_ok() : m.game_unhidden_ok(),
     };
