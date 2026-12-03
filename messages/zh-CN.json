@@ -1971,6 +1971,8 @@
   "carousel_label": "精选",
   "carousel_prev": "上一张横幅",
   "carousel_next": "下一张横幅",
+  "rail_previous": "上一项",
+  "rail_next": "下一项",
   "carousel_go": "前往第 {number} 张横幅",
   "games_of": "{name} 的游戏",
   "games_see_all": "查看全部 {count} 款游戏",

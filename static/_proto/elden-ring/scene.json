@@ -26,80 +26,57 @@
   },
   "layers": [
     {
-      "id": "cloud",
-      "file": "cloud.png",
-      "parallax": [-16, -5],
-      "mesh": {
-        "deform": [
-          {
-            "type": "zone",
-            "id": "left",
-            "center": [750, 260],
-            "radius": [190, 150],
-            "core": 0.3,
-            "pivot": [860, 330],
-            "motion": [
-              {
-                "wave": 0.5,
-                "dx": 12,
-                "dy": -5
-              },
-              {
-                "curve": "grace",
-                "dx": -10
-              }
-            ],
-            "ripple": {
-              "axis": "y",
-              "amp": 5,
-              "speed": 1,
-              "freq": 0.03
-            }
-          },
-          {
-            "type": "zone",
-            "id": "right",
-            "center": [1200, 190],
-            "radius": [190, 190],
-            "core": 0.3,
-            "pivot": [1090, 300],
-            "motion": [
-              {
-                "wave": 0.45,
-                "dx": -12,
-                "dy": -6
-              },
-              {
-                "curve": "grace",
-                "dx": 12,
-                "dy": -4
-              }
-            ],
-            "ripple": {
-              "axis": "y",
-              "amp": 5,
-              "speed": 1.1,
-              "freq": 0.03
-            }
-          }
-        ],
-        "rect": [576, 0, 817, 410],
-        "grid": [24, 12],
-        "filled": [
-          "000000000000000000000000",
-          "000000000000000000000000",
-          "000000000000000000011000",
-          "000000000000000000111000",
-          "000000000000000001111000",
-          "000000000000000001110000",
-          "000110000000000011110000",
-          "000111000000000011100000",
-          "000011100000000011000000",
-          "000001000000000000000000",
-          "000000000000000000000000",
-          "000000000000000000000000"
-        ]
-      }
+      "id": "cloud-left",
+      "file": "cloud-left.png",
+      "parallax": [-22, -6],
+      "vfx": true,
+      "flow": {
+        "type": "advect",
+        "velocity": [-18, -16],
+        "amp": 14,
+        "scale": 90,
+        "rate": 0.3,
+        "pulse": 0.25,
+        "beat": 120
+      },
+      "origin": [576, 106]
+    },
+    {
+      "id": "cloud-right",
+      "file": "cloud-right.png",
+      "parallax": [-22, -6],
+      "vfx": true,
+      "flow": {
+        "type": "advect",
+        "velocity": [16, -26],
+        "amp": 14,
+        "scale": 90,
+        "rate": 0.3,
+        "pulse": 0.25,
+        "beat": 120
+      },
+      "origin": [1024, 0]
+    },
+    {
+      "id": "ring",
+      "file": "ring.png",
+      "parallax": [-22, -6],
+      "vfx": true,
+      "flow": {
+        "type": "glow",
+        "velocity": [0, 46],
+        "pulse": 1.6,
+        "beat": 34
+      },
+      "blend": "lighter",
+      "flicker": {
+        "base": 0.5,
+        "depth": 0.14,
+        "speed": 2.4,
+        "curve": "grace",
+        "amount": 0.35
+      },
+      "origin": [805, 9]
     },
     {
       "id": "near",
@@ -233,39 +210,15 @@
   "effects": [
     {
       "type": "halo",
-      "before": "cloud",
+      "before": "near",
       "parallax": "background",
       "center": [960, 215],
       "inner": 20,
       "radius": 430,
-      "intensity": 0.42,
+      "intensity": 0.26,
       "middle": 0.1,
       "curve": "grace",
       "color": [255, 186, 84]
-    },
-    {
-      "type": "mist",
-      "before": "ground",
-      "center": [900, 520],
-      "inner": 30,
-      "radius": 520,
-      "alpha": 0.16,
-      "waves": [[0.06, 0.6]],
-      "drift": {
-        "curve": "grace",
-        "dx": -40
-      },
-      "color": [150, 190, 170],
-      "rect": [0, -40, 1920, 1120]
-    },
-    {
-      "type": "motes",
-      "before": "ground",
-      "center": [960, 190],
-      "color": [255, 214, 130],
-      "speed": 0.7,
-      "count": 34,
-      "size": 1
     },
     {
       "type": "glint",
@@ -294,12 +247,70 @@
       "streak": 0.2
     },
     {
-      "type": "rising",
-      "span": [300, 1330],
-      "y": 620,
-      "rise": 420,
-      "count": 18,
-      "color": [255, 206, 120]
+      "type": "fog",
+      "before": "ground",
+      "rect": [200, 400, 1520, 250],
+      "colors": [
+        [70, 110, 100],
+        [190, 214, 190]
+      ],
+      "velocity": [26, -2],
+      "scale": 150,
+      "alpha": 0.4
+    },
+    {
+      "type": "drift",
+      "kind": "ember",
+      "area": [790, 20, 350, 480],
+      "colors": [
+        [255, 208, 110],
+        [255, 240, 190]
+      ],
+      "wind": [4, 30],
+      "size": [0.7, 2.2],
+      "sway": 26,
+      "streak": 0,
+      "count": 60,
+      "alpha": 1,
+      "blend": "lighter",
+      "before": "ground"
+    },
+    {
+      "type": "drift",
+      "kind": "glitter",
+      "parallax": "background",
+      "area": [830, 60, 270, 260],
+      "colors": [[255, 244, 200]],
+      "wind": [0, 8],
+      "size": [1, 2.6],
+      "count": 46,
+      "blend": "lighter"
+    },
+    {
+      "type": "fog",
+      "rect": [200, 520, 1520, 150],
+      "colors": [
+        [30, 54, 48],
+        [120, 150, 132]
+      ],
+      "velocity": [44, 0],
+      "scale": 130,
+      "alpha": 0.35,
+      "blend": "source-over"
+    },
+    {
+      "type": "drift",
+      "kind": "ember",
+      "area": [314, 200, 1292, 420],
+      "colors": [[255, 206, 120]],
+      "wind": [26, -18],
+      "size": [1.6, 3.4],
+      "sway": 22,
+      "streak": 0,
+      "count": 12,
+      "alpha": 1,
+      "blend": "lighter",
+      "depth": 24
     }
   ],
   "guards": []

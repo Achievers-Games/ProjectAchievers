@@ -62,6 +62,34 @@
       "origin": [982, 0]
     },
     {
+      "id": "shots-right",
+      "file": "shots-right.png",
+      "parent": "right",
+      "vfx": true,
+      "blend": "lighter",
+      "flicker": {
+        "base": 0.5,
+        "depth": 0.5,
+        "speed": 13,
+        "steps": 3
+      },
+      "origin": [1017, 158]
+    },
+    {
+      "id": "shots-left",
+      "file": "shots-left.png",
+      "parent": "left",
+      "vfx": true,
+      "blend": "lighter",
+      "flicker": {
+        "base": 0.45,
+        "depth": 0.55,
+        "speed": 9,
+        "steps": 5
+      },
+      "origin": [615, 129]
+    },
+    {
       "id": "figure",
       "parallax": [11, 4]
     },
@@ -262,22 +290,6 @@
       "color": [255, 220, 90]
     },
     {
-      "type": "sparks",
-      "frame": "right",
-      "origin": [1060, 190],
-      "glow": [1078, 196],
-      "curve": "bang",
-      "count": 10
-    },
-    {
-      "type": "cinders",
-      "before": "figure",
-      "sources": [520, 640, 760, 1180, 1320, 1450],
-      "count": 20,
-      "y": 560,
-      "parallax": [8, 3]
-    },
-    {
       "type": "halo",
       "frame": "head-frame",
       "center": [940, 228],
@@ -311,6 +323,50 @@
       "color": [220, 255, 255],
       "edge": [80, 230, 255],
       "streak": 0.2
+    },
+    {
+      "type": "burst",
+      "frame": "right",
+      "at": [1056, 192],
+      "angle": -2.5,
+      "spread": 0.7,
+      "count": 10,
+      "starts": [0.2, 0.9, 1.5, 2.6, 3.3, 4.1, 4.9, 5.8, 6.6],
+      "speed": [60, 330],
+      "life": [0.15, 0.45],
+      "flash": 18,
+      "width": 1,
+      "blend": "lighter"
+    },
+    {
+      "type": "burst",
+      "frame": "right",
+      "at": [1102, 212],
+      "angle": 2.6,
+      "spread": 0.8,
+      "count": 9,
+      "starts": [0.45, 1.15, 1.75, 2.85, 3.55, 4.35, 5.15, 6.05, 6.85],
+      "speed": [60, 300],
+      "life": [0.15, 0.45],
+      "flash": 16,
+      "width": 1,
+      "blend": "lighter"
+    },
+    {
+      "type": "drift",
+      "before": "figure",
+      "area": [318, 280, 1292, 340],
+      "colors": [
+        [92, 44, 14],
+        [60, 28, 10]
+      ],
+      "wind": [26, -34],
+      "size": [0.8, 2.4],
+      "sway": 20,
+      "count": 34,
+      "core": false,
+      "alpha": 0.8,
+      "blend": "source-over"
     }
   ],
   "guards": [

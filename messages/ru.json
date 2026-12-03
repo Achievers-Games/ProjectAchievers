@@ -2058,6 +2058,8 @@
   "carousel_label": "Главное",
   "carousel_prev": "Предыдущий баннер",
   "carousel_next": "Следующий баннер",
+  "rail_previous": "Назад",
+  "rail_next": "Далее",
   "carousel_go": "Перейти к баннеру {number}",
   "games_of": "Игры: {name}",
   "games_see_all": "Все игры ({count})",

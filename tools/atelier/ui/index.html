@@ -13,7 +13,9 @@
         <button data-tab="vfx">VFX</button>
         <button data-tab="animation">Animation</button>
       </nav>
+      <a class="gallery-link" href="/galerie" title="Toutes les cartes animées">Galerie</a>
       <span id="busy" hidden>Calcul en cours…</span>
+      <span id="build-status" class="state" role="status" hidden></span>
     </header>
 
     <aside id="queue">
@@ -64,7 +66,15 @@
       </div>
       <div class="toolbar" data-pane="vfx">
         <button id="vfx-play" title="Lecture ou pause (Espace)">Pause</button>
-        <input id="vfx-time" type="range" min="0" max="7.6" step="0.02" value="0" aria-label="Instant" />
+        <input
+          id="vfx-time"
+          type="range"
+          min="0"
+          max="7.6"
+          step="0.02"
+          value="0"
+          aria-label="Instant"
+        />
         <span id="vfx-clock" class="state">0,00 s</span>
         <label><input id="vfx-effects" type="checkbox" checked /> Effets</label>
         <label><input id="vfx-pointer" type="checkbox" /> Parallaxe</label>
@@ -75,7 +85,15 @@
       </div>
       <div class="toolbar" data-pane="animation">
         <button id="anim-play" title="Lecture ou pause (Espace)">Pause</button>
-        <input id="anim-time" type="range" min="0" max="7.6" step="0.02" value="0" aria-label="Instant" />
+        <input
+          id="anim-time"
+          type="range"
+          min="0"
+          max="7.6"
+          step="0.02"
+          value="0"
+          aria-label="Instant"
+        />
         <span id="anim-clock" class="state">0,00 s</span>
         <div class="group" aria-label="Mode">
           <button data-anim-mode="bones" class="on" title="Os (O)">Os</button>
@@ -97,7 +115,9 @@
           <div id="vfx-surface"><canvas id="vfx-card"></canvas><canvas id="gizmo"></canvas></div>
         </div>
         <div id="anim-host" hidden>
-          <div id="anim-surface"><canvas id="anim-card"></canvas><canvas id="anim-overlay"></canvas></div>
+          <div id="anim-surface">
+            <canvas id="anim-card"></canvas><canvas id="anim-overlay"></canvas>
+          </div>
         </div>
         <p id="empty">Choisis une image dans la file.</p>
         <div id="sam-bar" hidden>
@@ -111,22 +131,22 @@
 
     <aside id="side">
       <section data-pane="decoupe">
-      <h2>Pièces</h2>
-      <ul id="pieces"></ul>
-      <button id="add-piece">Nouvelle pièce</button>
-      <h2>Cadrage</h2>
-      <label><input id="mirror" type="checkbox" /> Miroir (sujet à gauche)</label>
-      <h2>Contrôles</h2>
-      <ul id="checks"></ul>
-      <div class="decide">
-        <button id="validate" class="primary">Valider</button>
-        <button id="reject">Rejeter</button>
-        <button id="retry">Refaire l'automatique</button>
-      </div>
-      <p class="hint">
-        Molette : zoom · Espace + glisser : déplacer · B, E, S, F : outils · Ctrl+Z : annuler ·
-        Ctrl+S : enregistrer
-      </p>
+        <h2>Pièces</h2>
+        <ul id="pieces"></ul>
+        <button id="add-piece">Nouvelle pièce</button>
+        <h2>Cadrage</h2>
+        <label><input id="mirror" type="checkbox" /> Miroir (sujet à gauche)</label>
+        <h2>Contrôles</h2>
+        <ul id="checks"></ul>
+        <div class="decide">
+          <button id="validate" class="primary">Valider</button>
+          <button id="reject">Rejeter</button>
+          <button id="retry">Refaire l'automatique</button>
+        </div>
+        <p class="hint">
+          Molette : zoom · Espace + glisser : déplacer · B, E, S, F : outils · Ctrl+Z : annuler ·
+          Ctrl+S : enregistrer
+        </p>
       </section>
       <section data-pane="vfx">
         <h2>Effets</h2>
@@ -158,7 +178,9 @@
         <div id="weight-tools" hidden>
           <h2>Pinceau de poids</h2>
           <label>Taille <input id="weight-size" type="range" min="6" max="160" value="40" /></label>
-          <label>Force <input id="weight-strength" type="range" min="5" max="100" value="35" /></label>
+          <label
+            >Force <input id="weight-strength" type="range" min="5" max="100" value="35"
+          /></label>
           <p class="hint">Glisser : donner à l'os · Alt ou clic droit : lui retirer</p>
         </div>
         <h2>Contrôle</h2>
@@ -168,11 +190,14 @@
           <button id="anim-auto">Refaire le rig auto</button>
         </div>
         <p class="hint">
-          Os : glisser une articulation ou un bout · Tester : plier l'os pour voir le dessin suivre ·
-          Poids : peindre l'influence de l'os choisi · O, P : modes · Espace : lecture/pause
+          Os : glisser une articulation ou un bout · Tester : plier l'os pour voir le dessin suivre
+          · Poids : peindre l'influence de l'os choisi · O, P : modes · Espace : lecture/pause
         </p>
       </section>
     </aside>
+    <script>
+      window.ATELIER_ENGINE = Date.now();
+    </script>
     <script type="module" src="/ui/app.js"></script>
   </body>
 </html>

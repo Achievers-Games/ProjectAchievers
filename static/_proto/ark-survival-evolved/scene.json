@@ -14,6 +14,20 @@
   },
   "layers": [
     {
+      "id": "smoke",
+      "file": "smoke.png",
+      "parallax": [-24, -6],
+      "vfx": true,
+      "flow": {
+        "type": "advect",
+        "velocity": [8, -30],
+        "amp": 18,
+        "scale": 64,
+        "rate": 0.32
+      },
+      "origin": [1682, 0]
+    },
+    {
       "id": "small",
       "parallax": [-18, -5],
       "motion": [
@@ -239,7 +253,8 @@
           "0111111111111111111",
           "0000000000000000000"
         ]
-      }
+      },
+      "vfx": true
     },
     {
       "id": "rider",
@@ -400,30 +415,76 @@
       "rect": [1100, 0, 820, 720]
     },
     {
-      "type": "motes",
-      "before": "rider",
-      "center": [1150, 250],
-      "color": [255, 240, 200],
-      "speed": 0.7,
-      "count": 24,
-      "size": 1
+      "type": "plume",
+      "before": "small",
+      "parallax": "background",
+      "rect": [1690, -20, 170, 250],
+      "colors": [
+        [120, 96, 78],
+        [226, 204, 178]
+      ],
+      "velocity": [10, 30],
+      "scale": 60,
+      "alpha": 0.35,
+      "blend": "source-over"
     },
     {
-      "type": "embers",
-      "before": "rider",
-      "count": 14,
-      "depth": 4,
-      "span": [1500, 260],
-      "y": 260
+      "type": "drift",
+      "kind": "ember",
+      "area": [1735, 110, 90, 130],
+      "colors": [
+        [255, 138, 40],
+        [255, 92, 24],
+        [255, 196, 90]
+      ],
+      "wind": [6, -46],
+      "size": [0.6, 1.5],
+      "sway": 22,
+      "streak": 2.6,
+      "count": 18,
+      "alpha": 1,
+      "blend": "lighter",
+      "before": "small",
+      "parallax": "background",
+      "depth": 0
     },
     {
-      "type": "motes",
-      "center": [1150, 260],
-      "color": [255, 236, 186],
-      "speed": 1,
-      "count": 9,
-      "offset": 44,
-      "size": 2
+      "type": "fog",
+      "before": "rider",
+      "rect": [820, 360, 760, 170],
+      "colors": [
+        [230, 214, 176],
+        [255, 246, 220]
+      ],
+      "velocity": [16, -1],
+      "scale": 130,
+      "alpha": 0.28
+    },
+    {
+      "type": "drift",
+      "area": [580, 60, 1292, 560],
+      "colors": [
+        [255, 244, 206],
+        [255, 230, 170]
+      ],
+      "wind": [14, -6],
+      "size": [0.7, 2.2],
+      "sway": 16,
+      "count": 46,
+      "alpha": 0.7,
+      "before": "rider"
+    },
+    {
+      "type": "drift",
+      "area": [580, 160, 1292, 460],
+      "colors": [[255, 240, 200]],
+      "wind": [26, -10],
+      "size": [1.8, 3.8],
+      "sway": 16,
+      "count": 12,
+      "alpha": 0.5,
+      "depth": 26,
+      "clear": [[1280, 120, 45]]
     }
   ],
   "guards": [

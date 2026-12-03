@@ -276,36 +276,65 @@
       "color": [255, 208, 110]
     },
     {
-      "type": "motes",
-      "before": "six",
-      "center": [560, 220],
-      "color": [255, 228, 160],
-      "speed": 0.6,
-      "count": 30,
-      "size": 1
-    },
-    {
-      "type": "mist",
+      "type": "flame",
       "frame": "lighter",
-      "center": [653, 192],
-      "inner": 2,
-      "radius": 70,
-      "alpha": 0.5,
-      "waves": [
-        [0.1, 7.3],
-        [0.07, 11.9]
-      ],
-      "color": [255, 210, 120],
-      "rect": [560, 100, 190, 190]
+      "rect": [643, 162, 20, 27],
+      "alpha": 0.95,
+      "blend": "lighter"
     },
     {
-      "type": "motes",
-      "center": [620, 240],
-      "color": [255, 230, 170],
-      "speed": 0.8,
-      "count": 10,
-      "offset": 44,
-      "size": 2
+      "type": "halo",
+      "frame": "lighter",
+      "center": [653, 176],
+      "inner": 2,
+      "radius": 120,
+      "intensity": 0.75,
+      "middle": 0.14,
+      "curve": "lift",
+      "color": [255, 190, 90],
+      "flicker": {
+        "base": 0.72,
+        "depth": 0.28,
+        "speed": 8
+      }
+    },
+    {
+      "type": "drift",
+      "area": [380, 30, 520, 420],
+      "colors": [
+        [255, 226, 160],
+        [255, 240, 200]
+      ],
+      "wind": [5, -8],
+      "size": [0.6, 1.7],
+      "sway": 20,
+      "count": 70,
+      "alpha": 0.7,
+      "before": "six"
+    },
+    {
+      "type": "drift",
+      "area": [26, 0, 1292, 620],
+      "colors": [[255, 232, 180]],
+      "wind": [9, -6],
+      "size": [1.6, 4],
+      "sway": 30,
+      "count": 12,
+      "alpha": 0.35,
+      "depth": 26,
+      "core": false
+    },
+    {
+      "type": "fog",
+      "before": "six",
+      "rect": [60, 380, 900, 240],
+      "colors": [
+        [70, 64, 34],
+        [190, 176, 110]
+      ],
+      "velocity": [12, -3],
+      "scale": 150,
+      "alpha": 0.2
     }
   ]
 }

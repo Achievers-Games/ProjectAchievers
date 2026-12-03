@@ -12,6 +12,29 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-Command", "$env:DEV_LOGIN='1'; npm run dev"],
       "port": 3000
+    },
+    {
+      "name": "site-seeded",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/rcham/AppData/Local/Temp/claude/b32ce2359c866ce8/9cb657d3-74e1-4f4f-9bfe-ba6841cbb567/scratchpad/pgdev/dev.mjs"
+      ],
+      "port": 3011,
+      "autoPort": false
+    },
+    {
+      "name": "atelier",
+      "runtimeExecutable": "C:/Users/rcham/.venvs/cards/Scripts/python.exe",
+      "runtimeArgs": [
+        "-I",
+        "C:/Users/rcham/Documents/Github/ProjectAchievers/tools/atelier/server.py",
+        "--entree",
+        "C:/Users/rcham/AppData/Local/Temp/claude/b32ce2359c866ce8/774ae651-aaae-4e53-b1dc-7094ad572ede/scratchpad/atelier/entree",
+        "--sortie",
+        "C:/Users/rcham/AppData/Local/Temp/claude/b32ce2359c866ce8/774ae651-aaae-4e53-b1dc-7094ad572ede/scratchpad/atelier/sortie",
+        "--sans-navigateur"
+      ],
+      "port": 8765
     }
   ]
 }

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Galerie de l'atelier</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #121418;
+        --panel: #1b1e24;
+        --line: #2c313a;
+        --text: #e6e8ec;
+        --muted: #9aa1ad;
+        --accent: #f0b84a;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      header a {
+        color: var(--accent);
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--text);
+        background: #262a32;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      button.on {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .count {
+        margin-left: auto;
+        color: var(--muted);
+      }
+      main {
+        display: grid;
+        gap: 22px;
+        padding: 18px 16px 40px;
+      }
+      article {
+        display: grid;
+        gap: 8px;
+      }
+      .row {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      }
+      .row.single {
+        grid-template-columns: minmax(380px, 900px);
+      }
+      figure {
+        margin: 0;
+      }
+      .surface {
+        position: relative;
+        aspect-ratio: 460 / 215;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #0d0f12 center / cover no-repeat;
+        box-shadow: 0 2px 14px #0008;
+      }
+      .surface canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      figcaption {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      h2 {
+        margin: 0;
+        font-size: 15px;
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+      }
+      .state {
+        font-size: 12px;
+        font-weight: normal;
+        color: var(--muted);
+      }
+      .state[data-s='validée'] {
+        color: #7ad48a;
+      }
+      .state[data-s='à revoir'] {
+        color: var(--accent);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 40px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Galerie</strong>
+      <a href="/">← Atelier</a>
+      <div role="radiogroup" aria-label="Édition">
+        <button data-level="2">Relief</button>
+        <button data-level="3" class="on">Vivante</button>
+      </div>
+      <label><input id="effects" type="checkbox" checked /> Effets</label>
+      <label><input id="compare" type="checkbox" checked /> Comparer les versions</label>
+      <select id="filter" aria-label="Filtrer">
+        <option value="">Toutes</option>
+        <option>à revoir</option>
+        <option>validée</option>
+        <option>rejetée</option>
+      </select>
+      <span class="count" id="count"></span>
+    </header>
+    <main id="cards"><p class="empty">Chargement…</p></main>
+
+    <script>
+      window.ATELIER_ENGINE = Date.now();
+    </script>
+    <script type="module">
+      // Versionné à chaque ouverture : une copie en cache du moteur ne peut pas servir.
+      const { loadCardScene } = await import(
+        `/cards/shared/card-engine.js?v=${window.ATELIER_ENGINE}`
+      );
+
+      const $ = (s) => document.querySelector(s);
+      const settings = { level: 3, effects: true, compare: true };
+      const mounted = new Map();
+      let items = [];
+
+      // Une carte ne tourne que visible : la carte graphique ne dessine pas la page entière.
+      const watcher = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries)
+            entry.isIntersecting ? start(entry.target) : stop(entry.target);
+        },
+        { rootMargin: '200px' },
+      );
+
+      async function start(surface) {
+        if (mounted.has(surface)) return;
+        mounted.set(surface, null);
+        try {
+          const render = await loadCardScene(new URL(surface.dataset.folder, location.href));
+          if (!mounted.has(surface)) return;
+          const canvas = document.createElement('canvas');
+          canvas.dataset.cardEffects = settings.effects ? 'on' : 'off';
+          surface.replaceChildren(canvas);
+          mounted.set(surface, render(canvas, settings.level));
+        } catch (error) {
+          mounted.delete(surface);
+          surface.textContent = `Carte illisible : ${error.message}`;
+        }
+      }
+
+      function stop(surface) {
+        if (!mounted.has(surface)) return;
+        mounted.get(surface)?.();
+        mounted.delete(surface);
+        surface.replaceChildren();
+      }
+
+      function restartAll() {
+        for (const surface of [...mounted.keys()]) {
+          stop(surface);
+          start(surface);
+        }
+      }
+
+      function tile(folder, poster, caption) {
+        const figure = document.createElement('figure');
+        const surface = document.createElement('div');
+        surface.className = 'surface';
+        surface.dataset.folder = folder;
+        // L'image fixe tient la place pendant le chargement, comme sur le site.
+        surface.style.backgroundImage = `url(${folder}full.jpg)`;
+        const text = document.createElement('figcaption');
+        text.textContent = caption;
+        figure.append(surface, text);
+        watcher.observe(surface);
+        return figure;
+      }
+
+      function render() {
+        for (const surface of [...mounted.keys()]) stop(surface);
+        watcher.disconnect();
+        const filter = $('#filter').value;
+        const paired = new Set(settings.compare ? items.map((item) => item.comparison) : []);
+        const shown = items.filter(
+          (item) => (!filter || item.status === filter) && !paired.has(item.name),
+        );
+        $('#count').textContent = `${shown.length} carte${shown.length > 1 ? 's' : ''}`;
+        if (!shown.length) {
+          $('#cards').innerHTML = '<p class="empty">Aucune carte prête dans la sortie.</p>';
+          return;
+        }
+        $('#cards').replaceChildren(
+          ...shown.map((item) => {
+            const article = document.createElement('article');
+            const title = document.createElement('h2');
+            title.innerHTML = `<span></span><span class="state" data-s="${item.status}">${item.status}</span>`;
+            title.firstChild.textContent = item.name;
+            const open = document.createElement('a');
+            open.href = `/?carte=${encodeURIComponent(item.name)}`;
+            open.textContent = 'ouvrir dans l’atelier';
+            open.className = 'state';
+            title.append(open);
+            const row = document.createElement('div');
+            const both = settings.compare && (item.comparison || item.repo);
+            row.className = both ? 'row' : 'row single';
+            row.append(tile(`/cards/${item.name}/`, null, item.v2 ? 'Import v2' : 'Atelier'));
+            if (both && item.comparison)
+              row.append(tile(`/cards/${item.comparison}/`, null, 'Passe actuelle · même source'));
+            else if (both) row.append(tile(`/proto/${item.name}/`, null, 'Faite main (dépôt)'));
+            article.append(title, row);
+            return article;
+          }),
+        );
+      }
+
+      document.querySelectorAll('[data-level]').forEach(
+        (button) =>
+          (button.onclick = () => {
+            settings.level = Number(button.dataset.level);
+            document
+              .querySelectorAll('[data-level]')
+              .forEach((other) => other.classList.toggle('on', other === button));
+            restartAll();
+          }),
+      );
+      $('#effects').onchange = (event) => {
+        settings.effects = event.target.checked;
+        document
+          .querySelectorAll('.surface canvas')
+          .forEach((canvas) => (canvas.dataset.cardEffects = settings.effects ? 'on' : 'off'));
+      };
+      $('#compare').onchange = (event) => {
+        settings.compare = event.target.checked;
+        render();
+      };
+      $('#filter').onchange = render;
+
+      items = await fetch('/api/galerie').then((response) => response.json());
+      render();
+    </script>
+  </body>
+</html>

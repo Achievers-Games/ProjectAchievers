@@ -1,0 +1,11 @@
+{
+  "name": "Finish Them — Blood Flow",
+  "sourceSize": 768,
+  "portrait": { "cx": 384, "cy": 384, "radius": 210 },
+  "overlay": { "widthPercent": 182.857143, "insetPercent": -41.428571 },
+  "intro": { "src": "intro-v4.webp", "durationMs": 3200, "plays": 1 },
+  "idle": { "src": "loop-v4.webp", "durationMs": 4000, "loop": true },
+  "still": "frame-v4.png",
+  "renderer": "blood-v4.js",
+  "material": "liquid-material-v4.png"
+}

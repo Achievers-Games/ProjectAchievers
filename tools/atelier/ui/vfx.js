@@ -1,7 +1,18 @@
 // L'onglet VFX : la carte tourne, on choisit un effet, on le déplace, le tourne, l'agrandit ou le
 // règle, et le moteur le redessine aussitôt. La scène reste en mémoire jusqu'à « Enregistrer ».
-const ENGINE = '/cards/shared/card-engine.js';
-const HIDDEN = new Set(['type', 'label', 'auto', 'off', 'before', 'attach', 'frame', 'place', 'parallax']);
+// Versionné à chaque ouverture de page : une copie en cache du moteur ne peut pas servir.
+const ENGINE = `/cards/shared/card-engine.js?v=${window.ATELIER_ENGINE ?? Date.now()}`;
+const HIDDEN = new Set([
+  'type',
+  'label',
+  'auto',
+  'off',
+  'before',
+  'attach',
+  'frame',
+  'place',
+  'parallax',
+]);
 const BLENDS = ['screen', 'lighter', 'source-over', 'multiply', 'overlay'];
 const KINDS = { '': 'particule', ember: 'braise', glitter: 'paillette' };
 const NAMES = {
@@ -119,7 +130,7 @@ export function createVfx({ $, api, post, busy }) {
       state.frame = requestAnimationFrame(tick);
       if (state.playing) {
         const period = state.scene.period ?? 7.6;
-        state.time = (((performance.now() - state.started) / 1000) % period + period) % period;
+        state.time = ((((performance.now() - state.started) / 1000) % period) + period) % period;
         $('#vfx-time').value = state.time;
         $('#vfx-card').dataset.cardTime = String(state.time);
       }
@@ -179,7 +190,10 @@ export function createVfx({ $, api, post, busy }) {
     for (let i = 0, j = 3; i < 4; j = i++) {
       const [xi, yi] = corners[i];
       const [xj, yj] = corners[j];
-      if (yi > point[1] !== yj > point[1] && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi)
+      if (
+        yi > point[1] !== yj > point[1] &&
+        point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi
+      )
         hit = !hit;
     }
     return hit;
@@ -238,7 +252,8 @@ export function createVfx({ $, api, post, busy }) {
       const place = { x: 0, y: 0, angle: 0, scale: 1, ...fx.place };
       const start = { point, place, center };
       if (near(screen, toScreen(rotate))) state.drag = { mode: 'rotate', ...start };
-      else if (corners.some((c) => near(screen, toScreen(c)))) state.drag = { mode: 'scale', ...start };
+      else if (corners.some((c) => near(screen, toScreen(c))))
+        state.drag = { mode: 'scale', ...start };
       else if (inside(point, corners)) state.drag = { mode: 'move', ...start };
       if (state.drag) {
         remember();
@@ -272,20 +287,24 @@ export function createVfx({ $, api, post, busy }) {
     } else if (drag.mode === 'scale') {
       const from = Math.hypot(drag.point[0] - drag.center[0], drag.point[1] - drag.center[1]);
       const to = Math.hypot(point[0] - drag.center[0], point[1] - drag.center[1]);
-      place.scale = Math.round(Math.max(0.1, (drag.place.scale * to) / Math.max(1, from)) * 100) / 100;
+      place.scale =
+        Math.round(Math.max(0.1, (drag.place.scale * to) / Math.max(1, from)) * 100) / 100;
     } else {
       const from = Math.atan2(drag.point[1] - drag.center[1], drag.point[0] - drag.center[0]);
       const to = Math.atan2(point[1] - drag.center[1], point[0] - drag.center[0]);
       let angle = drag.place.angle + ((to - from) * 180) / Math.PI;
       if (event.shiftKey) angle = Math.round(angle / 15) * 15;
-      place.angle = Math.round((((angle + 180) % 360) + 360) % 360 - 180);
+      place.angle = Math.round(((((angle + 180) % 360) + 360) % 360) - 180);
     }
     fx.place = place;
     state.dirty = true;
     renderPlace();
   });
   gizmo.addEventListener('pointerup', () => (state.drag = null));
-  gizmo.addEventListener('pointerleave', (event) => !$('#vfx-pointer').checked && event.stopPropagation());
+  gizmo.addEventListener(
+    'pointerleave',
+    (event) => !$('#vfx-pointer').checked && event.stopPropagation(),
+  );
 
   /* ---------- Annuler ---------- */
 
@@ -294,7 +313,9 @@ export function createVfx({ $, api, post, busy }) {
       state.scene.layers.filter((l) => l.file).map((l) => [l.id, { flow: l.flow ?? null }]),
     );
   function remember() {
-    state.undo.push(JSON.stringify({ effects: state.scene.effects, layers: flows(), kinds: state.kinds }));
+    state.undo.push(
+      JSON.stringify({ effects: state.scene.effects, layers: flows(), kinds: state.kinds }),
+    );
     if (state.undo.length > 40) state.undo.shift();
   }
   async function undo() {
@@ -302,7 +323,8 @@ export function createVfx({ $, api, post, busy }) {
     if (!last) return;
     const saved = JSON.parse(last);
     state.scene.effects = saved.effects;
-    for (const layer of state.scene.layers) if (saved.layers[layer.id]) layer.flow = saved.layers[layer.id].flow;
+    for (const layer of state.scene.layers)
+      if (saved.layers[layer.id]) layer.flow = saved.layers[layer.id].flow;
     state.kinds = saved.kinds;
     state.selected = Math.min(state.selected, state.scene.effects.length - 1);
     state.dirty = true;
@@ -376,7 +398,8 @@ export function createVfx({ $, api, post, busy }) {
     if (!fx) return;
     for (const key of ['x', 'y', 'angle', 'scale']) {
       const input = $(`#place-${key}`);
-      if (input && document.activeElement !== input) input.value = fx.place?.[key] ?? (key === 'scale' ? 1 : 0);
+      if (input && document.activeElement !== input)
+        input.value = fx.place?.[key] ?? (key === 'scale' ? 1 : 0);
     }
   }
 
@@ -533,7 +556,9 @@ export function createVfx({ $, api, post, busy }) {
     remember();
     const fx = { ...clone(state.presets.effects[label]), label };
     // Derrière le premier sujet : un effet ne couvre pas un visage par défaut.
-    const subject = state.project.pieces.find((p) => p.tag === 'personnage' || p.tag === 'créature');
+    const subject = state.project.pieces.find(
+      (p) => p.tag === 'personnage' || p.tag === 'créature',
+    );
     if (subject && !['halo', 'glint', 'burst', 'flame'].includes(fx.type)) fx.before = subject.id;
     state.scene.effects.push(fx);
     state.selected = state.scene.effects.length - 1;
@@ -598,7 +623,14 @@ export function createVfx({ $, api, post, busy }) {
     return true;
   }
 
-  return { enter, leave, reset, save, key, get dirty() {
-    return state.dirty;
-  } };
+  return {
+    enter,
+    leave,
+    reset,
+    save,
+    key,
+    get dirty() {
+      return state.dirty;
+    },
+  };
 }

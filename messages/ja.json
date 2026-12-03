@@ -1971,6 +1971,8 @@
   "carousel_label": "注目",
   "carousel_prev": "前のバナー",
   "carousel_next": "次のバナー",
+  "rail_previous": "前へ",
+  "rail_next": "次へ",
   "carousel_go": "バナー {number} へ移動",
   "games_of": "{name} のゲーム",
   "games_see_all": "{count} 本すべて見る",

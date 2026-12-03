@@ -28,15 +28,15 @@ ACCENT_PREFIX = "atelier-rig:"
 _pose = None
 
 # Des mouvements en radians, d'amplitude faible : le rig se voit au geste, pas au repos.
+# Le bassin et la base ne bougent pas : les jambes en dépendent, et des pieds qui montent et
+# descendent flottent sur leur sol (les nains de Deep Rock).
 IDLE = {
-    "pelvis": [{"wave": 1, "dy": 3}],
     "chest": [{"wave": 1.1, "shape": "breath", "angle": -0.012}],
     "head": [{"wave": 0.8, "angle": 0.01}],
     "arm-l": [{"wave": 1, "angle": 0.025}],
     "arm-r": [{"wave": 1, "angle": -0.025, "phase": 0.5}],
     "forearm-l": [{"wave": 1, "angle": 0.03, "phase": -0.6}],
     "forearm-r": [{"wave": 1, "angle": -0.03, "phase": -0.1}],
-    "bas": [{"wave": 1, "dy": 2}],
     "milieu": [{"wave": 1.1, "shape": "breath", "angle": 0.01}],
     "haut": [{"wave": 0.8, "angle": 0.015}],
 }
@@ -325,8 +325,9 @@ def update_skins(card, layer_ids):
     for piece in layer_ids & layers.keys():
         layer = layers[piece]
         mask = load_mask(card.dir, piece, (card.height, card.width))
-        if own[piece] and (mask > 0.02).any():
-            skin_layer(card, layer, own[piece], mask)
+        eligible = [bone for bone in own[piece] if bone["id"] not in layer.get("skinExclude", [])]
+        if eligible and (mask > 0.02).any():
+            skin_layer(card, layer, eligible, mask)
         elif layer.get("follow") in by_id and (mask > 0.02).any():
             # Une pièce membre garde son os : seule sa grille suit la nouvelle matière.
             follow_layer(card, layer, by_id[layer["follow"]], mask)

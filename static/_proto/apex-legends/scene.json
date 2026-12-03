@@ -39,7 +39,18 @@
       "id": "beam",
       "file": "beam.png",
       "parent": "drone",
-      "origin": [1412, 59]
+      "origin": [1412, 59],
+      "flow": {
+        "type": "glow",
+        "velocity": [190, 70],
+        "pulse": 0.35,
+        "beat": 70
+      },
+      "flicker": {
+        "base": 0.95,
+        "depth": 0.05,
+        "speed": 16
+      }
     },
     {
       "id": "drone-body",
@@ -273,15 +284,6 @@
       "color": [40, 255, 140]
     },
     {
-      "type": "motes",
-      "before": "figure",
-      "center": [1000, 240],
-      "color": [90, 255, 170],
-      "speed": 0.8,
-      "count": 24,
-      "size": 1
-    },
-    {
       "type": "halo",
       "frame": "drone",
       "center": [1432, 92],
@@ -319,13 +321,44 @@
       "streak": 0.2
     },
     {
-      "type": "motes",
-      "center": [1000, 240],
-      "color": [140, 255, 200],
-      "speed": 1,
-      "count": 9,
-      "offset": 50,
-      "size": 2
+      "type": "drift",
+      "frame": "drone",
+      "area": [1430, 70, 360, 280],
+      "colors": [
+        [160, 255, 200],
+        [90, 255, 150]
+      ],
+      "wind": [90, 50],
+      "size": [0.7, 2],
+      "sway": 8,
+      "count": 40,
+      "streak": 3,
+      "blend": "lighter"
+    },
+    {
+      "type": "drift",
+      "kind": "glitter",
+      "before": "figure",
+      "area": [400, 0, 1292, 620],
+      "colors": [
+        [40, 255, 150],
+        [120, 255, 200]
+      ],
+      "wind": [0, -24],
+      "size": [1, 2.6],
+      "count": 46
+    },
+    {
+      "type": "drift",
+      "area": [400, 0, 1292, 620],
+      "colors": [[150, 255, 200]],
+      "wind": [10, -30],
+      "size": [1.6, 3.6],
+      "sway": 16,
+      "count": 12,
+      "alpha": 0.5,
+      "depth": 24,
+      "clear": [[1030, 200, 150]]
     }
   ],
   "guards": [

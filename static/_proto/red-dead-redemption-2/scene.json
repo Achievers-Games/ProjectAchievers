@@ -183,14 +183,6 @@
       "color": [255, 200, 70]
     },
     {
-      "type": "cinders",
-      "before": "arthur",
-      "sources": [760, 900, 1060, 1660, 1780, 1860],
-      "count": 22,
-      "y": 560,
-      "parallax": [8, 3]
-    },
-    {
       "type": "glint",
       "frame": "arthur",
       "from": [1135, 235],
@@ -204,11 +196,48 @@
       "streak": 0.2
     },
     {
-      "type": "embers",
-      "count": 16,
-      "depth": 9,
-      "span": [560, 1350],
-      "y": 650
+      "type": "drift",
+      "kind": "ember",
+      "area": [600, 160, 1292, 460],
+      "colors": [
+        [255, 176, 40],
+        [255, 214, 110]
+      ],
+      "wind": [20, -40],
+      "size": [0.9, 2.8],
+      "sway": 22,
+      "streak": 2.6,
+      "count": 44,
+      "alpha": 1,
+      "blend": "lighter",
+      "before": "arthur"
+    },
+    {
+      "type": "drift",
+      "kind": "ember",
+      "area": [600, 60, 1292, 560],
+      "colors": [[255, 200, 80]],
+      "wind": [30, -62],
+      "size": [2, 4],
+      "sway": 22,
+      "streak": 2.6,
+      "count": 12,
+      "alpha": 1,
+      "blend": "lighter",
+      "depth": 24,
+      "clear": [[1410, 210, 110]]
+    },
+    {
+      "type": "fog",
+      "before": "arthur",
+      "rect": [980, 300, 800, 180],
+      "colors": [
+        [255, 150, 30],
+        [255, 210, 90]
+      ],
+      "velocity": [12, -8],
+      "scale": 110,
+      "alpha": 0.22
     }
   ],
   "guards": [

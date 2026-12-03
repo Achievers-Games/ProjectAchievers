@@ -542,24 +542,6 @@
       "rect": [300, 0, 1100, 620]
     },
     {
-      "type": "motes",
-      "before": "officer",
-      "center": [960, 260],
-      "color": [255, 236, 176],
-      "speed": 0.6,
-      "count": 22,
-      "size": 1
-    },
-    {
-      "type": "motes",
-      "center": [1180, 260],
-      "color": [255, 226, 150],
-      "speed": 0.8,
-      "count": 10,
-      "offset": 40,
-      "size": 2
-    },
-    {
       "type": "glint",
       "frame": "woman",
       "from": [1436, 208],
@@ -571,6 +553,47 @@
       "color": [255, 246, 214],
       "edge": [255, 210, 140],
       "streak": 0.2
+    },
+    {
+      "type": "drift",
+      "area": [566, 60, 1292, 560],
+      "colors": [
+        [255, 244, 196],
+        [255, 226, 140]
+      ],
+      "wind": [12, -8],
+      "size": [0.7, 2.2],
+      "sway": 16,
+      "count": 56,
+      "alpha": 0.7,
+      "before": "officer"
+    },
+    {
+      "type": "drift",
+      "area": [566, 120, 1292, 500],
+      "colors": [[255, 246, 210]],
+      "wind": [20, -14],
+      "size": [1.8, 4],
+      "sway": 16,
+      "count": 14,
+      "alpha": 0.5,
+      "depth": 26,
+      "clear": [
+        [1215, 160, 100],
+        [1520, 200, 110]
+      ]
+    },
+    {
+      "type": "fog",
+      "before": "officer",
+      "rect": [500, 330, 1400, 330],
+      "colors": [
+        [255, 190, 90],
+        [255, 246, 190]
+      ],
+      "velocity": [18, -2],
+      "scale": 190,
+      "alpha": 0.22
     }
   ],
   "guards": [

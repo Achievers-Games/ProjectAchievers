@@ -42,3 +42,10 @@ sites/hades-card-review/
 /cards
 # Planches de vérification des cartes (scripts/card-sheet.mjs).
 cards-review/
+
+# Captures, bases temporaires et archives de fabrication locales.
+/output/
+/static.zip
+/tools/atelier.zip
+__pycache__/
+*.pyc

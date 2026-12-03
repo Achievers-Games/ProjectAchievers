@@ -12,3 +12,9 @@ playwright-report
 backups
 
 prisma/generated
+
+output
+tools/atelier/desktop/bin
+tools/atelier/desktop/obj
+**/__pycache__
+.claude/settings.local.json

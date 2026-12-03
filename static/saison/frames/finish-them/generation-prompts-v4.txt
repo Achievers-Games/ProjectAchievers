@@ -1,0 +1,12 @@
+Built-in ImageGen, material generation. Final material: liquid-material-v4.png.
+The shader uses this material on moving liquid volumes; it is not remapped into a circular ring.
+
+Prompt:
+Use case: stylized-concept. A production physically based VFX material texture, square, edge-to-edge deep crimson liquid blood, viewed very close from above. This is a material swatch to sample in a shader, NOT a ring, NOT an avatar frame, NOT a scene. Entire canvas filled by dark wine-red viscous liquid with fine natural organic flowing streaks, interlacing capillary ripples, realistic uneven wet surface tension and elongated sharp white specular glints on its ridges. Fluid is deep translucent garnet and oxblood, with red subsurface scattering, near-black depths, tiny silver-white reflections. AAA photoreal fluid simulation, realistic high-speed liquid macro photography, rich sharp material detail, beautiful dramatic light. Large calm pools mixed with finer curling sheets; no bubbles, no beads, no foam. No objects, no anatomy, no people, no text, no borders, no logos, no background. Uniform top-down viewpoint. Texture is mostly dark red with sparingly placed very bright fine liquid reflections, NOT broad white areas, NOT pale pink, NOT matte paint, NOT red cloth.
+
+Demo portrait: portrait-demo.png; prompt retained in generation-prompts.txt.
+
+Animation: blood-v4.js. Source viewport: 768 square, portrait diameter 420.
+Place the overlay at width/height 182.857143% and inset -41.428571% relative to the avatar.
+Intro: 3.2 seconds, play once. Idle: 4 seconds, loop. Transition endpoints are compared during export.
+Static fallback: frame-v4.png.

@@ -25,6 +25,20 @@
   },
   "layers": [
     {
+      "id": "static",
+      "file": "static.png",
+      "parallax": [-24, -6],
+      "vfx": true,
+      "blend": "lighter",
+      "flicker": {
+        "base": 0.5,
+        "depth": 0.5,
+        "speed": 9,
+        "steps": 4
+      },
+      "origin": [539, 255]
+    },
+    {
       "id": "veil",
       "file": "veil.png",
       "parallax": [8, 3]
@@ -209,15 +223,6 @@
   ],
   "effects": [
     {
-      "type": "motes",
-      "before": "green",
-      "center": [1300, 260],
-      "color": [255, 210, 170],
-      "speed": 0.6,
-      "count": 24,
-      "size": 1
-    },
-    {
       "type": "halo",
       "frame": "red",
       "center": [1370, 582],
@@ -229,27 +234,44 @@
       "color": [255, 224, 110]
     },
     {
-      "type": "mist",
+      "type": "halo",
       "frame": "red",
-      "center": [1370, 575],
-      "inner": 10,
-      "radius": 240,
-      "alpha": 0.16,
-      "waves": [
-        [0.05, 6.1],
-        [0.04, 9.7]
-      ],
-      "color": [255, 230, 150],
-      "rect": [1130, 335, 480, 300]
+      "center": [1370, 580],
+      "inner": 12,
+      "radius": 250,
+      "intensity": 0.6,
+      "middle": 0.16,
+      "curve": "alarm",
+      "color": [255, 226, 130],
+      "flicker": {
+        "base": 0.82,
+        "depth": 0.18,
+        "speed": 10
+      }
     },
     {
-      "type": "motes",
-      "center": [1370, 260],
-      "color": [255, 235, 190],
-      "speed": 0.8,
-      "count": 10,
-      "offset": 40,
-      "size": 2
+      "type": "drift",
+      "area": [1080, 180, 600, 440],
+      "colors": [
+        [255, 236, 180],
+        [255, 250, 220]
+      ],
+      "wind": [6, -14],
+      "size": [0.7, 2],
+      "sway": 16,
+      "count": 60,
+      "alpha": 0.7
+    },
+    {
+      "type": "drift",
+      "area": [600, 0, 1292, 620],
+      "colors": [[200, 190, 220]],
+      "wind": [8, -5],
+      "size": [0.7, 2.2],
+      "sway": 16,
+      "count": 34,
+      "alpha": 0.7,
+      "before": "green"
     }
   ]
 }

@@ -90,6 +90,7 @@ async function busy(task, message = 'Calcul en cours…') {
   } finally {
     status.hidden = true;
     panels.forEach((panel) => (panel.inert = false));
+    syncBuildState();
   }
 }
 
@@ -117,12 +118,48 @@ async function refreshQueue() {
           (check) => check.ok === false,
         ).length;
         row.innerHTML = `<span>${item.name}</span><span class="state" data-s="${item.status}">${item.status}${warnings ? ` · ${warnings} !` : ''}</span>`;
-        row.title = item.error ?? item.file;
+        row.title = item.error ?? (item.verdict ? `Diagnostic v2 : ${item.verdict}` : item.file);
         row.onclick = () =>
-          item.status !== 'en attente' && item.status !== 'en cours' && open(item.name).catch(console.error);
+          item.status !== 'en attente' &&
+          item.status !== 'en cours' &&
+          open(item.name).catch(console.error);
         return row;
       }),
   );
+  const item = selectedItem();
+  if (state.buildPreview === state.name && state.buildPreview && item && !('rebuild' in item)) {
+    const name = state.name;
+    state.buildPreview = null;
+    const project = await api(`/api/card/${name}`);
+    if (state.name === name && !state.dirty.size) {
+      state.project = project;
+      state.background = null;
+      vfx.reset();
+      anim.reset();
+      renderChecks();
+      if (state.tab === 'decoupe') setView(state.view);
+    }
+  }
+  syncBuildState();
+}
+
+function selectedItem() {
+  return state.items.find((item) => item.name === state.name);
+}
+
+function syncBuildState() {
+  if (!$('#busy').hidden) return;
+  const item = selectedItem();
+  const pending = item && 'rebuild' in item && item.status !== 'erreur';
+  document
+    .querySelectorAll('header nav, main, #side')
+    .forEach((panel) => (panel.inert = !!pending));
+  const message = $('#build-status');
+  message.textContent = pending
+    ? 'Masques sauvegardés. Reconstruction en arrière-plan.'
+    : (item?.error ?? '');
+  message.hidden = !message.textContent;
+  message.title = message.textContent;
 }
 
 /* ---------- Ouvrir une carte ---------- */
@@ -176,6 +213,11 @@ async function loadProject(name) {
   panes[state.tab]?.leave();
   stopCard();
   state.name = name;
+  if ('rebuild' in (selectedItem() ?? {})) {
+    state.buildPreview = name;
+    state.tab = 'decoupe';
+    document.body.dataset.tab = state.tab;
+  }
   state.project = project;
   state.source = source;
   state.background = null;
@@ -215,8 +257,8 @@ function renderPieces() {
         <button title="Supprimer la pièce" data-act="delete">✕</button>
         <div class="row">
           <select aria-label="Tag">${TAGS.map((tag) => `<option ${tag === piece.tag ? 'selected' : ''}>${tag}</option>`).join('')}</select>
-          <select aria-label="Plan" title="Parallaxe : « décor » bouge avec ce qui porte la pièce, « devant » s'avance">
-            <option value="" ${piece.plane ? '' : 'selected'}>auto (${piece.plane_auto ?? '?'})</option>
+          <select aria-label="Plan" title="Parallaxe : « auto » suit la profondeur de la scène, « décor » colle au fond, « devant » au premier plan">
+            <option value="" ${piece.plane ? '' : 'selected'}>auto (profondeur ${piece.depth_auto ?? '?'})</option>
             <option ${piece.plane === 'décor' ? 'selected' : ''}>décor</option>
             <option ${piece.plane === 'devant' ? 'selected' : ''}>devant</option>
           </select>
@@ -299,6 +341,26 @@ function renderChecks() {
       return row;
     }),
   );
+  const report = state.project?.import_v2;
+  if (report) {
+    const summary = document.createElement('li');
+    summary.textContent = `Diagnostic v2 : ${report.verdict}`;
+    $('#checks').append(summary);
+    for (const piece of report.unattached ?? []) {
+      const row = document.createElement('li');
+      row.dataset.ok = 'false';
+      row.textContent = `${piece} · os d’attache manquant`;
+      $('#checks').append(row);
+    }
+    for (const entity of report.issues) {
+      for (const issue of entity.problemes ?? []) {
+        const row = document.createElement('li');
+        row.dataset.ok = String(issue.niveau !== 'erreur');
+        row.textContent = `${entity.label} · ${issue.message}`;
+        $('#checks').append(row);
+      }
+    }
+  }
 }
 
 /* ---------- Affichage ---------- */
@@ -626,35 +688,33 @@ async function runSam(asNew) {
 /* ---------- Enregistrer ---------- */
 
 async function save() {
-  if (!state.name) return;
+  if (
+    !state.name ||
+    !$('#busy').hidden ||
+    (selectedItem()?.status !== 'erreur' && 'rebuild' in (selectedItem() ?? {}))
+  )
+    return;
   await busy(async () => {
-    const masks = [];
+    const masks = {};
     for (const id of state.dirty) {
       if (id === 'project' || !state.masks.has(id)) continue;
-      await post(`/api/card/${state.name}/mask/${id}`, {
-        png: state.masks.get(id).toDataURL('image/png'),
-      });
-      masks.push(id);
+      masks[id] = state.masks.get(id).toDataURL('image/png');
     }
-    await post(`/api/card/${state.name}/project`, {
+    await post(`/api/card/${state.name}/draft`, {
+      masks,
       pieces: state.project.pieces,
       view: state.project.view,
       mirror: state.project.mirror,
     });
-    state.project = await post(`/api/card/${state.name}/rebuild`, { masks });
-  }, 'Reconstruction de la carte…');
-  state.dirty.clear();
-  state.background = null;
-  // Les calques ont changé : l'onglet VFX relit la scène.
-  vfx.reset();
-  anim.reset();
-  renderChecks();
-  refreshQueue();
-  setView(state.view);
+    state.dirty.clear();
+    state.buildPreview = state.name;
+    await refreshQueue();
+  }, 'Sauvegarde des masques…');
 }
 
 async function decide(status) {
-  if (state.dirty.size) await save();
+  if (state.dirty.size) return save();
+  if ('rebuild' in (selectedItem() ?? {})) return;
   if (vfx.dirty) await vfx.save();
   if (anim.dirty) await anim.save();
   await post(`/api/queue/${state.name}/status`, { status });
@@ -684,7 +744,8 @@ async function setTab(tab) {
 
 async function changeTab(tab) {
   // Chaque onglet enregistre en partant : la découpe refait la carte, les autres écrivent la scène.
-  if (state.tab === 'decoupe' && state.dirty.size) await save();
+  if (state.tab === 'decoupe' && state.dirty.size) return save();
+  if (tab !== 'decoupe' && 'rebuild' in (selectedItem() ?? {})) return;
   const leaving = panes[state.tab];
   if (leaving?.dirty) await leaving.save();
   leaving?.leave();
@@ -753,6 +814,12 @@ $('#mirror').onchange = (event) => {
 $('#validate').onclick = () => state.name && decide('validée');
 $('#reject').onclick = () => state.name && decide('rejetée');
 $('#retry').onclick = async () => {
+  if (state.name && 'rebuild' in (selectedItem() ?? {})) {
+    await post(`/api/queue/${state.name}/retry`);
+    state.buildPreview = state.name;
+    await refreshQueue();
+    return;
+  }
   if (!state.name || !confirm('Refaire la découpe automatique ? Les retouches seront perdues.'))
     return;
   await post(`/api/queue/${state.name}/retry`);
@@ -763,6 +830,7 @@ $('#retry').onclick = async () => {
   draw();
 };
 addEventListener('keydown', (event) => {
+  if ($('main').inert) return;
   if (panes[state.tab]) {
     panes[state.tab].key(event);
     return;
@@ -796,5 +864,9 @@ if (window.chrome?.webview) {
 }
 
 setView('masks');
-refreshQueue();
+refreshQueue().then(() => {
+  // La galerie ouvre une carte par `?carte=nom`.
+  const wanted = new URLSearchParams(location.search).get('carte');
+  if (wanted && state.items.some((item) => item.name === wanted)) open(wanted);
+});
 setInterval(refreshQueue, 3000);

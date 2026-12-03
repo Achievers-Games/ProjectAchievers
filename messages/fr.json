@@ -2008,6 +2008,8 @@
   "carousel_label": "À la une",
   "carousel_prev": "Bannière précédente",
   "carousel_next": "Bannière suivante",
+  "rail_previous": "Précédent",
+  "rail_next": "Suivant",
   "carousel_go": "Aller à la bannière {number}",
   "games_of": "Jeux de {name}",
   "games_see_all": "Voir les {count} jeux",

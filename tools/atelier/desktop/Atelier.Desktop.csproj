@@ -10,7 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3912.50" />
-    <Content Include="../server.py;../pipeline.py;../rig.py;../vfx.py" Link="engine/tools/atelier/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../server.py;../pipeline.py;../rig.py;../vfx.py;../depth.py;../paint.py;../import_v2.py" Link="engine/tools/atelier/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../ui/*" Link="engine/tools/atelier/ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../static/_proto/card_kit.py;../../../static/_proto/prepare-layered-masters.py" Link="engine/static/_proto/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../static/_proto/shared/card-engine.js" Link="engine/static/_proto/shared/card-engine.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

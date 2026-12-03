@@ -2008,6 +2008,8 @@
   "carousel_label": "Featured",
   "carousel_prev": "Previous banner",
   "carousel_next": "Next banner",
+  "rail_previous": "Previous",
+  "rail_next": "Next",
   "carousel_go": "Go to banner {number}",
   "games_of": "{name}'s games",
   "games_see_all": "See all {count} games",

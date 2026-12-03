@@ -1,7 +1,17 @@
 // L'onglet Animation : éditer au repos, éprouver un pivot, puis revoir la boucle.
-const ENGINE = '/cards/shared/card-engine.js';
+// Versionné à chaque ouverture de page : une copie en cache du moteur ne peut pas servir.
+const ENGINE = `/cards/shared/card-engine.js?v=${window.ATELIER_ENGINE ?? Date.now()}`;
 const DEG = Math.PI / 180;
-const COLORS = ['#ff5a5a', '#4fd17a', '#4f8cff', '#f2c84b', '#d15ae6', '#3fd6e0', '#ff9a3c', '#a0a0ff'];
+const COLORS = [
+  '#ff5a5a',
+  '#4fd17a',
+  '#4f8cff',
+  '#f2c84b',
+  '#d15ae6',
+  '#3fd6e0',
+  '#ff9a3c',
+  '#a0a0ff',
+];
 const STRAIN_LIMIT = 0.36;
 const ACCENT_PREFIX = 'atelier-rig:';
 
@@ -46,7 +56,9 @@ export function createAnim({ $, api, post, busy }) {
     leave();
     const ticket = ++state.ticket;
     if (state.name !== name || !state.scene) {
-      const scene = await api(`/cards/${name}/scene.json?t=${Date.now()}`).then((r) => r.json?.() ?? r);
+      const scene = await api(`/cards/${name}/scene.json?t=${Date.now()}`).then(
+        (r) => r.json?.() ?? r,
+      );
       if (ticket !== state.ticket) return;
       Object.assign(state, { name, project, scene, selected: null, undo: [], dirty: false });
       state.scene.skeleton ??= { bones: [] };
@@ -129,7 +141,8 @@ export function createAnim({ $, api, post, busy }) {
     canvas.dataset.cardPointer = preview && $('#anim-pointer').checked ? 'on' : 'off';
     canvas.dataset.cardEffects = preview && $('#anim-effects').checked ? 'on' : 'off';
     $('#anim-time').value = state.time;
-    for (const id of ['#anim-play', '#anim-time', '#anim-pointer', '#anim-effects']) $(id).disabled = !preview;
+    for (const id of ['#anim-play', '#anim-time', '#anim-pointer', '#anim-effects'])
+      $(id).disabled = !preview;
     overlay.hidden = preview;
   }
 
@@ -141,7 +154,13 @@ export function createAnim({ $, api, post, busy }) {
     const { width, height } = overlay.getBoundingClientRect();
     const k = width / vw;
     const dir = state.scene.mirror ? -1 : 1;
-    return { k, a: dir * k, e: -dir * vx * k + (state.scene.mirror ? width : 0), d: height / vh, f: (-vy * height) / vh };
+    return {
+      k,
+      a: dir * k,
+      e: -dir * vx * k + (state.scene.mirror ? width : 0),
+      d: height / vh,
+      f: (-vy * height) / vh,
+    };
   }
   function toScene(event) {
     const box = overlay.getBoundingClientRect();
@@ -206,7 +225,10 @@ export function createAnim({ $, api, post, busy }) {
       // Un os en losange, de l'articulation vers le bout.
       const [dx, dy] = [tip[0] - origin[0], tip[1] - origin[1]];
       const length = Math.hypot(dx, dy) || 1;
-      const [nx, ny] = [(-dy / length) * Math.min(9 / k, length * 0.12), (dx / length) * Math.min(9 / k, length * 0.12)];
+      const [nx, ny] = [
+        (-dy / length) * Math.min(9 / k, length * 0.12),
+        (dx / length) * Math.min(9 / k, length * 0.12),
+      ];
       const waist = [origin[0] + dx * 0.18, origin[1] + dy * 0.18];
       g.beginPath();
       g.moveTo(...origin);
@@ -269,7 +291,10 @@ export function createAnim({ $, api, post, busy }) {
     for (let i = 0; i < values.length; i++) {
       // Du bleu (rien) au rouge (tout) : la lecture habituelle d'une carte de poids.
       const v = values[i];
-      image.data.set([255 * v, 80 * (1 - Math.abs(v - 0.5) * 2), 255 * (1 - v), v > 0.004 ? 150 : 0], i * 4);
+      image.data.set(
+        [255 * v, 80 * (1 - Math.abs(v - 0.5) * 2), 255 * (1 - v), v > 0.004 ? 150 : 0],
+        i * 4,
+      );
     }
     h.putImageData(image, 0, 0);
     g.imageSmoothingEnabled = true;
@@ -279,7 +304,8 @@ export function createAnim({ $, api, post, busy }) {
   /* ---------- Poids ---------- */
 
   function weightsOf(layer) {
-    if (!state.painted.has(layer.id)) state.painted.set(layer.id, { values: layer.skin.weights.map(decode), changed: false });
+    if (!state.painted.has(layer.id))
+      state.painted.set(layer.id, { values: layer.skin.weights.map(decode), changed: false });
     return state.painted.get(layer.id).values;
   }
 
@@ -291,8 +317,14 @@ export function createAnim({ $, api, post, busy }) {
     const all = weightsOf(layer);
     const radius = Number($('#weight-size').value) / (2 * frame().k);
     const strength = Number($('#weight-strength').value) / 100 / 4;
-    const [i0, i1] = [Math.floor((point[0] - radius - x0) / step), Math.ceil((point[0] + radius - x0) / step)];
-    const [j0, j1] = [Math.floor((point[1] - radius - y0) / step), Math.ceil((point[1] + radius - y0) / step)];
+    const [i0, i1] = [
+      Math.floor((point[0] - radius - x0) / step),
+      Math.ceil((point[0] + radius - x0) / step),
+    ];
+    const [j0, j1] = [
+      Math.floor((point[1] - radius - y0) / step),
+      Math.ceil((point[1] + radius - y0) / step),
+    ];
     for (let j = Math.max(0, j0); j <= Math.min(rows - 1, j1); j++) {
       for (let i = Math.max(0, i0); i <= Math.min(cols - 1, i1); i++) {
         const distance = Math.hypot(x0 + i * step - point[0], y0 + j * step - point[1]);
@@ -355,7 +387,13 @@ export function createAnim({ $, api, post, busy }) {
       const body = bones().find((bone) => {
         const { origin, tip } = pose.get(bone.id);
         const [dx, dy] = [tip[0] - origin[0], tip[1] - origin[1]];
-        const t = Math.max(0, Math.min(1, ((point[0] - origin[0]) * dx + (point[1] - origin[1]) * dy) / (dx * dx + dy * dy || 1)));
+        const t = Math.max(
+          0,
+          Math.min(
+            1,
+            ((point[0] - origin[0]) * dx + (point[1] - origin[1]) * dy) / (dx * dx + dy * dy || 1),
+          ),
+        );
         return Math.hypot(origin[0] + dx * t - point[0], origin[1] + dy * t - point[1]) * k < 7;
       });
       select(body?.id ?? null);
@@ -366,12 +404,15 @@ export function createAnim({ $, api, post, busy }) {
     if (testing) return;
     remember();
     const bone = byId(target.id);
-    const endpoint = target.end === 'origin' ? bone.origin : bone.tip ?? bone.origin;
+    const endpoint = target.end === 'origin' ? bone.origin : (bone.tip ?? bone.origin);
     const shares = (p) => Math.hypot(p[0] - endpoint[0], p[1] - endpoint[1]) < 3;
     const parent = byId(bone.parent);
-    const connected = target.end === 'origin'
-      ? parent?.tip && shares(parent.tip) ? [parent] : []
-      : bones().filter((child) => child.parent === bone.id && shares(child.origin));
+    const connected =
+      target.end === 'origin'
+        ? parent?.tip && shares(parent.tip)
+          ? [parent]
+          : []
+        : bones().filter((child) => child.parent === bone.id && shares(child.origin));
     state.drag = { ...target, from: point, endpoint, connected };
     overlay.setPointerCapture(event.pointerId);
   });
@@ -403,9 +444,20 @@ export function createAnim({ $, api, post, busy }) {
   /* ---------- Annuler ---------- */
 
   function remember() {
-    const skins = Object.fromEntries(state.scene.layers.filter((l) => l.skin).map((l) => [l.id, l.skin]));
+    const skins = Object.fromEntries(
+      state.scene.layers.filter((l) => l.skin).map((l) => [l.id, l.skin]),
+    );
     const follow = Object.fromEntries(state.scene.layers.map((l) => [l.id, l.follow ?? null]));
-    state.undo.push(JSON.stringify({ bones: bones(), curves: state.scene.curves, skins, reskin: [...state.reskin], follows: [...state.follows], follow }));
+    state.undo.push(
+      JSON.stringify({
+        bones: bones(),
+        curves: state.scene.curves,
+        skins,
+        reskin: [...state.reskin],
+        follows: [...state.follows],
+        follow,
+      }),
+    );
     if (state.undo.length > 30) state.undo.shift();
   }
   function undo() {
@@ -414,7 +466,8 @@ export function createAnim({ $, api, post, busy }) {
     const saved = JSON.parse(last);
     state.scene.skeleton.bones = saved.bones;
     state.scene.curves = saved.curves;
-    for (const layer of state.scene.layers) if (saved.skins[layer.id]) layer.skin = saved.skins[layer.id];
+    for (const layer of state.scene.layers)
+      if (saved.skins[layer.id]) layer.skin = saved.skins[layer.id];
     state.painted.clear();
     for (const layer of state.scene.layers)
       if (saved.skins[layer.id]) {
@@ -466,7 +519,8 @@ export function createAnim({ $, api, post, busy }) {
     const test = $('#bone-test');
     if (test) test.disabled = state.mode !== 'bones' || state.reskin.has(pieceOf(state.selected));
     $('#anim-measure').disabled = !!state.reskin.size;
-    $('#weight-tools').hidden = state.mode !== 'weights' || !state.selected || !skinned(state.selected);
+    $('#weight-tools').hidden =
+      state.mode !== 'weights' || !state.selected || !skinned(state.selected);
   }
 
   function startNewBone() {
@@ -546,7 +600,9 @@ export function createAnim({ $, api, post, busy }) {
     }
     // Les pièces découpées à part (bras, arme, tête…) suivent un os d'un bloc, sans s'étirer.
     const loose = state.project.pieces.filter(
-      (piece) => !['personnage', 'créature'].includes(piece.tag) && state.scene.layers.some((l) => l.id === piece.id),
+      (piece) =>
+        !['personnage', 'créature'].includes(piece.tag) &&
+        state.scene.layers.some((l) => l.id === piece.id),
     );
     if (loose.length && bones().length) {
       const head = document.createElement('li');
@@ -563,7 +619,8 @@ export function createAnim({ $, api, post, busy }) {
         pick.setAttribute('aria-label', `Os suivi par ${piece.label}`);
         pick.append(new Option('aucun os', ''));
         for (const bone of bones()) {
-          const owner = state.project.pieces.find((p) => p.id === pieceOf(bone.id))?.label ?? pieceOf(bone.id);
+          const owner =
+            state.project.pieces.find((p) => p.id === pieceOf(bone.id))?.label ?? pieceOf(bone.id);
           pick.append(new Option(`${owner} · ${bone.label || nameOf(bone.id)}`, bone.id));
         }
         pick.value = state.follows.get(piece.id) ?? layer.follow ?? '';
@@ -571,7 +628,8 @@ export function createAnim({ $, api, post, busy }) {
           remember();
           state.follows.set(piece.id, pick.value || null);
           // Un seul os de poids 1 : changer d'os ne demande pas de recalcul.
-          if (pick.value && layer.skin && layer.follow) layer.skin = { ...layer.skin, bones: [pick.value] };
+          if (pick.value && layer.skin && layer.follow)
+            layer.skin = { ...layer.skin, bones: [pick.value] };
           if (pick.value) layer.follow = pick.value;
           state.dirty = true;
           mount();
@@ -632,9 +690,11 @@ export function createAnim({ $, api, post, busy }) {
     const descends = (candidate) =>
       candidate && (candidate.id === bone.id || descends(byId(candidate.parent)));
     parent.append(new Option('Aucun', ''));
-    parent.append(...bones().filter((candidate) =>
-      pieceOf(candidate.id) === pieceOf(bone.id) && !descends(candidate),
-    ).map((candidate) => new Option(candidate.label || nameOf(candidate.id), candidate.id)));
+    parent.append(
+      ...bones()
+        .filter((candidate) => pieceOf(candidate.id) === pieceOf(bone.id) && !descends(candidate))
+        .map((candidate) => new Option(candidate.label || nameOf(candidate.id), candidate.id)),
+    );
     parent.value = bone.parent ?? '';
     parent.onchange = () => {
       remember();
@@ -696,22 +756,40 @@ export function createAnim({ $, api, post, busy }) {
       const row = document.createElement('div');
       row.className = 'term';
       const accent = term.curve?.startsWith(ACCENT_PREFIX) && state.scene.curves[term.curve];
-      const kind = term.curve || term.signal ? 'accent' : term.shape === 'breath' ? 'respiration' : 'balancement';
+      const kind =
+        term.curve || term.signal
+          ? 'accent'
+          : term.shape === 'breath'
+            ? 'respiration'
+            : 'balancement';
       const cell = (label, node) => {
         const wrap = document.createElement('label');
         wrap.textContent = label;
         wrap.append(node);
         row.append(wrap);
       };
-      if (!term.curve && !term.signal) cell(kind, input(term.wave ?? 1, (v) => ((term.wave = v), changed()), '0.1'));
+      if (!term.curve && !term.signal)
+        cell(
+          kind,
+          input(term.wave ?? 1, (v) => ((term.wave = v), changed()), '0.1'),
+        );
       else {
         const name = document.createElement('span');
         name.textContent = accent ? kind : `${kind} ${term.curve ?? term.signal}`;
         row.append(name);
       }
-      cell('angle °', input(round((term.angle ?? 0) / DEG), (v) => ((term.angle = v * DEG), changed()), '0.1'));
-      cell('dx', input(term.dx ?? 0, (v) => ((term.dx = v), changed()), '0.5'));
-      cell('dy', input(term.dy ?? 0, (v) => ((term.dy = v), changed()), '0.5'));
+      cell(
+        'angle °',
+        input(round((term.angle ?? 0) / DEG), (v) => ((term.angle = v * DEG), changed()), '0.1'),
+      );
+      cell(
+        'dx',
+        input(term.dx ?? 0, (v) => ((term.dx = v), changed()), '0.5'),
+      );
+      cell(
+        'dy',
+        input(term.dy ?? 0, (v) => ((term.dy = v), changed()), '0.5'),
+      );
       const drop = document.createElement('button');
       drop.textContent = '✕';
       drop.title = 'Retirer ce mouvement';
@@ -730,14 +808,18 @@ export function createAnim({ $, api, post, busy }) {
         ['Début (s)', 'Sommet', 'Maintien', 'Fin'].forEach((label, index) => {
           const wrap = document.createElement('label');
           wrap.textContent = label;
-          const time = input(accent[index], (value) => {
-            const minGap = [0, 0.01, 0, 0.01][index];
-            const nextGap = [0.01, 0, 0.01, 0][index];
-            const min = index === 0 ? 0 : accent[index - 1] + minGap;
-            const max = index === 3 ? state.scene.period ?? 7.6 : accent[index + 1] - nextGap;
-            accent[index] = round(Math.min(max, Math.max(min, value)));
-            changed();
-          }, '0.01');
+          const time = input(
+            accent[index],
+            (value) => {
+              const minGap = [0, 0.01, 0, 0.01][index];
+              const nextGap = [0.01, 0, 0.01, 0][index];
+              const min = index === 0 ? 0 : accent[index - 1] + minGap;
+              const max = index === 3 ? (state.scene.period ?? 7.6) : accent[index + 1] - nextGap;
+              accent[index] = round(Math.min(max, Math.max(min, value)));
+              changed();
+            },
+            '0.01',
+          );
           time.onblur = () => (time.value = accent[index]);
           wrap.append(time);
           timing.append(wrap);
@@ -790,12 +872,16 @@ export function createAnim({ $, api, post, busy }) {
     lookRow.style.gap = '4px';
     [0, 1, 2].forEach((axis) =>
       lookRow.append(
-        input(axis === 2 ? round(look[2] / DEG) : look[axis], (v) => {
-          bone.look = [...(bone.look ?? [0, 0, 0])];
-          bone.look[axis] = axis === 2 ? v * DEG : v;
-          if (bone.look.every((x) => !x)) delete bone.look;
-          changed();
-        }, '0.1'),
+        input(
+          axis === 2 ? round(look[2] / DEG) : look[axis],
+          (v) => {
+            bone.look = [...(bone.look ?? [0, 0, 0])];
+            bone.look[axis] = axis === 2 ? v * DEG : v;
+            if (bone.look.every((x) => !x)) delete bone.look;
+            changed();
+          },
+          '0.1',
+        ),
       ),
     );
     field('x, y, angle °', lookRow);
@@ -814,15 +900,22 @@ export function createAnim({ $, api, post, busy }) {
   }
 
   function pruneAccents() {
-    const active = new Set(bones().flatMap((bone) => (bone.motion ?? []).map((term) => term.curve)));
+    const active = new Set(
+      bones().flatMap((bone) => (bone.motion ?? []).map((term) => term.curve)),
+    );
     for (const curve of Object.keys(state.scene.curves))
       if (curve.startsWith(ACCENT_PREFIX) && !active.has(curve)) delete state.scene.curves[curve];
   }
 
   function measure() {
     if (!state.engine || state.reskin.size) return;
-    const scene = { ...state.scene, skeleton: { bones: bones().map(({ pose, ...bone }) => bone) } };
-    const results = state.engine.sceneStrain(scene).filter((r) => scene.layers.find((l) => l.id === r.layer)?.skin);
+    const scene = {
+      ...state.scene,
+      skeleton: { bones: bones().map(({ pose: _pose, ...bone }) => bone) },
+    };
+    const results = state.engine
+      .sceneStrain(scene)
+      .filter((r) => scene.layers.find((l) => l.id === r.layer)?.skin);
     $('#strain').replaceChildren(
       ...results.map((r) => {
         const row = document.createElement('li');
@@ -838,14 +931,20 @@ export function createAnim({ $, api, post, busy }) {
 
   async function save() {
     if (!state.scene) return;
-    const clean = bones().map(({ pose, ...bone }) => bone);
+    const clean = bones().map(({ pose: _pose, ...bone }) => bone);
     const skins = {};
     for (const [id, entry] of state.painted)
-      if (entry.changed && !state.reskin.has(id)) skins[id] = state.scene.layers.find((l) => l.id === id).skin;
+      if (entry.changed && !state.reskin.has(id))
+        skins[id] = state.scene.layers.find((l) => l.id === id).skin;
     const scene = await busy(() =>
       post(`/api/card/${state.name}/rig`, {
-        bones: clean, skins, reskin: [...state.reskin], follows: Object.fromEntries(state.follows),
-        accents: Object.fromEntries(Object.entries(state.scene.curves).filter(([id]) => id.startsWith(ACCENT_PREFIX))),
+        bones: clean,
+        skins,
+        reskin: [...state.reskin],
+        follows: Object.fromEntries(state.follows),
+        accents: Object.fromEntries(
+          Object.entries(state.scene.curves).filter(([id]) => id.startsWith(ACCENT_PREFIX)),
+        ),
       }),
     );
     // Les essais en cours restent pliés à l'écran, pas dans la carte.
@@ -862,7 +961,12 @@ export function createAnim({ $, api, post, busy }) {
   }
 
   async function auto() {
-    if (!confirm('Refaire le squelette et les poids automatiques ? Les retouches du rig seront perdues.')) return;
+    if (
+      !confirm(
+        'Refaire le squelette et les poids automatiques ? Les retouches du rig seront perdues.',
+      )
+    )
+      return;
     state.scene = await busy(() => post(`/api/card/${state.name}/rig/auto`));
     state.selected = null;
     state.undo = [];
@@ -898,7 +1002,9 @@ export function createAnim({ $, api, post, busy }) {
   $('#anim-pointer').onchange = updatePlayback;
   $('#anim-effects').onchange = updatePlayback;
   $('#bone-add').onclick = startNewBone;
-  document.querySelectorAll('[data-anim-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.animMode)));
+  document
+    .querySelectorAll('[data-anim-mode]')
+    .forEach((b) => (b.onclick = () => setMode(b.dataset.animMode)));
   $('#anim-undo').onclick = undo;
   $('#anim-save').onclick = save;
   $('#anim-measure').onclick = measure;

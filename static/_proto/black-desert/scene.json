@@ -372,26 +372,6 @@
       "color": [255, 214, 130]
     },
     {
-      "type": "beamDust",
-      "before": "cape",
-      "parallax": "background",
-      "top": [860, -10],
-      "length": 640,
-      "slope": -0.3,
-      "spread": 700,
-      "count": 34,
-      "color": [255, 226, 170]
-    },
-    {
-      "type": "embers",
-      "before": "hero",
-      "count": 16,
-      "depth": 4,
-      "advance": "gust",
-      "span": [240, 1250],
-      "y": 620
-    },
-    {
       "type": "glint",
       "frame": "arm",
       "from": [925, 180],
@@ -414,13 +394,61 @@
       "blend": "source-over"
     },
     {
-      "type": "motes",
-      "center": [860, 260],
-      "color": [255, 220, 160],
-      "speed": 0.9,
-      "count": 10,
-      "offset": 40,
-      "size": 2
+      "type": "fog",
+      "before": "cape",
+      "rect": [200, 300, 1430, 380],
+      "colors": [
+        [150, 110, 64],
+        [240, 206, 150]
+      ],
+      "velocity": [96, -8],
+      "scale": 150,
+      "alpha": 0.42,
+      "blend": "screen",
+      "boost": {
+        "curve": "gust",
+        "amount": 0.6
+      }
+    },
+    {
+      "type": "drift",
+      "before": "hero",
+      "area": [230, 0, 1370, 620],
+      "colors": [
+        [255, 224, 168],
+        [230, 184, 120]
+      ],
+      "wind": [170, -14],
+      "size": [0.7, 2],
+      "sway": 18,
+      "streak": 4,
+      "count": 90,
+      "alpha": 0.75
+    },
+    {
+      "type": "fog",
+      "rect": [200, 470, 1430, 190],
+      "colors": [
+        [70, 48, 28],
+        [176, 136, 92]
+      ],
+      "velocity": [130, -6],
+      "scale": 120,
+      "alpha": 0.35,
+      "blend": "source-over"
+    },
+    {
+      "type": "drift",
+      "area": [230, 0, 1370, 620],
+      "colors": [[255, 236, 196]],
+      "wind": [330, -30],
+      "size": [1.4, 3.6],
+      "sway": 24,
+      "streak": 6,
+      "count": 16,
+      "alpha": 0.5,
+      "depth": 28,
+      "clear": [[902, 150, 70]]
     }
   ],
   "guards": [

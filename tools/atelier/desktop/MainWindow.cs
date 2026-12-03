@@ -42,6 +42,8 @@ internal sealed class MainWindow : Form
         view.DefaultBackgroundColor = Color.FromArgb(22, 24, 28);
         var files = new ToolStripMenuItem("Fichier");
         files.DropDownItems.Add("Importer des images…", null, async (_, _) => await ImportImages());
+        files.DropDownItems.Add("Importer un dossier v2…", null, async (_, _) => await ImportV2(false));
+        files.DropDownItems.Add("Comparer un dossier v2…", null, async (_, _) => await ImportV2(true));
         files.DropDownItems.Add("Afficher le dossier d’entrée", null, (_, _) => OpenFolder(folders.Inbox));
         files.DropDownItems.Add("Afficher le dossier de sortie", null, (_, _) => OpenFolder(folders.Output));
         files.DropDownItems.Add(new ToolStripSeparator());
@@ -162,6 +164,21 @@ internal sealed class MainWindow : Form
         {
             ShowError(error.Message);
         }
+    }
+
+    private async Task ImportV2(bool compare)
+    {
+        if (engine is not { IsRunning: true } current) return;
+        using var picker = new FolderBrowserDialog
+        {
+            Description = compare ? "Choisir les cartes v2 à comparer" : "Choisir une carte v2 ou un lot",
+            UseDescriptionForTitle = true,
+        };
+        if (picker.ShowDialog(this) != DialogResult.OK) return;
+        SetWorking(true);
+        try { await current.ImportV2(picker.SelectedPath, compare); }
+        catch (Exception error) { ShowError(error.Message); }
+        finally { SetWorking(false); }
     }
 
     private async Task ImportImages()

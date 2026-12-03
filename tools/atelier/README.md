@@ -8,6 +8,21 @@ Ouvrir **Atelier des cartes** depuis le menu Démarrer. **Fichier → Importer d
 illustrations dans le dossier surveillé. Le menu ouvre les dossiers dans l’Explorateur et permet
 de choisir une paire entrée/sortie existante pour reprendre un atelier. Le choix est mémorisé.
 
+**Fichier → Importer un dossier v2** accepte une carte (`pieces.json`, `rig.json`, `plan.json`,
+`controle.json`, `image.jpg` et `masques/`) ou un dossier de cartes. La commande **Comparer un
+dossier v2** ajoute aussi la passe actuelle sur les mêmes images. Dans la galerie, activer
+**Comparer les versions**. Les deux sorties restent dans la file et peuvent être ouvertes
+indépendamment. Le diagnostic v2 est visible dans **Contrôles**.
+
+En ligne de commande, ajouter `--import-v2 <dossier>` et, pour une comparaison, `--comparer` aux
+arguments du serveur. L’import ajoute les fichiers à l’entrée. Le serveur les traite ensuite.
+
+Dans **Découpe**, **Enregistrer** sauvegarde les masques puis place la reconstruction dans la
+file. Pendant ce calcul, une autre carte peut être ouverte. Un calcul interrompu reprend au
+redémarrage. En cas d’erreur, **Refaire** relance la reconstruction avec les masques sauvegardés.
+Une carte validée ou rejetée peut aussi être refaite : sa source archivée revient dans l’entrée.
+L’ordre des pièces choisi dans Découpe est conservé à la reconstruction, même entre tags différents.
+
 Les dossiers par défaut sont `%LOCALAPPDATA%\Achievers\Atelier\entree` et
 `%LOCALAPPDATA%\Achievers\Atelier\sortie`. Le moteur démarre et s’arrête avec la fenêtre.
 La fermeture demande confirmation si des retouches attendent d’être enregistrées.
@@ -33,6 +48,13 @@ dans `%LOCALAPPDATA%\Achievers\Atelier\moteur.log`.
 L'atelier s'ouvre sur http://localhost:8765. Déposer des images dans le dossier d'entrée : elles entrent
 dans la file et passent par la découpe automatique, une à la fois, pendant qu'on revoit les précédentes.
 
+## Galerie
+
+http://localhost:8765/galerie (lien « Galerie » en haut de l'atelier) montre toutes les cartes prêtes
+de la sortie, animées par le moteur partagé : Relief ou Vivante, effets ou non, parallaxe au survol.
+Quand le dépôt a une carte faite main du même nom (`static/_proto/<nom>`), elle s'affiche à côté pour
+comparer. Seules les cartes visibles tournent. « ouvrir dans l'atelier » ouvre la carte à retoucher.
+
 ## La file
 
 | État       | Sens                                                                     |
@@ -52,14 +74,35 @@ Valider ou rejeter ouvre directement la carte suivante à revoir. L'état est ga
 1. **Cadrage** au format de la carte (460:215), sujet centré ou à droite ; miroir si le sujet est à gauche.
    La fenêtre garde 24 px de réserve sur les côtés et 8 px en hauteur : le décor bouge de 24 × 6 px
    sous le pointeur. Une fenêtre déplacée à la main y est ramenée à la reconstruction.
-2. **Pièces** : chaque personnage et chaque créature détectés (YOLO, segmentation d'instances), le
-   contour affiné par SAM ; ce qui reste du sujet détouré (BiRefNet) devient une pièce de plus.
-3. **Décor** sans les pièces : membrane lisse sur un fond uni, LaMa sur une texture.
-4. **Carte** au format du moteur partagé (`scene.json`, calques, `full.jpg`, master), et les contrôles
+2. **Pièces** : chaque personnage et chaque créature détectés, le contour affiné par SAM ; ce qui
+   reste du sujet détouré (BiRefNet) devient une pièce de plus. YOLO, entraîné sur des photos, rate
+   la plupart des personnages d'illustration (deux nains sur trois à Deep Rock) : OWLv2, guidé par du
+   texte (« a character », « a warrior », « a creature »…), les trouve sur des tuiles carrées. Un
+   personnage resté dans le décor se déformerait avec lui, bras et corps séparés.
+3. **Parallaxe** (profondeur estimée par Depth Anything V2) : le décor reste d'un seul tenant et se
+   déforme à grande échelle (profondeur lissée sur environ 80 px) : le bas proche avance, le haut
+   lointain recule, sans coupe ni bloc détaché. Un sujet posé prend exactement la profondeur du
+   décor sous ses pieds (la ligne la plus basse où sa silhouette garde 30 % de sa largeur : une
+   traînée fine sous les bottes n'en est pas), et le décor autour de lui est ancré à cette
+   profondeur, puis rejoint le reste sur une centaine de pixels : ses deux pieds et le rocher qui
+   le porte bougent d'un bloc avec lui, un sujet en vol garde la sienne, des sujets qui se touchent partagent la
+   même : entre −24 px (le fond) et +22 px (le premier plan), la profondeur recalée sur ce que
+   montre la carte (le plus lointain visible à 0, le plus proche à 1). Un plan peint à la main (tag
+   `décor-proche`) bouge d'un bloc et porte ce qui repose dessus. Une image en panneaux (collage,
+   comme Deadlock) reste plate. Ont été essayés puis abandonnés : un plan coupé sur une ligne de
+   niveau (une ligne droite en plein milieu d'une pente), une déformation suivant la profondeur
+   fine (des bouts de rocher détachés de leur bloc), des plans automatiques tracés par GrabCut
+   (toujours une coupe au milieu d'une surface continue).
+4. **Décor** refait sous les pièces seulement (4 px de marge) : LaMa sur la matière, membrane sur un
+   aplat, mélangés point par point. Un modèle de diffusion (DreamShaper 8 Inpainting) repeint ensuite
+   la bande de 48 px proche des bords, la seule que la parallaxe découvre. SDXL Inpainting donnait à
+   peine mieux mais mettait cinq minutes par zone sur 6 Go ; au cœur d'un grand trou, tout modèle
+   invente (un chat sur Sekiro) là où rien ne se voit.
+5. **Carte** au format du moteur partagé (`scene.json`, calques, `full.jpg`, master), et les contrôles
    (raccord du décor, recomposition, poids).
-5. **Effets du moteur**, marqués `auto` : la lumière du décor qui respire (`mist`), des braises
+6. **Effets du moteur**, marqués `auto` : la lumière du décor qui respire (`mist`), des braises
    au-dessus d'un feu, un halo sur une lueur, et des poussières qui dégagent le haut des personnages.
-6. **Rig de départ** : YOLO propose les articulations des personnages. Pour une créature ou une pose
+7. **Rig de départ** : YOLO propose les articulations des personnages. Pour une créature ou une pose
    mal reconnue, l'atelier place trois os le long de la silhouette. Vérifier les pivots sur l'image.
 
 ## Onglet Découpe
@@ -70,11 +113,8 @@ Valider ou rejeter ouvre directement la carte suivante à revoir. L'état est ga
   choisie, « En nouvelle pièce » en crée une.
 - **Cadrage** (F) : déplacer la fenêtre de la carte. La case Miroir retourne la carte.
 - **Pièces** : nom, tag (personnage, tête, bras, aile, arme…), plan, ordre de superposition, suppression.
-- **Plan** (parallaxe) : `décor`, la pièce bouge avec ce qui la porte ; `devant`, elle s'avance
-  (11 × 4 px contre −24 × −6 px pour le décor). En automatique, seul un sujet coupé par le bas de la
-  carte, sans coupe de panneau, passe devant : des pieds visibles ou un bord de panneau le
-  feraient glisser sur le décor. Une image dont la moitié des pièces sont coupées par un panneau
-  est un collage, et tout y reste dans le décor.
+- **Plan** (parallaxe) : `auto` suit la profondeur estimée (affichée), `décor` colle au fond,
+  `devant` au premier plan.
 - **Décor seul** montre le décor reconstruit, **Carte** la carte animée par le moteur (Relief, Vivante,
   effets).
 - **Enregistrer** (Ctrl+S) refait la carte à partir des masques retouchés. Ctrl+Z annule.
@@ -132,7 +172,8 @@ centre de sa boîte (`effectBounds`) ; `off` l'éteint sans l'ôter.
 ## Pré-requis
 
 L'environnement Python des cartes (`~/.venvs/cards`) avec rembg, simple-lama-inpainting, pymatting,
-OpenCV, SciPy, ultralytics, FastAPI et uvicorn. Les modèles se téléchargent au premier lancement.
+OpenCV, SciPy, ultralytics, transformers, diffusers, accelerate, FastAPI et uvicorn. Les modèles se
+téléchargent au premier lancement.
 
 Avec une carte NVIDIA, installer les versions CUDA de PyTorch et d'ONNX Runtime : une image passe
 alors en moins d'une minute au lieu de six.

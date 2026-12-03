@@ -820,7 +820,7 @@ model UserGame {
 model GameCompletionSample {
   userId      String
   gameId      String
-  progress    UserGame @relation(fields: [userId, gameId], references: [userId, gameId], onDelete: Cascade)
+  progress    UserGame @relation(fields: [userId, gameId], references: [userId, gameId], onDelete: Cascade, map: "GameCompletionSample_progress_fkey")
   /// Empreinte de la liste de succès de cette version du jeu.
   scope       String
   minutes     Int

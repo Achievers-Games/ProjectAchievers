@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -117,6 +118,16 @@ internal sealed class WorkshopEngine : IDisposable
     internal bool Owns(string address) =>
         Uri.TryCreate(address, UriKind.Absolute, out var uri)
         && uri.Scheme == Origin.Scheme && uri.Host == Origin.Host && uri.Port == Origin.Port;
+
+    internal async Task ImportV2(string folder, bool compare)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Origin, "api/import-v2"));
+        request.Headers.Add(SessionHeader, Token);
+        request.Content = JsonContent.Create(new { folder, compare });
+        using var response = await Http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+            throw new IOException(await response.Content.ReadAsStringAsync());
+    }
 
     public void Dispose() => Stop(process);
 

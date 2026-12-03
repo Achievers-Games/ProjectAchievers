@@ -13,9 +13,18 @@
   },
   "layers": [
     {
-      "id": "veil",
-      "file": "veil.png",
-      "parallax": [8, 3]
+      "id": "mist",
+      "file": "mist.png",
+      "parallax": [-24, -6],
+      "vfx": true,
+      "flow": {
+        "type": "advect",
+        "velocity": [18, -10],
+        "amp": 22,
+        "scale": 130,
+        "rate": 0.2
+      },
+      "origin": [288, 0]
     },
     {
       "id": "bow",
@@ -188,49 +197,12 @@
   ],
   "effects": [
     {
-      "type": "mist",
-      "before": "bow",
-      "parallax": "background",
-      "center": [1180, 330],
-      "inner": 20,
-      "radius": 420,
-      "alpha": 0.1,
-      "waves": [[0.04, 0.7]],
-      "boost": {
-        "curve": "stare",
-        "amount": 0.1
-      },
-      "color": [190, 215, 230],
-      "rect": [700, 0, 1000, 760]
-    },
-    {
-      "type": "mist",
-      "before": "bow",
-      "parallax": "background",
-      "center": [600, 470],
-      "inner": 20,
-      "radius": 360,
-      "alpha": 0.08,
-      "waves": [[0.04, 0.9]],
-      "color": [170, 200, 215],
-      "rect": [200, 90, 800, 760]
-    },
-    {
-      "type": "motes",
-      "before": "hero",
-      "center": [960, 250],
-      "color": [220, 235, 245],
-      "speed": 0.6,
-      "count": 26,
-      "size": 1
-    },
-    {
       "type": "halo",
       "frame": "gaze",
       "center": [925, 211],
       "inner": 1,
       "radius": 24,
-      "intensity": 0.55,
+      "intensity": 0.34,
       "middle": 0.08,
       "curve": "stare",
       "color": [130, 205, 255]
@@ -241,7 +213,7 @@
       "center": [1000, 211],
       "inner": 1,
       "radius": 24,
-      "intensity": 0.55,
+      "intensity": 0.34,
       "middle": 0.08,
       "curve": "stare",
       "color": [130, 205, 255]
@@ -260,13 +232,54 @@
       "streak": 0.2
     },
     {
-      "type": "beamDust",
-      "top": [1100, -10],
-      "length": 640,
-      "slope": -0.3,
-      "spread": 1400,
-      "count": 24,
-      "color": [230, 240, 248]
+      "type": "fog",
+      "before": "bow",
+      "rect": [300, 160, 1400, 520],
+      "colors": [
+        [70, 84, 94],
+        [206, 220, 230]
+      ],
+      "velocity": [30, -8],
+      "scale": 190,
+      "alpha": 0.3,
+      "boost": {
+        "curve": "stare",
+        "amount": 0.6
+      }
+    },
+    {
+      "type": "drift",
+      "before": "bow",
+      "area": [300, 0, 1320, 620],
+      "colors": [[236, 244, 250]],
+      "wind": [-34, 40],
+      "size": [0.6, 1.8],
+      "sway": 22,
+      "count": 90,
+      "alpha": 0.75
+    },
+    {
+      "type": "fog",
+      "rect": [300, 440, 1320, 240],
+      "colors": [
+        [40, 48, 56],
+        [170, 184, 196]
+      ],
+      "velocity": [56, -4],
+      "scale": 150,
+      "alpha": 0.35
+    },
+    {
+      "type": "drift",
+      "area": [300, 0, 1320, 620],
+      "colors": [[255, 255, 255]],
+      "wind": [-80, 92],
+      "size": [1.6, 4],
+      "sway": 30,
+      "count": 18,
+      "alpha": 0.55,
+      "depth": 28,
+      "clear": [[960, 200, 120]]
     }
   ],
   "guards": [

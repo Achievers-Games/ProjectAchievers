@@ -12,7 +12,8 @@
  *   accent (`curve`), d'un signal (`signal`), d'une oscillation (`wave`, vitesse) ou d'une
  *   respiration (`wave` avec `"shape": "breath"`). `sway` fait onduler un tissu bande par bande ;
  *   `mesh` découpe le calque en triangles déformés (ondes, plis vers la pointe, zones douces) pour
- *   une cape, un voile, une aile ou une tête qui tourne sans couture.
+ *   une cape, un voile, une aile ou une tête qui tourne sans couture. Une zone `depth` décale chaque
+ *   sommet selon une carte de profondeur : un sol en pente suit le pointeur sans se couper.
  * - `signals` : des grandeurs nommées, comme le vent ou un regard, faites d'une base,
  *   d'oscillations `[amplitude, vitesse, phase]`, d'accents pondérés, d'étapes `[début, fin,
  *   poids]` (une transition qui reste acquise) et de flashs `[début, sommet, fin, poids]`.
@@ -249,11 +250,40 @@ function polygonWeight({ polygon, feather = 30 }, x, y) {
 }
 
 /** Les déformations d'un maillage, appliquées à un point de la source. */
+/** La profondeur d'un calque (`deform.type === 'depth'`), décodée une fois : un octet par case. */
+const depthGrids = new WeakMap();
+function depthAt(deform, x, y) {
+  let grid = depthGrids.get(deform);
+  if (!grid) {
+    grid = Uint8Array.from(atob(deform.depth), (char) => char.charCodeAt(0));
+    depthGrids.set(deform, grid);
+  }
+  const [x0, y0, step, cols, rows] = deform.grid;
+  const gx = Math.max(0, Math.min(cols - 1.001, (x - x0) / step));
+  const gy = Math.max(0, Math.min(rows - 1.001, (y - y0) / step));
+  const i = Math.floor(gx),
+    j = Math.floor(gy);
+  const fx = gx - i,
+    fy = gy - j;
+  const at = j * cols + i;
+  return (
+    ((grid[at] * (1 - fx) + grid[at + 1] * fx) * (1 - fy) +
+      (grid[at + cols] * (1 - fx) + grid[at + cols + 1] * fx) * fy) /
+    255
+  );
+}
+
 function deformPoint(x, y, deformers, state, layer) {
   let px = x,
     py = y;
   for (const deform of deformers) {
-    if (deform.type === 'wave') {
+    if (deform.type === 'depth') {
+      // Une parallaxe point par point : chaque sommet se décale selon sa profondeur, au-delà de
+      // celle du calque (`ref`). Une pente glisse progressivement au lieu de se couper en plans.
+      const near = depthAt(deform, x, y) - (deform.ref ?? 0);
+      px += near * deform.amount[0] * state.pointer.x;
+      py += near * deform.amount[1] * state.pointer.y;
+    } else if (deform.type === 'wave') {
       // La même onde qu'un `sway`, mais lissée sur les sommets du maillage.
       const vertical = deform.axis === 'y';
       const position = vertical ? x : y;
@@ -1919,7 +1949,8 @@ export function effectBounds(fx) {
     const tall = fx.height ?? fx.rise ?? 300;
     return [Math.min(...xs), fx.y - tall, Math.max(...xs) - Math.min(...xs), tall];
   }
-  if (fx.pieces) return union(fx.pieces.map((piece) => piece.slice(4, 6).concat(piece.slice(2, 4))));
+  if (fx.pieces)
+    return union(fx.pieces.map((piece) => piece.slice(4, 6).concat(piece.slice(2, 4))));
   return null;
 }
 
@@ -3151,8 +3182,16 @@ function mount(canvas, level, scene, images) {
         ctx.setTransform(viewTransform);
       }
       applyLayer(ctx, layers, layer, state);
-      if (layer.sway && animateScene && !isolated) drawSway(ctx, images[layer.file], layer.sway, state);
-      else if (layer.mesh && (animateScene || isolated || (rigOnly && layer.skin))) {
+      if (layer.sway && animateScene && !isolated)
+        drawSway(ctx, images[layer.file], layer.sway, state);
+      // Une parallaxe par profondeur vaut aussi pour la Relief : elle ne suit que le pointeur.
+      else if (
+        layer.mesh &&
+        (animateScene ||
+          isolated ||
+          (rigOnly && layer.skin) ||
+          layer.mesh.deform?.some((entry) => entry.type === 'depth'))
+      ) {
         drawMesh(ctx, images[layer.file], layer.mesh, state, layer);
       } else if (layer.flow && showEffects && drawFlow(ctx, images[layer.file], layer, state)) {
         // Dessiné par le shader.
