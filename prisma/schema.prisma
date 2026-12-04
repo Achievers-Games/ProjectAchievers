@@ -331,22 +331,29 @@ model Block {
 }
 
 model Clan {
-  id           String    @id @default(cuid())
-  name         String    @unique
-  slug         String    @unique
-  createdAt    DateTime  @default(now())
+  id               String    @id @default(cuid())
+  name             String    @unique
+  slug             String    @unique
+  createdAt        DateTime  @default(now())
   /// Le nom retiré par la modération : tant qu'il est là, le chef doit en choisir un autre.
-  flaggedName  String?
+  flaggedName      String?
   /// Quelques lignes du chef pour présenter le clan ; la modération peut l'effacer.
-  description  String?
+  description      String?
   /// L'emblème, déjà réduit à 256 px par le navigateur ; servi par /clans/<slug>/image.
-  image        Bytes?
-  imageType    String?
-  imageAt      DateTime?
+  image            Bytes?
+  imageType        String?
+  imageAt          DateTime?
   /// L'analyse automatique n'a pas su trancher : l'emblème attend la modération.
-  imagePending Boolean   @default(false)
-  /// Le plus beau cadre gagné par le clan, porté par l'emblème.
-  frame        String?
+  imagePending     Boolean   @default(false)
+  /// Le plus beau cadre gagné par le clan.
+  frame            String?
+  /// Le cadre choisi par le chef parmi ceux gagnés ; « none » pour aucun, vide pour le meilleur.
+  frameChoice      String?
+  /// Un jeu d'un membre derrière le nom du clan, et un autre derrière toute sa page.
+  bannerGameId     String?
+  bannerGame       Game?     @relation("ClanBanner", fields: [bannerGameId], references: [id], onDelete: SetNull)
+  backgroundGameId String?
+  backgroundGame   Game?     @relation("ClanBackground", fields: [backgroundGameId], references: [id], onDelete: SetNull)
 
   members      ClanMember[]
   invites      ClanInvite[]
@@ -683,6 +690,8 @@ model Game {
   pinnedBy                  PinnedGame[]
   backgroundOf              User[]            @relation("ProfileBackground")
   bannerOf                  User[]            @relation("ProfileBanner")
+  clanBannerOf              Clan[]            @relation("ClanBanner")
+  clanBackgroundOf          Clan[]            @relation("ClanBackground")
   translations              GameTranslation[]
   name                      String
   slug                      String            @unique

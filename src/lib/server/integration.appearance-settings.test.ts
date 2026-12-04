@@ -11,7 +11,7 @@ import {
   setAppearanceMode,
 } from './appearance';
 import { PREFIX, setupIntegration } from './test-helpers';
-import { actions } from '../../routes/compte/fond/+page.server';
+import { actions } from '../../routes/u/[handle]/+page.server';
 
 const steamLook = vi.hoisted(() => vi.fn());
 vi.mock('./providers/steam', async (original) => ({
@@ -86,9 +86,10 @@ describe('équipement des apparences', () => {
   it('refuse un mode inconnu au lieu d’effacer les réglages existants', async () => {
     const user = await player();
     await db.user.update({ where: { id: user.id }, data: { bannerOff: true } });
-    const result = await actions.mode!({
+    const result = await actions.look!({
       locals: { user },
-      request: new Request('http://localhost/compte/fond', {
+      params: { handle: user.handle },
+      request: new Request(`http://localhost/u/${user.handle}`, {
         method: 'POST',
         body: new URLSearchParams({ cible: 'banniere', mode: 'unexpected' }),
       }),

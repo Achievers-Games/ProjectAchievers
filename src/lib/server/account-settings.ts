@@ -3,9 +3,9 @@ import { queueAccountDeletion, queueAccountEvent } from './partner-webhooks';
 import { forgetPresence } from './presence';
 import { leaveClan } from './social';
 
-/** Ce que la page Mon compte lit sur le joueur connecté : profil, comptes reliés, sessions, gains. */
+/** Ce que la page Mon compte lit sur le joueur connecté : profil, comptes reliés, sessions. */
 export async function accountOverview(userId: string, sessionId: string) {
-  const [profile, accounts, sessions, verification, frames, titles] = await Promise.all([
+  const [profile, accounts, sessions, verification] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
@@ -48,16 +48,12 @@ export async function accountOverview(userId: string, sessionId: string) {
       select: { id: true, userAgent: true, createdAt: true, lastUsedAt: true },
     }),
     db.psnVerification.findUnique({ where: { userId } }),
-    db.userFrame.findMany({ where: { userId }, select: { frame: true } }),
-    db.userTitle.findMany({ where: { userId }, select: { title: true } }),
   ]);
   return {
     profile,
     accounts,
     sessions: sessions.map((s) => ({ ...s, current: s.id === sessionId })),
     verification,
-    frames: frames.map((row) => row.frame),
-    titles: titles.map((row) => row.title),
   };
 }
 

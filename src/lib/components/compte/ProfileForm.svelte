@@ -1,16 +1,9 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
   import { enhance } from '$app/forms';
-  import Avatar from '#lib/components/Avatar.svelte';
   import { submitWithToast } from '#lib/forms';
 
-  let {
-    profile,
-    avatars,
-  }: {
-    profile: { displayName: string; handle: string; avatarUrl: string | null };
-    avatars: [string, { label: string; motion: string | null }][];
-  } = $props();
+  let { profile }: { profile: { displayName: string; handle: string } } = $props();
 
   const submit = submitWithToast({ reset: false });
 </script>
@@ -20,7 +13,8 @@
     <h2>{m.profile()}</h2>
     <div class="flex gap-2">
       <a href="/compte/vitrine" class="btn h-8">{m.showcase_edit()}</a>
-      <a href="/compte/fond" class="btn h-8">{m.appearance_title()}</a>
+      <!-- Avatar, cadre, titre, bannière et fond se choisissent sur le profil lui-même. -->
+      <a href="/u/{profile.handle}?personnaliser" class="btn h-8">{m.customize()}</a>
     </div>
   </div>
   <form method="POST" action="?/profile" use:enhance={submit} class="card space-y-4 p-4">
@@ -55,24 +49,6 @@
         {m.profile_handle_help({ handle: profile.handle })}
       </p>
     </div>
-
-    <fieldset class="space-y-2">
-      <legend class="label">{m.profile_avatar()}</legend>
-      <div class="flex flex-wrap gap-4">
-        {#each avatars as [url, { label, motion }] (url)}
-          <label class="flex items-center gap-2 text-sm">
-            <input type="radio" name="avatarUrl" value={url} checked={profile.avatarUrl === url} />
-            <Avatar name={profile.displayName} src={url} {motion} play="always" size={28} />
-            {label}
-          </label>
-        {/each}
-        <label class="flex items-center gap-2 text-sm">
-          <input type="radio" name="avatarUrl" value="" checked={!profile.avatarUrl} />
-          <Avatar name={profile.displayName} size={28} />
-          {m.profile_initial()}
-        </label>
-      </div>
-    </fieldset>
 
     <button class="btn btn-primary">{m.save()}</button>
   </form>

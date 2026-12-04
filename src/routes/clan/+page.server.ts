@@ -1,7 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireLogin } from '#lib/server/auth';
-import { removeClanImage, setClanImage, type ImageFailure } from '#lib/server/clan-image';
 import { db } from '#lib/server/db';
 import { rateLimit } from '#lib/server/rate-limit';
 import { grantSiteAchievement } from '#lib/server/site-achievements';
@@ -29,8 +28,6 @@ import { isProfane } from '#lib/profanity';
 import type { Actions, PageServerLoad } from './$types';
 
 const INVITES_PER_HOUR = 30;
-/** Chaque envoi passe par l'analyse d'image : pas question d'en faire une boucle. */
-const IMAGES_PER_HOUR = 10;
 /** Renommer change l'adresse du clan : quelques essais par heure suffisent. */
 const RENAMES_PER_HOUR = 5;
 const DESCRIPTIONS_PER_HOUR = 20;
@@ -49,13 +46,6 @@ const ERRORS: Partial<Record<SocialFailure, () => string>> = {
 };
 
 const failed = (failure: SocialFailure) => fail(409, { error: (ERRORS[failure] ?? m.gone)() });
-
-const IMAGE_ERRORS: Record<ImageFailure, () => string> = {
-  owner_only: m.clan_owner_only,
-  image_invalid: m.clan_image_invalid,
-  image_too_big: m.clan_image_too_big,
-  image_refused: m.clan_image_refused,
-};
 
 const clanName = z
   .string()
@@ -126,21 +116,6 @@ export const actions: Actions = {
     if (!text.success) return fail(400, { error: text.error.issues[0]?.message });
     const failure = await describeClan(user.id, text.data);
     return failure ? failed(failure) : { success: m.clan_description_saved() };
-  },
-  image: async ({ request, locals }) => {
-    const user = requireUser(locals);
-    if (!rateLimit(`clan-image:${user.id}`, IMAGES_PER_HOUR, 3_600_000)) {
-      return fail(429, { error: m.too_fast() });
-    }
-    const file = (await request.formData()).get('image');
-    if (!(file instanceof File) || !file.size) return fail(400, { error: m.clan_image_invalid() });
-    const result = await setClanImage(user.id, file);
-    if ('failure' in result) return fail(400, { error: IMAGE_ERRORS[result.failure]() });
-    return { success: result.pending ? m.clan_image_pending() : m.clan_image_saved() };
-  },
-  removeImage: async ({ locals }) => {
-    const failure = await removeClanImage(requireUser(locals).id);
-    if (failure) return failed(failure);
   },
   invite: async ({ request, locals }) => {
     const user = requireUser(locals);

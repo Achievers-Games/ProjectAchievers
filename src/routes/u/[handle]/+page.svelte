@@ -7,6 +7,14 @@
   import Trophy from '@lucide/svelte/icons/trophy';
   import Scale from '@lucide/svelte/icons/scale';
   import Palette from '@lucide/svelte/icons/palette';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import { page } from '$app/state';
+  import { replaceState } from '$app/navigation';
+  import SidePanel from '#lib/components/appearance/SidePanel.svelte';
+  import AvatarPanel from '#lib/components/appearance/AvatarPanel.svelte';
+  import TitlePanel from '#lib/components/appearance/TitlePanel.svelte';
+  import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
+  import type { ProfileDressing, ProfilePanel } from '#lib/server/profile-dressing';
   import Avatar from '#lib/components/Avatar.svelte';
   import Discussion from '#lib/components/Discussion.svelte';
   import ProfileShare from '#lib/components/ProfileShare.svelte';
@@ -30,6 +38,9 @@
 
   let { data } = $props();
   let inspectBanner = $state(false);
+  /** Le mode personnalisation : chaque élément modifiable ouvre son panneau. */
+  let editing = $state(false);
+  let panel = $state<ProfilePanel | null>(null);
   const friendSubmit = submitWithToast();
 
   const profile = $derived(data.profile);
@@ -66,6 +77,29 @@
         : undefined,
   );
   const isMe = $derived(data.user?.id === profile.user.id);
+  // `?personnaliser` ouvre le mode personnalisation, `?personnaliser=banniere` son panneau.
+  $effect(() => {
+    const asked = page.url.searchParams.get('personnaliser');
+    if (asked === null || !isMe) return;
+    editing = true;
+    if (['avatar', 'titre', 'banniere', 'fond'].includes(asked)) panel = asked as ProfilePanel;
+  });
+  const PANEL_TITLES = {
+    avatar: m.customize_avatar,
+    titre: m.titles_title,
+    banniere: m.banner_title,
+    fond: m.background_page,
+  } satisfies Record<ProfilePanel, () => string>;
+  const open = (which: ProfilePanel) => () => (panel = which);
+  function closePanel() {
+    panel = null;
+    // Le panneau fermé ne doit pas se rouvrir au prochain chargement de la page.
+    if (page.url.searchParams.has('personnaliser')) {
+      const url = new URL(page.url.href);
+      url.searchParams.delete('personnaliser');
+      replaceState(url, page.state);
+    }
+  }
   /** L'image de partage n'existe que pour un profil public : sinon, l'avatar seul. */
   const shareImage = $derived(
     profile.user.isPublic ? `/u/${profile.user.handle}/partage.png` : profile.user.avatarUrl,
@@ -154,6 +188,28 @@
 {/if}
 
 <div class="profile-page space-y-8" data-backdrop={profile.background ? '' : undefined}>
+  {#if isMe && editing}
+    <div class="customize-bar card" role="region" aria-label={m.customize()}>
+      <p class="text-sm">
+        <Pencil size={14} class="mr-1 inline" aria-hidden="true" />{m.customize_hint()}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn h-8" onclick={open('avatar')}>
+          {m.customize_avatar()}
+        </button>
+        <button type="button" class="btn h-8" onclick={open('banniere')}>
+          {m.banner_title()}
+        </button>
+        <button type="button" class="btn h-8" onclick={open('titre')}>{m.titles_title()}</button>
+        <button type="button" class="btn h-8" onclick={open('fond')}>
+          {m.background_page()}
+        </button>
+        <button type="button" class="btn btn-primary h-8" onclick={() => (editing = false)}>
+          {m.customize_done()}
+        </button>
+      </div>
+    </div>
+  {/if}
   <header
     class="profile-banner isolate"
     style:--art={bannerArt}
@@ -182,7 +238,27 @@
         {profile.banner.name}
       </a>
     {/if}
-    <Avatar person={profile.user} play="always" size={112} />
+    {#if isMe && editing}
+      <button
+        type="button"
+        class="edit-spot absolute left-4 top-4 z-10"
+        onclick={open('banniere')}
+        aria-label={m.customize_change({ element: m.banner_title() })}
+      >
+        <Pencil size={13} aria-hidden="true" />{m.banner_title()}
+      </button>
+      <button
+        type="button"
+        class="edit-avatar"
+        onclick={open('avatar')}
+        aria-label={m.customize_change({ element: m.customize_avatar() })}
+      >
+        <Avatar person={profile.user} play="always" size={112} />
+        <span class="edit-avatar-badge" aria-hidden="true"><Pencil size={14} /></span>
+      </button>
+    {:else}
+      <Avatar person={profile.user} play="always" size={112} />
+    {/if}
     <div class="min-w-0">
       <!-- Les succès du site à côté du nom : ce que le joueur regarde en premier sur un profil. -->
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -192,7 +268,20 @@
           {m.ach_profile_link({ count: data.siteAchievements, total: SITE_TOTAL })}
         </a>
       </div>
-      {#if profile.user.profileTitle}<div class="my-2">
+      {#if isMe && editing}
+        <div class="my-2 flex flex-wrap items-center gap-2">
+          {#if profile.user.profileTitle}<PlayerTitle title={profile.user.profileTitle} />{/if}
+          <button
+            type="button"
+            class="edit-spot"
+            onclick={open('titre')}
+            aria-label={m.customize_change({ element: m.titles_title() })}
+          >
+            <Pencil size={13} aria-hidden="true" />
+            {profile.user.profileTitle ? m.titles_title() : m.customize_add_title()}
+          </button>
+        </div>
+      {:else if profile.user.profileTitle}<div class="my-2">
           <PlayerTitle title={profile.user.profileTitle} />
         </div>{/if}
       {#if playing}
@@ -255,10 +344,15 @@
         </a>
       {/if}
       {#if isMe}
-        <a class="btn" href="/compte/fond">
+        <button
+          type="button"
+          class="btn"
+          aria-pressed={editing}
+          onclick={() => (editing = !editing)}
+        >
           <Palette size={14} aria-hidden="true" />
-          {m.appearance_title()}
-        </a>
+          {editing ? m.customize_done() : m.customize()}
+        </button>
       {/if}
       <ProfileShare
         handle={profile.user.handle}
@@ -283,6 +377,31 @@
       {/if}
     </div>
   </header>
+  {#if isMe && panel}
+    {@const which = panel}
+    {#key which}
+      <SidePanel
+        title={PANEL_TITLES[which]()}
+        source="/u/{profile.user.handle}/apparence?panneau={which}"
+        onclose={closePanel}
+      >
+        {#snippet children(dressing: ProfileDressing, reload)}
+          {#if dressing.panel === 'avatar'}
+            <AvatarPanel data={dressing} {reload} />
+          {:else if dressing.panel === 'titre'}
+            <TitlePanel data={dressing} {reload} />
+          {:else}
+            <ArtPanel
+              target={dressing.panel}
+              data={dressing}
+              source="/u/{profile.user.handle}/apparence?panneau={which}"
+              {reload}
+            />
+          {/if}
+        {/snippet}
+      </SidePanel>
+    {/key}
+  {/if}
   {#if inspectBanner && data.cardBanner}
     {@const banner = data.cardBanner}
     <CardInspection card={banner} position={1} total={1} onclose={() => (inspectBanner = false)}>

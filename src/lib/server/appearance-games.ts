@@ -17,20 +17,22 @@ export const appearanceEligibility = (target: AppearanceTarget) => ({
 /**
  * Les jeux qui peuvent habiller la bannière ou le fond, une version par famille, les plus
  * récemment joués devant. Toute la bibliothèque est lue (quelques milliers de lignes au plus) :
- * le regroupement par famille empêche de découper la requête elle-même en pages.
+ * le regroupement par famille empêche de découper la requête elle-même en pages. Un clan puise
+ * dans les bibliothèques de tous ses membres, sans jeu pour adultes : sa page est publique.
  */
 export async function appearanceGames(
-  userId: string,
+  owners: string | string[],
   target: AppearanceTarget,
-  { q = '', chosen = null as string | null, page = 1 } = {},
+  { q = '', chosen = null as string | null, page = 1, adult = true } = {},
 ) {
   const asset = appearanceAsset(target);
   const rows = await db.userGame.findMany({
     where: {
-      userId,
+      userId: typeof owners === 'string' ? owners : { in: owners },
       hidden: false,
       game: {
         ...appearanceEligibility(target),
+        ...(!adult && { adultOnly: false }),
         ...(q && { name: { contains: q, mode: 'insensitive' } }),
       },
     },

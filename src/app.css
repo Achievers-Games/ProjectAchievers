@@ -2218,3 +2218,44 @@
     display: none;
   }
 }
+
+/* Les choix des panneaux de personnalisation : une tuile par option, la portée entourée. */
+.pick-grid {
+  @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+}
+.pick {
+  @apply relative flex w-full flex-col items-center gap-2 rounded-lg border-2 border-line bg-surface p-3 text-center text-xs font-medium transition-colors;
+}
+.pick:not(:disabled):hover {
+  border-color: rgb(var(--accent) / 0.6);
+}
+.pick[aria-pressed='true'] {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.1);
+}
+.pick:disabled {
+  @apply cursor-not-allowed opacity-50;
+}
+.pick-check {
+  @apply absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-on-accent;
+}
+/* En mode personnalisation, chaque élément modifiable porte un crayon et s'entoure au survol. */
+.edit-spot {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-accent hover:text-on-accent;
+}
+.edit-avatar {
+  @apply relative rounded-full;
+  outline: 2px dashed rgb(255 255 255 / 0.55);
+  outline-offset: 4px;
+}
+.edit-avatar:hover,
+.edit-avatar:focus-visible {
+  outline-color: rgb(var(--accent));
+}
+.edit-avatar-badge {
+  @apply absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-accent text-on-accent shadow-lg;
+}
+.customize-bar {
+  @apply flex flex-wrap items-center justify-between gap-3 px-4 py-3;
+  border-color: rgb(var(--accent) / 0.6);
+}

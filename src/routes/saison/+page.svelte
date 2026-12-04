@@ -124,7 +124,9 @@
         <h3 class="font-semibold">{m.season_banner_name()}</h3>
         <p class="text-sm text-muted">{m.season_banner_description()}</p>
         {#if data.user && data.unlocked >= data.goal && data.points > 0}
-          <a class="btn" href="/compte/fond?cible=banniere">{m.season_banner_equip()}</a>
+          <a class="btn" href="/u/{data.user.handle}?personnaliser=banniere"
+            >{m.season_banner_equip()}</a
+          >
         {/if}
       </div>
     </div>

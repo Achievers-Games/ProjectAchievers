@@ -3,7 +3,6 @@ import { themeOf } from '#lib/theme';
 import { z } from 'zod';
 import { Provider } from '#prisma';
 import { syncLinkedAccount, unlinkAccount } from '#lib/server/account-links';
-import { equipProfileFrame } from '#lib/server/appearance';
 import { profileSchema, updateProfile } from '#lib/server/accounts';
 import { requireLogin } from '#lib/server/auth';
 import { secureCookie } from '#lib/server/cookies';
@@ -29,7 +28,6 @@ import { pushPublicKey } from '#lib/server/push';
 import type { Actions, PageServerLoad } from './$types';
 import { m } from '#lib/paraglide/messages';
 import { rewardedSeasonStats } from '#lib/server/season';
-import { equipProfileTitle } from '#lib/server/titles';
 
 const NOTICES: Record<string, () => string> = {
   provider_taken: m.provider_taken,
@@ -61,7 +59,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
     activePartnerLinks(user.id),
     activeGrants(user.id),
   ]);
-  const { profile, accounts, sessions, verification: pending, frames, titles } = overview;
+  const { profile, accounts, sessions, verification: pending } = overview;
 
   const activeCheck = (provider: Provider) =>
     pending?.provider === provider && pending.expiresAt > new Date()
@@ -71,8 +69,6 @@ export const load: PageServerLoad = async ({ locals, url, cookies, depends }) =>
   return {
     profile,
     pushKey: pushPublicKey(),
-    frames,
-    titles,
     merge,
     accounts,
     partners,
@@ -95,18 +91,14 @@ export const actions: Actions = {
     const parsed = profileSchema.safeParse({
       displayName: form.get('displayName'),
       handle: form.get('handle'),
-      avatarUrl: form.get('avatarUrl') ?? undefined,
     });
     if (!parsed.success) return fail(400, { error: parsed.error.issues[0]?.message });
 
     const failure = await updateProfile(user.id, parsed.data);
     if (failure) return fail(409, { error: PROFILE_ERRORS[failure]() });
-    const { handle, displayName, avatarUrl } = parsed.data;
+    const { handle, displayName } = parsed.data;
     if (handle !== user.handle || displayName !== user.displayName) {
       await grantSiteAchievement(user.id, 'stage_name');
-    }
-    if (avatarUrl !== undefined && (avatarUrl || null) !== user.avatarUrl) {
-      await grantSiteAchievement(user.id, 'makeover');
     }
     return { success: m.profile_saved() };
   },
@@ -174,20 +166,6 @@ export const actions: Actions = {
 
   mergeCancel: async ({ cookies }) => {
     clearMerge(cookies);
-  },
-
-  frame: async ({ request, locals }) => {
-    const user = requireUser(locals);
-    const frame = String((await request.formData()).get('frame') ?? '');
-    if (!(await equipProfileFrame(user.id, frame))) return fail(403, { error: m.frame_unknown() });
-    return { success: m.frame_saved() };
-  },
-
-  title: async ({ request, locals }) => {
-    const user = requireUser(locals);
-    const title = String((await request.formData()).get('title') ?? '');
-    if (!(await equipProfileTitle(user.id, title))) return fail(403, { error: m.title_locked() });
-    return { success: m.title_saved() };
   },
 
   visibility: async ({ request, locals }) => {

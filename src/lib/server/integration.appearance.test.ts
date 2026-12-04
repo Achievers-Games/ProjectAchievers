@@ -1,11 +1,11 @@
-// Tests sur un vrai PostgreSQL : la grille paginée de /compte/fond.
+// Tests sur un vrai PostgreSQL : la grille paginée des panneaux de bannière et de fond.
 import 'dotenv/config';
 import { describe, expect, it } from 'vitest';
 import { db } from './db';
 import { resolveIdentity } from './accounts';
 import { APPEARANCE_PAGE, appearanceGames } from './appearance-games';
 import { PREFIX, identity, setupIntegration } from './test-helpers';
-import { GET } from '../../routes/compte/fond/jeux/+server';
+import { GET } from '../../routes/u/[handle]/apparence/+server';
 
 setupIntegration();
 
@@ -56,14 +56,24 @@ describe('grille de la bannière et du fond', () => {
       },
     ]);
 
-    // Le point d'accès ne lit que la bibliothèque du joueur connecté.
+    // Le panneau ne s'ouvre que sur son propre profil, et lit sa propre bibliothèque.
+    const [mine, theirs] = await Promise.all(
+      [userId, other].map((id) =>
+        db.user.findUniqueOrThrow({ where: { id }, select: { id: true, handle: true } }),
+      ),
+    );
+    const url = new URL(`https://achievers.games/u/x/apparence?panneau=fond&q=${PREFIX}&page=2`);
     const response = await GET({
-      url: new URL(`https://achievers.games/compte/fond/jeux?cible=fond&q=${PREFIX}&page=2`),
-      locals: { user: { id: other } },
+      url,
+      params: { handle: mine.handle },
+      locals: { user: mine },
     } as never);
-    expect(((await response.json()) as { games: unknown[] }).games).toHaveLength(0);
+    expect(((await response.json()) as { games: unknown[] }).games).toHaveLength(5);
     await expect(
-      GET({ url: new URL('https://achievers.games/compte/fond/jeux'), locals: {} } as never),
-    ).rejects.toMatchObject({ status: 303 });
+      GET({ url, params: { handle: mine.handle }, locals: { user: theirs } } as never),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      GET({ url, params: { handle: mine.handle }, locals: {} } as never),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

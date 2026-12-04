@@ -4,7 +4,7 @@ import { resolveIdentity } from './accounts';
 import { identity, setupIntegration } from './test-helpers';
 import { grantSeasonBanners } from './season-banners';
 import { SEASON_BANNER_REWARD } from '#lib/season';
-import { actions } from '../../routes/compte/fond/+page.server';
+import { actions } from '../../routes/u/[handle]/+page.server';
 
 setupIntegration();
 async function player() {
@@ -45,12 +45,13 @@ describe('récompense coop de saison', () => {
     const user = await player();
     const event = (entries: Record<string, string>) => ({
       locals: { user },
-      request: new Request('http://localhost/compte/fond', {
+      params: { handle: user.handle },
+      request: new Request(`http://localhost/u/${user.handle}`, {
         method: 'POST',
         body: new URLSearchParams(entries),
       }),
     });
-    const equip = () => actions.reward!(event({ banner: SEASON_BANNER_REWARD }) as never);
+    const equip = () => actions.lookReward!(event({ banner: SEASON_BANNER_REWARD }) as never);
     expect(await equip()).toMatchObject({ status: 403 });
     await grantSeasonBanners([{ id: user.id, points: 5 }], true);
     expect(await equip()).toHaveProperty('success');
@@ -59,7 +60,7 @@ describe('récompense coop de saison', () => {
       bannerEditionId: null,
       bannerOff: false,
     });
-    await actions.mode!(event({ cible: 'banniere', mode: 'off' }) as never);
+    await actions.look!(event({ cible: 'banniere', mode: 'off' }) as never);
     expect(await db.user.findUniqueOrThrow({ where: { id: user.id } })).toMatchObject({
       bannerReward: null,
       bannerOff: true,

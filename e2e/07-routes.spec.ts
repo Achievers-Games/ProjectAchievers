@@ -112,6 +112,27 @@ test.describe('pages délaissées', () => {
     await page.getByRole('button', { name: 'Créer' }).click();
     await expect(page.getByRole('link', { name: 'Page publique' })).toBeVisible();
 
+    // Le chef personnalise son clan sur sa page : emblème et cadre, bannière, fond.
+    await page.getByRole('link', { name: 'Page publique' }).click();
+    await expect(page).toHaveURL(/\/clans\/./);
+    await ready(page);
+    await page.getByRole('button', { name: 'Personnaliser' }).click();
+    await page.getByRole('button', { name: 'Changer : Emblème et cadre' }).click();
+    const emblem = page.getByRole('dialog', { name: 'Emblème et cadre' });
+    await expect(emblem.getByText('Choisir une image')).toBeVisible();
+    await expect(emblem.getByRole('button', { name: 'Le plus beau gagné' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await emblem.getByRole('button', { name: 'Fermer le panneau' }).click();
+    await page.getByRole('button', { name: 'Changer : Bannière' }).click();
+    const banner = page.getByRole('dialog', { name: 'Bannière' });
+    await expect(banner.getByRole('button', { name: /^Aucune bannière/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await banner.getByRole('button', { name: 'Fermer le panneau' }).click();
+
     await page.goto('/clans');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const clan = page.locator('main a[href^="/clans/"]').first();

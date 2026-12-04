@@ -571,24 +571,34 @@ test.describe('membre', () => {
     await expect(page.getByRole('article').filter({ hasText: marker })).toHaveCount(0);
   });
 
-  test('équipe un cadre obtenu, jamais un cadre manquant', async ({ page }) => {
+  test('équipe un cadre obtenu depuis son profil, jamais un cadre manquant', async ({ page }) => {
     await login(page);
-    await page.goto('/compte');
+    await page.goto('/u/demo');
     await ready(page);
-    const frames = page.locator('form[action="?/frame"]');
-    await expect(frames.getByRole('radio', { name: /Collectionneur/ })).toBeDisabled();
+    await closePops(page);
+    // Le mode personnalisation : chaque élément du profil ouvre son panneau sur place.
+    await page.getByRole('button', { name: 'Personnaliser' }).click();
+    await page.getByRole('button', { name: 'Changer : Avatar et cadre' }).click();
+    const panel = page.getByRole('dialog', { name: 'Avatar et cadre' });
+    await expect(panel.getByRole('button', { name: /Collectionneur/ })).toBeDisabled();
 
-    await frames.getByRole('radio', { name: /Place 1/ }).check();
-    await frames.getByRole('button', { name: 'Enregistrer' }).click();
+    await panel.getByRole('button', { name: 'Place 1' }).click();
     await expect(page.getByText('Cadre enregistré.')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Place 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await page.goto('/classement');
     await expect(page.locator('.avatar-frame[data-frame="podium-1"]').first()).toBeVisible();
 
-    await page.goto('/compte');
+    await page.goto('/u/demo?personnaliser=avatar');
     await ready(page);
-    await frames.getByRole('radio', { name: 'Aucun', exact: true }).check();
-    await frames.getByRole('button', { name: 'Enregistrer' }).click();
+    await closePops(page);
+    const again = page.getByRole('dialog', { name: 'Avatar et cadre' });
+    await again.getByRole('button', { name: 'Aucun', exact: true }).click();
     await expect(page.getByText('Cadre enregistré.')).toBeVisible();
+    await again.getByRole('button', { name: 'Fermer le panneau' }).click();
+    await expect(again).toBeHidden();
   });
 
   test('choisit les cartes de sa vitrine, puis revient aux meilleures', async ({ page }) => {
@@ -617,31 +627,37 @@ test.describe('membre', () => {
     );
   });
 
-  test('règle sa bannière depuis l’aperçu, puis passe au fond', async ({ page }) => {
+  test('règle sa bannière depuis son profil, puis passe au fond', async ({ page }) => {
     await login(page);
-    await page.goto('/compte/fond');
+    await page.goto('/u/demo?personnaliser=banniere');
     await ready(page);
     await closePops(page);
 
-    const choose = page.getByRole('button', { name: 'Mettre Hollow Knight en bannière' });
+    const banner = page.getByRole('dialog', { name: 'Bannière' });
+    const choose = banner.getByRole('button', { name: 'Mettre Hollow Knight en bannière' });
     await choose.click();
     await expect(choose).toHaveAttribute('aria-pressed', 'true');
-    // L'aperçu suit le choix : la bannière porte maintenant le jeu choisi.
-    await expect(page.getByRole('link', { name: 'Bannière : Hollow Knight' })).toBeVisible();
+    // Le profil suit le choix derrière le panneau : la bannière porte maintenant le jeu choisi.
+    await expect(page.getByRole('link', { name: 'Hollow Knight', exact: true })).toBeAttached();
+    await banner.getByRole('button', { name: 'Fermer le panneau' }).click();
 
-    // Un clic sur le fond de l'aperçu passe au réglage du fond, qui n'a pas bougé.
-    await page.getByRole('link', { name: /^Fond de la page :/ }).click();
-    await expect(page).toHaveURL(/cible=fond/);
+    // Le fond a son propre panneau, qui n'a pas bougé.
+    await page
+      .getByRole('region', { name: 'Personnaliser' })
+      .getByRole('button', {
+        name: 'Fond de la page',
+      })
+      .click();
+    const background = page.getByRole('dialog', { name: 'Fond de la page' });
     await expect(
-      page.getByRole('button', { name: 'Mettre Hollow Knight en fond' }),
+      background.getByRole('button', { name: 'Mettre Hollow Knight en fond' }),
     ).toHaveAttribute('aria-pressed', 'false');
+    await background.getByRole('button', { name: 'Fermer le panneau' }).click();
 
     // Retour à la vitrine, pour laisser le profil comme les autres tests l'attendent.
-    await page.goto('/compte/fond?cible=banniere');
-    await ready(page);
-    await closePops(page);
-    await page.getByRole('button', { name: /^Auto/ }).click();
-    await expect(page.getByRole('button', { name: /^Auto/ })).toHaveAttribute(
+    await page.getByRole('button', { name: 'Changer : Bannière' }).click();
+    await banner.getByRole('button', { name: /^Auto/ }).click();
+    await expect(banner.getByRole('button', { name: /^Auto/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -840,7 +856,11 @@ test.describe('membre', () => {
     await expect(rename).toHaveCount(0);
 
     // Un emblème envoyé sans analyse automatique attend la modération, visible du seul clan.
-    const emblem = page.getByTestId('clan-emblem');
+    // Il se choisit sur la page du clan, dans le panneau de l'emblème.
+    await page.getByTestId('clan-settings').getByRole('link', { name: 'Personnaliser' }).click();
+    await ready(page);
+    await page.getByRole('button', { name: 'Changer : Emblème et cadre' }).click();
+    const emblem = page.getByRole('dialog', { name: 'Emblème et cadre' });
     await emblem.locator('input[type="file"]').setInputFiles({
       name: 'emblem.png',
       mimeType: 'image/png',

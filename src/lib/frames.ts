@@ -31,6 +31,20 @@ export const CLAN_FRAMES = [
 export const clanFrameFor = (unlocks: number) =>
   CLAN_FRAMES.findLast((step) => unlocks >= step.unlocks)?.frame ?? null;
 
+/** Les cadres de clan déjà gagnés, du plus simple au plus beau. */
+export const clanFramesFor = (unlocks: number) =>
+  CLAN_FRAMES.filter((step) => unlocks >= step.unlocks).map((step) => step.frame);
+
+/**
+ * Le cadre que porte l'emblème : celui choisi par le chef s'il est gagné, aucun s'il l'a retiré,
+ * sinon le plus beau gagné.
+ */
+export function clanFrameShown(choice: string | null, unlocks: number) {
+  if (choice === 'none') return null;
+  const earned: readonly string[] = clanFramesFor(unlocks);
+  return choice && earned.includes(choice) ? choice : clanFrameFor(unlocks);
+}
+
 export function frameLabel(frame: Frame) {
   if (frame === 'scorpion-static') return m.frame_finish_them_static();
   if (frame === 'scorpion') return m.frame_finish_them_animated();

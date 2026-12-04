@@ -1,5 +1,5 @@
 import { CLAN_SERIES, GENRES, type ClanCode, type ClanKey } from '#lib/site-achievements';
-import { clanFrameFor, CLAN_FRAMES } from '#lib/frames';
+import { clanFrameShown, CLAN_FRAMES } from '#lib/frames';
 import { SEASON } from '#lib/season';
 import { m } from '#lib/paraglide/messages';
 import { db } from './db';
@@ -162,9 +162,10 @@ function clanCodes(facts: ClanFacts): ClanCode[] {
 export async function checkClanAchievements(clanId: string, now = Date.now()) {
   const facts = await clanFacts(clanId, now);
   if (!facts) return [];
-  const [owned, members] = await Promise.all([
+  const [owned, members, clan] = await Promise.all([
     db.clanUnlock.findMany({ where: { clanId }, select: { code: true } }),
     db.clanMember.findMany({ where: { clanId }, select: { userId: true } }),
+    db.clan.findUnique({ where: { id: clanId }, select: { frameChoice: true } }),
   ]);
   const had = new Set(owned.map((row) => row.code));
   const gained = clanCodes(facts).filter((code) => !had.has(code));
@@ -183,7 +184,8 @@ export async function checkClanAchievements(clanId: string, now = Date.now()) {
   const frames = CLAN_FRAMES.filter((step) => total >= step.unlocks).map((step) => step.frame);
   await db.clan.update({
     where: { id: clanId },
-    data: { frame: clanFrameFor(total) },
+    // Le cadre choisi par le chef reste en place : un nouveau palier ne le remplace pas.
+    data: { frame: clanFrameShown(clan?.frameChoice ?? null, total) },
     select: { id: true },
   });
   await db.userFrame.createMany({
