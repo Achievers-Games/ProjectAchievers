@@ -1,6 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { appearanceTarget } from '#lib/server/appearance';
-import { chooseClanArt, chooseClanFrame, clanArt, ownsClan } from '#lib/server/clan-appearance';
+import { clanArt, ownsClan, saveClanLook, type ClanLookInput } from '#lib/server/clan-appearance';
 import {
   removeClanImage as removeOwnClanImage,
   setClanImage,
@@ -48,49 +47,43 @@ const IMAGE_ERRORS: Record<ImageFailure, () => string> = {
   image_refused: m.clan_image_refused,
 };
 
-const signedIn = (locals: App.Locals) => {
-  if (!locals.user) error(403, m.clan_owner_only());
-  return locals.user;
-};
-
-/** L'emblème s'envoie depuis la page de son propre clan, jamais depuis celle d'un autre. */
+/** Le clan se personnalise depuis sa propre page, et par son chef seulement. */
 const chief = async (locals: App.Locals, slug: string) => {
-  const user = signedIn(locals);
+  const user = locals.user;
+  if (!user) error(403, m.clan_owner_only());
   if (!(await ownsClan(user.id, slug))) error(403, m.clan_owner_only());
   return user;
 };
 
 export const actions: Actions = {
-  // La personnalisation, réservée au chef : emblème, cadre, bannière et fond.
-  emblem: async ({ request, locals, params }) => {
+  /**
+   * La validation du mode personnalisation, réservée au chef : l'emblème envoyé ou retiré, puis
+   * le cadre, la bannière et le fond essayés, en une fois.
+   */
+  save: async ({ request, locals, params }) => {
     const user = await chief(locals, params.slug);
-    if (!rateLimit(`clan-image:${user.id}`, IMAGES_PER_HOUR, 3_600_000)) {
-      return fail(429, { error: m.too_fast() });
-    }
-    const file = (await request.formData()).get('image');
-    if (!(file instanceof File) || !file.size) return fail(400, { error: m.clan_image_invalid() });
-    const result = await setClanImage(user.id, file);
-    if ('failure' in result) return fail(400, { error: IMAGE_ERRORS[result.failure]() });
-    return { success: result.pending ? m.clan_image_pending() : m.clan_image_saved() };
-  },
-  emblemRemove: async ({ locals, params }) => {
-    if (await removeOwnClanImage((await chief(locals, params.slug)).id))
-      return fail(403, { error: m.clan_owner_only() });
-    return { success: m.clan_image_saved() };
-  },
-  clanFrame: async ({ request, locals, params }) => {
-    const frame = String((await request.formData()).get('frame') ?? '');
-    if (!(await chooseClanFrame(signedIn(locals).id, params.slug, frame)))
-      return fail(403, { error: m.frame_unknown() });
-    return { success: m.frame_saved() };
-  },
-  clanArt: async ({ request, locals, params }) => {
     const form = await request.formData();
-    const target = appearanceTarget(form.get('cible'));
-    const game = String(form.get('game') ?? '');
-    if (!(await chooseClanArt(signedIn(locals).id, params.slug, target, game)))
+    const file = form.get('image');
+    let pending = false;
+    if (file instanceof File && file.size) {
+      if (!rateLimit(`clan-image:${user.id}`, IMAGES_PER_HOUR, 3_600_000)) {
+        return fail(429, { error: m.too_fast() });
+      }
+      const result = await setClanImage(user.id, file);
+      if ('failure' in result) return fail(400, { error: IMAGE_ERRORS[result.failure]() });
+      pending = result.pending;
+    } else if (form.get('removeImage') === '1' && (await removeOwnClanImage(user.id))) {
       return fail(403, { error: m.clan_owner_only() });
-    return { success: m.clan_look_saved() };
+    }
+    const input: ClanLookInput = {};
+    for (const field of ['frame', 'banner', 'background'] as const) {
+      const value = form.get(field);
+      if (typeof value === 'string') input[field] = value;
+    }
+    const failure = await saveClanLook(user.id, params.slug, input);
+    if (failure === 'frame') return fail(403, { error: m.frame_unknown() });
+    if (failure) return fail(403, { error: m.clan_owner_only() });
+    return { success: pending ? m.clan_image_pending() : m.customize_saved() };
   },
 
   // Un nom contraire aux règles : le clan en prend un neutre, son chef doit en choisir un autre.

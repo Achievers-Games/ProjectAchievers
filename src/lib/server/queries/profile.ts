@@ -166,6 +166,24 @@ export async function userProfile(handle: string, viewerId: string | null, showA
       showAdult,
       'background',
     ),
+    // Ce que donnerait le réglage « Auto » : l'aperçu du mode personnalisation le montre sans
+    // repasser par le serveur.
+    auto: {
+      banner: profileArt(
+        { off: false, steam: false, game: null },
+        null,
+        dressed,
+        showAdult,
+        'banner',
+      ),
+      background: profileArt(
+        { off: false, steam: false, game: null },
+        null,
+        dressed,
+        showAdult,
+        'background',
+      ),
+    },
     games: library.slice(0, 24),
     recent,
   };

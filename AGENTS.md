@@ -28,6 +28,8 @@ Le survol du cadre Scorpion (marge comprise) ou d’une bannière Finish Them re
 
 Tout se règle sur la page elle-même, sans page à part : le bouton « Personnaliser » du propriétaire active le mode édition, et chaque élément ouvre son panneau latéral (en bas d’écran sur mobile). Profil : avatar et cadre, bannière, titre, fond. Clan : emblème et cadre, bannière, fond. `?personnaliser=<panneau>` ouvre directement un panneau. Le panneau reste non modal, sans voile : la page change derrière lui et les avis de succès restent cliquables.
 
+Le mode édition n’ajoute aucun bandeau en haut de page (ça décale la page). L’élément modifiable survolé (avatar, bannière, titre, emblème) se couvre d’un voile bleu ; un clic ouvre son panneau, ou remplace directement celui qui est ouvert ; un clic sur un endroit non interactif ferme le panneau. Les choix restent locaux (aperçu seulement, aucun appel serveur par clic) : la barre fixe en bas à droite « Valider » enregistre tout en une fois et quitte le mode, « Réinitialiser » annule tout et quitte le mode.
+
 Les anciennes pages (`/compte/fond`, choix de cadre, titre et avatar dans Mon compte, envoi d’emblème dans `/clan`) ont été supprimées à la demande de l’utilisateur ; ne pas les recréer.
 
 Le clan a les mêmes options qu’un compte, et seul son chef les change. Sa bannière et son fond viennent des jeux de ses membres, jamais d’un jeu pour adultes. Son cadre se choisit parmi ceux qu’il a gagnés, ou « le plus beau gagné », ou aucun ; un cadre choisi reste en place quand le clan en gagne un nouveau.

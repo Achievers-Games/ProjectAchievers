@@ -2239,23 +2239,67 @@
 .pick-check {
   @apply absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-on-accent;
 }
-/* En mode personnalisation, chaque élément modifiable porte un crayon et s'entoure au survol. */
-.edit-spot {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-accent hover:text-on-accent;
+/* En mode personnalisation, l'élément survolé (le plus petit, jamais un lien ou un bouton qu'il
+   contient) se couvre d'un voile bleu, comme celui dont le panneau est ouvert. */
+[data-editing] [data-edit]:not(.sr-only) {
+  position: relative;
+  cursor: pointer;
+}
+[data-editing] [data-edit]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  background: rgb(59 130 246 / 0.28);
+  box-shadow: inset 0 0 0 2px rgb(96 165 250);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+[data-editing] [data-edit][data-active]::after,
+[data-editing] [data-edit]:focus-visible::after,
+[data-editing] [data-edit]:has(> .sr-only:focus-visible)::after {
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-editing]
+    [data-edit]:hover:not(:has([data-edit]:hover, a:hover, button:hover, form:hover))::after {
+    opacity: 1;
+  }
+}
+[data-editing] [data-edit]:focus-visible {
+  outline: none;
 }
 .edit-avatar {
-  @apply relative rounded-full;
-  outline: 2px dashed rgb(255 255 255 / 0.55);
-  outline-offset: 4px;
+  @apply inline-block rounded-full;
 }
-.edit-avatar:hover,
-.edit-avatar:focus-visible {
-  outline-color: rgb(var(--accent));
+.edit-title {
+  @apply inline-flex min-h-8 items-center rounded-md;
 }
-.edit-avatar-badge {
-  @apply absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-accent text-on-accent shadow-lg;
+.edit-title-empty {
+  @apply rounded-md border border-dashed border-white/40 px-3 py-1 text-xs font-semibold text-white/80;
 }
-.customize-bar {
-  @apply flex flex-wrap items-center justify-between gap-3 px-4 py-3;
-  border-color: rgb(var(--accent) / 0.6);
+/* Valider et Réinitialiser, toujours en bas à droite ; à gauche du panneau quand il est ouvert. */
+.edit-actions {
+  @apply fixed bottom-4 right-4 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-line bg-surface p-2 shadow-2xl;
+  z-index: 44;
+}
+.edit-actions[data-beside] {
+  right: calc(min(30rem, 100vw) + 1rem);
+}
+/* Au-dessus de l'onglet des messages, posé en bas à droite à partir de cette largeur. */
+@media (min-width: 768px) {
+  .edit-actions {
+    bottom: 3.75rem;
+  }
+}
+@media (max-width: 639px) {
+  .edit-actions[data-beside] {
+    display: none;
+  }
+  .edit-actions {
+    left: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
 }

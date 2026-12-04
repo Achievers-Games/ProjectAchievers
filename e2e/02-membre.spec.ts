@@ -582,23 +582,45 @@ test.describe('membre', () => {
     const panel = page.getByRole('dialog', { name: 'Avatar et cadre' });
     await expect(panel.getByRole('button', { name: /Collectionneur/ })).toBeDisabled();
 
+    // Un choix ne change que l'aperçu ; tout s'enregistre d'un coup à « Valider ».
+    const header = page.locator('header.profile-banner');
+    const actions = page.getByRole('toolbar', { name: 'Personnaliser' });
     await panel.getByRole('button', { name: 'Place 1' }).click();
-    await expect(page.getByText('Cadre enregistré.')).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Place 1' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    await expect(header.locator('.avatar-frame[data-frame="podium-1"]')).toBeVisible();
+    await closePops(page);
+
+    await actions.getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByText('Apparence enregistrée.')).toBeVisible();
+    await expect(panel).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Personnaliser' })).toBeVisible();
     await page.goto('/classement');
     await expect(page.locator('.avatar-frame[data-frame="podium-1"]').first()).toBeVisible();
 
+    // « Réinitialiser » oublie les essais et rend le profil tel qu'il était.
     await page.goto('/u/demo?personnaliser=avatar');
     await ready(page);
     await closePops(page);
     const again = page.getByRole('dialog', { name: 'Avatar et cadre' });
     await again.getByRole('button', { name: 'Aucun', exact: true }).click();
-    await expect(page.getByText('Cadre enregistré.')).toBeVisible();
-    await again.getByRole('button', { name: 'Fermer le panneau' }).click();
+    await expect(header.locator('.avatar-frame[data-frame="podium-1"]')).toHaveCount(0);
+    await closePops(page);
+
+    await actions.getByRole('button', { name: 'Réinitialiser' }).click();
     await expect(again).toBeHidden();
+    await expect(header.locator('.avatar-frame[data-frame="podium-1"]')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Personnaliser' }).click();
+    await page.getByRole('button', { name: 'Changer : Avatar et cadre' }).click();
+    await again.getByRole('button', { name: 'Aucun', exact: true }).click();
+    await closePops(page);
+
+    await actions.getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByText('Apparence enregistrée.')).toBeVisible();
+    await expect(header.locator('.avatar-frame[data-frame="podium-1"]')).toHaveCount(0);
   });
 
   test('choisit les cartes de sa vitrine, puis revient aux meilleures', async ({ page }) => {
@@ -633,34 +655,47 @@ test.describe('membre', () => {
     await ready(page);
     await closePops(page);
 
+    const header = page.locator('header.profile-banner');
+    const actions = page.getByRole('toolbar', { name: 'Personnaliser' });
     const banner = page.getByRole('dialog', { name: 'Bannière' });
     const choose = banner.getByRole('button', { name: 'Mettre Hollow Knight en bannière' });
+    const before = (await header.getAttribute('style')) ?? '';
     await choose.click();
     await expect(choose).toHaveAttribute('aria-pressed', 'true');
-    // Le profil suit le choix derrière le panneau : la bannière porte maintenant le jeu choisi.
-    await expect(page.getByRole('link', { name: 'Hollow Knight', exact: true })).toBeAttached();
-    await banner.getByRole('button', { name: 'Fermer le panneau' }).click();
+    // Le profil suit le choix derrière le panneau, sans rien enregistrer encore.
+    await expect(header).not.toHaveAttribute('style', before);
 
-    // Le fond a son propre panneau, qui n'a pas bougé.
-    await page
-      .getByRole('region', { name: 'Personnaliser' })
-      .getByRole('button', {
-        name: 'Fond de la page',
-      })
-      .click();
+    // Le fond a son propre panneau, qui n'a pas bougé ; il remplace celui de la bannière.
+    await actions.getByRole('button', { name: 'Fond de la page' }).click();
     const background = page.getByRole('dialog', { name: 'Fond de la page' });
+    await expect(banner).toBeHidden();
     await expect(
       background.getByRole('button', { name: 'Mettre Hollow Knight en fond' }),
     ).toHaveAttribute('aria-pressed', 'false');
-    await background.getByRole('button', { name: 'Fermer le panneau' }).click();
+    // Un clic sur la page, hors de tout élément modifiable, ferme le panneau.
+    await page.getByRole('heading', { name: 'Jeux', exact: true }).click();
+    await expect(background).toBeHidden();
 
-    // Retour à la vitrine, pour laisser le profil comme les autres tests l'attendent.
-    await page.getByRole('button', { name: 'Changer : Bannière' }).click();
+    await closePops(page);
+
+    await actions.getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByText('Apparence enregistrée.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Hollow Knight', exact: true })).toBeAttached();
+
+    // Retour à la vitrine, pour laisser le profil comme les autres tests l'attendent. La
+    // bannière s'ouvre d'un clic sur elle-même, hors de ses liens et boutons.
+    await page.getByRole('button', { name: 'Personnaliser' }).click();
+    await header.click({ position: { x: 12, y: 12 } });
     await banner.getByRole('button', { name: /^Auto/ }).click();
     await expect(banner.getByRole('button', { name: /^Auto/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    await closePops(page);
+
+    await actions.getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByText('Apparence enregistrée.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Hollow Knight', exact: true })).toHaveCount(0);
   });
 
   test('ouvre son profil public et va le modifier', async ({ page }) => {
@@ -869,7 +904,16 @@ test.describe('membre', () => {
         'base64',
       ),
     });
+    // L'image n'est envoyée qu'à la validation.
+    await closePops(page);
+
+    await page
+      .getByRole('toolbar', { name: 'Personnaliser' })
+      .getByRole('button', { name: 'Valider' })
+      .click();
     await expect(page.getByText(/Emblème reçu/).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Personnaliser' }).click();
+    await page.getByRole('button', { name: 'Changer : Emblème et cadre' }).click();
     await expect(emblem).toContainText('attend la modération');
     await page.goto('/moderation');
     await expect(page.getByTestId('mod-emblems')).toContainText(renamed);

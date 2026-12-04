@@ -3,9 +3,15 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { db } from './db';
 import { resolveIdentity } from './accounts';
 import { PREFIX, identity, setupIntegration } from './test-helpers';
-import { chooseClanArt, chooseClanFrame, clanArt, clanDressing } from './clan-appearance';
+import {
+  chooseClanArt,
+  chooseClanFrame,
+  clanArt,
+  clanDressing,
+  saveClanLook,
+} from './clan-appearance';
 import { checkClanAchievements } from './clan-achievements';
-import { equipAvatar } from './profile-dressing';
+import { equipAvatar, saveProfileLook } from './profile-dressing';
 
 afterAll(() => db.clan.deleteMany({ where: { name: { startsWith: PREFIX } } }));
 setupIntegration();
@@ -106,6 +112,48 @@ describe('personnalisation du clan', () => {
     expect((await db.clan.findUniqueOrThrow({ where: { id: clan.id } })).frame).toBe('clan-1');
     expect(await chooseClanFrame(owner.id, clan.slug, '')).toBe(true);
     expect((await db.clan.findUniqueOrThrow({ where: { id: clan.id } })).frame).toBe('clan-2');
+  });
+});
+
+describe('validation du mode personnalisation', () => {
+  it('enregistre d’un coup les essais du chef, et s’arrête au premier choix refusé', async () => {
+    const owner = await player();
+    const member = await player();
+    const clan = await clanWith(owner.id, member.id);
+    const shown = await game();
+    await db.userGame.create({ data: { userId: member.id, gameId: shown.id } });
+
+    expect(await saveClanLook(member.id, clan.slug, { banner: shown.id })).toBe('art');
+    expect(
+      await saveClanLook(owner.id, clan.slug, { frame: 'none', banner: shown.id, background: '' }),
+    ).toBeNull();
+    expect(await db.clan.findUniqueOrThrow({ where: { id: clan.id } })).toMatchObject({
+      frameChoice: 'none',
+      bannerGameId: shown.id,
+      backgroundGameId: null,
+    });
+    expect(await saveClanLook(owner.id, clan.slug, { frame: 'clan-9' })).toBe('frame');
+  });
+
+  it('enregistre d’un coup les essais du joueur, sans équiper ce qu’il n’a pas', async () => {
+    const user = await player();
+    const chosen = await game();
+    await db.userGame.create({ data: { userId: user.id, gameId: chosen.id } });
+    expect(
+      await saveProfileLook(user.id, {
+        avatar: '',
+        title: '',
+        banner: `game:${chosen.id}`,
+        background: 'off',
+      }),
+    ).toEqual({ avatarChanged: expect.any(Boolean) });
+    expect(await db.user.findUniqueOrThrow({ where: { id: user.id } })).toMatchObject({
+      avatarUrl: null,
+      bannerGameId: chosen.id,
+      backgroundOff: true,
+    });
+    expect(await saveProfileLook(user.id, { frame: 'scorpion' })).toEqual({ failure: 'frame' });
+    expect(await saveProfileLook(user.id, { banner: 'reward' })).toEqual({ failure: 'reward' });
   });
 });
 

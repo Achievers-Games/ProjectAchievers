@@ -86,15 +86,15 @@ describe('équipement des apparences', () => {
   it('refuse un mode inconnu au lieu d’effacer les réglages existants', async () => {
     const user = await player();
     await db.user.update({ where: { id: user.id }, data: { bannerOff: true } });
-    const result = await actions.look!({
+    const result = await actions.save!({
       locals: { user },
       params: { handle: user.handle },
       request: new Request(`http://localhost/u/${user.handle}`, {
         method: 'POST',
-        body: new URLSearchParams({ cible: 'banniere', mode: 'unexpected' }),
+        body: new URLSearchParams({ banner: 'unexpected' }),
       }),
     } as never);
-    expect(result).toMatchObject({ status: 400 });
+    expect(result).toMatchObject({ status: 403 });
     expect((await profile(user.id)).bannerOff).toBe(true);
   });
 

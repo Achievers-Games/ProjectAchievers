@@ -4,56 +4,68 @@
   import { m } from '#lib/paraglide/messages';
 
   /**
-   * Un panneau de personnalisation : à droite de l'écran sur ordinateur, en bas sur téléphone.
-   * Son contenu se lit à l'ouverture (`source`), puis après chaque choix (`reload`). Il reste
-   * non modal, sans voile : la page change derrière lui à chaque choix, et les avis et succès
-   * qui en découlent restent lisibles et cliquables.
+   * Le panneau de personnalisation : à droite de l'écran sur ordinateur, en bas sur téléphone.
+   * Il reste ouvert d'un élément à l'autre : seuls son titre et son contenu changent. Ce qu'il
+   * propose se lit une fois par élément (`cache`) ; les choix, eux, restent dans la page jusqu'à
+   * la validation. Non modal et sans voile : la page change derrière lui à chaque essai.
    */
   let {
     title,
     source,
+    cache,
     onclose,
     children,
+    footer,
   }: {
     title: string;
     source: string;
+    /** Ce qui a déjà été lu pendant cette session de personnalisation, par adresse. */
+    cache: Map<string, T>;
     onclose: () => void;
     children: Snippet<[T, (query?: Record<string, string>) => Promise<void>]>;
+    /** Les boutons Valider et Réinitialiser, au pied du panneau sur téléphone. */
+    footer?: Snippet;
   } = $props();
 
   let dialog = $state<HTMLDialogElement>();
-  let data = $state<T | null>(null);
+  /** Le contenu reste lié à son adresse : un autre élément n'affiche jamais celui d'avant. */
+  let loaded = $state<{ source: string; value: T } | null>(null);
   let failed = $state(false);
   let request: AbortController | undefined;
-  const id = `panel-${Math.random().toString(36).slice(2, 8)}`;
 
   async function reload(query: Record<string, string> = {}) {
+    const from = source;
     request?.abort();
     request = new AbortController();
     const { signal } = request;
-    const url = new URL(source, location.href);
+    const url = new URL(from, location.href);
     for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
     try {
       const response = await fetch(url, { signal });
       if (!response.ok) throw new Error(`Réponse ${response.status}`);
-      data = (await response.json()) as T;
+      const value = (await response.json()) as T;
+      cache.set(from, value);
+      loaded = { source: from, value };
       failed = false;
     } catch {
       if (!signal.aborted) failed = true;
     }
   }
 
+  // Un autre élément : son contenu déjà lu revient aussitôt, sinon il se lit maintenant.
+  $effect(() => {
+    const from = source;
+    failed = false;
+    const known = cache.get(from);
+    if (known) loaded = { source: from, value: known };
+    else void reload();
+  });
+
   onMount(() => {
-    // Le focus entre dans le panneau, puis revient à l'élément qui l'a ouvert.
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog?.show();
-    // Chaque panneau est recréé à l'ouverture : sa source ne change pas ensuite.
-    void reload();
-    dialog?.querySelector<HTMLElement>('.side-panel-close')?.focus();
     return () => {
       request?.abort();
       dialog?.close();
-      if (opener?.isConnected) opener.focus();
     };
   });
 
@@ -68,9 +80,10 @@
 
 <svelte:window onkeydown={escape} />
 
-<dialog bind:this={dialog} class="side-panel" aria-labelledby={id} {onclose}>
+<!-- Le nom suit le titre : un panneau réutilisé d’un élément à l’autre garde un nom juste. -->
+<dialog bind:this={dialog} class="side-panel" aria-label={title} {onclose}>
   <header class="side-panel-head">
-    <h2 {id} class="text-lg">{title}</h2>
+    <h2 class="text-lg">{title}</h2>
     <button
       type="button"
       class="side-panel-close"
@@ -81,8 +94,8 @@
     </button>
   </header>
   <div class="side-panel-body">
-    {#if data}
-      {@render children(data, reload)}
+    {#if loaded && loaded.source === source}
+      {@render children(loaded.value, reload)}
     {:else if failed}
       <div class="space-y-3 p-1 text-sm">
         <p class="text-muted">{m.panel_failed()}</p>
@@ -92,6 +105,7 @@
       <p class="p-1 text-sm text-muted" aria-live="polite">{m.loading()}</p>
     {/if}
   </div>
+  {#if footer}<div class="side-panel-foot">{@render footer()}</div>{/if}
 </dialog>
 
 <style>
@@ -137,6 +151,9 @@
     background: var(--color-raised);
     color: var(--color-ink);
   }
+  .side-panel-foot {
+    display: none;
+  }
   .side-panel-body {
     flex: 1 1 auto;
     min-height: 0;
@@ -164,6 +181,12 @@
     }
     .side-panel[open] {
       animation-name: side-panel-up;
+    }
+    .side-panel-foot {
+      display: block;
+      flex-shrink: 0;
+      border-top: 1px solid var(--color-line);
+      padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
     }
   }
   @keyframes side-panel-up {

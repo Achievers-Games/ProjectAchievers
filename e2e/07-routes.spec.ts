@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { test, login, ready, dismissedSeason } from './helpers';
+import { test, closePops, login, ready, dismissedSeason } from './helpers';
 
 /** Les pages que les parcours ne croisaient jamais : elles cassent sans que rien ne le signale. */
 test.describe('pages délaissées', () => {
@@ -124,14 +124,22 @@ test.describe('pages délaissées', () => {
       'aria-pressed',
       'true',
     );
-    await emblem.getByRole('button', { name: 'Fermer le panneau' }).click();
-    await page.getByRole('button', { name: 'Changer : Bannière' }).click();
+    // Un clic sur la bannière passe directement de l'emblème à elle.
+    await page.locator('header.profile-banner').click({ position: { x: 12, y: 12 } });
     const banner = page.getByRole('dialog', { name: 'Bannière' });
+    await expect(emblem).toBeHidden();
     await expect(banner.getByRole('button', { name: /^Aucune bannière/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await banner.getByRole('button', { name: 'Fermer le panneau' }).click();
+    await closePops(page);
+
+    await page
+      .getByRole('toolbar', { name: 'Personnaliser' })
+      .getByRole('button', { name: 'Réinitialiser' })
+      .click();
+    await expect(banner).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Personnaliser' })).toBeVisible();
 
     await page.goto('/clans');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

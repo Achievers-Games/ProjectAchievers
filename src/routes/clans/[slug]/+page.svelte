@@ -1,16 +1,18 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
   import Seo from '#lib/components/Seo.svelte';
-  import { enhance } from '$app/forms';
+  import { deserialize, enhance } from '$app/forms';
   import Avatar from '#lib/components/Avatar.svelte';
   import Progress from '#lib/components/Progress.svelte';
   import SiteBadge from '#lib/components/SiteBadge.svelte';
   import StepDots from '#lib/components/StepDots.svelte';
   import { formatDate, formatDateTime, formatNumber } from '#lib/labels';
   import { page } from '$app/state';
-  import { replaceState } from '$app/navigation';
+  import { beforeNavigate, invalidateAll, replaceState } from '$app/navigation';
   import Palette from '@lucide/svelte/icons/palette';
-  import Pencil from '@lucide/svelte/icons/pencil';
+  import { toast } from '#lib/stores/toast';
+  import { editClick, editKey, type ArtChoice, type ClanDraft } from '#lib/appearance-draft';
+  import EditActions from '#lib/components/appearance/EditActions.svelte';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
   import SidePanel from '#lib/components/appearance/SidePanel.svelte';
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
@@ -25,9 +27,19 @@
 
   type ClanPanel = 'embleme' | 'banniere' | 'fond';
   type Dressing = NonNullable<Awaited<ReturnType<typeof clanDressing>>>;
-  /** Le chef personnalise son clan sur place : emblème, cadre, bannière et fond. */
+  /**
+   * Le chef personnalise son clan sur place : emblème, cadre, bannière et fond. Chaque choix ne
+   * change que l'aperçu (`draft`) ; tout part au serveur en une fois, à « Valider ».
+   */
   let editing = $state(false);
   let panel = $state<ClanPanel | null>(null);
+  let draft = $state<ClanDraft>({});
+  let saving = $state(false);
+  // Ce que les panneaux ont déjà lu pendant cette personnalisation : un simple aide-mémoire,
+  // rien ne s'affiche d'après lui, il n'a pas à être réactif.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const cache = new Map<string, Dressing>();
+  const dirty = $derived(Object.keys(draft).length > 0);
   $effect(() => {
     const asked = page.url.searchParams.get('personnaliser');
     if (asked === null || !owner) return;
@@ -39,15 +51,92 @@
     banniere: m.banner_title,
     fond: m.background_page,
   } satisfies Record<ClanPanel, () => string>;
-  const open = (which: ClanPanel) => () => (panel = which);
+
+  type Art = { images: string[]; cover: boolean } | null;
+  /** Ce que dessine un jeu essayé, sans repasser par le serveur. */
+  const preview = (choice: ArtChoice, use: 'banner' | 'background'): Art =>
+    choice.kind === 'game' ? { images: [choice.image], cover: use === 'background' } : null;
+  /** L'aperçu : le brouillon par-dessus ce qui est enregistré. */
+  const image = $derived(
+    draft.emblem ? ('preview' in draft.emblem ? draft.emblem.preview : null) : clan.image,
+  );
+  const frame = $derived(draft.frame ? draft.frame.shown : clan.frame);
+  const banner = $derived<Art>(
+    draft.banniere ? preview(draft.banniere, 'banner') : data.art.banner,
+  );
+  const background = $derived<Art>(
+    draft.fond ? preview(draft.fond, 'background') : data.art.background,
+  );
+
+  const openPanel = (which: string) => (panel = which as ClanPanel);
+  function forgetAsked() {
+    if (!page.url.searchParams.has('personnaliser')) return;
+    const url = new URL(page.url.href);
+    url.searchParams.delete('personnaliser');
+    replaceState(url, page.state);
+  }
   function closePanel() {
     panel = null;
-    if (page.url.searchParams.has('personnaliser')) {
-      const url = new URL(page.url.href);
-      url.searchParams.delete('personnaliser');
-      replaceState(url, page.state);
+    forgetAsked();
+  }
+  function leave() {
+    editing = false;
+    panel = null;
+    draft = {};
+    cache.clear();
+    forgetAsked();
+  }
+  /** La valeur qu'attend l'enregistrement : l'identifiant du jeu, ou rien pour aucune image. */
+  const gameOf = (choice: ArtChoice) => (choice.kind === 'game' ? choice.id : '');
+  async function save() {
+    if (!dirty) return leave();
+    saving = true;
+    const body = new FormData();
+    if (draft.emblem) {
+      if ('file' in draft.emblem) body.set('image', draft.emblem.file);
+      else body.set('removeImage', '1');
+    }
+    if (draft.frame) body.set('frame', draft.frame.value);
+    if (draft.banniere) body.set('banner', gameOf(draft.banniere));
+    if (draft.fond) body.set('background', gameOf(draft.fond));
+    try {
+      const response = await fetch('?/save', {
+        method: 'POST',
+        body,
+        headers: { 'x-sveltekit-action': 'true' },
+      });
+      const result = deserialize(await response.text());
+      if (result.type === 'success') {
+        await invalidateAll();
+        leave();
+        toast(String(result.data?.success ?? m.customize_saved()));
+      } else {
+        const message = result.type === 'failure' ? result.data?.error : null;
+        toast(String(message ?? m.action_failed()), 'error');
+      }
+    } catch {
+      toast(m.action_failed(), 'error');
+    } finally {
+      saving = false;
     }
   }
+  beforeNavigate((navigation) => {
+    if (!editing || !dirty) return;
+    // En quittant le site, le navigateur pose lui-même la question.
+    if (navigation.willUnload || !confirm(m.customize_leave())) navigation.cancel();
+  });
+  const zone = (which: ClanPanel, label?: string) =>
+    owner && editing
+      ? {
+          'data-edit': which,
+          'data-active': panel === which ? '' : undefined,
+          // Sans libellé, l'élément contient ses propres boutons : un bouton caché le remplace
+          // au clavier, plutôt que d'imbriquer des boutons dans un bouton.
+          ...(label
+            ? { role: 'button', tabindex: 0, 'aria-label': m.customize_change({ element: label }) }
+            : {}),
+        }
+      : {};
 </script>
 
 <Seo
@@ -59,62 +148,38 @@
   ]}
 />
 
-{#if data.art.background}
-  <PageBackdrop
-    images={data.art.background.images}
-    fit={data.art.background.cover ? 'cover' : 'band'}
-  />
+<svelte:window
+  onclickcapture={(event) => editing && editClick(event, openPanel, closePanel)}
+  onkeydowncapture={(event) => editing && editKey(event, openPanel)}
+/>
+
+{#if background}
+  {#key background.images[0]}
+    <PageBackdrop images={background.images} fit={background.cover ? 'cover' : 'band'} />
+  {/key}
 {/if}
 
 <div
   class="profile-page mx-auto max-w-3xl space-y-6"
-  data-backdrop={data.art.background ? '' : undefined}
+  data-backdrop={background ? '' : undefined}
+  data-editing={owner && editing ? '' : undefined}
 >
   <a href="/clans" class="text-sm text-muted hover:text-ink">{m.clans_title()}</a>
-  {#if owner && editing}
-    <div class="customize-bar card" role="region" aria-label={m.customize()}>
-      <p class="text-sm">
-        <Pencil size={14} class="mr-1 inline" aria-hidden="true" />{m.customize_hint()}
-      </p>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn h-8" onclick={open('embleme')}>
-          {m.customize_emblem()}
-        </button>
-        <button type="button" class="btn h-8" onclick={open('banniere')}>
-          {m.banner_title()}
-        </button>
-        <button type="button" class="btn h-8" onclick={open('fond')}>
-          {m.background_page()}
-        </button>
-        <button type="button" class="btn btn-primary h-8" onclick={() => (editing = false)}>
-          {m.customize_done()}
-        </button>
-      </div>
-    </div>
-  {/if}
   <header
     class="profile-banner isolate"
-    style:--art={data.art.banner ? cssArt(data.art.banner.images) : undefined}
-    data-art={data.art.banner ? '' : undefined}
+    style:--art={banner ? cssArt(banner.images) : undefined}
+    data-art={banner ? '' : undefined}
+    {...zone('banniere')}
   >
     {#if owner && editing}
-      <button
-        type="button"
-        class="edit-spot absolute left-4 top-4 z-10"
-        onclick={open('banniere')}
-        aria-label={m.customize_change({ element: m.banner_title() })}
-      >
-        <Pencil size={13} aria-hidden="true" />{m.banner_title()}
+      <button type="button" class="sr-only" data-edit="banniere">
+        {m.customize_change({ element: m.banner_title() })}
       </button>
-      <button
-        type="button"
-        class="edit-avatar"
-        onclick={open('embleme')}
-        aria-label={m.customize_change({ element: m.customize_emblem() })}
-      >
-        <Avatar name={clan.name} src={clan.image} frame={clan.frame} size={96} play="always" />
-        <span class="edit-avatar-badge" aria-hidden="true"><Pencil size={14} /></span>
-      </button>
+    {/if}
+    {#if owner && editing}
+      <div class="edit-avatar" {...zone('embleme', m.customize_emblem())}>
+        <Avatar name={clan.name} src={image} {frame} size={96} play="always" />
+      </div>
     {:else}
       <Avatar name={clan.name} src={clan.image} frame={clan.frame} size={96} play="always" />
     {/if}
@@ -123,15 +188,10 @@
       <p class="text-sm text-muted">{m.clan_founded({ date: formatDate(clan.createdAt) })}</p>
     </div>
     <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
-      {#if owner}
-        <button
-          type="button"
-          class="btn"
-          aria-pressed={editing}
-          onclick={() => (editing = !editing)}
-        >
+      {#if owner && !editing}
+        <button type="button" class="btn" onclick={() => (editing = true)}>
           <Palette size={14} aria-hidden="true" />
-          {editing ? m.customize_done() : m.customize()}
+          {m.customize()}
         </button>
       {/if}
       {#if data.role}
@@ -142,29 +202,49 @@
     </div>
   </header>
 
-  {#if owner && panel}
-    {@const which = panel}
-    {#key which}
-      <SidePanel
-        title={PANEL_TITLES[which]()}
-        source="/clans/{clan.slug}/apparence?panneau={which}"
-        onclose={closePanel}
-      >
+  {#snippet actions(inline: boolean)}
+    <EditActions {saving} {inline} beside={!inline && Boolean(panel)} onsave={save} onreset={leave}>
+      {#snippet extra()}
+        <button
+          type="button"
+          class="btn h-9"
+          aria-pressed={panel === 'fond'}
+          onclick={() => openPanel('fond')}
+        >
+          {m.background_page()}
+        </button>
+      {/snippet}
+    </EditActions>
+  {/snippet}
+  {#if owner && editing}
+    {@render actions(false)}
+    {#if panel}
+      {@const which = panel}
+      {@const source = `/clans/${clan.slug}/apparence?panneau=${which}`}
+      <SidePanel title={PANEL_TITLES[which]()} {source} {cache} onclose={closePanel}>
         {#snippet children(dressing: Dressing, reload)}
           {#if dressing.panel === 'embleme'}
-            <EmblemPanel data={dressing} {reload} />
-          {:else}
-            <ArtPanel
-              target={dressing.panel}
+            <EmblemPanel
               data={dressing}
-              source="/clans/{clan.slug}/apparence?panneau={which}"
+              {draft}
+              onpick={(change) => Object.assign(draft, change)}
+            />
+          {:else}
+            {@const target = dressing.panel}
+            <ArtPanel
+              {target}
+              data={dressing}
+              {source}
               {reload}
               clan
+              value={draft[target]}
+              onpick={(choice) => (draft[target] = choice)}
             />
           {/if}
         {/snippet}
+        {#snippet footer()}{@render actions(true)}{/snippet}
       </SidePanel>
-    {/key}
+    {/if}
   {/if}
 
   {#if clan.description || data.moderator}<div class="profile-panel space-y-2">

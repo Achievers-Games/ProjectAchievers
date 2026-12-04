@@ -140,3 +140,23 @@ export async function clanArt(
     background: art(clan?.backgroundGame, 'background'),
   };
 }
+
+export type ClanLookInput = Partial<Record<'frame' | 'banner' | 'background', string>>;
+
+/**
+ * Enregistre en une fois le cadre, la bannière et le fond que le chef a essayés. Une bannière ou
+ * un fond vide retire l'image ; l'emblème, lui, passe par l'analyse d'image à part.
+ */
+export async function saveClanLook(userId: string, slug: string, input: ClanLookInput) {
+  if (input.frame !== undefined && !(await chooseClanFrame(userId, slug, input.frame)))
+    return 'frame' as const;
+  for (const [field, target] of [
+    ['banner', 'banniere'],
+    ['background', 'fond'],
+  ] as const) {
+    const game = input[field];
+    if (game !== undefined && !(await chooseClanArt(userId, slug, target, game)))
+      return 'art' as const;
+  }
+  return null;
+}

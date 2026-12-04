@@ -1,15 +1,23 @@
 <script lang="ts">
   import { subscribeJson } from '#lib/sse';
-  import { enhance } from '$app/forms';
+  import { deserialize, enhance } from '$app/forms';
   import { submitWithToast } from '#lib/forms';
   import { m } from '#lib/paraglide/messages';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
   import Trophy from '@lucide/svelte/icons/trophy';
   import Scale from '@lucide/svelte/icons/scale';
   import Palette from '@lucide/svelte/icons/palette';
-  import Pencil from '@lucide/svelte/icons/pencil';
   import { page } from '$app/state';
-  import { replaceState } from '$app/navigation';
+  import { beforeNavigate, invalidateAll, replaceState } from '$app/navigation';
+  import { toast } from '#lib/stores/toast';
+  import {
+    artValue,
+    editClick,
+    editKey,
+    type ArtChoice,
+    type ProfileDraft,
+  } from '#lib/appearance-draft';
+  import EditActions from '#lib/components/appearance/EditActions.svelte';
   import SidePanel from '#lib/components/appearance/SidePanel.svelte';
   import AvatarPanel from '#lib/components/appearance/AvatarPanel.svelte';
   import TitlePanel from '#lib/components/appearance/TitlePanel.svelte';
@@ -38,9 +46,19 @@
 
   let { data } = $props();
   let inspectBanner = $state(false);
-  /** Le mode personnalisation : chaque élément modifiable ouvre son panneau. */
+  /**
+   * Le mode personnalisation : chaque élément modifiable ouvre son panneau, et chaque choix ne
+   * change que l'aperçu (`draft`). Tout part au serveur en une fois, à « Valider ».
+   */
   let editing = $state(false);
   let panel = $state<ProfilePanel | null>(null);
+  let draft = $state<ProfileDraft>({});
+  let saving = $state(false);
+  // Ce que les panneaux ont déjà lu pendant cette personnalisation : un simple aide-mémoire,
+  // rien ne s'affiche d'après lui, il n'a pas à être réactif.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const cache = new Map<string, ProfileDressing>();
+  const dirty = $derived(Object.keys(draft).length > 0);
   const friendSubmit = submitWithToast();
 
   const profile = $derived(data.profile);
@@ -68,12 +86,54 @@
       document.removeEventListener('visibilitychange', updateSubscription);
     };
   });
+  type Art = typeof profile.banner;
+  /** Ce que dessine un choix d'image essayé, sans repasser par le serveur. */
+  function preview(choice: ArtChoice, auto: Art, use: 'banner' | 'background'): Art {
+    if (choice.kind === 'auto') return auto;
+    if (choice.kind === 'steam')
+      return { kind: 'steam', images: [choice.url], motion: choice.motion };
+    if (choice.kind === 'game') {
+      const images = [choice.image];
+      return {
+        kind: 'game',
+        name: choice.name,
+        slug: '',
+        images,
+        completion: null,
+        cover: use === 'background',
+      };
+    }
+    return null;
+  }
+  /** L'aperçu : le brouillon par-dessus ce qui est enregistré. */
+  const person = $derived({
+    ...profile.user,
+    ...(draft.avatar
+      ? { avatarUrl: draft.avatar.url || null, avatarMotionUrl: draft.avatar.motion }
+      : {}),
+    ...(draft.frame ? { frame: draft.frame.frame, frameMotionUrl: draft.frame.motion } : {}),
+  });
+  const shownTitle = $derived(
+    draft.title === undefined ? profile.user.profileTitle : draft.title || null,
+  );
+  const banner = $derived(
+    draft.banniere ? preview(draft.banniere, profile.auto.banner, 'banner') : profile.banner,
+  );
+  const rewardShown = $derived(
+    draft.banniere
+      ? draft.banniere.kind === 'reward'
+      : profile.rewardBanner === SEASON_BANNER_REWARD,
+  );
+  const cardBanner = $derived(draft.banniere ? null : data.cardBanner);
+  const background = $derived(
+    draft.fond ? preview(draft.fond, profile.auto.background, 'background') : profile.background,
+  );
   /** La grande image d'abord, l'en-tête du jeu derrière si elle n'existe pas. */
   const bannerArt = $derived(
-    data.cardBanner?.game.headerUrl
-      ? cssArt([data.cardBanner.game.headerUrl])
-      : profile.banner
-        ? cssArt(profile.banner.images)
+    cardBanner?.game.headerUrl
+      ? cssArt([cardBanner.game.headerUrl])
+      : banner
+        ? cssArt(banner.images)
         : undefined,
   );
   const isMe = $derived(data.user?.id === profile.user.id);
@@ -90,16 +150,74 @@
     banniere: m.banner_title,
     fond: m.background_page,
   } satisfies Record<ProfilePanel, () => string>;
-  const open = (which: ProfilePanel) => () => (panel = which);
+  const openPanel = (which: string) => (panel = which as ProfilePanel);
+  /** Le panneau ou le mode ne doivent pas se rouvrir au prochain chargement de la page. */
+  function forgetAsked() {
+    if (!page.url.searchParams.has('personnaliser')) return;
+    const url = new URL(page.url.href);
+    url.searchParams.delete('personnaliser');
+    replaceState(url, page.state);
+  }
   function closePanel() {
     panel = null;
-    // Le panneau fermé ne doit pas se rouvrir au prochain chargement de la page.
-    if (page.url.searchParams.has('personnaliser')) {
-      const url = new URL(page.url.href);
-      url.searchParams.delete('personnaliser');
-      replaceState(url, page.state);
+    forgetAsked();
+  }
+  /** Sortir du mode personnalisation : l'aperçu revient à ce qui est enregistré. */
+  function leave() {
+    editing = false;
+    panel = null;
+    draft = {};
+    cache.clear();
+    forgetAsked();
+  }
+  async function save() {
+    if (!dirty) return leave();
+    saving = true;
+    const body = new FormData();
+    if (draft.avatar) body.set('avatar', draft.avatar.url);
+    if (draft.frame) body.set('frame', draft.frame.value);
+    if (draft.title !== undefined) body.set('title', draft.title);
+    if (draft.banniere) body.set('banner', artValue(draft.banniere));
+    if (draft.fond) body.set('background', artValue(draft.fond));
+    try {
+      const response = await fetch('?/save', {
+        method: 'POST',
+        body,
+        headers: { 'x-sveltekit-action': 'true' },
+      });
+      const result = deserialize(await response.text());
+      if (result.type === 'success') {
+        await invalidateAll();
+        leave();
+        toast(String(result.data?.success ?? m.customize_saved()));
+      } else {
+        const message = result.type === 'failure' ? result.data?.error : null;
+        toast(String(message ?? m.action_failed()), 'error');
+      }
+    } catch {
+      toast(m.action_failed(), 'error');
+    } finally {
+      saving = false;
     }
   }
+  beforeNavigate((navigation) => {
+    if (!editing || !dirty) return;
+    // En quittant le site, le navigateur pose lui-même la question.
+    if (navigation.willUnload || !confirm(m.customize_leave())) navigation.cancel();
+  });
+  /** Ce qui fait d'un élément un endroit modifiable, en mode personnalisation seulement. */
+  const zone = (which: ProfilePanel, label?: string) =>
+    isMe && editing
+      ? {
+          'data-edit': which,
+          'data-active': panel === which ? '' : undefined,
+          // Sans libellé, l'élément contient ses propres boutons : un bouton caché le remplace
+          // au clavier, plutôt que d'imbriquer des boutons dans un bouton.
+          ...(label
+            ? { role: 'button', tabindex: 0, 'aria-label': m.customize_change({ element: label }) }
+            : {}),
+        }
+      : {};
   /** L'image de partage n'existe que pour un profil public : sinon, l'avatar seul. */
   const shareImage = $derived(
     profile.user.isPublic ? `/u/${profile.user.handle}/partage.png` : profile.user.avatarUrl,
@@ -179,83 +297,64 @@
   ]}
 />
 
-{#if profile.background}
-  <PageBackdrop
-    images={profile.background.images}
-    motion={profile.background.kind === 'steam' ? profile.background.motion : null}
-    fit={profile.background.kind === 'steam' || profile.background.cover ? 'cover' : 'band'}
-  />
+<svelte:window
+  onclickcapture={(event) => editing && editClick(event, openPanel, closePanel)}
+  onkeydowncapture={(event) => editing && editKey(event, openPanel)}
+/>
+
+{#if background}
+  {#key background.images[0]}
+    <PageBackdrop
+      images={background.images}
+      motion={background.kind === 'steam' ? background.motion : null}
+      fit={background.kind === 'steam' || background.cover ? 'cover' : 'band'}
+    />
+  {/key}
 {/if}
 
-<div class="profile-page space-y-8" data-backdrop={profile.background ? '' : undefined}>
-  {#if isMe && editing}
-    <div class="customize-bar card" role="region" aria-label={m.customize()}>
-      <p class="text-sm">
-        <Pencil size={14} class="mr-1 inline" aria-hidden="true" />{m.customize_hint()}
-      </p>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn h-8" onclick={open('avatar')}>
-          {m.customize_avatar()}
-        </button>
-        <button type="button" class="btn h-8" onclick={open('banniere')}>
-          {m.banner_title()}
-        </button>
-        <button type="button" class="btn h-8" onclick={open('titre')}>{m.titles_title()}</button>
-        <button type="button" class="btn h-8" onclick={open('fond')}>
-          {m.background_page()}
-        </button>
-        <button type="button" class="btn btn-primary h-8" onclick={() => (editing = false)}>
-          {m.customize_done()}
-        </button>
-      </div>
-    </div>
-  {/if}
+<div
+  class="profile-page space-y-8"
+  data-backdrop={background ? '' : undefined}
+  data-editing={isMe && editing ? '' : undefined}
+>
   <header
     class="profile-banner isolate"
     style:--art={bannerArt}
-    data-art={data.cardBanner || profile.banner ? '' : undefined}
-    data-card-banner={data.cardBanner ? '' : undefined}
+    data-art={cardBanner || banner ? '' : undefined}
+    data-card-banner={cardBanner ? '' : undefined}
+    {...zone('banniere')}
   >
-    {#if profile.rewardBanner === SEASON_BANNER_REWARD}
+    {#if isMe && editing}
+      <button type="button" class="sr-only" data-edit="banniere">
+        {m.customize_change({ element: m.banner_title() })}
+      </button>
+    {/if}
+    {#if rewardShown}
       <FinishThemBanner />
-    {:else if data.cardBanner}
-      {#key data.cardBanner.assetPath}
-        <ProfileCardArt assetPath={data.cardBanner.assetPath} kind={data.cardBanner.kind} />
+    {:else if cardBanner}
+      {#key cardBanner.assetPath}
+        <ProfileCardArt assetPath={cardBanner.assetPath} kind={cardBanner.kind} />
       {/key}
       <button
         type="button"
         class="profile-banner-game"
-        aria-label={m.booster_inspect({ name: data.cardBanner.game.name })}
+        aria-label={m.booster_inspect({ name: cardBanner.game.name })}
         aria-haspopup="dialog"
-        onclick={() => (inspectBanner = true)}>{data.cardBanner.game.name}</button
+        onclick={() => (inspectBanner = true)}>{cardBanner.game.name}</button
       >
-    {:else if profile.banner?.kind === 'game'}
+    {:else if banner?.kind === 'game' && banner.slug}
       <a
-        href={gameHref(profile.banner) ?? `/jeux/${profile.banner.slug}`}
+        href={gameHref(banner) ?? `/jeux/${banner.slug}`}
         class="profile-banner-game"
-        title={m.profile_banner_game({ game: profile.banner.name })}
+        title={m.profile_banner_game({ game: banner.name })}
       >
-        {profile.banner.name}
+        {banner.name}
       </a>
     {/if}
     {#if isMe && editing}
-      <button
-        type="button"
-        class="edit-spot absolute left-4 top-4 z-10"
-        onclick={open('banniere')}
-        aria-label={m.customize_change({ element: m.banner_title() })}
-      >
-        <Pencil size={13} aria-hidden="true" />{m.banner_title()}
-      </button>
-      <button
-        type="button"
-        class="edit-avatar"
-        onclick={open('avatar')}
-        aria-label={m.customize_change({ element: m.customize_avatar() })}
-      >
-        <Avatar person={profile.user} play="always" size={112} />
-        <span class="edit-avatar-badge" aria-hidden="true"><Pencil size={14} /></span>
-      </button>
+      <div class="edit-avatar" {...zone('avatar', m.customize_avatar())}>
+        <Avatar {person} play="always" size={112} />
+      </div>
     {:else}
       <Avatar person={profile.user} play="always" size={112} />
     {/if}
@@ -269,17 +368,12 @@
         </a>
       </div>
       {#if isMe && editing}
-        <div class="my-2 flex flex-wrap items-center gap-2">
-          {#if profile.user.profileTitle}<PlayerTitle title={profile.user.profileTitle} />{/if}
-          <button
-            type="button"
-            class="edit-spot"
-            onclick={open('titre')}
-            aria-label={m.customize_change({ element: m.titles_title() })}
-          >
-            <Pencil size={13} aria-hidden="true" />
-            {profile.user.profileTitle ? m.titles_title() : m.customize_add_title()}
-          </button>
+        <div class="my-2">
+          <div class="edit-title" {...zone('titre', m.titles_title())}>
+            {#if shownTitle}<PlayerTitle title={shownTitle} />{:else}<span class="edit-title-empty"
+                >{m.customize_add_title()}</span
+              >{/if}
+          </div>
         </div>
       {:else if profile.user.profileTitle}<div class="my-2">
           <PlayerTitle title={profile.user.profileTitle} />
@@ -343,15 +437,10 @@
           {m.compare()}
         </a>
       {/if}
-      {#if isMe}
-        <button
-          type="button"
-          class="btn"
-          aria-pressed={editing}
-          onclick={() => (editing = !editing)}
-        >
+      {#if isMe && !editing}
+        <button type="button" class="btn" onclick={() => (editing = true)}>
           <Palette size={14} aria-hidden="true" />
-          {editing ? m.customize_done() : m.customize()}
+          {m.customize()}
         </button>
       {/if}
       <ProfileShare
@@ -377,30 +466,54 @@
       {/if}
     </div>
   </header>
-  {#if isMe && panel}
-    {@const which = panel}
-    {#key which}
-      <SidePanel
-        title={PANEL_TITLES[which]()}
-        source="/u/{profile.user.handle}/apparence?panneau={which}"
-        onclose={closePanel}
-      >
+  {#snippet actions(inline: boolean)}
+    <EditActions {saving} {inline} beside={!inline && Boolean(panel)} onsave={save} onreset={leave}>
+      {#snippet extra()}
+        <button
+          type="button"
+          class="btn h-9"
+          aria-pressed={panel === 'fond'}
+          onclick={() => openPanel('fond')}
+        >
+          {m.background_page()}
+        </button>
+      {/snippet}
+    </EditActions>
+  {/snippet}
+  {#if isMe && editing}
+    {@render actions(false)}
+    {#if panel}
+      {@const which = panel}
+      {@const source = `/u/${profile.user.handle}/apparence?panneau=${which}`}
+      <SidePanel title={PANEL_TITLES[which]()} {source} {cache} onclose={closePanel}>
         {#snippet children(dressing: ProfileDressing, reload)}
           {#if dressing.panel === 'avatar'}
-            <AvatarPanel data={dressing} {reload} />
-          {:else if dressing.panel === 'titre'}
-            <TitlePanel data={dressing} {reload} />
-          {:else}
-            <ArtPanel
-              target={dressing.panel}
+            <AvatarPanel
               data={dressing}
-              source="/u/{profile.user.handle}/apparence?panneau={which}"
+              {draft}
+              onpick={(change) => Object.assign(draft, change)}
+            />
+          {:else if dressing.panel === 'titre'}
+            <TitlePanel
+              data={dressing}
+              value={draft.title}
+              onpick={(title) => (draft.title = title)}
+            />
+          {:else}
+            {@const target = dressing.panel}
+            <ArtPanel
+              {target}
+              data={dressing}
+              {source}
               {reload}
+              value={draft[target]}
+              onpick={(choice) => (draft[target] = choice)}
             />
           {/if}
         {/snippet}
+        {#snippet footer()}{@render actions(true)}{/snippet}
       </SidePanel>
-    {/key}
+    {/if}
   {/if}
   {#if inspectBanner && data.cardBanner}
     {@const banner = data.cardBanner}

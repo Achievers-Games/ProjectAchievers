@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
   import { SvelteSet } from 'svelte/reactivity';
   import Check from '@lucide/svelte/icons/check';
   import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -7,7 +6,7 @@
   import { m } from '#lib/paraglide/messages';
   import FinishThemBanner from '#lib/components/FinishThemBanner.svelte';
   import { SEASON_BANNER_REWARD } from '#lib/season';
-  import { submitWithToast } from '#lib/forms';
+  import { sameArt, type ArtChoice } from '#lib/appearance-draft';
   import type { AppearanceGame, AppearanceTarget } from '#lib/server/appearance-games';
 
   /** Ce qu'un panneau de bannière ou de fond reçoit, pour un joueur comme pour un clan. */
@@ -28,6 +27,8 @@
     source,
     reload,
     clan = false,
+    value,
+    onpick,
   }: {
     target: AppearanceTarget;
     data: ArtData;
@@ -35,12 +36,21 @@
     source: string;
     reload: (query?: Record<string, string>) => Promise<void>;
     clan?: boolean;
+    /** Le choix en cours d'essai, s'il y en a un ; sinon celui enregistré. */
+    value: ArtChoice | undefined;
+    onpick: (choice: ArtChoice) => void;
   } = $props();
 
   const isBanner = $derived(target === 'banniere');
-  const gameAction = $derived(clan ? '?/clanArt' : '?/lookGame');
-  const mode = $derived(clan ? (data.chosen ? 'game' : 'off') : data.mode);
-  const submit = submitWithToast({ reset: false, onSuccess: () => void reload({ q: data.q }) });
+  /** Le réglage enregistré, ramené à un choix d'image pour le comparer aux tuiles. */
+  const saved = $derived.by((): ArtChoice => {
+    const mode = clan ? (data.chosen ? 'game' : 'off') : (data.mode ?? 'auto');
+    if (mode === 'game') return { kind: 'game', id: data.chosen ?? '', name: '', image: '' };
+    if (mode === 'steam') return { kind: 'steam', url: data.steam?.url ?? '', motion: null };
+    return { kind: mode };
+  });
+  const current = $derived(value ?? saved);
+  const is = (choice: ArtChoice) => sameArt(current, choice);
 
   let extra = $state<AppearanceGame[]>([]);
   let loaded = $state(1);
@@ -112,47 +122,50 @@
 
 <div class="space-y-6">
   {#if isBanner && data.rewards?.includes(SEASON_BANNER_REWARD)}
-    <form method="POST" action="?/lookReward" use:enhance={submit}>
+    <div>
       <button
+        type="button"
         class="pick !items-stretch !p-2"
-        name="banner"
-        value={SEASON_BANNER_REWARD}
-        aria-pressed={mode === 'reward'}
+        aria-pressed={is({ kind: 'reward' })}
+        onclick={() => onpick({ kind: 'reward' })}
       >
         <span class="relative isolate block aspect-[3/1] overflow-hidden rounded-md">
           <FinishThemBanner />
         </span>
         {m.season_banner_name()}
-        {#if mode === 'reward'}<span class="pick-check" aria-hidden="true"><Check size={12} /></span
+        {#if is({ kind: 'reward' })}<span class="pick-check" aria-hidden="true"
+            ><Check size={12} /></span
           >{/if}
       </button>
-    </form>
+    </div>
   {/if}
 
   <section class="space-y-3" aria-labelledby="panel-source">
     <h3 id="panel-source" class="label">{m.appearance_source()}</h3>
-    <form
-      method="POST"
-      action={clan ? '?/clanArt' : '?/look'}
-      use:enhance={submit}
-      class="pick-grid"
-    >
-      <input type="hidden" name="cible" value={target} />
+    <div class="pick-grid">
       {#if !clan}
-        <button class="pick" name="mode" value="auto" aria-pressed={mode === 'auto'}>
+        <button
+          type="button"
+          class="pick"
+          aria-pressed={is({ kind: 'auto' })}
+          onclick={() => onpick({ kind: 'auto' })}
+        >
           <Sparkles size={20} aria-hidden="true" />
           {m.appearance_auto()}
           <span class="font-normal text-muted">{m.appearance_auto_desc()}</span>
-          {#if mode === 'auto'}<span class="pick-check" aria-hidden="true"><Check size={12} /></span
+          {#if is({ kind: 'auto' })}<span class="pick-check" aria-hidden="true"
+              ><Check size={12} /></span
             >{/if}
         </button>
         {#if data.steam}
+          {@const steam = data.steam}
           <button
+            type="button"
             class="pick"
-            name="mode"
-            value="steam"
-            aria-pressed={mode === 'steam'}
-            disabled={!data.steam.url}
+            aria-pressed={current.kind === 'steam'}
+            disabled={!steam.url}
+            onclick={() =>
+              steam.url && onpick({ kind: 'steam', url: steam.url, motion: steam.motion })}
           >
             <span
               class="block h-10 w-16 rounded bg-raised bg-cover bg-center"
@@ -164,27 +177,28 @@
             <span class="font-normal text-muted">
               {data.steam.url ? m.appearance_steam_desc() : m.background_steam_none()}
             </span>
-            {#if mode === 'steam'}<span class="pick-check" aria-hidden="true"
+            {#if current.kind === 'steam'}<span class="pick-check" aria-hidden="true"
                 ><Check size={12} /></span
               >{/if}
           </button>
         {/if}
       {/if}
       <button
+        type="button"
         class="pick"
-        name={clan ? 'game' : 'mode'}
-        value={clan ? '' : 'off'}
-        aria-pressed={mode === 'off'}
+        aria-pressed={is({ kind: 'off' })}
+        onclick={() => onpick({ kind: 'off' })}
       >
         <Ban size={20} aria-hidden="true" />
         {isBanner ? m.banner_off() : m.background_off()}
         <span class="font-normal text-muted">
           {clan ? m.clan_banner_off_desc() : m.appearance_none_desc()}
         </span>
-        {#if mode === 'off'}<span class="pick-check" aria-hidden="true"><Check size={12} /></span
+        {#if is({ kind: 'off' })}<span class="pick-check" aria-hidden="true"
+            ><Check size={12} /></span
           >{/if}
       </button>
-    </form>
+    </div>
   </section>
 
   <section class="space-y-3" aria-labelledby="panel-games">
@@ -204,34 +218,32 @@
     {#if games.length}
       <ul class="grid grid-cols-2 gap-2" onerrorcapture={brokenTile}>
         {#each games as game (game.id)}
-          {@const current = mode === 'game' && data.chosen === game.id}
+          {@const chosen = current.kind === 'game' && current.id === game.id}
           <li>
-            <form method="POST" action={gameAction} use:enhance={submit}>
-              <input type="hidden" name="cible" value={target} />
-              <button
-                class="pick !gap-1 !p-1.5"
-                name="game"
-                value={game.id}
-                aria-pressed={current}
-                aria-label={isBanner
-                  ? m.banner_choose({ game: game.name })
-                  : m.background_choose({ game: game.name })}
-              >
-                {#key game.image}
-                  <img
-                    src={game.image}
-                    data-image={game.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    class="aspect-video w-full rounded object-cover"
-                  />
-                {/key}
-                <span class="w-full truncate">{game.name}</span>
-                {#if current}<span class="pick-check" aria-hidden="true"><Check size={12} /></span
-                  >{/if}
-              </button>
-            </form>
+            <button
+              type="button"
+              class="pick !gap-1 !p-1.5"
+              aria-pressed={chosen}
+              onclick={() =>
+                onpick({ kind: 'game', id: game.id, name: game.name, image: game.image })}
+              aria-label={isBanner
+                ? m.banner_choose({ game: game.name })
+                : m.background_choose({ game: game.name })}
+            >
+              {#key game.image}
+                <img
+                  src={game.image}
+                  data-image={game.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-video w-full rounded object-cover"
+                />
+              {/key}
+              <span class="w-full truncate">{game.name}</span>
+              {#if chosen}<span class="pick-check" aria-hidden="true"><Check size={12} /></span
+                >{/if}
+            </button>
           </li>
         {/each}
       </ul>

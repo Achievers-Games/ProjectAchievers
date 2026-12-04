@@ -51,7 +51,7 @@ describe('récompense coop de saison', () => {
         body: new URLSearchParams(entries),
       }),
     });
-    const equip = () => actions.lookReward!(event({ banner: SEASON_BANNER_REWARD }) as never);
+    const equip = () => actions.save!(event({ banner: 'reward' }) as never);
     expect(await equip()).toMatchObject({ status: 403 });
     await grantSeasonBanners([{ id: user.id, points: 5 }], true);
     expect(await equip()).toHaveProperty('success');
@@ -60,7 +60,7 @@ describe('récompense coop de saison', () => {
       bannerEditionId: null,
       bannerOff: false,
     });
-    await actions.look!(event({ cible: 'banniere', mode: 'off' }) as never);
+    await actions.save!(event({ banner: 'off' }) as never);
     expect(await db.user.findUniqueOrThrow({ where: { id: user.id } })).toMatchObject({
       bannerReward: null,
       bannerOff: true,

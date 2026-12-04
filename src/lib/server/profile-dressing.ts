@@ -1,5 +1,15 @@
 import { db } from './db';
-import { APPEARANCE_FIELDS, appearanceMode, refreshSteamBackground } from './appearance';
+import { SEASON_BANNER_REWARD } from '#lib/season';
+import {
+  APPEARANCE_FIELDS,
+  appearanceMode,
+  chooseAppearanceGame,
+  equipProfileFrame,
+  equipSeasonBanner,
+  refreshSteamBackground,
+  setAppearanceMode,
+} from './appearance';
+import { equipProfileTitle } from './titles';
 import { appearanceGames, type AppearanceTarget } from './appearance-games';
 import { queueAccountEvent } from './partner-webhooks';
 
@@ -135,4 +145,51 @@ export async function equipAvatar(userId: string, url: string) {
   // Les partenaires ne sont prévenus que d'un vrai changement.
   if (changed) await queueAccountEvent(userId, 'user.updated');
   return { changed };
+}
+
+/** Ce que le mode personnalisation envoie à la validation : seuls les éléments changés. */
+export type LookInput = Partial<Record<'avatar' | 'frame' | 'title' | ProfileArt, string>>;
+type ProfileArt = 'banner' | 'background';
+export type LookFailure = 'avatar' | 'frame' | 'title' | 'reward' | 'game' | 'mode';
+
+/** « reward », « game:<id> », ou un mode (auto, steam, off). */
+async function applyArt(userId: string, target: AppearanceTarget, value: string) {
+  if (value === 'reward')
+    return target === 'banniere' && (await equipSeasonBanner(userId, SEASON_BANNER_REWARD))
+      ? null
+      : ('reward' as const);
+  if (value.startsWith('game:'))
+    return (await chooseAppearanceGame(userId, target, value.slice('game:'.length)))
+      ? null
+      : ('game' as const);
+  return (await setAppearanceMode(userId, target, value)) ? null : ('mode' as const);
+}
+
+/**
+ * Enregistre en une fois tout ce que le joueur a essayé en mode personnalisation. Chaque choix
+ * passe par la même vérification qu'avant : rien d'inconnu ni de non débloqué n'est équipé.
+ */
+export async function saveProfileLook(
+  userId: string,
+  input: LookInput,
+): Promise<{ failure: LookFailure } | { avatarChanged: boolean }> {
+  let avatarChanged = false;
+  if (input.avatar !== undefined) {
+    const result = await equipAvatar(userId, input.avatar);
+    if (!result) return { failure: 'avatar' };
+    avatarChanged = result.changed;
+  }
+  if (input.frame !== undefined && !(await equipProfileFrame(userId, input.frame)))
+    return { failure: 'frame' };
+  if (input.title !== undefined && !(await equipProfileTitle(userId, input.title)))
+    return { failure: 'title' };
+  for (const [field, target] of [
+    ['banner', 'banniere'],
+    ['background', 'fond'],
+  ] as const) {
+    const value = input[field];
+    const failure = value === undefined ? null : await applyArt(userId, target, value);
+    if (failure) return { failure };
+  }
+  return { avatarChanged };
 }
