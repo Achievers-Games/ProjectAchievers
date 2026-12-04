@@ -13,6 +13,7 @@
   import {
     artValue,
     editClick,
+    onBackground,
     editKey,
     type ArtChoice,
     type ProfileDraft,
@@ -54,6 +55,14 @@
   let panel = $state<ProfilePanel | null>(null);
   let draft = $state<ProfileDraft>({});
   let saving = $state(false);
+  /** Le pointeur est sur le fond de la page, hors de tout bloc : un clic choisira le fond. */
+  let overBackground = $state(false);
+  const backgroundHot = $derived(overBackground && panel !== 'fond');
+  $effect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-edit-background', backgroundHot);
+    return () => root.removeAttribute('data-edit-background');
+  });
   // Ce que les panneaux ont déjà lu pendant cette personnalisation : un simple aide-mémoire,
   // rien ne s'affiche d'après lui, il n'a pas à être réactif.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -300,7 +309,10 @@
 <svelte:window
   onclickcapture={(event) => editing && editClick(event, openPanel, closePanel)}
   onkeydowncapture={(event) => editing && editKey(event, openPanel)}
+  onpointerover={(event) =>
+    (overBackground = editing && event.pointerType !== 'touch' && onBackground(event.target))}
 />
+<svelte:document onpointerleave={() => (overBackground = false)} />
 
 {#if background}
   {#key background.images[0]}
@@ -310,6 +322,14 @@
       fit={background.kind === 'steam' || background.cover ? 'cover' : 'band'}
     />
   {/key}
+{/if}
+
+{#if isMe && editing}
+  <!-- Le fond se choisit d'un clic à côté des blocs ; au clavier, par ce bouton. -->
+  <div class="edit-backdrop" data-hot={backgroundHot ? '' : undefined} aria-hidden="true"></div>
+  <button type="button" class="sr-only" data-edit="fond">
+    {m.customize_change({ element: m.background_page() })}
+  </button>
 {/if}
 
 <div
@@ -467,18 +487,13 @@
     </div>
   </header>
   {#snippet actions(inline: boolean)}
-    <EditActions {saving} {inline} beside={!inline && Boolean(panel)} onsave={save} onreset={leave}>
-      {#snippet extra()}
-        <button
-          type="button"
-          class="btn h-9"
-          aria-pressed={panel === 'fond'}
-          onclick={() => openPanel('fond')}
-        >
-          {m.background_page()}
-        </button>
-      {/snippet}
-    </EditActions>
+    <EditActions
+      {saving}
+      {inline}
+      beside={!inline && Boolean(panel)}
+      onsave={save}
+      onreset={leave}
+    />
   {/snippet}
   {#if isMe && editing}
     {@render actions(false)}

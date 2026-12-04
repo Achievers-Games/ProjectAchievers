@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import { m } from '#lib/paraglide/messages';
 
   /**
@@ -12,7 +11,6 @@
     onreset,
     beside = false,
     inline = false,
-    extra,
   }: {
     saving: boolean;
     onsave: () => void;
@@ -20,7 +18,6 @@
     /** Le panneau est ouvert : la barre passe à sa gauche. */
     beside?: boolean;
     inline?: boolean;
-    extra?: Snippet;
   } = $props();
 </script>
 
@@ -30,7 +27,6 @@
   role="toolbar"
   aria-label={m.customize()}
 >
-  {@render extra?.()}
   <button type="button" class="btn h-9" disabled={saving} onclick={onreset}>
     {m.customize_reset()}
   </button>

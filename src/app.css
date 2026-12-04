@@ -2240,7 +2240,8 @@
   @apply absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-on-accent;
 }
 /* En mode personnalisation, l'élément survolé (le plus petit, jamais un lien ou un bouton qu'il
-   contient) se couvre d'un voile bleu, comme celui dont le panneau est ouvert. */
+   contient) se couvre d'un voile bleu. Celui dont le panneau est ouvert reste net : le voile
+   gênerait l'aperçu du choix. */
 [data-editing] [data-edit]:not(.sr-only) {
   position: relative;
   cursor: pointer;
@@ -2257,19 +2258,34 @@
   pointer-events: none;
   transition: opacity 0.12s;
 }
-[data-editing] [data-edit][data-active]::after,
-[data-editing] [data-edit]:focus-visible::after,
-[data-editing] [data-edit]:has(> .sr-only:focus-visible)::after {
+[data-editing] [data-edit]:not([data-active]):focus-visible::after,
+[data-editing] [data-edit]:not([data-active]):has(> .sr-only:focus-visible)::after {
   opacity: 1;
 }
 @media (hover: hover) {
   [data-editing]
-    [data-edit]:hover:not(:has([data-edit]:hover, a:hover, button:hover, form:hover))::after {
+    [data-edit]:not([data-active]):hover:not(
+      :has([data-edit]:hover, a:hover, button:hover, form:hover)
+    )::after {
     opacity: 1;
   }
 }
 [data-editing] [data-edit]:focus-visible {
   outline: none;
+}
+/* Le fond de la page survolé : un voile bleu derrière les blocs, visible sur les côtés. */
+.edit-backdrop {
+  @apply pointer-events-none fixed inset-0 -z-10;
+  background: rgb(59 130 246 / 0.22);
+  box-shadow: inset 0 0 0 3px rgb(96 165 250);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.edit-backdrop[data-hot] {
+  opacity: 1;
+}
+html[data-edit-background] {
+  cursor: pointer;
 }
 .edit-avatar {
   @apply inline-block rounded-full;

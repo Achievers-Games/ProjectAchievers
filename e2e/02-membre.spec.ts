@@ -665,8 +665,9 @@ test.describe('membre', () => {
     // Le profil suit le choix derrière le panneau, sans rien enregistrer encore.
     await expect(header).not.toHaveAttribute('style', before);
 
-    // Le fond a son propre panneau, qui n'a pas bougé ; il remplace celui de la bannière.
-    await actions.getByRole('button', { name: 'Fond de la page' }).click();
+    // Le fond a son propre panneau, qui n'a pas bougé ; il s'ouvre d'un clic sur le côté de la
+    // page, hors de tout bloc, et remplace celui de la bannière.
+    await page.mouse.click(8, 500);
     const background = page.getByRole('dialog', { name: 'Fond de la page' });
     await expect(banner).toBeHidden();
     await expect(

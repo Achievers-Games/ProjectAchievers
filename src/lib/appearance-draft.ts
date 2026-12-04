@@ -52,13 +52,29 @@ export function editZone(target: EventTarget | null): HTMLElement | null {
 }
 
 /**
- * Un clic en mode personnalisation : sur un élément modifiable, son panneau s'ouvre (à la place
- * de celui déjà ouvert) ; ailleurs, sur rien d'interactif, le panneau se ferme. Le panneau et les
+ * Le fond de la page : là où le pointeur ne touche aucun bloc (les côtés de la page, les espaces
+ * entre ses blocs). L'image du fond, elle, laisse passer les clics.
+ */
+export function onBackground(target: EventTarget | null) {
+  return (
+    target instanceof Element &&
+    (target === document.documentElement ||
+      target === document.body ||
+      target.id === 'contenu' ||
+      target.hasAttribute('data-editing'))
+  );
+}
+
+/**
+ * Un clic en mode personnalisation : sur un élément modifiable ou sur le fond de la page, son
+ * panneau s'ouvre (à la place de celui déjà ouvert) ; ailleurs, sur rien d'interactif, le
+ * panneau se ferme. Le panneau et les
  * boutons Valider et Réinitialiser ne comptent pas.
  */
 export function editClick(event: MouseEvent, open: (zone: string) => void, close: () => void) {
   const target = event.target;
   if (!(target instanceof Element) || target.closest('.side-panel, .edit-actions, dialog')) return;
+  if (onBackground(target)) return open('fond');
   const zone = editZone(target);
   if (zone?.dataset.edit) {
     event.preventDefault();

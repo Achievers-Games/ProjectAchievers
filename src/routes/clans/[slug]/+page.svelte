@@ -11,7 +11,13 @@
   import { beforeNavigate, invalidateAll, replaceState } from '$app/navigation';
   import Palette from '@lucide/svelte/icons/palette';
   import { toast } from '#lib/stores/toast';
-  import { editClick, editKey, type ArtChoice, type ClanDraft } from '#lib/appearance-draft';
+  import {
+    editClick,
+    editKey,
+    onBackground,
+    type ArtChoice,
+    type ClanDraft,
+  } from '#lib/appearance-draft';
   import EditActions from '#lib/components/appearance/EditActions.svelte';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
   import SidePanel from '#lib/components/appearance/SidePanel.svelte';
@@ -35,6 +41,14 @@
   let panel = $state<ClanPanel | null>(null);
   let draft = $state<ClanDraft>({});
   let saving = $state(false);
+  /** Le pointeur est sur le fond de la page, hors de tout bloc : un clic choisira le fond. */
+  let overBackground = $state(false);
+  const backgroundHot = $derived(overBackground && panel !== 'fond');
+  $effect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-edit-background', backgroundHot);
+    return () => root.removeAttribute('data-edit-background');
+  });
   // Ce que les panneaux ont déjà lu pendant cette personnalisation : un simple aide-mémoire,
   // rien ne s'affiche d'après lui, il n'a pas à être réactif.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -151,12 +165,23 @@
 <svelte:window
   onclickcapture={(event) => editing && editClick(event, openPanel, closePanel)}
   onkeydowncapture={(event) => editing && editKey(event, openPanel)}
+  onpointerover={(event) =>
+    (overBackground = editing && event.pointerType !== 'touch' && onBackground(event.target))}
 />
+<svelte:document onpointerleave={() => (overBackground = false)} />
 
 {#if background}
   {#key background.images[0]}
     <PageBackdrop images={background.images} fit={background.cover ? 'cover' : 'band'} />
   {/key}
+{/if}
+
+{#if owner && editing}
+  <!-- Le fond se choisit d'un clic à côté des blocs ; au clavier, par ce bouton. -->
+  <div class="edit-backdrop" data-hot={backgroundHot ? '' : undefined} aria-hidden="true"></div>
+  <button type="button" class="sr-only" data-edit="fond">
+    {m.customize_change({ element: m.background_page() })}
+  </button>
 {/if}
 
 <div
@@ -203,18 +228,13 @@
   </header>
 
   {#snippet actions(inline: boolean)}
-    <EditActions {saving} {inline} beside={!inline && Boolean(panel)} onsave={save} onreset={leave}>
-      {#snippet extra()}
-        <button
-          type="button"
-          class="btn h-9"
-          aria-pressed={panel === 'fond'}
-          onclick={() => openPanel('fond')}
-        >
-          {m.background_page()}
-        </button>
-      {/snippet}
-    </EditActions>
+    <EditActions
+      {saving}
+      {inline}
+      beside={!inline && Boolean(panel)}
+      onsave={save}
+      onreset={leave}
+    />
   {/snippet}
   {#if owner && editing}
     {@render actions(false)}
