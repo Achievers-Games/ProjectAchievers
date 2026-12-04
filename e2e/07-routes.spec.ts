@@ -106,6 +106,8 @@ test.describe('pages délaissées', () => {
     // Le joueur de test peut déjà avoir un clan : on en repart pour repasser par la création.
     const leave = page.getByRole('button', { name: 'Quitter le clan' });
     if (await leave.isVisible()) await leave.click();
+    // Le chef voit aussi « Nom du clan » dans ses réglages : seul le bouton Créer dit que le clan est quitté.
+    await expect(page.getByRole('button', { name: 'Créer' })).toBeVisible();
     await page.getByLabel('Nom du clan').fill(`Clan page ${Date.now()}`);
     await page.getByRole('button', { name: 'Créer' }).click();
     await expect(page.getByRole('link', { name: 'Page publique' })).toBeVisible();

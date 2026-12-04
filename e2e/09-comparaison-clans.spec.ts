@@ -151,7 +151,8 @@ async function leaveAnyClan(page: Page) {
   const previous = page.getByRole('button', { name: 'Quitter le clan' });
   if (await previous.isVisible()) {
     await previous.click();
-    await expect(page.getByLabel('Nom du clan')).toBeVisible();
+    // Le chef voit aussi « Nom du clan » dans ses réglages : seul le bouton Créer dit que le clan est quitté.
+    await expect(page.getByRole('button', { name: 'Créer' })).toBeVisible();
   }
 }
 

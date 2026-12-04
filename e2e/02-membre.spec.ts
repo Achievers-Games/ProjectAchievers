@@ -814,6 +814,8 @@ test.describe('membre', () => {
     await ready(page);
     const leave = page.getByRole('button', { name: 'Quitter le clan' });
     if (await leave.isVisible()) await leave.click();
+    // Le chef voit aussi « Nom du clan » dans ses réglages : seul le bouton Créer dit que le clan est quitté.
+    await expect(page.getByRole('button', { name: 'Créer' })).toBeVisible();
     const name = `Clan ${Date.now()}`;
     await page.getByLabel('Nom du clan').fill(name);
     await page.getByRole('button', { name: 'Créer' }).click();
