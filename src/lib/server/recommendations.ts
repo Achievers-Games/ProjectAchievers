@@ -1,6 +1,8 @@
 import { Prisma, type Platform } from '#prisma';
 import { db } from './db';
 import { PublicCache } from './public-cache';
+import { gameScore } from '#lib/score';
+import { achievementPoints } from './queries/shared';
 
 /** Les rangées de l'accueil défilent comme le direct : douze jeux chacune. */
 const RAIL = 12;
@@ -293,6 +295,110 @@ export async function suggestions(userId: string, showAdult = false) {
         hours: minutes.has(game.id) ? Math.round(minutes.get(game.id)! / 60) : null,
       }));
   return { finish: rail(ranked.finish), start: rail(ranked.start) };
+}
+
+/**
+ * Étiquettes Steam des jeux en ligne (multijoueur, JcJ, MMO, compétitif, coopération en ligne) :
+ * leur 100 % dure bien plus que la durée publiée, mesurée sur les joueurs qui s'en tiennent au solo.
+ */
+const ONLINE_TAGS = [3859, 1775, 128, 3878, 3843];
+/** Un succès plus rare que 2 % demande des heures que la durée publiée ne compte pas. */
+const PROFITABLE_RAREST = 2;
+/** Même tout au bout, le dernier succès prend un peu de temps : la cadence ne s'emballe pas. */
+const PROFITABLE_MIN_MINUTES = 15;
+
+/**
+ * Les jeux de la bibliothèque du joueur qui rapportent le plus de points par heure jusqu'au
+ * 100 % : les succès qui restent et le bonus du 100 %, pour le temps qu'il reste d'après Lure
+ * (la durée du 100 %, au prorata des succès qui manquent). Chaque version compte à part, comme
+ * dans le score.
+ */
+export async function profitableGames(userId: string, showAdult = false) {
+  const rows = await db.$queryRaw<
+    {
+      id: string;
+      name: string;
+      slug: string;
+      platform: Platform;
+      console: string | null;
+      headerUrl: string | null;
+      totalAchievements: number;
+      tier: number | null;
+      unlockedCount: number;
+      completion: number;
+      minutes: number;
+      total: number;
+      earned: number;
+    }[]
+  >`
+    WITH owned AS (
+      SELECT g.id, g."familyKey", ug."unlockedCount", ug.completion
+      FROM "UserGame" ug JOIN "Game" g ON g.id = ug."gameId"
+      WHERE ug."userId" = ${userId} AND ug.completion < 100 AND NOT ug.hidden
+        AND g."totalAchievements" > 0 AND (${showAdult} OR NOT g."adultOnly")
+        AND NOT EXISTS (
+          SELECT 1 FROM "DismissedSuggestion" d WHERE d."userId" = ug."userId" AND d."gameId" = g.id
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM "SteamIntegrityReview" r
+          WHERE r."userId" = ug."userId" AND r."gameId" = g.id AND r."suspendedAt" IS NOT NULL
+        )
+    ), timed AS (
+      -- La durée et les étiquettes viennent de la version Steam du jeu, quand le joueur l'a ailleurs.
+      SELECT o.id, min(lure."completionistMinutes")::int AS minutes,
+        bool_or(s.tags && ${ONLINE_TAGS}::int[]) AS online
+      FROM owned o
+      JOIN "Game" s ON s.platform = 'STEAM' AND (s.id = o.id OR s."familyKey" = o."familyKey")
+      JOIN "LureGame" lure ON lure."steamAppId" = s."platformGameId"
+        AND lure.found AND lure."completionistMinutes" > 0
+      GROUP BY o.id
+    ), points AS (
+      SELECT a."gameId",
+        sum(${achievementPoints(Prisma.sql`a."globalRarity"`)})::int AS total,
+        COALESCE(sum(${achievementPoints(Prisma.sql`a."globalRarity"`)})
+          FILTER (WHERE ua."achievementId" IS NOT NULL), 0)::int AS earned
+      FROM "Achievement" a
+      LEFT JOIN "UserAchievement" ua ON ua."achievementId" = a.id AND ua."userId" = ${userId}
+      WHERE a."gameId" IN (SELECT id FROM timed WHERE NOT online)
+      GROUP BY a."gameId"
+      -- Ce qui reste a un taux connu et à portée.
+      HAVING bool_and(
+        ua."achievementId" IS NOT NULL OR COALESCE(a."globalRarity", 0) >= ${PROFITABLE_RAREST}
+      )
+    )
+    SELECT g.id, g.name, g.slug, g.platform::text AS platform, g.console, g."headerUrl",
+      g."totalAchievements", g.tier, o."unlockedCount", o.completion, t.minutes, p.total, p.earned
+    FROM owned o
+    JOIN timed t ON t.id = o.id
+    JOIN points p ON p."gameId" = o.id
+    JOIN "Game" g ON g.id = o.id`;
+  return rows
+    .map((row) => {
+      const minutes = Math.max(
+        PROFITABLE_MIN_MINUTES,
+        (row.minutes * (100 - row.completion)) / 100,
+      );
+      const points = gameScore(row.total, 100) - gameScore(row.earned, row.completion);
+      return { row, minutes, points, rate: points / minutes };
+    })
+    .filter((item) => item.points > 0)
+    .sort((a, b) => b.rate - a.rate || a.row.id.localeCompare(b.row.id))
+    .slice(0, RAIL)
+    .map(({ row, minutes, points }) => ({
+      game: {
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        platform: row.platform,
+        console: row.console,
+        headerUrl: row.headerUrl,
+        totalAchievements: row.totalAchievements,
+      },
+      tier: row.tier ?? 1,
+      progress: { unlockedCount: row.unlockedCount, completion: row.completion, platinum: false },
+      points,
+      hours: Math.max(1, Math.round(minutes / 60)),
+    }));
 }
 
 /** Retire un jeu des suggestions du joueur, ou l'y remet. Faux s'il ne le possède pas. */

@@ -14,7 +14,7 @@ import { db } from '#lib/server/db';
 import { friendUnlocks, loadUnlockDiscussion, unlockThreadFor } from '#lib/server/activity';
 import { commentActions } from '#lib/server/comments';
 import { homeGuides } from '#lib/server/guides';
-import { suggestions } from '#lib/server/recommendations';
+import { profitableGames, suggestions } from '#lib/server/recommendations';
 import { randomTagline } from '#lib/taglines';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -45,6 +45,7 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       unlocks,
       thread,
       suggested,
+      profitable,
     ] = await Promise.all([
       podiumTask,
       dashboard(locals.user.id, locals.user.showAdult),
@@ -60,6 +61,7 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
         row ? loadUnlockDiscussion(viewer, row, url) : null,
       ),
       suggestions(viewer.id, viewer.showAdult),
+      profitableGames(viewer.id, viewer.showAdult),
     ]);
     const { games, tiers } = home.stats;
     const { text: tagline, barelyPlayed: aboutBarelyPlayed } = randomTagline({
@@ -81,6 +83,7 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       unlocks,
       thread,
       suggested,
+      profitable,
       guides,
       popular: null,
       tagline,

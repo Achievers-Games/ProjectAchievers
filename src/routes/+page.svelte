@@ -15,6 +15,7 @@
   import LiveCards from '#lib/components/LiveCards.svelte';
   import MissingPlatforms from '#lib/components/MissingPlatforms.svelte';
   import Podium from '#lib/components/Podium.svelte';
+  import ProfitableRail from '#lib/components/ProfitableRail.svelte';
   import ProviderIcon from '#lib/components/ProviderIcon.svelte';
   import StatGrid from '#lib/components/StatGrid.svelte';
   import SteamReviewBanner from '#lib/components/SteamReviewBanner.svelte';
@@ -122,6 +123,10 @@
 
     {#if data.suggested?.start.length}
       <SuggestionRail id="a-commencer" title={m.home_start()} items={data.suggested.start} />
+    {/if}
+
+    {#if data.profitable.length}
+      <ProfitableRail items={data.profitable} />
     {/if}
 
     {#if data.home.recent.length}

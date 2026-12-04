@@ -88,6 +88,15 @@ const rarityClass = (rarity: Prisma.Sql) => Prisma.sql`CASE
   ELSE 'epic'
 END`;
 
+/** Les points que rapporte un succès, selon son taux mondial : le barème de `#lib/score`. */
+export const achievementPoints = (rarity: Prisma.Sql) =>
+  Prisma.sql`CASE ${rarityClass(rarity)} ${Prisma.join(
+    RARITY_CLASSES.map(
+      (rarityClass) => Prisma.sql`WHEN ${rarityClass} THEN ${ACHIEVEMENT_POINTS[rarityClass]}::int`,
+    ),
+    ' ',
+  )} END`;
+
 /** Combien de jeux illustrent un score. */
 const BEST_GAMES = 3;
 
