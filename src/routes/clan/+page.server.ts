@@ -12,6 +12,7 @@ import {
   createClan,
   declineClanInvite,
   declineClanRequest,
+  describeClan,
   friendsOverview,
   markInvitesSeen,
   inviteToClan,
@@ -30,6 +31,10 @@ import type { Actions, PageServerLoad } from './$types';
 const INVITES_PER_HOUR = 30;
 /** Chaque envoi passe par l'analyse d'image : pas question d'en faire une boucle. */
 const IMAGES_PER_HOUR = 10;
+/** Renommer change l'adresse du clan : quelques essais par heure suffisent. */
+const RENAMES_PER_HOUR = 5;
+const DESCRIPTIONS_PER_HOUR = 20;
+const DESCRIPTION_MAX = 280;
 
 const requireUser = (locals: App.Locals) => requireLogin(locals, '/clan');
 
@@ -59,6 +64,15 @@ const clanName = z
   .max(32)
   .regex(/^[^\p{C}]+$/u, { error: () => m.profile_name_invalid() })
   .refine((name) => !isProfane(name, getLocale()), { error: () => m.name_profane() });
+
+/** Quelques lignes, retours à la ligne permis ; vide, la présentation disparaît. */
+const clanDescription = z
+  .string()
+  .trim()
+  .max(DESCRIPTION_MAX, { error: () => m.clan_description_too_long({ max: DESCRIPTION_MAX }) })
+  // Aucun caractère de contrôle, sauf le retour à la ligne.
+  .refine((text) => !/[^\P{C}\n]/u.test(text), { error: () => m.profile_name_invalid() })
+  .refine((text) => !isProfane(text, getLocale()), { error: () => m.clan_description_profane() });
 
 const field = async (request: Request, name: string) =>
   String((await request.formData()).get(name) ?? '');
@@ -93,10 +107,25 @@ export const actions: Actions = {
   },
   rename: async ({ request, locals }) => {
     const user = requireUser(locals);
+    if (!rateLimit(`clan-rename:${user.id}`, RENAMES_PER_HOUR, 3_600_000)) {
+      return fail(429, { error: m.too_fast() });
+    }
     const name = clanName.safeParse(await field(request, 'name'));
     if (!name.success) return fail(400, { error: name.error.issues[0]?.message });
     const failure = await renameClan(user.id, name.data);
     return failure ? failed(failure) : { success: m.clan_renamed() };
+  },
+  describe: async ({ request, locals }) => {
+    const user = requireUser(locals);
+    if (!rateLimit(`clan-describe:${user.id}`, DESCRIPTIONS_PER_HOUR, 3_600_000)) {
+      return fail(429, { error: m.too_fast() });
+    }
+    const text = clanDescription.safeParse(
+      (await field(request, 'description')).replace(/\r\n?/g, '\n'),
+    );
+    if (!text.success) return fail(400, { error: text.error.issues[0]?.message });
+    const failure = await describeClan(user.id, text.data);
+    return failure ? failed(failure) : { success: m.clan_description_saved() };
   },
   image: async ({ request, locals }) => {
     const user = requireUser(locals);

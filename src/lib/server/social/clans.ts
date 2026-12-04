@@ -32,6 +32,7 @@ export async function myClan(userId: string) {
           name: true,
           slug: true,
           flaggedName: true,
+          description: true,
           imageAt: true,
           imagePending: true,
           frame: true,
@@ -95,6 +96,30 @@ export async function renameClan(userId: string, name: string): Promise<SocialFa
     }
     throw cause;
   }
+}
+
+/** Le chef présente son clan ; une présentation vide l'efface. */
+export async function describeClan(
+  userId: string,
+  description: string | null,
+): Promise<SocialFailure | null> {
+  const membership = await db.clanMember.findUnique({ where: { userId } });
+  if (membership?.role !== 'OWNER') return 'owner_only';
+  await db.clan.update({
+    where: { id: membership.clanId },
+    data: { description: description || null },
+    select: { id: true },
+  });
+  return null;
+}
+
+/** La modération efface une présentation déplacée ; le chef peut en écrire une autre. */
+export async function clearClanDescription(clanId: string) {
+  await db.clan.update({
+    where: { id: clanId },
+    data: { description: null },
+    select: { id: true },
+  });
 }
 
 /**
@@ -274,6 +299,7 @@ export async function clanPage(slug: string) {
     select: {
       name: true,
       slug: true,
+      description: true,
       createdAt: true,
       imageAt: true,
       imagePending: true,
@@ -303,6 +329,7 @@ export async function clanPage(slug: string) {
   return {
     name: clan.name,
     slug: clan.slug,
+    description: clan.description,
     createdAt: clan.createdAt,
     image: clanImageUrl(clan),
     frame: clan.frame,

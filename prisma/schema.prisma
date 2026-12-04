@@ -337,6 +337,8 @@ model Clan {
   createdAt    DateTime  @default(now())
   /// Le nom retiré par la modération : tant qu'il est là, le chef doit en choisir un autre.
   flaggedName  String?
+  /// Quelques lignes du chef pour présenter le clan ; la modération peut l'effacer.
+  description  String?
   /// L'emblème, déjà réduit à 256 px par le navigateur ; servi par /clans/<slug>/image.
   image        Bytes?
   imageType    String?

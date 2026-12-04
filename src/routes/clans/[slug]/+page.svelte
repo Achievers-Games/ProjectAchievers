@@ -30,6 +30,18 @@
       <h1>{clan.name}</h1>
     </div>
     <p class="text-sm text-muted">{m.clan_founded({ date: formatDate(clan.createdAt) })}</p>
+    {#if clan.description}
+      <p class="clan-description pt-2 text-sm" data-testid="clan-description">
+        {clan.description}
+      </p>
+    {/if}
+    {#if data.role}
+      <div class="pt-2">
+        <a href="/clan" class="btn" data-testid="clan-manage">
+          {data.role === 'MEMBER' ? m.clan_open() : m.clan_manage()}
+        </a>
+      </div>
+    {/if}
     {#if data.moderator}
       <div class="flex flex-wrap gap-2">
         <form method="POST" action="?/flagName" use:enhance>
@@ -40,6 +52,11 @@
         {#if clan.image}
           <form method="POST" action="?/removeImage" use:enhance>
             <button class="btn btn-danger text-xs">{m.clan_image_remove_mod()}</button>
+          </form>
+        {/if}
+        {#if clan.description}
+          <form method="POST" action="?/removeDescription" use:enhance>
+            <button class="btn btn-danger text-xs">{m.clan_description_remove_mod()}</button>
           </form>
         {/if}
       </div>
@@ -130,3 +147,11 @@
     </ul>
   </section>
 </div>
+
+<style>
+  /* Les retours à la ligne du chef restent visibles ; un mot trop long ne déborde pas. */
+  .clan-description {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+</style>

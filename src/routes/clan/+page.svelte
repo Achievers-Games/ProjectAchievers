@@ -10,6 +10,12 @@
 
   let { data } = $props();
   const submit = submitWithToast();
+  /** Les réglages gardent ce qui vient d'être enregistré, au lieu de vider le champ. */
+  const keep = submitWithToast({ reset: false });
+
+  const DESCRIPTION_MAX = 280;
+  /** Repart de la présentation enregistrée à chaque rechargement de la page. */
+  let description = $derived(data.membership?.clan.description ?? '');
 
   const EMBLEM_SIZE = 256;
   /** Le navigateur recadre et réduit l'image : le serveur ne reçoit qu'un petit carré. */
@@ -120,6 +126,47 @@
     </div>
 
     {#if data.membership.role === 'OWNER'}
+      <section class="card space-y-4 p-4" data-testid="clan-settings">
+        <h2 class="text-base">{m.clan_settings_title()}</h2>
+        {#if !data.membership.clan.flaggedName}
+          <form method="POST" action="?/rename" use:enhance={keep} class="space-y-1.5">
+            <label for="clan-name" class="text-sm font-medium">{m.clan_name_label()}</label>
+            <div class="flex gap-2">
+              <input
+                id="clan-name"
+                name="name"
+                required
+                minlength="3"
+                maxlength="32"
+                value={data.membership.clan.name}
+                class="input min-w-0 flex-1"
+              />
+              <button class="btn">{m.clan_rename_action()}</button>
+            </div>
+            <p class="text-xs text-muted">{m.clan_name_help()}</p>
+          </form>
+        {/if}
+        <form method="POST" action="?/describe" use:enhance={keep} class="space-y-1.5">
+          <label for="clan-description" class="text-sm font-medium">
+            {m.clan_description_label()}
+          </label>
+          <textarea
+            id="clan-description"
+            name="description"
+            rows="3"
+            maxlength={DESCRIPTION_MAX}
+            placeholder={m.clan_description_placeholder()}
+            bind:value={description}
+            class="input w-full resize-y"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-muted tabular-nums">
+              {description.length} / {DESCRIPTION_MAX}
+            </span>
+            <button class="btn btn-primary">{m.clan_description_save()}</button>
+          </div>
+        </form>
+      </section>
+
       <section class="card space-y-2 p-4" data-testid="clan-emblem">
         <h2 class="text-base">{m.clan_image_title()}</h2>
         <p class="text-sm text-muted">{m.clan_image_help()}</p>

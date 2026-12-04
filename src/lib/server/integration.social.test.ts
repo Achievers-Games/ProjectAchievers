@@ -22,8 +22,10 @@ import {
   blockUser,
   clanPage,
   clanRequests,
+  clearClanDescription,
   createClan,
   declineClanRequest,
+  describeClan,
   flagClanName,
   flagProfaneClans,
   friendCount,
@@ -524,6 +526,39 @@ describe('amis, clans et discussions', () => {
     expect(await notifications(a.id)).not.toContainEqual(
       expect.objectContaining({ kind: 'clan_rename' }),
     );
+    await leaveClan(b.id);
+    await leaveClan(a.id);
+  });
+
+  it('laisse le chef renommer et présenter son clan, et la modération effacer la présentation', async () => {
+    const [a, b] = await players();
+    const name = `${PREFIX} ${Math.random()}`;
+    expect(await createClan(a.id, name)).toBeNull();
+    const { id, slug } = await db.clan.findUniqueOrThrow({ where: { name } });
+    await requestFriend(a.id, b.handle);
+    await acceptFriend(b.id, a.id);
+    await inviteToClan(a.id, b.id);
+    await acceptClanInvite(b.id, id);
+
+    // Un nom accepté se change librement, sans passer par la modération.
+    const renamed = `${PREFIX} ${Math.random()}`;
+    expect(await renameClan(a.id, renamed)).toBeNull();
+    const clan = await db.clan.findUniqueOrThrow({ where: { id } });
+    expect(clan.name).toBe(renamed);
+    expect(clan.slug).not.toBe(slug);
+
+    expect(await describeClan(b.id, 'Pas le chef')).toBe('owner_only');
+    const text = 'Chasseurs de 100 %\nOn recrute.';
+    expect(await describeClan(a.id, text)).toBeNull();
+    expect(await clanPage(clan.slug)).toMatchObject({ description: text });
+    // Vide, la présentation disparaît.
+    expect(await describeClan(a.id, '')).toBeNull();
+    expect(await clanPage(clan.slug)).toMatchObject({ description: null });
+
+    await describeClan(a.id, 'Texte déplacé');
+    await clearClanDescription(id);
+    expect(await clanPage(clan.slug)).toMatchObject({ description: null });
+
     await leaveClan(b.id);
     await leaveClan(a.id);
   });
