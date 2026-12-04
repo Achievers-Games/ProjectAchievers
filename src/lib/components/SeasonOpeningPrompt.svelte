@@ -89,6 +89,13 @@
   class="season-opening"
 >
   {#if announcement && showing}
+    <!-- La croix et l'appel restent hors de la zone qui défile : visibles sur tous les écrans. -->
+    <button
+      type="button"
+      class="season-close"
+      aria-label={m.season_opening_close()}
+      onclick={acknowledge}><X size={20} /></button
+    >
     <div class="season-stage">
       <div class="stage-embers" aria-hidden="true">
         {#each embers as ember, i (i)}
@@ -99,12 +106,6 @@
           ></i>
         {/each}
       </div>
-      <button
-        type="button"
-        class="season-close"
-        aria-label={m.season_opening_close()}
-        onclick={acknowledge}><X size={20} /></button
-      >
       <header class="season-hero">
         <img src="/saison/finish-them.webp" alt="Finish Them" width="1536" height="640" />
         <div class="hero-copy">
@@ -154,25 +155,31 @@
           <p>{m.season_opening_coop_goal({ goal: formatNumber(announcement.goal) })}</p>
         </div>
       </section>
-      <footer class="season-actions">
-        <div>
-          <p>{m.season_opening_until({ date: formatDate(announcement.endsAt) })}</p>
-          <button onclick={acknowledge}>{m.season_opening_later()}</button>
-        </div>
-        <a href="/saison" onclick={acknowledge}
-          >{m.season_opening_view()} <span aria-hidden="true">↗</span></a
-        >
-      </footer>
     </div>
+    <footer class="season-actions">
+      <div>
+        <p>{m.season_opening_until({ date: formatDate(announcement.endsAt) })}</p>
+        <button onclick={acknowledge}>{m.season_opening_later()}</button>
+      </div>
+      <a href="/saison" onclick={acknowledge}
+        >{m.season_opening_view()} <span aria-hidden="true">↗</span></a
+      >
+    </footer>
   {/if}
 </dialog>
 
 <style>
+  /*
+   * La fenêtre ne dépasse jamais l'écran : seul son contenu défile. `vh` d'abord, pour les
+   * navigateurs intégrés aux applications qui ignorent `dvh` : sans hauteur maximale, la
+   * fenêtre centrée débordait en haut et en bas, croix et bouton hors d'atteinte.
+   */
   .season-opening {
     margin: auto;
     width: min(64rem, calc(100vw - 2rem));
+    max-height: 92vh;
     max-height: 92dvh;
-    overflow: auto;
+    overflow: hidden;
     border: 1px solid #77412e;
     border-radius: 1rem;
     color: #fff3e6;
@@ -181,8 +188,11 @@
     box-shadow:
       0 0 100px #a8291229,
       0 40px 130px #000b;
-    scrollbar-width: thin;
-    scrollbar-color: #78402d #0c0b0c;
+  }
+  /* Fermée, la fenêtre garde l'affichage du navigateur : `display` la montrerait. */
+  .season-opening[open] {
+    display: flex;
+    flex-direction: column;
   }
   .season-opening::backdrop {
     background: #020204dc;
@@ -191,12 +201,18 @@
   .season-stage {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #78402d #0c0b0c;
     background: radial-gradient(ellipse at 75% 37%, #7a211825, transparent 53%), #0c0b0c;
   }
   .season-close {
     position: absolute;
-    z-index: 4;
+    z-index: 5;
     right: 1rem;
     top: 1rem;
     display: grid;
@@ -420,11 +436,14 @@
   .season-actions {
     position: relative;
     z-index: 2;
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
     padding: 1.3rem 2.5rem 1.5rem;
+    border-top: 1px solid #2c1d17;
+    background: #0c0b0c;
   }
   .season-actions p {
     font-size: 0.7rem;
@@ -516,6 +535,7 @@
   @media (max-width: 640px) {
     .season-opening {
       width: calc(100vw - 1rem);
+      max-height: 94vh;
       max-height: 94dvh;
       border-radius: 0.75rem;
     }
@@ -591,8 +611,9 @@
       font-size: 0.7rem;
     }
     .season-actions {
-      padding: 1.1rem 1rem;
+      padding: 0.75rem 1rem;
       flex-wrap: wrap;
+      gap: 0.5rem;
     }
     .season-actions a {
       width: 100%;
