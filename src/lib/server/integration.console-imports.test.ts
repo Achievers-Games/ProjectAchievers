@@ -202,6 +202,109 @@ describe('imports PSN et Xbox', () => {
     });
   });
 
+  it('ajoute les taux Xbox lus au contrat 4 et ne les efface pas à la relecture', async () => {
+    const { player, account } = await user('XBOX'),
+      titleId = unique();
+    let unlocked = 1;
+    mocks.fetch.mockImplementation(async (url: string | URL, init: RequestInit) => {
+      const version = (init.headers as Record<string, string>)['x-xbl-contract-version'];
+      if (String(url).includes('titlehub'))
+        return json({
+          titles: [
+            {
+              titleId,
+              name: `${PREFIX} Xbox One`,
+              devices: ['XboxSeries'],
+              achievement: { currentAchievements: unlocked, totalAchievements: 2 },
+            },
+          ],
+        });
+      if (String(url).includes('userstats')) return json({ statlistscollection: [] });
+      if (version === '4')
+        return json({
+          achievements: [
+            { id: 'A', rarity: { currentPercentage: 3 } },
+            { id: 'B', rarity: { currentPercentage: 40 } },
+          ],
+        });
+      const icon = { mediaAssets: [{ url: 'https://test/icon' }] };
+      return json({
+        achievements: [
+          { id: 'A', name: 'A', progressState: 'Achieved', ...icon },
+          { id: 'B', name: 'B', progressState: unlocked > 1 ? 'Achieved' : 'NotStarted', ...icon },
+        ],
+      });
+    });
+    const rarities = () =>
+      db.achievement
+        .findMany({
+          where: { game: { platformGameId: titleId } },
+          orderBy: { platformAchievementId: 'asc' },
+          select: { globalRarity: true },
+        })
+        .then((rows) => rows.map((row) => row.globalRarity));
+    const readsAt4 = () =>
+      mocks.fetch.mock.calls.filter(
+        ([, init]) => (init.headers as Record<string, string>)['x-xbl-contract-version'] === '4',
+      ).length;
+
+    expect(await syncXbox(options(player, account))).toEqual({ games: 1, achievements: 1 });
+    expect(await rarities()).toEqual([3, 40]);
+    // Un nouveau succès le même jour : le jeu est relu au contrat 2, sans taux, et garde ceux
+    // déjà connus au lieu de les effacer ; le contrat 4 n'est pas redemandé.
+    unlocked = 2;
+    expect(await syncXbox(options(player, account))).toEqual({ games: 1, achievements: 1 });
+    expect(await rarities()).toEqual([3, 40]);
+    expect(readsAt4()).toBe(1);
+  });
+
+  it('rattrape les taux d’un jeu Xbox déjà importé sans le relire', async () => {
+    const { player, account } = await user('XBOX'),
+      titleId = unique();
+    const game = await db.game.create({
+      data: {
+        platform: 'XBOX',
+        platformGameId: titleId,
+        slug: unique(),
+        name: `${PREFIX} Xbox One`,
+        totalAchievements: 1,
+        achievements: {
+          create: { platformAchievementId: 'A', name: 'A', iconUrl: 'https://test/icon' },
+        },
+      },
+    });
+    await db.userGame.create({
+      data: {
+        userId: player.id,
+        gameId: game.id,
+        unlockedCount: 1,
+        totalCount: 1,
+        completion: 100,
+      },
+    });
+    mocks.fetch.mockImplementation(async (url: string | URL, init: RequestInit) => {
+      if (String(url).includes('titlehub'))
+        return json({
+          titles: [
+            {
+              titleId,
+              name: game.name,
+              devices: ['XboxSeries'],
+              achievement: { currentAchievements: 1, totalAchievements: 1 },
+            },
+          ],
+        });
+      if (String(url).includes('userstats')) return json({ statlistscollection: [] });
+      if ((init.headers as Record<string, string>)['x-xbl-contract-version'] === '4')
+        return json({ achievements: [{ id: 'A', rarity: { currentPercentage: 0.8 } }] });
+      throw new Error(`appel inattendu : ${String(url)}`);
+    });
+    expect(await syncXbox(options(player, account))).toEqual({ games: 1, achievements: 0 });
+    expect(
+      (await db.achievement.findFirstOrThrow({ where: { gameId: game.id } })).globalRarity,
+    ).toBe(0.8);
+  });
+
   it.each(['unavailable', 'empty'])(
     'conserve le catalogue Xbox de tous les joueurs quand la lecture est %s',
     async (mode) => {

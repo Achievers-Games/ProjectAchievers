@@ -6,7 +6,7 @@ import { db } from './db';
 import { moveGameFamilies, refreshSharedTier } from './card-rarity';
 import { resolveIdentity } from './accounts';
 import { collectors, listGames, userStats, visibleLibrary } from './queries';
-import { saveAchievements, upsertGame } from './sync/store';
+import { saveAchievements, saveRarities, upsertGame } from './sync/store';
 import { PREFIX, identity, setupIntegration } from './test-helpers';
 
 setupIntegration();
@@ -101,6 +101,37 @@ describe('rareté commune aux plateformes', () => {
     const psn = await version(name, 'PSN', 0.4);
     // 0,3 exactement : le seuil Prismatique, sans arrondi en Légendaire.
     expect(await tiers([steam.id, psn.id, xbox.id])).toEqual([5, 5, 5]);
+  });
+
+  it('inscrit les taux Xbox lus à part et réévalue la carte de la famille', async () => {
+    const name = family();
+    const steam = await version(name, 'STEAM', 0.2);
+    const xbox = await version(name, 'XBOX', null);
+    expect(await tiers([steam.id, xbox.id])).toEqual([6, 6]);
+
+    const rates = new Map([
+      [
+        xbox.platformGameId,
+        new Map([
+          ['0', 6],
+          ['1', 80],
+          ['inconnu', 1],
+        ]),
+      ],
+      ['jeu-absent', new Map([['0', 1]])],
+    ]);
+    // Seuls les deux succès connus changent ; un jeu ou un succès absent est ignoré.
+    expect(await saveRarities('XBOX', rates)).toBe(2);
+    const stored = await db.achievement.findMany({
+      where: { gameId: xbox.id },
+      orderBy: { platformAchievementId: 'asc' },
+      select: { globalRarity: true },
+    });
+    expect(stored.map((row) => row.globalRarity)).toEqual([6, 80]);
+    // Moyenne de 0,2 (Steam) et 6 (Xbox) : 3,1 %, carte Or.
+    expect(await tiers([steam.id, xbox.id])).toEqual([3, 3]);
+    // Relue à l'identique, la liste ne change plus rien.
+    expect(await saveRarities('XBOX', rates)).toBe(0);
   });
 
   it('garde un recours commun par nombre de succès si aucun taux n’est exploitable', async () => {

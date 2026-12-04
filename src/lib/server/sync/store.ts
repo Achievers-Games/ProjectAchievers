@@ -1,4 +1,4 @@
-import type { Prisma, Platform, TrophyType } from '#prisma';
+import { Prisma, type Platform, type TrophyType } from '#prisma';
 import { db } from '../db';
 import { achievementPart } from '#lib/shards';
 import { SIBLING_GROUP } from '../dlc-siblings';
@@ -244,6 +244,50 @@ export async function saveAchievements(gameId: string, achievements: Achievement
     );
   });
   if (split) await creditSplitGame(gameId);
+}
+
+const RARITIES_PER_UPDATE = 1000;
+
+/**
+ * Inscrit la part des joueurs qui ont chaque succès, lue à part de son catalogue (Xbox) : par
+ * jeu (`platformGameId`), le taux de chaque succès. Un succès inconnu en base est ignoré. Les
+ * cartes des jeux dont un taux a changé sont réévaluées ; rend le nombre de taux changés.
+ */
+export async function saveRarities(
+  platform: Platform,
+  byGame: Map<string, Map<string, number>>,
+): Promise<number> {
+  const rows = [...byGame].flatMap(([gameId, rates]) =>
+    [...rates].map(
+      ([achievementId, rarity]) => Prisma.sql`(${gameId}, ${achievementId}, ${rarity}::float8)`,
+    ),
+  );
+  let changed = 0;
+  const families = new Set<string>();
+  for (let offset = 0; offset < rows.length; offset += RARITIES_PER_UPDATE) {
+    const updated = await db.$queryRaw<{ family: string }[]>`
+      UPDATE "Achievement" a
+      SET "globalRarity" = v.rarity
+      FROM (VALUES ${Prisma.join(rows.slice(offset, offset + RARITIES_PER_UPDATE))})
+        AS v(game, achievement, rarity), "Game" g
+      WHERE g.platform = ${platform}::"Platform" AND g."platformGameId" = v.game
+        AND a."gameId" = g.id AND a."platformAchievementId" = v.achievement
+        AND a."globalRarity" IS DISTINCT FROM v.rarity
+      RETURNING COALESCE(g."familyKey", g.id) AS family`;
+    changed += updated.length;
+    for (const row of updated) families.add(row.family);
+  }
+  if (families.size) {
+    await db.$transaction(
+      async (tx) => {
+        await lockCardCatalog(tx);
+        await updateFamilyTiers(tx, [...families]);
+      },
+      { timeout: 30_000 },
+    );
+    invalidatePublicCache();
+  }
+  return changed;
 }
 
 /** Recalcule la progression de tous les joueurs d'un jeu, depuis leurs déblocages enregistrés. */

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { allTitles, fetchPsnTexts, readPsnTitle } from './psn-reader';
-import { fetchPages, fetchXboxPlaytime, readTitle } from './xbox-reader';
+import { fetchPages, fetchTitleRarities, fetchXboxPlaytime, readTitle } from './xbox-reader';
 
 const mocks = vi.hoisted(() => ({
   titles: vi.fn(),
@@ -148,6 +148,51 @@ describe('lecture des succès Xbox', () => {
     const result = await readTitle(session, '42', date);
     expect(result.unlocks).toEqual([{ platformAchievementId: 'A', unlockedAt: date }]);
     expect(mocks.fetch).toHaveBeenCalledOnce();
+  });
+
+  it('lit les taux d’un jeu au contrat 4 et écarte les valeurs absentes ou hors bornes', async () => {
+    mocks.fetch
+      .mockResolvedValueOnce(
+        json({
+          achievements: [
+            { id: '1', rarity: { currentPercentage: 1.5 } },
+            { id: 2, rarity: { currentPercentage: 60 } },
+            { id: '3' },
+            { id: '4', rarity: { currentPercentage: 140 } },
+          ],
+          pagingInfo: { continuationToken: 'next' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        json({ achievements: [{ id: '5', rarity: { currentPercentage: 0 } }] }),
+      );
+    expect(await fetchTitleRarities(session, '42')).toEqual(
+      new Map([
+        ['1', 1.5],
+        ['2', 60],
+        ['5', 0],
+      ]),
+    );
+    const [url, init] = mocks.fetch.mock.calls[0]!;
+    expect((init.headers as Record<string, string>)['x-xbl-contract-version']).toBe('4');
+    expect(String(url)).toContain('titleId=42');
+    expect(String(mocks.fetch.mock.calls[1]![0])).toContain('continuationToken=next');
+  });
+
+  it('arrête une pagination de taux qui tourne en rond en gardant ce qui est lu', async () => {
+    mocks.fetch.mockImplementation(async () =>
+      json({
+        achievements: [{ id: '1', rarity: { currentPercentage: 3 } }],
+        pagingInfo: { continuationToken: 'same' },
+      }),
+    );
+    expect(await fetchTitleRarities(session, '42')).toEqual(new Map([['1', 3]]));
+    expect(mocks.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('signale une panne des taux Xbox au lieu de rendre une liste vide', async () => {
+    mocks.fetch.mockResolvedValue(json({}, 400));
+    await expect(fetchTitleRarities(session, '42')).rejects.toThrow('400');
   });
 
   it('demande le temps du seul compte et des seuls titres du lot', async () => {
