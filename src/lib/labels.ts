@@ -1,4 +1,5 @@
 import { RARITY_STEPS } from '#lib/collection';
+import type { RarityClass } from '#lib/score';
 import type { Platform, Provider, TrophyType } from '#prisma';
 import { m } from '#lib/paraglide/messages';
 import { getLocale, type Locale } from '#lib/paraglide/runtime';
@@ -70,6 +71,15 @@ const TIER_LABELS: Record<number, () => string> = {
   6: m.tier_legendary,
 };
 export const tierLabel = (tier: number) => (TIER_LABELS[tier] ?? m.tier_bronze)();
+
+/** Le nom d'une classe de rareté au classement : il dit l'effort, pas le pourcentage. */
+const RARITY_CLASS_LABELS: Record<RarityClass, () => string> = {
+  common: m.score_rarity_common,
+  uncommon: m.score_rarity_uncommon,
+  rare: m.score_rarity_rare,
+  epic: m.score_rarity_epic,
+};
+export const rarityClassLabel = (rarity: RarityClass) => RARITY_CLASS_LABELS[rarity]();
 
 /**
  * Construire un formateur `Intl` coûte cher et ces fonctions sont appelées par ligne de liste :

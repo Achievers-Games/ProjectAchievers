@@ -18,6 +18,8 @@
   import UnlockComments from '#lib/components/UnlockComments.svelte';
   import CompleteBadge from '#lib/components/CompleteBadge.svelte';
   import Progress from '#lib/components/Progress.svelte';
+  import PointsChip from '#lib/components/PointsChip.svelte';
+  import { rarityClassOf } from '#lib/score';
   import { tilt } from '#lib/actions/tilt';
   import { submitWithToast } from '#lib/forms';
   import { HOLO_TIER } from '#lib/collection';
@@ -26,7 +28,13 @@
   import Seo from '#lib/components/Seo.svelte';
   import GameGuides from './GameGuides.svelte';
   import SteamProofForm from './SteamProofForm.svelte';
-  import { editionLabel, formatDateTime, formatPercent, formatRarity } from '#lib/labels';
+  import {
+    editionLabel,
+    formatDateTime,
+    formatNumber,
+    formatPercent,
+    formatRarity,
+  } from '#lib/labels';
   import { getLocale } from '#lib/paraglide/runtime';
   import { isComplete, sameEdition } from '#lib/collection';
   import { compareBucket } from '#lib/compare';
@@ -398,6 +406,25 @@
                 · {m.playtime_hours({ hours: hours(data.progress.playtimeMinutes) })}
               {/if}
             </p>
+            <!-- Ce que le jeu rapporte au classement, et le prochain palier comme objectif. -->
+            {#if data.score}
+              <p class="text-sm" data-testid="game-score">
+                <span class="font-semibold">
+                  {m.score_game_points({ points: m.count_points({ count: data.score.points }) })}
+                </span>
+                <span class="text-muted">
+                  {#if data.score.next}
+                    {m.score_next_step({
+                      achievements: m.count_achievements({ count: data.score.next.missing }),
+                      percent: data.score.next.percent,
+                      bonus: formatNumber(data.score.next.bonus),
+                    })}
+                  {:else}
+                    {m.score_game_done()}
+                  {/if}
+                </span>
+              </p>
+            {/if}
           {/if}
         </div>
       {/if}
@@ -769,11 +796,12 @@
                       {formatDateTime(achievement.excludedAt)}
                     {/if}
                   </p>
-                  {#if achievement.globalRarity !== null}
-                    <p class="tabular text-xs text-muted">
+                  <p class="tabular flex items-center justify-end gap-1.5 text-xs text-muted">
+                    {#if achievement.globalRarity !== null}
                       {m.achievement_rarity({ value: formatRarity(achievement.globalRarity) })}
-                    </p>
-                  {/if}
+                    {/if}
+                    <PointsChip rarity={rarityClassOf(achievement.globalRarity)} />
+                  </p>
                 </div>
               </div>
             </div>

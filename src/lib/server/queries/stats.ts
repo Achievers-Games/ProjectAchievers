@@ -1,5 +1,14 @@
+import { Prisma } from '#prisma';
 import { db } from '../db';
-import { cardScore, tierCounts, visibleGames, type TierCounts } from './shared';
+import {
+  breakdownColumns,
+  playerScores,
+  scoreBreakdown,
+  tierCounts,
+  visibleGames,
+  type BreakdownRow,
+  type TierCounts,
+} from './shared';
 
 const BARELY_PLAYED_MINUTES = 60;
 
@@ -27,7 +36,7 @@ export async function barelyPlayedGame(userId: string, showAdult = false) {
 }
 
 export async function userStats(userId: string) {
-  const [collection, unlocked, played] = await Promise.all([
+  const [collection, unlocked, played, earned] = await Promise.all([
     db.$queryRaw<(TierCounts & { games: bigint })[]>`
       SELECT count(*) AS games,
              count(*) FILTER (WHERE tier = 1) AS t1,
@@ -52,13 +61,18 @@ export async function userStats(userId: string) {
       WHERE ug."userId" = ${userId} AND NOT ug.hidden AND ug."playtimeMinutes" > 0
       GROUP BY g.platform ORDER BY g.platform
     `,
+    db.$queryRaw<({ score: bigint } & BreakdownRow)[]>`
+      WITH ${playerScores((id) => Prisma.sql`${id} = ${userId}`)}
+      SELECT score, ${breakdownColumns('scores')} FROM scores`,
   ]);
   const tiers = tierCounts(collection[0]);
   return {
     games: Number(collection[0]?.games ?? 0),
     tiers,
     unlocked,
-    points: cardScore(tiers),
+    // Même score qu'au classement : les succès selon leur rareté, et le bonus des paliers.
+    points: Number(earned[0]?.score ?? 0),
+    breakdown: scoreBreakdown(earned[0]),
     playtimeMinutes: played.reduce((total, row) => total + Number(row.minutes), 0),
     playtimeByPlatform: played.flatMap(({ platform, minutes, ps4, ps5 }) =>
       platform === 'PSN'

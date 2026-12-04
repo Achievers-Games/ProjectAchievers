@@ -6,7 +6,7 @@ import { checkClanAchievements } from '../clan-achievements';
 import { clanImageUrl } from '../clan-image';
 import { randomToken } from '../crypto';
 import { db } from '../db';
-import { rankedUser, TIER_POINTS } from '../queries/shared';
+import { playerScores, rankedUser } from '../queries/shared';
 import { notify } from '../push';
 import { relationWith } from './friends';
 import { MAX_CLAN_MEMBERS, inviteNotice, personSelect, type SocialFailure } from './shared';
@@ -229,10 +229,7 @@ export async function leaveClan(
 
 const publicMembers = { user: { isPublic: true } };
 
-/**
- * Les clans classés aux points de collection cumulés de leurs membres publics. Une carte
- * compte comme au classement des collectionneurs : une par famille, seulement si terminée.
- */
+/** Les clans classés au score cumulé de leurs membres publics, calculé comme au classement. */
 export async function listClans() {
   const rows = await db.$queryRaw<
     {
@@ -247,29 +244,12 @@ export async function listClans() {
       points: bigint;
     }[]
   >`
-    WITH cards AS (
-      SELECT ug."userId", COALESCE(g.tier, 1) AS tier
-      FROM "UserGame" ug
-      -- Seuls les membres d'un clan comptent : inutile de noter tout le site.
-      JOIN "ClanMember" member ON member."userId" = ug."userId"
-      JOIN "Game" g ON g.id = ug."gameId"
-      WHERE ug.completion >= 100 AND NOT ug.hidden
-      GROUP BY ug."userId", COALESCE(g."familyKey", g.id), COALESCE(g.tier, 1)
-    ), scores AS (
-      SELECT "userId",
-             (count(*) FILTER (WHERE tier = 1) * ${TIER_POINTS[0]}
-               + count(*) FILTER (WHERE tier = 2) * ${TIER_POINTS[1]}
-               + count(*) FILTER (WHERE tier = 3) * ${TIER_POINTS[2]}
-               + count(*) FILTER (WHERE tier = 4) * ${TIER_POINTS[3]}
-               + count(*) FILTER (WHERE tier = 5) * ${TIER_POINTS[4]}
-               + count(*) FILTER (WHERE tier = 6) * ${TIER_POINTS[5]})::bigint AS points
-      FROM cards
-      GROUP BY "userId"
-    )
+    -- Seuls les membres d'un clan comptent : inutile de noter tout le site.
+    WITH ${playerScores((userId) => Prisma.sql`${userId} IN (SELECT "userId" FROM "ClanMember")`)}
     SELECT c.id, c.name, c.slug, c."imageAt", c."imagePending", c.frame,
       count(DISTINCT u.id) AS members,
       count(DISTINCT cm."userId") AS total,
-      COALESCE(sum(CASE WHEN u.id IS NOT NULL THEN COALESCE(s.points, 0) ELSE 0 END), 0)::bigint
+      COALESCE(sum(CASE WHEN u.id IS NOT NULL THEN COALESCE(s.score, 0) ELSE 0 END), 0)::bigint
         AS points
     FROM "Clan" c
     LEFT JOIN "ClanMember" cm ON cm."clanId" = c.id

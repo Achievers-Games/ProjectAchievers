@@ -1,7 +1,15 @@
 import { Prisma } from '#prisma';
 import { db } from '../db';
 import { publicCache } from '../public-cache';
-import { rankedUser, TIER_POINTS, tierCounts, type TierCounts } from './shared';
+import {
+  breakdownColumns,
+  playerScores,
+  rankedUser,
+  scoreBreakdown,
+  tierCounts,
+  type BreakdownRow,
+  type TierCounts,
+} from './shared';
 
 export type LeaderboardPeriod = 'semaine' | 'mois' | 'tout';
 
@@ -37,7 +45,10 @@ export async function leaderboard(period: LeaderboardPeriod, limit = 20, userIds
   return rows.map((row) => ({ ...row, unlocked: Number(row.unlocked) }));
 }
 
-/** Classement des collections : seules les cartes comptent, pas le nombre de succès. */
+/**
+ * Classement principal : les succès selon leur rareté, et un bonus par palier de progression
+ * dans chaque jeu (`playerScores`). Le classement de saison garde son propre calcul.
+ */
 async function rankedCollectors(limit: number) {
   const rows = await db.$queryRaw<
     ({
@@ -49,42 +60,37 @@ async function rankedCollectors(limit: number) {
       frame: string | null;
       frameMotionUrl: string | null;
       score: bigint;
-    } & TierCounts)[]
+    } & TierCounts &
+      BreakdownRow)[]
   >`
-    WITH cards AS (
-      SELECT ug."userId", max(COALESCE(g.tier, 1)) AS tier
-      FROM "UserGame" ug
-      JOIN "Game" g ON g.id = ug."gameId"
-      WHERE ug.completion >= 100 AND NOT ug.hidden
-      GROUP BY ug."userId", COALESCE(g."familyKey", g.id)
-    ), counts AS (
-      SELECT "userId",
-             count(*) FILTER (WHERE tier = 1) AS t1,
-             count(*) FILTER (WHERE tier = 2) AS t2,
-             count(*) FILTER (WHERE tier = 3) AS t3,
-             count(*) FILTER (WHERE tier = 4) AS t4,
-             count(*) FILTER (WHERE tier = 5) AS t5,
-             count(*) FILTER (WHERE tier = 6) AS t6
-      FROM cards
-      GROUP BY "userId"
-    )
+    WITH ranked AS (
+      SELECT u.id FROM "User" u WHERE u."isPublic" AND ${rankedUser('u')}
+    ), ${playerScores((userId) => Prisma.sql`${userId} IN (SELECT id FROM ranked)`)}
     SELECT u.id, u.handle, u."displayName", u."avatarUrl", u."avatarMotionUrl", u.frame,
-           u."frameMotionUrl", c.t1, c.t2, c.t3, c.t4, c.t5, c.t6,
-           (c.t1 * ${TIER_POINTS[0]} + c.t2 * ${TIER_POINTS[1]} + c.t3 * ${TIER_POINTS[2]}
-             + c.t4 * ${TIER_POINTS[3]} + c.t5 * ${TIER_POINTS[4]} + c.t6 * ${TIER_POINTS[5]})::bigint
-             AS score
-    FROM counts c
-    JOIN "User" u ON u.id = c."userId" AND u."isPublic" AND ${rankedUser('u')}
-    ORDER BY score DESC, u.handle
+           u."frameMotionUrl", s.t1, s.t2, s.t3, s.t4, s.t5, s.t6, s.score,
+           ${breakdownColumns('s')}
+    FROM scores s
+    JOIN "User" u ON u.id = s."userId"
+    -- Un joueur aux cartes sans succès lus reste classé : le cadre Collectionneur en dépend.
+    WHERE s.score > 0 OR s.t1 + s.t2 + s.t3 + s.t4 + s.t5 + s.t6 > 0
+    ORDER BY s.score DESC, u.handle
     LIMIT ${limit}`;
 
-  return rows.map(({ t1, t2, t3, t4, t5, t6, score, ...user }) => {
-    const tiers = tierCounts({ t1, t2, t3, t4, t5, t6 });
+  return rows.map((row) => {
+    const { id, handle, displayName, avatarUrl, avatarMotionUrl, frame, frameMotionUrl } = row;
+    const tiers = tierCounts(row);
     return {
-      ...user,
+      id,
+      handle,
+      displayName,
+      avatarUrl,
+      avatarMotionUrl,
+      frame,
+      frameMotionUrl,
       tiers,
       cards: tiers.reduce((sum, count) => sum + count, 0),
-      score: Number(score),
+      score: Number(row.score),
+      breakdown: scoreBreakdown(row),
     };
   });
 }

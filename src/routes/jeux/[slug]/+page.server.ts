@@ -22,6 +22,7 @@ import {
 import { censor } from '#lib/profanity';
 import { compareAchievements, compareBucket } from '#lib/compare';
 import { SEASON, seasonState } from '#lib/season';
+import { ACHIEVEMENT_POINTS, gameScore, nextStep, rarityClassOf } from '#lib/score';
 import { getLocale } from '#lib/paraglide/runtime';
 import { guideEdition } from '#lib/server/guide-editions';
 import { lureGameFor } from '#lib/server/lure-games';
@@ -170,6 +171,27 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   const season =
     locals.user && state !== 'ended' && game.totalAchievements > 0 && unfinished
       ? { state, counts }
+      : null;
+
+  // Ce que le jeu rapporte au visiteur, et ce que lui vaudrait le prochain palier. Un jeu caché
+  // ne compte pas au classement : rien à annoncer.
+  const earned = achievements.reduce(
+    (sum, a) => sum + (mine.has(a.id) ? ACHIEVEMENT_POINTS[rarityClassOf(a.globalRarity)] : 0),
+    0,
+  );
+  const score =
+    progress && !progress.hidden && progress.totalCount > 0
+      ? {
+          points: gameScore(earned, progress.completion),
+          next: nextStep(
+            {
+              completion: progress.completion,
+              unlocked: progress.unlockedCount,
+              total: progress.totalCount,
+            },
+            earned,
+          ),
+        }
       : null;
 
   const rows = achievements.map((a) => {
@@ -336,6 +358,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     },
     missables: missablesOf({ guideReviewedAt: game.guideReviewedAt, achievements }, others),
     progress,
+    score,
     steamSuspended:
       steamReview?.suspendedAt && (!player || player.self) ? steamReview.status : null,
     hasExcluded,

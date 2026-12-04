@@ -771,20 +771,25 @@ describe('rôles et demandes de clan', () => {
     });
   });
 
-  it('classe les clans aux points de collection, profils privés compris', async () => {
+  it('classe les clans au score de leurs membres, profils privés compris', async () => {
     const [rich, poor] = [await player(), await player()];
     const tag = Math.random().toString(36).slice(2, 8);
     const richClan = await clanWith(rich.id, []);
     const poorClan = await clanWith(poor.id, []);
-    const card = async (userId: string, tier: number) => {
+    const card = async (userId: string, globalRarity: number) => {
       const game = await db.game.create({
         data: {
           platform: 'STEAM',
           platformGameId: `${PREFIX}-${Math.random()}`,
-          name: `${PREFIX} ${tag} palier ${tier}`,
+          name: `${PREFIX} ${tag} rareté ${globalRarity}`,
           slug: `${PREFIX}-${tag}-${Math.random().toString(36).slice(2)}`,
-          tier,
         },
+      });
+      const achievement = await db.achievement.create({
+        data: { gameId: game.id, platformAchievementId: 'seul', name: 'Seul', globalRarity },
+      });
+      await db.userAchievement.create({
+        data: { userId, achievementId: achievement.id, unlockedAt: new Date() },
       });
       await db.userGame.create({
         data: {
@@ -796,8 +801,9 @@ describe('rôles et demandes de clan', () => {
         },
       });
     };
+    // Un succès très rare (50), doublé par le 100 % ; l'autre, commun.
     await card(rich.id, 3);
-    await card(poor.id, 1);
+    await card(poor.id, 60);
     await db.user.update({ where: { id: poor.id }, data: { isPublic: false } });
 
     const ranked = (await listClans()).filter((clan) =>

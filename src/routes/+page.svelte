@@ -146,6 +146,7 @@
       unlocked={data.home.stats.unlocked}
       tiers={data.home.stats.tiers}
       points={data.home.stats.points}
+      breakdown={data.home.stats.breakdown}
     />
   </div>
 {:else}

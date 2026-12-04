@@ -132,7 +132,9 @@ curl -H "Authorization: Bearer ak_…" https://achievers.games/api/v1/users/exem
 ```
 
 `cards` compte les jeux finis à 100 % ; `cardsByTier` les répartit par difficulté, de Bronze à
-Légendaire.
+Légendaire. `points` est le score du classement : chaque succès rapporte selon sa rareté (5 à 50 points),
+puis chaque jeu ajoute un bonus égal au palier atteint (25 % du jeu → +25 % de ses points,
+50 % → +50 %, 75 % → +75 %, 100 % → points doublés).
 
 ### Ses jeux
 

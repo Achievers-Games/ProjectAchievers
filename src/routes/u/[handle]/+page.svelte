@@ -299,6 +299,7 @@
     unlocked={profile.stats.unlocked}
     tiers={profile.stats.tiers}
     points={profile.stats.points}
+    breakdown={profile.stats.breakdown}
   />
 
   {#if profile.showcase.length}

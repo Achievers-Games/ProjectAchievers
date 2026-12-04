@@ -9,6 +9,7 @@ import {
   listGames,
   profileCards,
   userCards,
+  userStats,
   visibleLibrary,
 } from './queries';
 import { grantFrames } from './frames';
@@ -562,11 +563,80 @@ describe('filtres par niveau', () => {
     expect(card).toMatchObject({ copies: 2, game: { tier: 4 } });
   });
 
-  it('classe les collections selon leurs cartes, jeux réunis', async () => {
+  it('garde au classement un joueur aux cartes sans succès lus', async () => {
     const { ownerId } = await library();
     const user = await db.user.update({ where: { id: ownerId }, data: { isPublic: true } });
     const row = (await collectors(10_000)).find((entry) => entry.handle === user.handle);
-    expect(row).toMatchObject({ cards: 3, tiers: [2, 0, 0, 1, 0, 0], score: 350 });
+    expect(row).toMatchObject({ cards: 3, tiers: [2, 0, 0, 1, 0, 0], score: 0 });
+  });
+
+  it('classe aux succès selon leur rareté, avec le palier de chaque jeu en bonus', async () => {
+    const result = await resolveIdentity(identity(), null);
+    if (!result.ok) throw new Error('compte non créé');
+    const userId = result.userId;
+    const user = await db.user.update({ where: { id: userId }, data: { isPublic: true } });
+    const play = async (
+      platform: 'STEAM' | 'PSN',
+      completion: number,
+      rarities: (number | null)[],
+      options: { familyKey?: string; hidden?: boolean } = {},
+    ) => {
+      const game = await db.game.create({
+        data: {
+          platform,
+          platformGameId: `${PREFIX}-${Math.random()}`,
+          name: `${PREFIX} score`,
+          slug: `${PREFIX}-${Math.random().toString(36).slice(2)}`,
+          totalAchievements: 10,
+          familyKey: options.familyKey,
+          contentCheckedAt: new Date(),
+        },
+      });
+      await db.userGame.create({
+        data: { userId, gameId: game.id, completion, totalCount: 10, hidden: options.hidden },
+      });
+      for (const [index, globalRarity] of rarities.entries()) {
+        const achievement = await db.achievement.create({
+          data: {
+            gameId: game.id,
+            platformAchievementId: `a${index}`,
+            name: 'Succès',
+            globalRarity,
+          },
+        });
+        await db.userAchievement.create({
+          data: { userId, achievementId: achievement.id, unlockedAt: new Date() },
+        });
+      }
+    };
+    const family = `${PREFIX}-${Math.random()}`;
+    // Fini : un commun (5) et un très rare (50), doublés par le 100 % → 110.
+    await play('STEAM', 100, [60, 3], { familyKey: family });
+    // L'autre version du même jeu ne s'ajoute pas : seule la meilleure compte.
+    await play('PSN', 100, [null], { familyKey: family });
+    // À moitié : deux peu communs (10 + 10), +50 % → 30.
+    await play('STEAM', 50, [30, 30]);
+    // Sous le premier palier : un rare (25), sans bonus.
+    await play('STEAM', 20, [10]);
+    // Un jeu caché ne compte pas.
+    await play('STEAM', 100, [1], { hidden: true });
+
+    const row = (await collectors(10_000)).find((entry) => entry.handle === user.handle);
+    expect(row).toMatchObject({ cards: 1, tiers: [1, 0, 0, 0, 0, 0], score: 165 });
+    // Le détail retombe sur le total : 100 points de succès, 10 + 55 de paliers.
+    const breakdown = {
+      achievements: { common: 1, uncommon: 2, rare: 1, epic: 1 },
+      steps: [
+        { percent: 25, games: 0, bonus: 0 },
+        { percent: 50, games: 1, bonus: 10 },
+        { percent: 75, games: 0, bonus: 0 },
+        { percent: 100, games: 1, bonus: 55 },
+      ],
+    };
+    expect(row?.breakdown).toMatchObject(breakdown);
+    // Les jeux qui rapportent le plus, du premier au troisième ; le jeu caché n'y est pas.
+    expect(row?.breakdown.best.map((game) => game.points)).toEqual([110, 30, 25]);
+    expect(await userStats(userId)).toMatchObject({ points: 165, breakdown });
   });
 
   it('attribue une fois les cadres, et les garde', async () => {
