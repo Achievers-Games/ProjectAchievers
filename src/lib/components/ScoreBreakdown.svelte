@@ -54,8 +54,8 @@
       <ol>
         {#each breakdown.best as game (game.slug)}
           <li>
-            <a class="score-line score-game" href="/jeux/{game.slug}">
-              <span class="truncate">{game.name}</span>
+            <a class="score-line score-game" href="/jeux/{game.slug}" title={game.name}>
+              <span class="game-name">{game.name}</span>
               <span class="tabular text-ink">{formatNumber(game.points)}</span>
             </a>
           </li>
@@ -147,6 +147,19 @@
   }
   .score-game {
     border-radius: 0.375rem;
+  }
+  /* Un nom long s'arrête sur deux lignes au lieu d'élargir le détail. */
+  .game-name {
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .score-line > .tabular {
+    flex-shrink: 0;
   }
   .score-game:hover,
   .score-game:focus-visible {
