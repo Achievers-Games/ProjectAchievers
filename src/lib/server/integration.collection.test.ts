@@ -612,7 +612,8 @@ describe('filtres par niveau', () => {
     const family = `${PREFIX}-${Math.random()}`;
     // Fini : un commun (5) et un très rare (50), doublés par le 100 % → 110.
     await play('STEAM', 100, [60, 3], { familyKey: family });
-    // L'autre version du même jeu ne s'ajoute pas : seule la meilleure compte.
+    // L'autre version du même jeu rapporte aussi : un moyen (10), doublé → 20. La carte, elle,
+    // reste unique.
     await play('PSN', 100, [null], { familyKey: family });
     // À moitié : deux peu communs (10 + 10), +50 % → 30.
     await play('STEAM', 50, [30, 30]);
@@ -622,21 +623,21 @@ describe('filtres par niveau', () => {
     await play('STEAM', 100, [1], { hidden: true });
 
     const row = (await collectors(10_000)).find((entry) => entry.handle === user.handle);
-    expect(row).toMatchObject({ cards: 1, tiers: [1, 0, 0, 0, 0, 0], score: 165 });
-    // Le détail retombe sur le total : 100 points de succès, 10 + 55 de paliers.
+    expect(row).toMatchObject({ cards: 1, tiers: [1, 0, 0, 0, 0, 0], score: 185 });
+    // Le détail retombe sur le total : 110 points de succès, 10 + 65 de paliers.
     const breakdown = {
-      achievements: { common: 1, uncommon: 2, rare: 1, epic: 1 },
+      achievements: { common: 1, uncommon: 3, rare: 1, epic: 1 },
       steps: [
         { percent: 25, games: 0, bonus: 0 },
         { percent: 50, games: 1, bonus: 10 },
         { percent: 75, games: 0, bonus: 0 },
-        { percent: 100, games: 1, bonus: 55 },
+        { percent: 100, games: 2, bonus: 65 },
       ],
     };
     expect(row?.breakdown).toMatchObject(breakdown);
-    // Les jeux qui rapportent le plus, du premier au troisième ; le jeu caché n'y est pas.
-    expect(row?.breakdown.best.map((game) => game.points)).toEqual([110, 30, 25]);
-    expect(await userStats(userId)).toMatchObject({ points: 165, breakdown });
+    // Les jeux qui rapportent le plus, versions additionnées ; le jeu caché n'y est pas.
+    expect(row?.breakdown.best.map((game) => game.points)).toEqual([130, 30, 25]);
+    expect(await userStats(userId)).toMatchObject({ points: 185, breakdown });
   });
 
   it('attribue une fois les cadres, et les garde', async () => {

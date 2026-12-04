@@ -95,8 +95,9 @@ const BEST_GAMES = 3;
  * CTE `scores` : par joueur, ses cartes par niveau, son score et de quoi le détailler. Dans
  * chaque jeu, les succès rapportent selon leur rareté, puis le palier atteint s'ajoute en bonus
  * du même pourcentage : 25 % du jeu → +25 %, 50 % → +50 %, 100 % → points doublés. Finir un jeu
- * paie, sans écraser ceux qui avancent partout. Un jeu possédé sur plusieurs plateformes ne
- * compte qu'une fois, sa version qui rapporte le plus ; un jeu caché par le joueur ne compte pas.
+ * paie, sans écraser ceux qui avancent partout. Chaque version d'un jeu possédé sur plusieurs
+ * plateformes rapporte ses propres points : refaire un jeu ailleurs est un exploit de plus. Les
+ * cartes, elles, comptent une fois par jeu ; un jeu caché par le joueur ne compte pas.
  * `scope` filtre les joueurs dès la lecture des succès, la partie la plus coûteuse.
  */
 export const playerScores = (scope: (userId: Prisma.Sql) => Prisma.Sql) => {
@@ -108,6 +109,7 @@ export const playerScores = (scope: (userId: Prisma.Sql) => Prisma.Sql) => {
       count(*) FILTER (WHERE step = ${index + 1}::int AND points > 0) AS ${Prisma.raw(`s${index + 1}`)},
       sum(total - points) FILTER (WHERE step = ${index + 1}::int) AS ${Prisma.raw(`b${index + 1}`)}`,
   );
+  const stepColumns = COMPLETION_STEPS.flatMap((_, index) => [`s${index + 1}`, `b${index + 1}`]);
   return Prisma.sql`
   unlocked AS (
     SELECT ua."userId", a."gameId", ${rarityClass(Prisma.sql`a."globalRarity"`)} AS class
@@ -131,17 +133,21 @@ export const playerScores = (scope: (userId: Prisma.Sql) => Prisma.Sql) => {
            floor(LEAST(GREATEST(ug.completion, 0), 100) / ${COMPLETION_STEP}::int) AS step,
            COALESCE(e.common, 0) AS common, COALESCE(e.uncommon, 0) AS uncommon,
            COALESCE(e.rare, 0) AS rare, COALESCE(e.epic, 0) AS epic,
-           COALESCE(e.points, 0) AS points
+           COALESCE(e.points, 0) AS points,
+           floor(COALESCE(e.points, 0)
+             * (1 + floor(LEAST(GREATEST(ug.completion, 0), 100) / ${COMPLETION_STEP}::int)
+               * ${COMPLETION_STEP}::int / 100.0)) AS total
     FROM "UserGame" ug
     JOIN "Game" g ON g.id = ug."gameId"
     LEFT JOIN earned e ON e."userId" = ug."userId" AND e."gameId" = ug."gameId"
     WHERE NOT ug.hidden AND ${scope(Prisma.sql`ug."userId"`)}
   ), families AS (
-    SELECT DISTINCT ON ("userId", family) *,
-           floor(points * (1 + step * ${COMPLETION_STEP}::int / 100.0)) AS total
+    -- Un jeu par ligne : sa meilleure carte, ses versions additionnées, et la version qui
+    -- rapporte le plus pour le nommer.
+    SELECT "userId", family, max(tier) AS tier, sum(total) AS total,
+           (array_agg("gameId" ORDER BY total DESC, step DESC))[1] AS "gameId"
     FROM versions
-    ORDER BY "userId", family, floor(points * (1 + step * ${COMPLETION_STEP}::int / 100.0)) DESC,
-             step DESC
+    GROUP BY 1, 2
   ), best AS (
     -- Les jeux qui rapportent le plus, pour illustrer le score ; un jeu adulte ou pas encore
     -- vérifié compte, mais ne s'affiche pas.
@@ -158,21 +164,28 @@ export const playerScores = (scope: (userId: Prisma.Sql) => Prisma.Sql) => {
     ) f
     JOIN "Game" g ON g.id = f."gameId"
     GROUP BY f."userId"
-  ), totals AS (
+  ), cards AS (
     SELECT "userId",
            count(*) FILTER (WHERE tier = 1) AS t1,
            count(*) FILTER (WHERE tier = 2) AS t2,
            count(*) FILTER (WHERE tier = 3) AS t3,
            count(*) FILTER (WHERE tier = 4) AS t4,
            count(*) FILTER (WHERE tier = 5) AS t5,
-           count(*) FILTER (WHERE tier = 6) AS t6,
+           count(*) FILTER (WHERE tier = 6) AS t6
+    FROM families
+    GROUP BY "userId"
+  ), totals AS (
+    SELECT "userId",
            sum(common) AS common, sum(uncommon) AS uncommon, sum(rare) AS rare, sum(epic) AS epic,
            ${Prisma.join(steps)},
            sum(total)::bigint AS score
-    FROM families
+    FROM versions
     GROUP BY "userId"
   ), scores AS (
-    SELECT t.*, b.best FROM totals t LEFT JOIN best b USING ("userId")
+    SELECT c.*, t.common, t.uncommon, t.rare, t.epic,
+           ${Prisma.raw(stepColumns.map((column) => `t.${column}`).join(', '))},
+           t.score, b.best
+    FROM cards c JOIN totals t USING ("userId") LEFT JOIN best b USING ("userId")
   )`;
 };
 
