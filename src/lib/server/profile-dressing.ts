@@ -1,8 +1,6 @@
 import { db } from './db';
 import { APPEARANCE_FIELDS, appearanceMode, refreshSteamBackground } from './appearance';
 import { appearanceGames, type AppearanceTarget } from './appearance-games';
-import { profileCardBanner } from './card-banner';
-import { isCardsOpen } from './cards-launch';
 import { queueAccountEvent } from './partner-webhooks';
 
 export type ProfilePanel = 'avatar' | 'titre' | AppearanceTarget;
@@ -84,7 +82,7 @@ export async function profileDressing(
   }
 
   const fields = APPEARANCE_FIELDS[panel];
-  const [profile, steam, banners, cardBanner] = await Promise.all([
+  const [profile, steam, banners] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
@@ -101,7 +99,6 @@ export async function profileDressing(
     panel === 'banniere'
       ? db.userBanner.findMany({ where: { userId }, select: { banner: true } })
       : [],
-    panel === 'banniere' && isCardsOpen() ? profileCardBanner(userId) : null,
   ]);
   const chosen = profile[fields.game];
   return {
@@ -111,9 +108,6 @@ export async function profileDressing(
     steam,
     q,
     rewards: banners.map((row) => row.banner),
-    // Une carte équipée passe devant les réglages ci-dessous, qui restent conservés.
-    card: cardBanner ? { name: cardBanner.game.name } : null,
-    cards: panel === 'banniere' && isCardsOpen(),
     ...(await appearanceGames(userId, panel, { q, chosen, page })),
   };
 }

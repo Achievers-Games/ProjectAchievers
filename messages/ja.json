@@ -2604,9 +2604,6 @@
   "panel_close": "パネルを閉じる",
   "panel_failed": "選択肢を読み込めませんでした。",
   "frame_clan_best": "獲得した中で最高のもの",
-  "card_banner_active": "アニメーションカードがバナーになっています：{game}。外すと下の設定に戻ります。",
-  "card_banner_remove": "カードを外す",
-  "card_banner_pick": "コレクションのカードを使う",
   "appearance_clan_game": "メンバーのゲーム",
   "clan_banner_off_desc": "サイトのグラデーション、画像なし",
   "clan_look_saved": "クランの外観を保存しました。"

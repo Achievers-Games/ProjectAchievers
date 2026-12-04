@@ -2604,9 +2604,6 @@
   "panel_close": "关闭面板",
   "panel_failed": "无法加载选项。",
   "frame_clan_best": "已获得的最佳头像框",
-  "card_banner_active": "横幅当前是一张动态卡牌：{game}。移除它即可恢复下方的设置。",
-  "card_banner_remove": "移除卡牌",
-  "card_banner_pick": "使用我收藏中的卡牌",
   "appearance_clan_game": "成员的游戏",
   "clan_banner_off_desc": "网站渐变，不使用图片",
   "clan_look_saved": "战队外观已保存。"

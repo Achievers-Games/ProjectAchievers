@@ -2685,9 +2685,6 @@
   "panel_close": "Bereich schließen",
   "panel_failed": "Die Auswahl konnte nicht geladen werden.",
   "frame_clan_best": "Der beste verdiente",
-  "card_banner_active": "Eine animierte Karte ist dein Banner: {game}. Entferne sie, um zu den Einstellungen unten zurückzukehren.",
-  "card_banner_remove": "Karte entfernen",
-  "card_banner_pick": "Eine Karte aus meiner Sammlung nehmen",
   "appearance_clan_game": "Ein Spiel der Mitglieder",
   "clan_banner_off_desc": "Der Verlauf der Seite, ohne Bild",
   "clan_look_saved": "Aussehen des Clans gespeichert."

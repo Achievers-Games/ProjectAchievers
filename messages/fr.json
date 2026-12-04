@@ -2717,9 +2717,6 @@
   "panel_close": "Fermer le panneau",
   "panel_failed": "Impossible de charger les choix.",
   "frame_clan_best": "Le plus beau gagné",
-  "card_banner_active": "Une carte animée est en bannière : {game}. Retire-la pour revenir aux réglages ci-dessous.",
-  "card_banner_remove": "Retirer la carte",
-  "card_banner_pick": "Mettre une carte de ma collection",
   "appearance_clan_game": "Un jeu des membres",
   "clan_banner_off_desc": "Le dégradé du site, sans image",
   "clan_look_saved": "Apparence du clan enregistrée."

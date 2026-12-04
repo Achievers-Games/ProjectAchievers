@@ -2717,9 +2717,6 @@
   "panel_close": "Close the panel",
   "panel_failed": "Could not load the choices.",
   "frame_clan_best": "Best one earned",
-  "card_banner_active": "An animated card is your banner: {game}. Remove it to go back to the settings below.",
-  "card_banner_remove": "Remove the card",
-  "card_banner_pick": "Use a card from my collection",
   "appearance_clan_game": "A members' game",
   "clan_banner_off_desc": "The site gradient, without an image",
   "clan_look_saved": "Clan appearance saved."

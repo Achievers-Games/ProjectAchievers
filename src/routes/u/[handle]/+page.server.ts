@@ -16,7 +16,6 @@ import { m } from '#lib/paraglide/messages';
 import {
   appearanceTarget,
   chooseAppearanceGame,
-  equipEditionBanner,
   equipProfileFrame,
   equipSeasonBanner,
   setAppearanceMode,
@@ -138,12 +137,5 @@ export const actions: Actions = {
     if (!(await equipSeasonBanner(user.id, (await field(request))('banner'))))
       return fail(403, { error: m.season_banner_locked() });
     return { success: m.background_saved() };
-  },
-
-  /** Retire la carte équipée en bannière : les réglages conservés dessous reprennent. */
-  lookCardOff: async ({ locals, params }) => {
-    const user = owner(locals, params.handle);
-    await equipEditionBanner(user.id, '');
-    return { success: m.collection_banner_removed() };
   },
 };

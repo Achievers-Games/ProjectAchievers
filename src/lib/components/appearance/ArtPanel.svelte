@@ -20,8 +20,6 @@
     mode?: 'auto' | 'steam' | 'game' | 'off' | 'reward';
     steam?: { url: string | null; motion: string | null } | null;
     rewards?: string[];
-    card?: { name: string } | null;
-    cards?: boolean;
   }
 
   let {
@@ -113,15 +111,6 @@
 </script>
 
 <div class="space-y-6">
-  {#if data.card}
-    <div class="card space-y-2 p-3 text-sm">
-      <p>{m.card_banner_active({ game: data.card.name })}</p>
-      <form method="POST" action="?/lookCardOff" use:enhance={submit}>
-        <button class="btn">{m.card_banner_remove()}</button>
-      </form>
-    </div>
-  {/if}
-
   {#if isBanner && data.rewards?.includes(SEASON_BANNER_REWARD)}
     <form method="POST" action="?/lookReward" use:enhance={submit}>
       <button
@@ -196,11 +185,6 @@
           >{/if}
       </button>
     </form>
-    {#if isBanner && data.cards && !data.card}
-      <a href="/boosters/collection" class="text-sm text-muted underline hover:text-ink">
-        {m.card_banner_pick()}
-      </a>
-    {/if}
   </section>
 
   <section class="space-y-3" aria-labelledby="panel-games">

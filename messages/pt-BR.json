@@ -2717,9 +2717,6 @@
   "panel_close": "Fechar o painel",
   "panel_failed": "Não foi possível carregar as opções.",
   "frame_clan_best": "O melhor conquistado",
-  "card_banner_active": "Uma carta animada está como banner: {game}. Remova-a para voltar às configurações abaixo.",
-  "card_banner_remove": "Remover a carta",
-  "card_banner_pick": "Usar uma carta da minha coleção",
   "appearance_clan_game": "Um jogo dos membros",
   "clan_banner_off_desc": "O degradê do site, sem imagem",
   "clan_look_saved": "Aparência do clã salva."
