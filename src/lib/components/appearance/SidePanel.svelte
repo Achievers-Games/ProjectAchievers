@@ -166,13 +166,14 @@
       transform: translateX(100%);
     }
   }
-  /* Sur téléphone, le panneau monte du bas de l'écran et laisse voir le haut de la page. */
+  /* Sur téléphone, le panneau monte du bas de l'écran et laisse voir la moitié haute de la page. */
   @media (max-width: 639px) {
     .side-panel {
       inset: auto 0 0 0;
       height: auto;
-      max-height: 88vh;
-      max-height: 88dvh;
+      /* La moitié basse seulement : la page reste visible au-dessus pendant les essais. */
+      max-height: 50vh;
+      max-height: 50dvh;
       width: 100vw;
       max-width: 100vw;
       border-left: 0;

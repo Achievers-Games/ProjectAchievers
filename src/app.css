@@ -2239,12 +2239,25 @@
 .pick-check {
   @apply absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-on-accent;
 }
-/* En mode personnalisation, l'élément survolé (le plus petit, jamais un lien ou un bouton qu'il
-   contient) se couvre d'un voile bleu. Celui dont le panneau est ouvert reste net : le voile
-   gênerait l'aperçu du choix. */
+/* En mode personnalisation, chaque élément modifiable porte un voile bleu foncé : on voit d'un
+   coup d'œil ce qui se change, au téléphone comme à l'ordinateur. Survolé (le plus petit, jamais
+   un lien ou un bouton qu'il contient), il s'éclaircit ; celui dont le panneau est ouvert reste
+   net, pour juger de l'aperçu. */
 [data-editing] [data-edit]:not(.sr-only) {
   position: relative;
   cursor: pointer;
+}
+[data-editing] [data-edit]::after,
+.edit-backdrop {
+  --edit-veil: 30 58 138 / 0.3;
+  --edit-line: 59 130 246 / 0.55;
+  background: rgb(var(--edit-veil));
+  box-shadow: inset 0 0 0 2px rgb(var(--edit-line));
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 [data-editing] [data-edit]::after {
   content: '';
@@ -2252,37 +2265,38 @@
   inset: 0;
   z-index: 20;
   border-radius: inherit;
-  background: rgb(59 130 246 / 0.28);
-  box-shadow: inset 0 0 0 2px rgb(96 165 250);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s;
 }
-[data-editing] [data-edit]:not([data-active]):focus-visible::after,
-[data-editing] [data-edit]:not([data-active]):has(> .sr-only:focus-visible)::after {
-  opacity: 1;
+[data-editing] [data-edit]:focus-visible::after,
+[data-editing] [data-edit]:has(> .sr-only:focus-visible)::after,
+.edit-backdrop[data-hot] {
+  --edit-veil: 59 130 246 / 0.3;
+  --edit-line: 96 165 250;
 }
 @media (hover: hover) {
   [data-editing]
-    [data-edit]:not([data-active]):hover:not(
-      :has([data-edit]:hover, a:hover, button:hover, form:hover)
-    )::after {
-    opacity: 1;
+    [data-edit]:hover:not(:has([data-edit]:hover, a:hover, button:hover, form:hover))::after {
+    --edit-veil: 59 130 246 / 0.3;
+    --edit-line: 96 165 250;
   }
+}
+[data-editing] [data-edit][data-active]::after,
+.edit-backdrop[data-active] {
+  opacity: 0;
 }
 [data-editing] [data-edit]:focus-visible {
   outline: none;
 }
-/* Le fond de la page survolé : un voile bleu derrière les blocs, visible sur les côtés. */
-.edit-backdrop {
-  @apply pointer-events-none fixed inset-0 -z-10;
-  background: rgb(59 130 246 / 0.22);
-  box-shadow: inset 0 0 0 3px rgb(96 165 250);
-  opacity: 0;
-  transition: opacity 0.12s;
+@media (prefers-reduced-motion: reduce) {
+  [data-editing] [data-edit]::after,
+  .edit-backdrop {
+    transition: none;
+  }
 }
-.edit-backdrop[data-hot] {
-  opacity: 1;
+/* Le fond de la page : le même voile, derrière les blocs, visible sur les côtés et entre eux. */
+.edit-backdrop {
+  @apply fixed inset-0 -z-10;
+  --edit-veil: 30 58 138 / 0.2;
+  box-shadow: inset 0 0 0 3px rgb(var(--edit-line));
 }
 html[data-edit-background] {
   cursor: pointer;

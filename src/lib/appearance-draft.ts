@@ -91,3 +91,16 @@ export function editKey(event: KeyboardEvent, open: (zone: string) => void) {
   event.preventDefault();
   open(zone.dataset.edit);
 }
+
+/**
+ * Sur téléphone, le panneau monte du bas et couvre le bas de l'écran : l'élément qu'on change
+ * remonte juste sous l'en-tête du site, pour rester visible pendant les essais.
+ */
+export function revealZone(which: string) {
+  if (which === 'fond' || !matchMedia('(max-width: 639px)').matches) return;
+  const zone = document.querySelector(`[data-edit="${which}"]:not(.sr-only)`);
+  if (!zone) return;
+  const top = zone.getBoundingClientRect().top + scrollY - 72;
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+}

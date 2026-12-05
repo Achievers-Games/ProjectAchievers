@@ -15,6 +15,7 @@
     editClick,
     editKey,
     onBackground,
+    revealZone,
     type ArtChoice,
     type ClanDraft,
   } from '#lib/appearance-draft';
@@ -82,7 +83,10 @@
     draft.fond ? preview(draft.fond, 'background') : data.art.background,
   );
 
-  const openPanel = (which: string) => (panel = which as ClanPanel);
+  function openPanel(which: string) {
+    panel = which as ClanPanel;
+    revealZone(which);
+  }
   function forgetAsked() {
     if (!page.url.searchParams.has('personnaliser')) return;
     const url = new URL(page.url.href);
@@ -178,7 +182,12 @@
 
 {#if owner && editing}
   <!-- Le fond se choisit d'un clic à côté des blocs ; au clavier, par ce bouton. -->
-  <div class="edit-backdrop" data-hot={backgroundHot ? '' : undefined} aria-hidden="true"></div>
+  <div
+    class="edit-backdrop"
+    data-hot={backgroundHot ? '' : undefined}
+    data-active={panel === 'fond' ? '' : undefined}
+    aria-hidden="true"
+  ></div>
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>

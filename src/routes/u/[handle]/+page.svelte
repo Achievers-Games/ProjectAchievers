@@ -14,6 +14,7 @@
     artValue,
     editClick,
     onBackground,
+    revealZone,
     editKey,
     type ArtChoice,
     type ProfileDraft,
@@ -159,7 +160,10 @@
     banniere: m.banner_title,
     fond: m.background_page,
   } satisfies Record<ProfilePanel, () => string>;
-  const openPanel = (which: string) => (panel = which as ProfilePanel);
+  function openPanel(which: string) {
+    panel = which as ProfilePanel;
+    revealZone(which);
+  }
   /** Le panneau ou le mode ne doivent pas se rouvrir au prochain chargement de la page. */
   function forgetAsked() {
     if (!page.url.searchParams.has('personnaliser')) return;
@@ -326,7 +330,12 @@
 
 {#if isMe && editing}
   <!-- Le fond se choisit d'un clic à côté des blocs ; au clavier, par ce bouton. -->
-  <div class="edit-backdrop" data-hot={backgroundHot ? '' : undefined} aria-hidden="true"></div>
+  <div
+    class="edit-backdrop"
+    data-hot={backgroundHot ? '' : undefined}
+    data-active={panel === 'fond' ? '' : undefined}
+    aria-hidden="true"
+  ></div>
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>
