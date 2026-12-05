@@ -463,6 +463,109 @@
 .home-panel h2 {
   @apply text-xl font-bold tracking-tight;
 }
+
+/* Les clans en cartes : la bannière choisie par le chef en haut, l'emblème dans son cadre
+   par-dessus. Sans bannière, un dégradé de la nuit du site. */
+.clan-tile {
+  @apply flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+}
+.clan-tile:hover {
+  @apply border-accent/50;
+}
+.clan-tile[data-mine] {
+  @apply border-accent/70;
+  box-shadow: 0 0 0 1px rgb(var(--accent) / 0.35);
+}
+.clan-tile-link {
+  @apply relative block flex-1;
+}
+.clan-tile-art {
+  @apply block h-20;
+  background-color: #150f26;
+  background-image:
+    linear-gradient(0deg, rgb(var(--surface)), rgb(var(--surface) / 0) 85%), var(--art, none),
+    linear-gradient(115deg, #2a0f3f, #0d0a1c);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+.clan-tile-rank {
+  @apply absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/55 px-2 py-0.5 text-xs font-bold text-white backdrop-blur;
+}
+.clan-tile[data-podium='1'] .clan-tile-rank {
+  @apply text-gold;
+  border-color: rgb(var(--gold) / 0.6);
+}
+.clan-tile[data-podium='2'] .clan-tile-rank {
+  color: #d6dbe6;
+  border-color: rgb(214 219 230 / 0.55);
+}
+.clan-tile[data-podium='3'] .clan-tile-rank {
+  color: #e3a774;
+  border-color: rgb(227 167 116 / 0.55);
+}
+.clan-tile-body {
+  @apply -mt-7 flex items-end gap-3 px-3 pb-3;
+}
+.clan-tile-actions {
+  @apply flex flex-wrap items-center gap-2 border-t border-line px-3 py-2;
+}
+/* Rien à proposer sous ce clan : pas de bande vide. */
+.clan-tile-actions:not(:has(*)) {
+  display: none;
+}
+/* Sur téléphone, les clans en vue défilent de côté au lieu de s'empiler. */
+.clan-rail {
+  @apply -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0;
+  scrollbar-width: none;
+}
+.clan-rail > li {
+  @apply w-64 shrink-0 snap-start sm:w-auto;
+}
+
+/* Le clan du joueur, en tête de la communauté : sa bannière en grand, comme un en-tête de
+   profil, avec ses boutons à portée. */
+.clan-spotlight {
+  --bg: 12 11 22;
+  --surface: 21 20 36;
+  --raised: 32 30 52;
+  --line: 70 66 104;
+  --ink: 238 236 248;
+  --muted: 190 186 214;
+  @apply relative flex flex-wrap items-center gap-4 overflow-hidden rounded-lg border border-line p-4 text-ink sm:p-5;
+  background-color: rgb(var(--bg));
+  background-image:
+    linear-gradient(90deg, rgb(8 6 18 / 0.92) 15%, rgb(8 6 18 / 0.55) 65%, rgb(8 6 18 / 0.3)),
+    var(--art, none), linear-gradient(115deg, #2a0f3f, #0d0a1c);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+}
+.clan-spotlight h2 {
+  @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+}
+.clan-spotlight[data-empty] h2 {
+  @apply text-xl sm:text-2xl;
+}
+.clan-spotlight-eyebrow {
+  @apply text-xs font-semibold uppercase tracking-wider text-accent;
+}
+.clan-spotlight-stats {
+  @apply mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted;
+}
+.clan-spotlight-rank {
+  @apply rounded-full border px-2 py-0.5 text-xs font-bold text-gold;
+  border-color: rgb(var(--gold) / 0.55);
+  background: rgb(var(--gold) / 0.12);
+}
+.clan-spotlight-icon {
+  @apply grid size-14 shrink-0 place-items-center rounded-full border border-accent/50 text-accent;
+  background: rgb(var(--accent) / 0.12);
+}
 /* Les rangées de jeux défilent comme le direct, des cartes un peu plus larges que ses tuiles. */
 .game-rail > li {
   @apply w-60 shrink-0 sm:w-64;

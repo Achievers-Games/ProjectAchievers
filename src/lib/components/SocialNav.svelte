@@ -7,11 +7,13 @@
     { href: '/communaute', label: m.activity(), count: 0 },
     { href: '/messages', label: m.nav_messages(), count: $unread },
     { href: '/amis', label: m.nav_friends(), count: $invites.friends },
-    { href: '/clan', label: m.nav_clan(), count: $invites.clans },
+    // Les clans du site, son clan en tête : la gestion (`/clan`) s'ouvre de là.
+    { href: '/clans', label: m.clans_title(), count: $invites.clans },
     { href: '/retours', label: m.feedback_title(), count: 0 },
   ]);
 
-  const current = (href: string) => page.url.pathname.startsWith(href);
+  const current = (href: string) =>
+    page.url.pathname.startsWith(href === '/clans' ? '/clan' : href);
 </script>
 
 <nav aria-label={m.nav_community()} class="flex gap-1 overflow-x-auto">

@@ -874,10 +874,12 @@ test.describe('membre', () => {
     await page.getByRole('link', { name: 'Page publique' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await page.goto('/clans');
-    await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
+    // Son clan s'affiche en tête de la liste, dans l'encart « Ton clan ».
+    const mine = page.getByTestId('my-clan').getByRole('link', { name });
+    await expect(mine).toBeVisible();
 
     // La modération retire le nom : le chef doit en choisir un autre.
-    await page.getByRole('link', { name: new RegExp(name) }).click();
+    await mine.click();
     await page.getByRole('button', { name: 'Nom inapproprié' }).click();
     await expect(page).toHaveURL(/\/clans$/);
     await expect(page.getByRole('link', { name: new RegExp(name) })).toHaveCount(0);

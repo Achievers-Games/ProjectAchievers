@@ -143,9 +143,9 @@ test.describe('pages délaissées', () => {
 
     await page.goto('/clans');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const clan = page.locator('main a[href^="/clans/"]').first();
+    const clan = page.locator('main li a[href^="/clans/"]').first();
     await expect(clan).toBeVisible();
-    const name = (await clan.locator('span.block.truncate.font-medium').textContent())?.trim();
+    const name = (await clan.getByTestId('clan-name').textContent())?.trim();
     await clan.click();
     await expect(page).toHaveURL(/\/clans\/./);
     if (name) await expect(page.getByRole('heading', { level: 1 })).toContainText(name);

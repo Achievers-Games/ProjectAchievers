@@ -22,6 +22,7 @@ import {
   blockUser,
   clanPage,
   clanRequests,
+  clanBoard,
   clearClanDescription,
   createClan,
   declineClanRequest,
@@ -848,6 +849,41 @@ describe('rôles et demandes de clan', () => {
     expect(ranked[0]).toMatchObject({ points: 100, members: 1, total: 1, open: true });
     // Le clan dont tous les membres sont privés reste classé, à zéro point visible.
     expect(ranked[1]).toMatchObject({ points: 0, members: 0, total: 1 });
+  });
+
+  it('montre la bannière des clans, jamais celle d’un jeu pour adultes, et la place du joueur', async () => {
+    const [chief, other, loner] = [await player(), await player(), await player()];
+    const dressed = await clanWith(chief.id, []);
+    const adult = await clanWith(other.id, []);
+    const game = (adultOnly: boolean) =>
+      db.game.create({
+        data: {
+          platform: 'STEAM',
+          platformGameId: `${PREFIX}-${Math.random()}`,
+          name: `${PREFIX} bannière`,
+          slug: `${PREFIX}-banniere-${Math.random().toString(36).slice(2)}`,
+          headerUrl: 'https://cdn.exemple/apps/1/header.jpg',
+          heroUrl: 'https://cdn.exemple/apps/1/hero.jpg',
+          adultOnly,
+        },
+      });
+    await db.clan.update({
+      where: { id: dressed.id },
+      data: { bannerGameId: (await game(false)).id },
+    });
+    await db.clan.update({
+      where: { id: adult.id },
+      data: { bannerGameId: (await game(true)).id },
+    });
+
+    const { clans, mine } = await clanBoard(chief.id);
+    expect(clans.find((clan) => clan.id === dressed.id)?.banner?.[0]).toBe(
+      'https://cdn.exemple/apps/1/hero.jpg',
+    );
+    expect(clans.find((clan) => clan.id === adult.id)?.banner).toBeNull();
+    expect(mine).toMatchObject({ id: dressed.id, role: 'OWNER' });
+    expect(mine?.rank).toBe(clans.findIndex((clan) => clan.id === dressed.id) + 1);
+    expect((await clanBoard(loner.id)).mine).toBeNull();
   });
 });
 

@@ -6,6 +6,7 @@
   import Empty from '#lib/components/Empty.svelte';
   import SocialNav from '#lib/components/SocialNav.svelte';
   import { submitWithToast } from '#lib/forms';
+  import { cssArt } from '#lib/art';
 
   let { data } = $props();
   const submit = submitWithToast();
@@ -19,24 +20,36 @@
 
 <svelte:head><title>{m.nav_clan()} — Project Achievers</title></svelte:head>
 
-<div class="mx-auto max-w-2xl space-y-6">
-  <div class="flex items-center gap-3">
-    {#if data.membership}
-      <Avatar
-        name={data.membership.clan.name}
-        src={data.emblem}
-        frame={data.membership.clan.frame}
-        size={56}
-        play="always"
-      />
-    {/if}
-    <h1>{data.membership?.clan.name ?? m.nav_clan()}</h1>
-  </div>
-  <SocialNav />
-  <a href="/clans" class="text-sm text-muted hover:text-ink">{m.clans_all()}</a>
+<div class="mx-auto max-w-3xl space-y-6">
+  {#if data.membership}
+    {@const clan = data.membership.clan}
+    <SocialNav />
+    <header
+      class="profile-banner"
+      style:--art={data.banner ? cssArt(data.banner.images) : undefined}
+      data-art={data.banner ? '' : undefined}
+    >
+      <Avatar name={clan.name} src={data.emblem} frame={clan.frame} size={88} play="always" />
+      <div class="min-w-0">
+        <p class="clan-spotlight-eyebrow">{m.clans_mine()}</p>
+        <h1 class="truncate">{clan.name}</h1>
+      </div>
+      <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <a class="btn" href="/clans/{clan.slug}">{m.clan_public_page()}</a>
+        <form method="POST" action="?/discussion" use:enhance={submit}>
+          <button class="btn btn-primary">{m.clan_discussion()}</button>
+        </form>
+      </div>
+    </header>
+  {:else}
+    <div class="space-y-3">
+      <h1>{m.nav_clan()}</h1>
+      <SocialNav />
+    </div>
+  {/if}
 
   {#if data.invites.length}
-    <section class="space-y-2">
+    <section class="home-panel">
       <h2>{m.clan_invites()}</h2>
       <ul class="card divide-y divide-line">
         {#each data.invites as clan (clan.id)}
@@ -78,20 +91,10 @@
   {/if}
 
   {#if data.membership}
-    <div class="flex flex-wrap gap-2">
-      <a class="btn" href="/clans/{data.membership.clan.slug}">{m.clan_public_page()}</a>
-      <form method="POST" action="?/discussion" use:enhance={submit}>
-        <button class="btn btn-primary">{m.clan_discussion()}</button>
-      </form>
-      <form method="POST" action="?/leave" use:enhance={submit}>
-        <button class="btn btn-danger">{m.clan_leave()}</button>
-      </form>
-    </div>
-
     {#if data.membership.role === 'OWNER'}
-      <section class="card space-y-4 p-4" data-testid="clan-settings">
+      <section class="home-panel" data-testid="clan-settings">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base">{m.clan_settings_title()}</h2>
+          <h2>{m.clan_settings_title()}</h2>
           <!-- L'emblème, son cadre, la bannière et le fond se choisissent sur la page du clan. -->
           <a class="btn h-8" href="/clans/{data.membership.clan.slug}?personnaliser">
             {m.customize()}
@@ -138,7 +141,7 @@
     {/if}
 
     {#if data.requests.length}
-      <section class="space-y-2">
+      <section class="home-panel">
         <h2>{m.clan_requests()}</h2>
         <ul class="card divide-y divide-line">
           {#each data.requests as request (request.user.id)}
@@ -163,7 +166,7 @@
       </section>
     {/if}
 
-    <section class="space-y-2">
+    <section class="home-panel">
       <h2>{m.clan_members()}</h2>
       <ul class="card divide-y divide-line">
         {#each data.membership.clan.members as member (member.user.id)}
@@ -197,7 +200,7 @@
     </section>
 
     {#if data.invitable.length}
-      <section class="space-y-2">
+      <section class="home-panel">
         <h2>{m.clan_invite()}</h2>
         <ul class="card divide-y divide-line">
           {#each data.invitable as friend (friend.id)}
@@ -210,19 +213,27 @@
         </ul>
       </section>
     {/if}
-  {:else}
-    <Empty title={m.clan_none()}>{m.clan_none_text()}</Empty>
-    <form method="POST" action="?/create" use:enhance={submit} class="flex gap-2">
-      <input
-        name="name"
-        required
-        minlength="3"
-        maxlength="32"
-        aria-label={m.clan_name()}
-        placeholder={m.clan_name()}
-        class="input flex-1"
-      />
-      <button class="btn btn-primary">{m.clan_create()}</button>
+
+    <!-- Quitter reste à l'écart des autres boutons : on ne le clique pas par mégarde. -->
+    <form method="POST" action="?/leave" use:enhance={submit} class="flex justify-end">
+      <button class="btn btn-danger">{m.clan_leave()}</button>
     </form>
+  {:else}
+    <section class="home-panel">
+      <Empty title={m.clan_none()}>{m.clan_none_text()}</Empty>
+      <form method="POST" action="?/create" use:enhance={submit} class="flex gap-2">
+        <input
+          name="name"
+          required
+          minlength="3"
+          maxlength="32"
+          aria-label={m.clan_name()}
+          placeholder={m.clan_name()}
+          class="input flex-1"
+        />
+        <button class="btn btn-primary">{m.clan_create()}</button>
+      </form>
+      <a href="/clans" class="block text-sm text-muted hover:text-ink">{m.clans_browse()}</a>
+    </section>
   {/if}
 </div>

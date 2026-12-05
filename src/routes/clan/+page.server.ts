@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireLogin } from '#lib/server/auth';
+import { clanArt } from '#lib/server/clan-appearance';
 import { db } from '#lib/server/db';
 import { rateLimit } from '#lib/server/rate-limit';
 import { grantSiteAchievement } from '#lib/server/site-achievements';
@@ -78,6 +79,8 @@ export const load: PageServerLoad = async ({ locals }) => {
   const clan = membership?.clan;
   const manages = membership ? membership.role !== 'MEMBER' : false;
   return {
+    // La bannière du clan habille l'en-tête, comme sur sa page publique.
+    banner: clan ? (await clanArt(clan.slug)).banner : null,
     // Ses membres voient l'emblème même quand il attend la modération.
     emblem: clan?.imageAt ? `/clans/${clan.slug}/image?v=${clan.imageAt.getTime()}` : null,
     membership,

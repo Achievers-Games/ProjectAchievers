@@ -4,6 +4,7 @@ import { isProfane } from '#lib/profanity';
 import { slugify } from '#lib/slug';
 import { checkClanAchievements } from '../clan-achievements';
 import { clanImageUrl } from '../clan-image';
+import { toBanner } from '../profile-art';
 import { randomToken } from '../crypto';
 import { db } from '../db';
 import { playerScores, rankedUser } from '../queries/shared';
@@ -254,7 +255,10 @@ export async function leaveClan(
 
 const publicMembers = { user: { isPublic: true } };
 
-/** Les clans classés au score cumulé de leurs membres publics, calculé comme au classement. */
+/**
+ * Les clans classés au score cumulé de leurs membres publics, calculé comme au classement, avec
+ * la bannière choisie par leur chef pour les montrer en cartes.
+ */
 export async function listClans() {
   const rows = await db.$queryRaw<
     {
@@ -264,6 +268,11 @@ export async function listClans() {
       imageAt: Date | null;
       imagePending: boolean;
       frame: string | null;
+      bannerName: string | null;
+      bannerSlug: string | null;
+      headerUrl: string | null;
+      heroUrl: string | null;
+      artUrl: string | null;
       members: bigint;
       total: bigint;
       points: bigint;
@@ -272,6 +281,7 @@ export async function listClans() {
     -- Seuls les membres d'un clan comptent : inutile de noter tout le site.
     WITH ${playerScores((userId) => Prisma.sql`${userId} IN (SELECT "userId" FROM "ClanMember")`)}
     SELECT c.id, c.name, c.slug, c."imageAt", c."imagePending", c.frame,
+      g.name AS "bannerName", g.slug AS "bannerSlug", g."headerUrl", g."heroUrl", g."artUrl",
       count(DISTINCT u.id) AS members,
       count(DISTINCT cm."userId") AS total,
       COALESCE(sum(CASE WHEN u.id IS NOT NULL THEN COALESCE(s.score, 0) ELSE 0 END), 0)::bigint
@@ -280,16 +290,43 @@ export async function listClans() {
     LEFT JOIN "ClanMember" cm ON cm."clanId" = c.id
     LEFT JOIN "User" u ON u.id = cm."userId" AND u."isPublic" AND ${rankedUser('u')}
     LEFT JOIN scores s ON s."userId" = cm."userId"
-    GROUP BY c.id
+    -- Un jeu pour adultes n'habille jamais un clan, même choisi avant d'être classé ainsi.
+    LEFT JOIN "Game" g ON g.id = c."bannerGameId" AND NOT g."adultOnly"
+    GROUP BY c.id, g.id
     ORDER BY points DESC, c.name`;
-  return rows.map(({ imageAt, imagePending, ...row }) => ({
-    ...row,
-    image: clanImageUrl({ slug: row.slug, imageAt, imagePending }),
-    members: Number(row.members),
-    total: Number(row.total),
-    points: Number(row.points),
-    open: Number(row.total) < MAX_CLAN_MEMBERS,
-  }));
+  return rows.map(
+    ({ imageAt, imagePending, bannerName, bannerSlug, headerUrl, heroUrl, artUrl, ...row }) => ({
+      ...row,
+      image: clanImageUrl({ slug: row.slug, imageAt, imagePending }),
+      banner:
+        bannerName && bannerSlug && headerUrl
+          ? toBanner({ name: bannerName, slug: bannerSlug, headerUrl, heroUrl, artUrl }).images
+          : null,
+      members: Number(row.members),
+      total: Number(row.total),
+      points: Number(row.points),
+      open: Number(row.total) < MAX_CLAN_MEMBERS,
+    }),
+  );
+}
+
+export type ClanSummary = Awaited<ReturnType<typeof listClans>>[number];
+
+/**
+ * Le classement des clans, avec la place et le rôle du joueur dans le sien : la communauté et la
+ * liste des clans le mettent en tête, à portée de clic.
+ */
+export async function clanBoard(userId: string | null) {
+  const [clans, membership] = await Promise.all([
+    listClans(),
+    userId
+      ? db.clanMember.findUnique({ where: { userId }, select: { clanId: true, role: true } })
+      : null,
+  ]);
+  const index = membership ? clans.findIndex((clan) => clan.id === membership.clanId) : -1;
+  const mine =
+    membership && index >= 0 ? { ...clans[index]!, rank: index + 1, role: membership.role } : null;
+  return { clans, mine };
 }
 
 /** Page publique : le récapitulatif d'un clan, sans les profils privés. */
