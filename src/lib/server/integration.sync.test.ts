@@ -1458,7 +1458,7 @@ describe('synchronisation Steam', () => {
     const cuteId = appId + '1';
     vi.stubGlobal('fetch', async (url: string) => {
       if (url.includes('storesearch')) {
-        const hit = url.includes('Mignon')
+        const hit = url.toLowerCase().includes('mignon')
           ? [{ id: Number(cuteId), name: `${PREFIX} Mignon™` }]
           : [];
         return new Response(JSON.stringify({ items: hit }));

@@ -133,13 +133,32 @@ export const episodeKey = (key: string | null) =>
     .map((word) => ROMAN[word] ?? word)
     .join(' ') ?? null;
 
-/** Le même jeu sur Steam, retrouvé par son nom. `undefined` : la boutique n'a pas répondu. */
-async function steamTwin(name: string, key: string | null) {
-  const response = await fetchRetry(`${SEARCH}?term=${encodeURIComponent(name)}&cc=US&l=english`);
+/**
+ * Ce que les consoles ajoutent au titre sans changer de jeu : « RAGE 2 Trophies », « Green Hell
+ * Trophy Set », « The Quarry pour Xbox Series X|S », « Prison Architect: PlayStation®4 Edition ».
+ */
+const PLATFORM_NOISE =
+  /\b(additional trophies|trophy set|trophies|(pour |for )?xbox (series x s|one|360)|windows version|playstation ?[345])\b/g;
+
+/**
+ * Le titre qui sert à retrouver un jeu sur Steam, des deux côtés : la clé de famille sans les
+ * mentions de console, épisodes en chiffres.
+ */
+export const twinKey = (name: string) =>
+  episodeKey(familyKey(name).replace(PLATFORM_NOISE, ' ').replace(/\s+/g, ' ').trim());
+
+/**
+ * Le même jeu sur Steam, retrouvé par son nom. `undefined` : la boutique n'a pas répondu. La
+ * recherche porte sur le titre nettoyé : avec un tiret, deux-points ou ™, la boutique ne
+ * trouvait rien (« Test Drive Unlimited - Solar Crown »).
+ */
+async function steamTwin(name: string) {
+  const wanted = twinKey(name);
+  if (!wanted) return null;
+  const response = await fetchRetry(`${SEARCH}?term=${encodeURIComponent(wanted)}&cc=US&l=english`);
   if (!response.ok) return undefined;
   const data = (await response.json()) as { items?: { id: number; name: string }[] };
-  const wanted = episodeKey(key);
-  return data.items?.find((item) => episodeKey(familyKey(item.name)) === wanted) ?? null;
+  return data.items?.find((item) => twinKey(item.name) === wanted) ?? null;
 }
 
 type StoreArt = { tags: number[]; art: string | null; hero: string | null };
@@ -176,19 +195,14 @@ async function readStore(
           select: { platformGameId: true },
         })
       : null;
-    const twin = sibling ? null : await steamTwin(game.name, game.familyKey);
+    const twin = sibling ? null : await steamTwin(game.name);
     const appId = sibling ? Number(sibling.platformGameId) : twin?.id;
     if (!sibling) await sleep(pause);
     if (twin === undefined) unanswered.add(game.id);
     else if (appId && Number.isInteger(appId)) steamIds.set(game.id, appId);
-    if (
-      discoverEditions &&
-      twin &&
-      twin.id > 0 &&
-      Number.isSafeInteger(twin.id) &&
-      game.familyKey &&
-      familyKey(twin.name) === game.familyKey
-    ) {
+    if (discoverEditions && twin && twin.id > 0 && Number.isSafeInteger(twin.id)) {
+      // Même titre au détail près : l'édition Steam entre au catalogue. Elle rejoint la famille
+      // du jeu par son nom, ou par sa liste de succès quand le titre diffère (`matchFamilies`).
       await importSteamEdition(twin.id, twin.name).catch(() => {});
     }
   }
