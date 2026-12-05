@@ -2597,6 +2597,23 @@
   "customize_reset": "重置",
   "customize_saved": "外观已保存。",
   "customize_leave": "不保存更改就离开？",
+  "customize_mode": "自定义",
+  "customize_none": "没有更改",
+  "customize_changes": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=*": "{n} 项更改"
+      }
+    }
+  ],
   "customize_add_title": "添加称号",
   "panel_close": "关闭面板",
   "panel_failed": "无法加载选项。",

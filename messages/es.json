@@ -2710,6 +2710,24 @@
   "customize_reset": "Restablecer",
   "customize_saved": "Apariencia guardada.",
   "customize_leave": "¿Salir sin guardar tus cambios?",
+  "customize_mode": "Personalización",
+  "customize_none": "Sin cambios",
+  "customize_changes": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} cambio",
+        "c=*": "{n} cambios"
+      }
+    }
+  ],
   "customize_add_title": "Añadir un título",
   "panel_close": "Cerrar el panel",
   "panel_failed": "No se pudieron cargar las opciones.",

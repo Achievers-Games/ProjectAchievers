@@ -2678,6 +2678,24 @@
   "customize_reset": "Zurücksetzen",
   "customize_saved": "Aussehen gespeichert.",
   "customize_leave": "Ohne Speichern deiner Änderungen verlassen?",
+  "customize_mode": "Anpassen",
+  "customize_none": "Keine Änderungen",
+  "customize_changes": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} Änderung",
+        "c=*": "{n} Änderungen"
+      }
+    }
+  ],
   "customize_add_title": "Titel hinzufügen",
   "panel_close": "Bereich schließen",
   "panel_failed": "Die Auswahl konnte nicht geladen werden.",

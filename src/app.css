@@ -2310,26 +2310,42 @@ html[data-edit-background] {
 .edit-title-empty {
   @apply rounded-md border border-dashed border-white/40 px-3 py-1 text-xs font-semibold text-white/80;
 }
-/* Valider et Réinitialiser, toujours en bas à droite ; à gauche du panneau quand il est ouvert. */
+/* Valider et Réinitialiser. Sur ordinateur, une pastille en haut, sous l'en-tête du site, posée
+   par-dessus la page sans la décaler ; centrée sur ce qui reste de la page quand le panneau est
+   ouvert. Sur téléphone, en bas de l'écran, ou au pied du panneau. */
 .edit-actions {
-  @apply fixed bottom-4 right-4 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-line bg-surface p-2 shadow-2xl;
+  @apply fixed flex items-center gap-2 rounded-full border bg-surface py-1.5 pl-4 pr-1.5 shadow-2xl;
   z-index: 44;
+  top: 4.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border-color: rgb(var(--accent) / 0.7);
+  box-shadow:
+    0 0 0 4px rgb(var(--accent) / 0.15),
+    0 18px 40px -12px rgb(0 0 0 / 0.7);
+  white-space: nowrap;
 }
 .edit-actions[data-beside] {
-  right: calc(min(30rem, 100vw) + 1rem);
+  left: calc((100vw - min(30rem, 100vw)) / 2);
 }
-/* Au-dessus de l'onglet des messages, posé en bas à droite à partir de cette largeur. */
-@media (min-width: 768px) {
-  .edit-actions {
-    bottom: 3.75rem;
-  }
+.edit-actions-label {
+  @apply mr-2 flex items-center gap-1.5 text-sm text-muted;
 }
 @media (max-width: 639px) {
+  .edit-actions {
+    top: auto;
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    transform: none;
+    justify-content: flex-end;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+  }
   .edit-actions[data-beside] {
     display: none;
   }
-  .edit-actions {
-    left: 1rem;
-    bottom: calc(1rem + env(safe-area-inset-bottom));
+  .edit-actions-label {
+    display: none;
   }
 }

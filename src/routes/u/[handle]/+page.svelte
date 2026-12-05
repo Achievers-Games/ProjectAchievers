@@ -498,6 +498,7 @@
   {#snippet actions(inline: boolean)}
     <EditActions
       {saving}
+      changes={Object.keys(draft).length}
       {inline}
       beside={!inline && Boolean(panel)}
       onsave={save}

@@ -2751,6 +2751,26 @@
   "customize_reset": "Сбросить",
   "customize_saved": "Оформление сохранено.",
   "customize_leave": "Выйти, не сохранив изменения?",
+  "customize_mode": "Оформление",
+  "customize_none": "Нет изменений",
+  "customize_changes": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} изменение",
+        "c=few": "{n} изменения",
+        "c=many": "{n} изменений",
+        "c=*": "{n} изменения"
+      }
+    }
+  ],
   "customize_add_title": "Добавить титул",
   "panel_close": "Закрыть панель",
   "panel_failed": "Не удалось загрузить варианты.",

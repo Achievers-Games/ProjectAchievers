@@ -2597,6 +2597,23 @@
   "customize_reset": "リセット",
   "customize_saved": "外観を保存しました。",
   "customize_leave": "変更を保存せずに移動しますか？",
+  "customize_mode": "カスタマイズ",
+  "customize_none": "変更なし",
+  "customize_changes": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=*": "{n} 件の変更"
+      }
+    }
+  ],
   "customize_add_title": "称号を追加",
   "panel_close": "パネルを閉じる",
   "panel_failed": "選択肢を読み込めませんでした。",

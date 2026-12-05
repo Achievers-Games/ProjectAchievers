@@ -2710,6 +2710,24 @@
   "customize_reset": "Reset",
   "customize_saved": "Look saved.",
   "customize_leave": "Leave without saving your changes?",
+  "customize_mode": "Customizing",
+  "customize_none": "No changes",
+  "customize_changes": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} change",
+        "c=*": "{n} changes"
+      }
+    }
+  ],
   "customize_add_title": "Add a title",
   "panel_close": "Close the panel",
   "panel_failed": "Could not load the choices.",
