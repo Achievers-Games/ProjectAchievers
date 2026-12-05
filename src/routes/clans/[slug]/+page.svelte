@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import { m } from '#lib/paraglide/messages';
   import Seo from '#lib/components/Seo.svelte';
   import { deserialize, enhance } from '$app/forms';
@@ -51,6 +52,11 @@
   let hovered = $state<string | null>(null);
   let focused = $state<string | null>(null);
   const spot = $derived(hovered ?? focused ?? (panel ? tabZone(panel, 'embleme') : null));
+  /** Sans survol (téléphone) et sans rien de désigné, tout ce qui se change reste éclairé. */
+  const touch = new MediaQuery('(hover: none)');
+  const lit = $derived(
+    spot ? (spot === 'fond' ? [] : [spot]) : touch.current ? ['banniere', 'embleme'] : [],
+  );
   $effect(() => {
     const root = document.documentElement;
     root.toggleAttribute('data-edit-background', hovered === 'fond');
@@ -208,7 +214,7 @@
     data-active={spot === 'fond' ? '' : undefined}
     aria-hidden="true"
   ></div>
-  <EditSpotlight which={spot === 'fond' ? null : spot} />
+  <EditSpotlight zones={lit} />
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>
