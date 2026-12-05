@@ -25,6 +25,7 @@
   import EditActions from '#lib/components/appearance/EditActions.svelte';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
   import SidePanel from '#lib/components/appearance/SidePanel.svelte';
+  import EditSpotlight from '#lib/components/appearance/EditSpotlight.svelte';
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
   import EmblemPanel from '#lib/components/appearance/EmblemPanel.svelte';
   import { cssArt } from '#lib/art';
@@ -194,8 +195,10 @@
     class="edit-backdrop"
     data-hot={backgroundHot ? '' : undefined}
     data-active={panel === 'fond' ? '' : undefined}
+    data-dim={panel && panel !== 'fond' ? '' : undefined}
     aria-hidden="true"
   ></div>
+  <EditSpotlight which={panel && panel !== 'fond' ? tabZone(panel, 'embleme') : null} />
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>
@@ -205,6 +208,7 @@
   class="profile-page mx-auto max-w-3xl space-y-6"
   data-backdrop={background ? '' : undefined}
   data-editing={owner && editing ? '' : undefined}
+  data-tab={owner && editing ? panel : undefined}
 >
   <a href="/clans" class="text-sm text-muted hover:text-ink">{m.clans_title()}</a>
   <header

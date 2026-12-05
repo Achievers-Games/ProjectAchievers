@@ -24,6 +24,7 @@
   } from '#lib/appearance-draft';
   import EditActions from '#lib/components/appearance/EditActions.svelte';
   import SidePanel from '#lib/components/appearance/SidePanel.svelte';
+  import EditSpotlight from '#lib/components/appearance/EditSpotlight.svelte';
   import AvatarPanel from '#lib/components/appearance/AvatarPanel.svelte';
   import TitlePanel from '#lib/components/appearance/TitlePanel.svelte';
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
@@ -342,8 +343,10 @@
     class="edit-backdrop"
     data-hot={backgroundHot ? '' : undefined}
     data-active={panel === 'fond' ? '' : undefined}
+    data-dim={panel && panel !== 'fond' ? '' : undefined}
     aria-hidden="true"
   ></div>
+  <EditSpotlight which={panel && panel !== 'fond' ? tabZone(panel, 'avatar') : null} />
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>
@@ -353,6 +356,7 @@
   class="profile-page space-y-8"
   data-backdrop={background ? '' : undefined}
   data-editing={isMe && editing ? '' : undefined}
+  data-tab={isMe && editing ? panel : undefined}
 >
   <header
     class="profile-banner isolate"

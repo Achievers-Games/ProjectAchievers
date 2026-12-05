@@ -2382,9 +2382,35 @@
     --edit-line: 96 165 250;
   }
 }
-[data-editing] [data-edit][data-active]::after,
-.edit-backdrop[data-active] {
+/* Un onglet ouvert : le projecteur (EditSpotlight) assombrit la page autour de l'élément qu'il
+   change, les voiles s'effacent. Les autres éléments ne se signalent plus qu'au survol. */
+[data-editing][data-tab] [data-edit]::after {
+  --edit-veil: 0 0 0 / 0;
+  --edit-line: 0 0 0 / 0;
+}
+@media (hover: hover) {
+  [data-editing][data-tab]
+    [data-edit]:not([data-active]):hover:not(
+      :has([data-edit]:hover, a:hover, button:hover, form:hover)
+    )::after {
+    --edit-line: 147 197 253 / 0.8;
+  }
+}
+[data-editing][data-tab] [data-edit]:not([data-active]):focus-visible::after,
+[data-editing][data-tab] [data-edit]:not([data-active]):has(> .sr-only:focus-visible)::after {
+  --edit-line: 147 197 253;
+}
+.edit-backdrop[data-dim]:not([data-hot]) {
   opacity: 0;
+}
+/* L'onglet Fond : les blocs s'effacent pour laisser voir le fond, cerné d'un trait vif. */
+[data-editing][data-tab='fond'] > :not(.side-panel, .edit-actions) {
+  opacity: 0.25;
+  transition: opacity 0.2s;
+}
+.edit-backdrop[data-active] {
+  background: transparent;
+  box-shadow: inset 0 0 0 3px rgb(147 197 253);
 }
 [data-editing] [data-edit]:focus-visible {
   outline: none;
