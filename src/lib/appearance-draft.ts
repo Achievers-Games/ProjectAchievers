@@ -78,6 +78,12 @@ export function onBackground(target: EventTarget | null) {
   );
 }
 
+/** L'élément que désigne le pointeur ou le focus : un élément modifiable, le fond, ou rien. */
+export function pointedZone(target: EventTarget | null): string | null {
+  if (onBackground(target)) return 'fond';
+  return editZone(target)?.dataset.edit ?? null;
+}
+
 /**
  * Un clic en mode personnalisation : sur un élément modifiable ou sur le fond de la page, le
  * panneau passe à son onglet (et s'ouvre s'il était fermé). Ailleurs, la page réagit comme

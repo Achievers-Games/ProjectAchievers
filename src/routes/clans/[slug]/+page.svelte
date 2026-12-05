@@ -14,7 +14,7 @@
   import {
     editClick,
     editKey,
-    onBackground,
+    pointedZone,
     revealZone,
     type ArtChoice,
     type ClanDraft,
@@ -47,12 +47,13 @@
   let panel = $state<ClanTab | null>(null);
   let draft = $state<ClanDraft>({});
   let saving = $state(false);
-  /** Le pointeur est sur le fond de la page, hors de tout bloc : un clic choisira le fond. */
-  let overBackground = $state(false);
-  const backgroundHot = $derived(overBackground && panel !== 'fond');
+  /** Ce que pointent la souris et le clavier : le projecteur y passe avant l'onglet ouvert. */
+  let hovered = $state<string | null>(null);
+  let focused = $state<string | null>(null);
+  const spot = $derived(hovered ?? focused ?? (panel ? tabZone(panel, 'embleme') : null));
   $effect(() => {
     const root = document.documentElement;
-    root.toggleAttribute('data-edit-background', backgroundHot);
+    root.toggleAttribute('data-edit-background', hovered === 'fond');
     return () => root.removeAttribute('data-edit-background');
   });
   // Ce que les panneaux ont déjà lu pendant cette personnalisation : un simple aide-mémoire,
@@ -95,6 +96,11 @@
       panel = CLAN_TABS.find((tab) => tab === which) ?? 'embleme';
     }
     revealZone(which);
+  }
+  /** Un onglet du panneau s'ouvre tel quel : Emblème aussi quand Cadre est ouvert. */
+  function showTab(tab: ClanTab) {
+    panel = tab;
+    revealZone(tabZone(tab, 'embleme'));
   }
   function forgetAsked() {
     if (!page.url.searchParams.has('personnaliser')) return;
@@ -156,7 +162,7 @@
     owner && editing
       ? {
           'data-edit': which,
-          'data-active': panel && tabZone(panel, 'embleme') === which ? '' : undefined,
+          'data-spot': spot === which ? '' : undefined,
           // Sans libellé, l'élément contient ses propres boutons : un bouton caché le remplace
           // au clavier, plutôt que d'imbriquer des boutons dans un bouton.
           ...(label
@@ -179,9 +185,15 @@
   onclickcapture={(event) => editing && editClick(event, openPanel)}
   onkeydowncapture={(event) => editing && editKey(event, openPanel)}
   onpointerover={(event) =>
-    (overBackground = editing && event.pointerType !== 'touch' && onBackground(event.target))}
+    (hovered = editing && event.pointerType === 'mouse' ? pointedZone(event.target) : null)}
+  onfocusin={(event) =>
+    (focused =
+      editing && event.target instanceof Element && event.target.matches(':focus-visible')
+        ? pointedZone(event.target)
+        : null)}
+  onfocusout={() => (focused = null)}
 />
-<svelte:document onpointerleave={() => (overBackground = false)} />
+<svelte:document onpointerleave={() => (hovered = null)} />
 
 {#if background}
   {#key background.images[0]}
@@ -193,12 +205,10 @@
   <!-- Le fond se choisit d'un clic à côté des blocs ; au clavier, par ce bouton. -->
   <div
     class="edit-backdrop"
-    data-hot={backgroundHot ? '' : undefined}
-    data-active={panel === 'fond' ? '' : undefined}
-    data-dim={panel && panel !== 'fond' ? '' : undefined}
+    data-active={spot === 'fond' ? '' : undefined}
     aria-hidden="true"
   ></div>
-  <EditSpotlight which={panel && panel !== 'fond' ? tabZone(panel, 'embleme') : null} />
+  <EditSpotlight which={spot === 'fond' ? null : spot} />
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>
@@ -208,7 +218,7 @@
   class="profile-page mx-auto max-w-3xl space-y-6"
   data-backdrop={background ? '' : undefined}
   data-editing={owner && editing ? '' : undefined}
-  data-tab={owner && editing ? panel : undefined}
+  data-spot={owner && editing ? spot : undefined}
 >
   <a href="/clans" class="text-sm text-muted hover:text-ink">{m.clans_title()}</a>
   <header
@@ -291,7 +301,7 @@
                 role="tab"
                 class="panel-tab"
                 aria-selected={tab === each}
-                onclick={() => openPanel(each)}>{TAB_LABELS[each]()}</button
+                onclick={() => showTab(each)}>{TAB_LABELS[each]()}</button
               >
             {/each}
           </div>

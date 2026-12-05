@@ -2342,90 +2342,50 @@
 .pick-check {
   @apply absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-on-accent;
 }
-/* En mode personnalisation, chaque élément modifiable porte un voile bleu foncé : on voit d'un
-   coup d'œil ce qui se change, au téléphone comme à l'ordinateur. Survolé (le plus petit, jamais
-   un lien ou un bouton qu'il contient), il s'éclaircit ; celui dont le panneau est ouvert reste
-   net, pour juger de l'aperçu. */
+/* En mode personnalisation, un seul repère : le projecteur (EditSpotlight). La page s'assombrit
+   autour de l'élément survolé, ou à défaut de celui que l'onglet ouvert change (`data-spot`).
+   Ce qu'il contient d'autre de modifiable (l'avatar et le titre dans la bannière) s'assombrit
+   aussi ; le fond, lui, fait s'estomper les blocs. */
 [data-editing] [data-edit]:not(.sr-only) {
   position: relative;
   cursor: pointer;
 }
-[data-editing] [data-edit]::after,
-.edit-backdrop {
-  --edit-veil: 30 58 138 / 0.3;
-  --edit-line: 59 130 246 / 0.55;
-  background: rgb(var(--edit-veil));
-  box-shadow: inset 0 0 0 2px rgb(var(--edit-line));
-  pointer-events: none;
-  transition:
-    opacity 0.15s,
-    background-color 0.15s,
-    box-shadow 0.15s;
+[data-editing] [data-edit]:focus-visible {
+  outline: none;
 }
-[data-editing] [data-edit]::after {
+[data-editing] [data-edit][data-spot] [data-edit]:not(.sr-only)::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 20;
   border-radius: inherit;
+  background: rgb(2 6 23 / 0.68);
+  pointer-events: none;
 }
-[data-editing] [data-edit]:focus-visible::after,
-[data-editing] [data-edit]:has(> .sr-only:focus-visible)::after,
-.edit-backdrop[data-hot] {
-  --edit-veil: 59 130 246 / 0.3;
-  --edit-line: 96 165 250;
-}
-@media (hover: hover) {
-  [data-editing]
-    [data-edit]:hover:not(:has([data-edit]:hover, a:hover, button:hover, form:hover))::after {
-    --edit-veil: 59 130 246 / 0.3;
-    --edit-line: 96 165 250;
-  }
-}
-/* Un onglet ouvert : le projecteur (EditSpotlight) assombrit la page autour de l'élément qu'il
-   change, les voiles s'effacent. Les autres éléments ne se signalent plus qu'au survol. */
-[data-editing][data-tab] [data-edit]::after {
-  --edit-veil: 0 0 0 / 0;
-  --edit-line: 0 0 0 / 0;
-}
-@media (hover: hover) {
-  [data-editing][data-tab]
-    [data-edit]:not([data-active]):hover:not(
-      :has([data-edit]:hover, a:hover, button:hover, form:hover)
-    )::after {
-    --edit-line: 147 197 253 / 0.8;
-  }
-}
-[data-editing][data-tab] [data-edit]:not([data-active]):focus-visible::after,
-[data-editing][data-tab] [data-edit]:not([data-active]):has(> .sr-only:focus-visible)::after {
-  --edit-line: 147 197 253;
-}
-.edit-backdrop[data-dim]:not([data-hot]) {
-  opacity: 0;
-}
-/* L'onglet Fond : les blocs s'effacent pour laisser voir le fond, cerné d'un trait vif. */
-[data-editing][data-tab='fond'] > :not(.side-panel, .edit-actions) {
+/* Un court délai : passer d'un bloc à l'autre ne fait pas clignoter toute la page. */
+[data-editing][data-spot='fond'] > :not(.side-panel, .edit-actions) {
   opacity: 0.25;
+  transition-delay: 0.25s;
+}
+[data-editing] > * {
+  transition: opacity 0.2s;
+}
+.edit-backdrop {
+  @apply pointer-events-none fixed inset-0 -z-10 opacity-0;
+  box-shadow: inset 0 0 0 3px rgb(147 197 253);
+}
+.edit-backdrop {
   transition: opacity 0.2s;
 }
 .edit-backdrop[data-active] {
-  background: transparent;
-  box-shadow: inset 0 0 0 3px rgb(147 197 253);
-}
-[data-editing] [data-edit]:focus-visible {
-  outline: none;
+  opacity: 1;
+  transition-delay: 0.25s;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-editing] [data-edit]::after,
+  [data-editing] > *,
   .edit-backdrop {
     transition: none;
   }
-}
-/* Le fond de la page : le même voile, derrière les blocs, visible sur les côtés et entre eux. */
-.edit-backdrop {
-  @apply fixed inset-0 -z-10;
-  --edit-veil: 30 58 138 / 0.2;
-  box-shadow: inset 0 0 0 3px rgb(var(--edit-line));
 }
 html[data-edit-background] {
   cursor: pointer;

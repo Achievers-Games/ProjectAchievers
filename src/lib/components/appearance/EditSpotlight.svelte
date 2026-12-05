@@ -8,10 +8,13 @@
 
   let rect = $state<{ top: number; left: number; width: number; height: number } | null>(null);
   let radius = $state('0');
+  /** Sans élément, la fenêtre reste où elle était et s'efface en fondu : passer d'un bloc à
+   * l'autre ne fait pas clignoter la page. */
+  let shown = $state(false);
 
   $effect(() => {
     if (!which) {
-      rect = null;
+      shown = false;
       return;
     }
     const target = which;
@@ -27,12 +30,13 @@
         observed = zone;
       }
       if (!zone) {
-        rect = null;
+        shown = false;
         return;
       }
       const box = zone.getBoundingClientRect();
       rect = { top: box.top, left: box.left, width: box.width, height: box.height };
       radius = getComputedStyle(zone).borderRadius;
+      shown = true;
     }
     function schedule() {
       frame ||= requestAnimationFrame(measure);
@@ -56,6 +60,7 @@
 {#if rect}
   <div
     class="edit-spotlight"
+    data-shown={shown ? '' : undefined}
     style:top="{rect.top}px"
     style:left="{rect.left}px"
     style:width="{rect.width}px"
@@ -73,5 +78,15 @@
     box-shadow:
       0 0 0 2px rgb(147 197 253 / 0.9),
       0 0 0 200vmax rgb(2 6 23 / 0.68);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .edit-spotlight[data-shown] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .edit-spotlight {
+      transition: none;
+    }
   }
 </style>
