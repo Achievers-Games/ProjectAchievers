@@ -8,6 +8,8 @@ import { grantSiteAchievement } from '#lib/server/site-achievements';
 import {
   acceptClanInvite,
   acceptClanRequest,
+  cancelClanInvite,
+  cancelClanRequest,
   clanRequests,
   createClan,
   declineClanInvite,
@@ -20,6 +22,7 @@ import {
   leaveClan,
   myClan,
   renameClan,
+  sentClanRequests,
   setClanRole,
   type SocialFailure,
 } from '#lib/server/social';
@@ -78,6 +81,11 @@ export const load: PageServerLoad = async ({ locals }) => {
   const members = new Set(membership?.clan.members.map((member) => member.user.id));
   const clan = membership?.clan;
   const manages = membership ? membership.role !== 'MEMBER' : false;
+  // Les amis déjà invités gardent leur place dans la liste, avec de quoi retirer l'invitation.
+  const invited =
+    clan && manages
+      ? await db.clanInvite.findMany({ where: { clanId: clan.id }, select: { userId: true } })
+      : [];
   return {
     // La bannière du clan habille l'en-tête, comme sur sa page publique.
     banner: clan ? (await clanArt(clan.slug)).banner : null,
@@ -87,6 +95,9 @@ export const load: PageServerLoad = async ({ locals }) => {
     invites,
     requests: manages ? await clanRequests(user.id) : [],
     invitable: manages ? friends.filter((friend) => !members.has(friend.id)) : [],
+    invited: invited.map((row) => row.userId),
+    // Sans clan, le joueur suit les demandes qu'il a envoyées.
+    sent: membership ? [] : await sentClanRequests(user.id),
   };
 };
 
@@ -125,15 +136,28 @@ export const actions: Actions = {
     if (!rateLimit(`clan:${user.id}`, INVITES_PER_HOUR, 3_600_000)) {
       return fail(429, { error: m.too_fast() });
     }
-    const failure = await inviteToClan(user.id, await field(request, 'id'));
-    return failure ? failed(failure) : { success: m.clan_invited() };
+    const result = await inviteToClan(user.id, await field(request, 'id'));
+    if (result === 'joined') return { success: m.clan_invite_joined() };
+    return result ? failed(result) : { success: m.clan_invited() };
+  },
+  cancelInvite: async ({ request, locals }) => {
+    const failure = await cancelClanInvite(requireUser(locals).id, await field(request, 'id'));
+    return failure ? failed(failure) : { success: m.clan_invite_cancelled() };
   },
   accept: async ({ request, locals }) => {
-    const failure = await acceptClanInvite(requireUser(locals).id, await field(request, 'id'));
+    const user = requireUser(locals);
+    const failure = await acceptClanInvite(user.id, await field(request, 'id'));
     if (failure) return failed(failure);
+    await markInvitesSeen(user.id, 'clans');
+    return { success: m.clan_welcome() };
   },
   decline: async ({ request, locals }) => {
     await declineClanInvite(requireUser(locals).id, await field(request, 'id'));
+    return { success: m.clan_invite_declined() };
+  },
+  cancelRequest: async ({ request, locals }) => {
+    await cancelClanRequest(requireUser(locals).id, await field(request, 'id'));
+    return { success: m.clan_request_cancelled() };
   },
   leave: async ({ locals }) => {
     const user = requireUser(locals);

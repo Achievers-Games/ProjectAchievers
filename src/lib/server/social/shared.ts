@@ -45,7 +45,13 @@ export const isBlocked = async (a: string, b: string) =>
     },
   })) > 0;
 
-export async function inviteNotice(userId: string, fromId: string, type: 'ami' | 'clan') {
+/** Une invitation de clan mène à la page du clan, où l'invité accepte ou refuse. */
+export async function inviteNotice(
+  userId: string,
+  fromId: string,
+  type: 'ami' | 'clan',
+  clanSlug?: string,
+) {
   const { displayName: name } = await db.user.findUniqueOrThrow({
     where: { id: fromId },
     select: { displayName: true },
@@ -54,6 +60,6 @@ export async function inviteNotice(userId: string, fromId: string, type: 'ami' |
   notify(userId, 'invite', `${type}:${fromId}`, (locale) =>
     type === 'ami'
       ? { title: name, body: m.push_friend_request({}, { locale }), url: '/amis' }
-      : { title: name, body: m.push_clan_invite({}, { locale }), url: '/clan' },
+      : { title: name, body: m.push_clan_invite({}, { locale }), url: `/clans/${clanSlug}` },
   );
 }

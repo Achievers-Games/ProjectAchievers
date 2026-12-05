@@ -31,8 +31,13 @@
             <!-- Sans clan, on demande à rejoindre ceux qui ont de la place. -->
             {#if data.myClan}
               <!-- Déjà dans un clan : rien à demander. -->
+            {:else if data.invited.includes(clan.id)}
+              <!-- Invité : la demande vaut acceptation, le joueur entre aussitôt. -->
+              <span class="text-xs text-muted">{m.clan_invite_received()}</span>
+              <ActionButton action="request" id={clan.id} label={m.clan_join()} />
             {:else if data.requested.includes(clan.id)}
               <span class="text-xs text-muted">{m.clan_request_sent()}</span>
+              <ActionButton action="cancelRequest" id={clan.id} label={m.clan_request_cancel()} />
             {:else if clan.open && data.user}
               <ActionButton action="request" id={clan.id} label={m.clan_request_join()} />
             {/if}

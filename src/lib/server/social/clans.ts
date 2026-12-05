@@ -48,9 +48,30 @@ export async function myClan(userId: string) {
   });
   const invites = await db.clanInvite.findMany({
     where: { userId },
-    select: { clan: { select: { id: true, name: true } } },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      clan: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          imageAt: true,
+          imagePending: true,
+          frame: true,
+        },
+      },
+    },
   });
-  return { membership, invites: invites.map((invite) => invite.clan) };
+  return {
+    membership,
+    invites: invites.map(({ clan }) => ({
+      id: clan.id,
+      name: clan.name,
+      slug: clan.slug,
+      frame: clan.frame,
+      image: clanImageUrl(clan),
+    })),
+  };
 }
 
 export async function createClan(userId: string, name: string): Promise<SocialFailure | null> {
@@ -166,18 +187,35 @@ export async function flagProfaneClans() {
 export async function inviteToClan(
   userId: string,
   friendId: string,
-): Promise<SocialFailure | null> {
+): Promise<SocialFailure | 'joined' | null> {
   const membership = await db.clanMember.findUnique({ where: { userId } });
   if (!membership || membership.role === 'MEMBER') return 'officer_only';
   if (await db.clanMember.count({ where: { userId: friendId } })) return 'in_clan';
   if ((await db.clanMember.count({ where: { clanId: membership.clanId } })) >= MAX_CLAN_MEMBERS)
     return 'clan_full';
   if ((await relationWith(userId, friendId)) !== 'friends') return 'not_friends';
+  // L'ami avait déjà demandé à entrer : l'invitation vaut acceptation de sa demande.
+  const asked = await db.clanRequest.count({
+    where: { clanId: membership.clanId, userId: friendId },
+  });
+  if (asked) return (await admitToClan(membership.clanId, friendId, { welcome: true })) ?? 'joined';
   await db.clanInvite.createMany({
     data: [{ clanId: membership.clanId, userId: friendId }],
     skipDuplicates: true,
   });
-  await inviteNotice(friendId, userId, 'clan');
+  const { slug } = await db.clan.findUniqueOrThrow({
+    where: { id: membership.clanId },
+    select: { slug: true },
+  });
+  await inviteNotice(friendId, userId, 'clan', slug);
+  return null;
+}
+
+/** Le chef et ses officiers retirent une invitation que l'ami n'a pas encore acceptée. */
+export async function cancelClanInvite(userId: string, friendId: string) {
+  const membership = await db.clanMember.findUnique({ where: { userId } });
+  if (!membership || membership.role === 'MEMBER') return 'officer_only' as const;
+  await db.clanInvite.deleteMany({ where: { clanId: membership.clanId, userId: friendId } });
   return null;
 }
 
@@ -194,7 +232,11 @@ export async function acceptClanInvite(
  * Fait entrer un joueur, par invitation ou par demande acceptée. Le clan est verrouillé le temps
  * de compter : deux entrées simultanées ne peuvent pas dépasser le plafond.
  */
-export async function admitToClan(clanId: string, userId: string): Promise<SocialFailure | null> {
+export async function admitToClan(
+  clanId: string,
+  userId: string,
+  { welcome = false } = {},
+): Promise<SocialFailure | null> {
   const failure = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Clan" WHERE id = ${clanId} FOR UPDATE`;
     if (await tx.clanMember.count({ where: { userId } })) return 'in_clan' as const;
@@ -212,6 +254,18 @@ export async function admitToClan(clanId: string, userId: string): Promise<Socia
     return null;
   });
   if (failure) return failure;
+  // Accepté par le chef ou un officier : le joueur n'était pas là, on le prévient.
+  if (welcome) {
+    const clan = await db.clan.findUniqueOrThrow({
+      where: { id: clanId },
+      select: { name: true, slug: true },
+    });
+    notify(userId, 'invite', `clan-bienvenue:${clanId}`, (locale) => ({
+      title: clan.name,
+      body: m.push_clan_welcome({}, { locale }),
+      url: `/clans/${clan.slug}`,
+    }));
+  }
   // Un nouveau membre peut faire franchir un palier au clan : il le partage alors avec lui.
   await checkClanAchievements(clanId);
   return null;

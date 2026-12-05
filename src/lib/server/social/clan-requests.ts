@@ -1,6 +1,7 @@
 import { m } from '#lib/paraglide/messages';
 import { db } from '../db';
 import { notify } from '../push';
+import { clanImageUrl } from '../clan-image';
 import { acceptClanInvite, admitToClan } from './clans';
 import { MAX_CLAN_MEMBERS, isBlocked, personSelect, type SocialFailure } from './shared';
 
@@ -43,7 +44,7 @@ export async function requestToJoinClan(
     notify(member.userId, 'digest', `clan-demande:${clanId}:${userId}`, (locale) => ({
       title: m.clan_request_push_title({}, { locale }),
       body: m.clan_request_push_body({ name, clan: clan.name }, { locale }),
-      url: '/clan',
+      url: '/clan#demandes',
     }));
   }
   return null;
@@ -60,7 +61,7 @@ export async function acceptClanRequest(
     where: { clanId_userId: { clanId: membership.clanId, userId: memberId } },
   });
   if (!request) return 'not_found';
-  return admitToClan(membership.clanId, memberId);
+  return admitToClan(membership.clanId, memberId, { welcome: true });
 }
 
 export async function declineClanRequest(userId: string, memberId: string) {
@@ -85,3 +86,61 @@ export async function clanRequests(userId: string) {
     select: { createdAt: true, user: { select: personSelect } },
   });
 }
+
+/** Le joueur retire sa demande tant que personne n'y a répondu. */
+export async function cancelClanRequest(userId: string, clanId: string) {
+  await db.clanRequest.deleteMany({ where: { clanId, userId } });
+}
+
+/** Les demandes que j'ai envoyées et qui attendent encore une réponse. */
+export async function sentClanRequests(userId: string) {
+  const rows = await db.clanRequest.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      clan: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          imageAt: true,
+          imagePending: true,
+          frame: true,
+        },
+      },
+    },
+  });
+  return rows.map(({ clan }) => ({
+    id: clan.id,
+    name: clan.name,
+    slug: clan.slug,
+    frame: clan.frame,
+    image: clanImageUrl(clan),
+  }));
+}
+
+/**
+ * Où en est un joueur face à un clan qu'il ne gère pas : invité, demande en attente, déjà dans
+ * un autre clan, ou libre d'y demander une place s'il en reste.
+ */
+export async function clanStanding(userId: string, clanId: string) {
+  const [membership, invited, requested, size] = await Promise.all([
+    db.clanMember.findUnique({
+      where: { userId },
+      select: { clanId: true, clan: { select: { name: true, slug: true } } },
+    }),
+    db.clanInvite.count({ where: { clanId, userId } }),
+    db.clanRequest.count({ where: { clanId, userId } }),
+    db.clanMember.count({ where: { clanId } }),
+  ]);
+  return {
+    member: membership?.clanId === clanId,
+    /** L'autre clan du joueur : il doit le quitter avant d'entrer dans celui-ci. */
+    elsewhere: membership && membership.clanId !== clanId ? membership.clan : null,
+    invited: invited > 0,
+    requested: requested > 0,
+    full: size >= MAX_CLAN_MEMBERS,
+  };
+}
+
+export type ClanStanding = Awaited<ReturnType<typeof clanStanding>>;

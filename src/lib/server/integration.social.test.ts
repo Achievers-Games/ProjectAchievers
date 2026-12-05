@@ -20,9 +20,12 @@ import {
   acceptClanRequest,
   acceptFriend,
   blockUser,
+  cancelClanInvite,
+  cancelClanRequest,
   clanPage,
   clanRequests,
   clanBoard,
+  clanStanding,
   clearClanDescription,
   createClan,
   declineClanRequest,
@@ -665,13 +668,22 @@ describe('rôles et demandes de clan', () => {
     return db.user.findUniqueOrThrow({ where: { id: result.userId } });
   }
 
-  /** Un clan du test, et de quoi y placer des rôles sans repasser par les invitations. */
+  /**
+   * Un clan du test, et de quoi y placer des rôles sans repasser par les invitations. Ces membres
+   * sont là depuis longtemps : leur entrée n'est plus une nouvelle.
+   */
   async function clanWith(ownerId: string, roles: { id: string; role: 'OFFICER' | 'MEMBER' }[]) {
     const name = `${PREFIX} clan ${Math.random()}`;
     expect(await createClan(ownerId, name)).toBeNull();
     const clan = await db.clan.findUniqueOrThrow({ where: { name } });
+    const joinedAt = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
     await db.clanMember.createMany({
-      data: roles.map((member) => ({ userId: member.id, clanId: clan.id, role: member.role })),
+      data: roles.map((member) => ({
+        userId: member.id,
+        clanId: clan.id,
+        role: member.role,
+        joinedAt,
+      })),
     });
     return clan;
   }
@@ -745,6 +757,58 @@ describe('rôles et demandes de clan', () => {
       clanId: clan.id,
     });
     expect(await db.clanInvite.count({ where: { userId: friend.id } })).toBe(0);
+  });
+
+  it('suit la place d’un joueur face au clan, et laisse retirer demandes et invitations', async () => {
+    const [owner, friend, stranger] = [await player(), await player(), await player()];
+    const clan = await clanWith(owner.id, []);
+    await requestFriend(owner.id, friend.handle);
+    await acceptFriend(friend.id, owner.id);
+
+    expect(await clanStanding(stranger.id, clan.id)).toMatchObject({
+      member: false,
+      elsewhere: null,
+      invited: false,
+      requested: false,
+      full: false,
+    });
+    expect(await requestToJoinClan(stranger.id, clan.id)).toBeNull();
+    expect((await clanStanding(stranger.id, clan.id)).requested).toBe(true);
+    await cancelClanRequest(stranger.id, clan.id);
+    expect((await clanStanding(stranger.id, clan.id)).requested).toBe(false);
+    expect(await clanRequests(owner.id)).toEqual([]);
+
+    expect(await inviteToClan(owner.id, friend.id)).toBeNull();
+    expect((await clanStanding(friend.id, clan.id)).invited).toBe(true);
+    expect(await cancelClanInvite(friend.id, owner.id)).toBe('officer_only');
+    expect(await cancelClanInvite(owner.id, friend.id)).toBeNull();
+    expect((await clanStanding(friend.id, clan.id)).invited).toBe(false);
+    expect((await clanStanding(owner.id, clan.id)).member).toBe(true);
+  });
+
+  it('inviter un ami qui a déjà demandé à entrer le fait entrer, et il en est prévenu', async () => {
+    const [owner, friend] = [await player(), await player()];
+    const clan = await clanWith(owner.id, []);
+    await requestFriend(owner.id, friend.handle);
+    await acceptFriend(friend.id, owner.id);
+    await markInvitesSeen(friend.id, 'clans');
+
+    expect(await requestToJoinClan(friend.id, clan.id)).toBeNull();
+    expect(await inviteToClan(owner.id, friend.id)).toBe('joined');
+    expect(await db.clanMember.findUnique({ where: { userId: friend.id } })).toMatchObject({
+      clanId: clan.id,
+      role: 'MEMBER',
+    });
+    expect(await db.clanRequest.count({ where: { userId: friend.id } })).toBe(0);
+    expect(await db.clanInvite.count({ where: { userId: friend.id } })).toBe(0);
+
+    // L'entrée l'attend dans la cloche, jusqu'à ce qu'il l'ait vue.
+    expect((await pendingInvites(friend.id)).clans).toBe(1);
+    const joined = (await notifications(friend.id)).find((n) => n.kind === 'clan_joined');
+    expect(joined).toMatchObject({ href: `/clans/${clan.slug}`, unread: true });
+    await markInvitesSeen(friend.id, 'clans');
+    expect((await pendingInvites(friend.id)).clans).toBe(0);
+    expect((await clanStanding(friend.id, clan.id)).member).toBe(true);
   });
 
   it('un officier exclut des membres, jamais un officier ni le chef', async () => {

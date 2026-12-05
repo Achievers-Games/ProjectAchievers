@@ -4,6 +4,7 @@ export type NoticeKind =
   | 'invite_friend'
   | 'invite_clan'
   | 'clan_request'
+  | 'clan_joined'
   | 'clan_rename'
   | 'unlock'
   | 'card'

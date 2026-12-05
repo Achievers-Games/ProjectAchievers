@@ -133,6 +133,9 @@ export async function unblockUser(userId: string, otherId: string) {
   await db.block.deleteMany({ where: { blockerId: userId, blockedId: otherId } });
 }
 
+/** L'entrée dans un clan reste une nouvelle un mois, comme les autres notifications. */
+const JOINED_NEWS_MS = 30 * 24 * 60 * 60 * 1000;
+
 /** Ce qui attend une réponse du joueur : les badges le rappellent tant qu'il n'a pas répondu. */
 /** Seules les invitations pas encore vues comptent : une demande vue reste à traiter, sans badge. */
 export async function pendingInvites(userId: string) {
@@ -158,11 +161,22 @@ export async function pendingInvites(userId: string) {
       },
     }),
   ]);
-  // Un nom retiré reste signalé au chef tant qu'il n'en a pas choisi un autre.
-  const rename = await db.clanMember.count({
-    where: { userId, role: 'OWNER', clan: { flaggedName: { not: null } } },
-  });
-  return { friends, clans: clans + requests + rename };
+  // Un nom retiré reste signalé au chef tant qu'il n'en a pas choisi un autre ; une demande
+  // acceptée en son absence attend que le joueur l'ait vue.
+  const [rename, joined] = await Promise.all([
+    db.clanMember.count({
+      where: { userId, role: 'OWNER', clan: { flaggedName: { not: null } } },
+    }),
+    // Comme dans la cloche : une entrée de plus d'un mois n'est plus une nouvelle.
+    db.clanMember.count({
+      where: {
+        userId,
+        role: { not: 'OWNER' },
+        joinedAt: { gt: new Date(Math.max(since.getTime(), Date.now() - JOINED_NEWS_MS)) },
+      },
+    }),
+  ]);
+  return { friends, clans: clans + requests + rename + joined };
 }
 
 /** La date d'une invitation vient de la base : son horloge peut avoir quelques millisecondes d'avance. */

@@ -1,3 +1,4 @@
+import { clanImageUrl } from './clan-image';
 import { db } from './db';
 import { listConversations, markInvitesSeen, personSelect } from './social';
 import type { Notice } from '#lib/notices';
@@ -67,6 +68,7 @@ export async function notifications(userId: string, limit = PANEL_NOTICES): Prom
     received,
     clanInvites,
     clanRequests,
+    joined,
     flaggedClans,
     unlocks,
     cards,
@@ -94,6 +96,15 @@ export async function notifications(userId: string, limit = PANEL_NOTICES): Prom
         createdAt: true,
         clan: { select: { name: true } },
         user: { select: personSelect },
+      },
+    }),
+    // L'entrée dans un clan, quand un chef ou un officier a accepté la demande ; le chef qui l'a
+    // fondé n'a rien à apprendre.
+    db.clanMember.findFirst({
+      where: { userId, role: { not: 'OWNER' }, joinedAt: { gte: since } },
+      select: {
+        joinedAt: true,
+        clan: { select: { id: true, name: true, slug: true, imageAt: true, imagePending: true } },
       },
     }),
     // Un nom retiré laisse une action en attente : le badge la compte déjà, le panneau doit la
@@ -239,12 +250,24 @@ export async function notifications(userId: string, limit = PANEL_NOTICES): Prom
     });
   }
 
+  if (joined) {
+    notices.push({
+      id: `clan-joined:${joined.clan.id}`,
+      kind: 'clan_joined',
+      at: joined.joinedAt.toISOString(),
+      href: `/clans/${joined.clan.slug}`,
+      title: joined.clan.name,
+      icon: clanImageUrl(joined.clan),
+      unread: joined.joinedAt > seen.clans,
+    });
+  }
+
   for (const row of clanRequests) {
     notices.push({
       id: `clan-request:${row.user.id}`,
       kind: 'clan_request',
       at: row.createdAt.toISOString(),
-      href: '/clan',
+      href: '/clan#demandes',
       title: row.user.displayName,
       detail: row.clan.name,
       icon: row.user.avatarUrl,

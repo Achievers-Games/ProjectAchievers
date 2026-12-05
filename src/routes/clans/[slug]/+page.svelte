@@ -28,6 +28,7 @@
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
   import EmblemPanel from '#lib/components/appearance/EmblemPanel.svelte';
   import { cssArt } from '#lib/art';
+  import ClanJoin from '#lib/components/clans/ClanJoin.svelte';
   import type { clanDressing } from '#lib/server/clan-appearance';
 
   let { data } = $props();
@@ -243,12 +244,23 @@
         </button>
       {/if}
       {#if data.role}
-        <a href="/clan" class="btn btn-primary" data-testid="clan-manage">
+        <a
+          href={data.requests ? '/clan#demandes' : '/clan'}
+          class="btn btn-primary"
+          data-testid="clan-manage"
+        >
           {data.role === 'MEMBER' ? m.clan_open() : m.clan_manage()}
+          {#if data.requests}
+            <span class="clan-requests-count tabular" title={m.clan_requests()}>
+              {data.requests}
+            </span>
+          {/if}
         </a>
       {/if}
     </div>
   </header>
+
+  <ClanJoin standing={data.standing} clan={clan.name} />
 
   {#snippet actions(inline: boolean)}
     <EditActions
@@ -419,6 +431,17 @@
 </div>
 
 <style>
+  /* Les demandes d'adhésion qui attendent le chef ou un officier. */
+  .clan-requests-count {
+    min-width: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: rgb(var(--danger));
+    color: white;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    text-align: center;
+  }
   /* Les retours à la ligne du chef restent visibles ; un mot trop long ne déborde pas. */
   .clan-description {
     white-space: pre-line;

@@ -2,7 +2,13 @@ import { fail } from '@sveltejs/kit';
 import { requireLogin } from '#lib/server/auth';
 import { db } from '#lib/server/db';
 import { rateLimit } from '#lib/server/rate-limit';
-import { clanBoard, requestToJoinClan, type SocialFailure } from '#lib/server/social';
+import {
+  cancelClanRequest,
+  clanBoard,
+  markInvitesSeen,
+  requestToJoinClan,
+  type SocialFailure,
+} from '#lib/server/social';
 import { m } from '#lib/paraglide/messages';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -17,11 +23,17 @@ const ERRORS: Partial<Record<SocialFailure, () => string>> = {
 export const load: PageServerLoad = async ({ locals, depends }) => {
   depends('app:sync');
   const userId = locals.user?.id ?? null;
-  const [{ clans, mine }, requested] = await Promise.all([
+  const [{ clans, mine }, requested, invited] = await Promise.all([
     clanBoard(userId),
     userId ? db.clanRequest.findMany({ where: { userId }, select: { clanId: true } }) : [],
+    userId ? db.clanInvite.findMany({ where: { userId }, select: { clanId: true } }) : [],
   ]);
-  return { clans, myClan: mine, requested: requested.map((row) => row.clanId) };
+  return {
+    clans,
+    myClan: mine,
+    requested: requested.map((row) => row.clanId),
+    invited: invited.map((row) => row.clanId),
+  };
 };
 
 export const actions: Actions = {
@@ -31,8 +43,16 @@ export const actions: Actions = {
       return fail(429, { error: m.too_fast() });
     }
     const clanId = String((await request.formData()).get('id') ?? '');
+    // Une invitation du clan attend : la demande la vaut, le joueur entre aussitôt.
+    const invited = await db.clanInvite.count({ where: { clanId, userId: user.id } });
     const failure = await requestToJoinClan(user.id, clanId);
     if (failure) return fail(409, { error: (ERRORS[failure] ?? m.gone)() });
-    return { success: m.clan_request_sent() };
+    if (invited) await markInvitesSeen(user.id, 'clans');
+    return { success: invited ? m.clan_welcome() : m.clan_request_sent() };
+  },
+  cancelRequest: async ({ request, locals }) => {
+    const user = requireLogin(locals, '/clans');
+    await cancelClanRequest(user.id, String((await request.formData()).get('id') ?? ''));
+    return { success: m.clan_request_cancelled() };
   },
 };

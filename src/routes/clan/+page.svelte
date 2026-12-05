@@ -54,9 +54,35 @@
       <ul class="card divide-y divide-line">
         {#each data.invites as clan (clan.id)}
           <li class="flex flex-wrap items-center gap-2 p-3">
-            <span class="min-w-0 flex-1 truncate text-sm font-medium">{clan.name}</span>
-            <ActionButton action="accept" id={clan.id} label={m.clan_join()} />
+            <a href="/clans/{clan.slug}" class="flex min-w-0 flex-1 items-center gap-3">
+              <Avatar name={clan.name} src={clan.image} frame={clan.frame} size={36} />
+              <span class="truncate text-sm font-medium">{clan.name}</span>
+            </a>
+            {#if data.membership}
+              <!-- Déjà dans un clan : il faut le quitter avant d'en rejoindre un autre. -->
+              <span class="text-xs text-muted">{m.clan_already()}</span>
+            {:else}
+              <ActionButton action="accept" id={clan.id} label={m.clan_join()} />
+            {/if}
             <ActionButton action="decline" id={clan.id} label={m.friend_decline()} />
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
+  {#if data.sent.length}
+    <section class="home-panel">
+      <h2>{m.clan_requests_sent()}</h2>
+      <ul class="card divide-y divide-line">
+        {#each data.sent as clan (clan.id)}
+          <li class="flex flex-wrap items-center gap-2 p-3">
+            <a href="/clans/{clan.slug}" class="flex min-w-0 flex-1 items-center gap-3">
+              <Avatar name={clan.name} src={clan.image} frame={clan.frame} size={36} />
+              <span class="truncate text-sm font-medium">{clan.name}</span>
+            </a>
+            <span class="text-xs text-muted">{m.clan_request_sent()}</span>
+            <ActionButton action="cancelRequest" id={clan.id} label={m.clan_request_cancel()} />
           </li>
         {/each}
       </ul>
@@ -141,7 +167,7 @@
     {/if}
 
     {#if data.requests.length}
-      <section class="home-panel">
+      <section class="home-panel scroll-mt-24" id="demandes">
         <h2>{m.clan_requests()}</h2>
         <ul class="card divide-y divide-line">
           {#each data.requests as request (request.user.id)}
@@ -207,7 +233,12 @@
             <li class="flex items-center gap-2 p-3">
               <Avatar person={friend} size={36} />
               <span class="min-w-0 flex-1 truncate text-sm font-medium">{friend.displayName}</span>
-              <ActionButton action="invite" id={friend.id} label={m.clan_invite_action()} />
+              {#if data.invited.includes(friend.id)}
+                <span class="text-xs text-muted">{m.clan_invite_pending()}</span>
+                <ActionButton action="cancelInvite" id={friend.id} label={m.clan_invite_cancel()} />
+              {:else}
+                <ActionButton action="invite" id={friend.id} label={m.clan_invite_action()} />
+              {/if}
             </li>
           {/each}
         </ul>
