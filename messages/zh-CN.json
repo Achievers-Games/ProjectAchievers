@@ -2605,6 +2605,12 @@
   "customize_leave": "不保存更改就离开？",
   "customize_mode": "自定义",
   "customize_none": "没有更改",
+  "customize_tab_avatar": "头像",
+  "customize_tab_frame": "头像框",
+  "customize_tab_title": "称号",
+  "customize_tab_banner": "横幅",
+  "customize_tab_background": "背景",
+  "customize_tab_emblem": "徽章",
   "customize_changes": [
     {
       "declarations": [

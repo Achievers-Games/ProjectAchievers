@@ -116,19 +116,22 @@ test.describe('pages délaissées', () => {
     await page.getByRole('link', { name: 'Page publique' }).click();
     await expect(page).toHaveURL(/\/clans\/./);
     await ready(page);
+    // « Personnaliser » ouvre le panneau sur l'emblème ; ses onglets mènent au reste.
     await page.getByRole('button', { name: 'Personnaliser' }).click();
-    await page.getByRole('button', { name: 'Changer : Emblème et cadre' }).click();
-    const emblem = page.getByRole('dialog', { name: 'Emblème et cadre' });
-    await expect(emblem.getByText('Choisir une image')).toBeVisible();
-    await expect(emblem.getByRole('button', { name: 'Le plus beau gagné' })).toHaveAttribute(
+    const panel = page.getByRole('dialog', { name: 'Personnaliser' });
+    await expect(panel.getByText('Choisir une image')).toBeVisible();
+    await panel.getByRole('tab', { name: 'Cadre' }).click();
+    await expect(panel.getByRole('button', { name: 'Le plus beau gagné' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    // Un clic sur la bannière passe directement de l'emblème à elle.
+    // Un clic sur la bannière change l'onglet, dans le même panneau.
     await page.locator('header.profile-banner').click({ position: { x: 12, y: 12 } });
-    const banner = page.getByRole('dialog', { name: 'Bannière' });
-    await expect(emblem).toBeHidden();
-    await expect(banner.getByRole('button', { name: /^Aucune bannière/ })).toHaveAttribute(
+    await expect(panel.getByRole('tab', { name: 'Bannière' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(panel.getByRole('button', { name: /^Aucune bannière/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -138,7 +141,7 @@ test.describe('pages délaissées', () => {
       .getByRole('toolbar', { name: 'Personnaliser' })
       .getByRole('button', { name: 'Réinitialiser' })
       .click();
-    await expect(banner).toBeHidden();
+    await expect(panel).toBeHidden();
     await expect(page.getByRole('button', { name: 'Personnaliser' })).toBeVisible();
 
     await page.goto('/clans');

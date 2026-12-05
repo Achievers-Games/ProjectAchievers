@@ -12,6 +12,9 @@
   import { toast } from '#lib/stores/toast';
   import {
     artValue,
+    PROFILE_TABS,
+    tabZone,
+    type ProfileTab,
     editClick,
     onBackground,
     revealZone,
@@ -24,7 +27,7 @@
   import AvatarPanel from '#lib/components/appearance/AvatarPanel.svelte';
   import TitlePanel from '#lib/components/appearance/TitlePanel.svelte';
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
-  import type { ProfileDressing, ProfilePanel } from '#lib/server/profile-dressing';
+  import type { ProfileDressing } from '#lib/server/profile-dressing';
   import Avatar from '#lib/components/Avatar.svelte';
   import Discussion from '#lib/components/Discussion.svelte';
   import ProfileShare from '#lib/components/ProfileShare.svelte';
@@ -53,7 +56,8 @@
    * change que l'aperçu (`draft`). Tout part au serveur en une fois, à « Valider ».
    */
   let editing = $state(false);
-  let panel = $state<ProfilePanel | null>(null);
+  /** L'onglet ouvert du panneau ; fermé, le mode reste actif et la page reste cliquable. */
+  let panel = $state<ProfileTab | null>(null);
   let draft = $state<ProfileDraft>({});
   let saving = $state(false);
   /** Le pointeur est sur le fond de la page, hors de tout bloc : un clic choisira le fond. */
@@ -152,16 +156,20 @@
     const asked = page.url.searchParams.get('personnaliser');
     if (asked === null || !isMe) return;
     editing = true;
-    if (['avatar', 'titre', 'banniere', 'fond'].includes(asked)) panel = asked as ProfilePanel;
+    panel = PROFILE_TABS.find((tab) => tab === asked) ?? 'avatar';
   });
-  const PANEL_TITLES = {
-    avatar: m.customize_avatar,
-    titre: m.titles_title,
-    banniere: m.banner_title,
-    fond: m.background_page,
-  } satisfies Record<ProfilePanel, () => string>;
+  const TAB_LABELS = {
+    avatar: m.customize_tab_avatar,
+    cadre: m.customize_tab_frame,
+    titre: m.customize_tab_title,
+    banniere: m.customize_tab_banner,
+    fond: m.customize_tab_background,
+  } satisfies Record<ProfileTab, () => string>;
+  /** Un onglet, ou l'élément de la page cliqué : l'avatar garde l'onglet Cadre s'il est ouvert. */
   function openPanel(which: string) {
-    panel = which as ProfilePanel;
+    if (!panel || tabZone(panel, 'avatar') !== which) {
+      panel = PROFILE_TABS.find((tab) => tab === which) ?? 'avatar';
+    }
     revealZone(which);
   }
   /** Le panneau ou le mode ne doivent pas se rouvrir au prochain chargement de la page. */
@@ -219,11 +227,11 @@
     if (navigation.willUnload || !confirm(m.customize_leave())) navigation.cancel();
   });
   /** Ce qui fait d'un élément un endroit modifiable, en mode personnalisation seulement. */
-  const zone = (which: ProfilePanel, label?: string) =>
+  const zone = (which: ProfileTab, label?: string) =>
     isMe && editing
       ? {
           'data-edit': which,
-          'data-active': panel === which ? '' : undefined,
+          'data-active': panel && tabZone(panel, 'avatar') === which ? '' : undefined,
           // Sans libellé, l'élément contient ses propres boutons : un bouton caché le remplace
           // au clavier, plutôt que d'imbriquer des boutons dans un bouton.
           ...(label
@@ -311,7 +319,7 @@
 />
 
 <svelte:window
-  onclickcapture={(event) => editing && editClick(event, openPanel, closePanel)}
+  onclickcapture={(event) => editing && editClick(event, openPanel)}
   onkeydowncapture={(event) => editing && editKey(event, openPanel)}
   onpointerover={(event) =>
     (overBackground = editing && event.pointerType !== 'touch' && onBackground(event.target))}
@@ -467,7 +475,14 @@
         </a>
       {/if}
       {#if isMe && !editing}
-        <button type="button" class="btn" onclick={() => (editing = true)}>
+        <button
+          type="button"
+          class="btn"
+          onclick={() => {
+            editing = true;
+            panel = 'avatar';
+          }}
+        >
           <Palette size={14} aria-hidden="true" />
           {m.customize()}
         </button>
@@ -508,13 +523,28 @@
   {#if isMe && editing}
     {@render actions(false)}
     {#if panel}
-      {@const which = panel}
+      {@const tab = panel}
+      {@const which = tab === 'cadre' ? 'avatar' : tab}
       {@const source = `/u/${profile.user.handle}/apparence?panneau=${which}`}
-      <SidePanel title={PANEL_TITLES[which]()} {source} {cache} onclose={closePanel}>
+      <SidePanel title={m.customize()} view={tab} {source} {cache} onclose={closePanel}>
+        {#snippet tabs()}
+          <div class="panel-tabs" role="tablist" aria-label={m.customize()}>
+            {#each PROFILE_TABS as each (each)}
+              <button
+                type="button"
+                role="tab"
+                class="panel-tab"
+                aria-selected={tab === each}
+                onclick={() => openPanel(each)}>{TAB_LABELS[each]()}</button
+              >
+            {/each}
+          </div>
+        {/snippet}
         {#snippet children(dressing: ProfileDressing, reload)}
           {#if dressing.panel === 'avatar'}
             <AvatarPanel
               data={dressing}
+              show={tab === 'cadre' ? 'cadre' : 'avatar'}
               {draft}
               onpick={(change) => Object.assign(draft, change)}
             />

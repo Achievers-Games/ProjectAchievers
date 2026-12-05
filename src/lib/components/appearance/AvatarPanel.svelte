@@ -9,12 +9,15 @@
 
   let {
     data,
+    show,
     draft,
     onpick,
   }: {
     data: Extract<ProfileDressing, { panel: 'avatar' }>;
     /** Les essais en cours ; les tuiles cochées les suivent, sinon le réglage enregistré. */
     draft: Pick<ProfileDraft, 'avatar' | 'frame'>;
+    /** L'onglet affiché : l'image, ou les cadres. */
+    show: 'avatar' | 'cadre';
     onpick: (change: Pick<ProfileDraft, 'avatar' | 'frame'>) => void;
   } = $props();
 
@@ -45,94 +48,96 @@
   {#if on}<span class="pick-check" aria-hidden="true"><Check size={12} /></span>{/if}
 {/snippet}
 
-<div class="space-y-6">
-  <section class="space-y-3" aria-labelledby="panel-avatars">
-    <h3 id="panel-avatars" class="label">{m.profile_avatar()}</h3>
-    <div class="pick-grid">
-      {#each data.avatars as avatar (avatar.url)}
+<div>
+  {#if show !== 'cadre'}
+    <section class="space-y-3" aria-labelledby="panel-avatars">
+      <h3 id="panel-avatars" class="label">{m.profile_avatar()}</h3>
+      <div class="pick-grid">
+        {#each data.avatars as avatar (avatar.url)}
+          <button
+            type="button"
+            class="pick"
+            aria-pressed={avatarNow === avatar.url}
+            onclick={() => onpick({ avatar: { url: avatar.url, motion: avatar.motion } })}
+          >
+            <Avatar
+              name={saved.displayName}
+              src={avatar.url}
+              motion={avatar.motion}
+              frame={null}
+              play="always"
+              size={56}
+            />
+            {PROVIDER_LABELS[avatar.provider]}
+            {@render check(avatarNow === avatar.url)}
+          </button>
+        {/each}
         <button
           type="button"
           class="pick"
-          aria-pressed={avatarNow === avatar.url}
-          onclick={() => onpick({ avatar: { url: avatar.url, motion: avatar.motion } })}
+          aria-pressed={!avatarNow}
+          onclick={() => onpick({ avatar: { url: '', motion: null } })}
         >
-          <Avatar
-            name={saved.displayName}
-            src={avatar.url}
-            motion={avatar.motion}
-            frame={null}
-            play="always"
-            size={56}
-          />
-          {PROVIDER_LABELS[avatar.provider]}
-          {@render check(avatarNow === avatar.url)}
+          <Avatar name={saved.displayName} src={null} frame={null} size={56} />
+          {m.profile_initial()}
+          {@render check(!avatarNow)}
         </button>
-      {/each}
-      <button
-        type="button"
-        class="pick"
-        aria-pressed={!avatarNow}
-        onclick={() => onpick({ avatar: { url: '', motion: null } })}
-      >
-        <Avatar name={saved.displayName} src={null} frame={null} size={56} />
-        {m.profile_initial()}
-        {@render check(!avatarNow)}
-      </button>
-    </div>
-  </section>
-
-  <section class="space-y-3" aria-labelledby="panel-frames">
-    <h3 id="panel-frames" class="label">{m.frames_title()}</h3>
-    <div class="pick-grid">
-      <button
-        type="button"
-        class="pick"
-        aria-pressed={!frameNow}
-        onclick={() => onpick({ frame: { value: '', frame: null, motion: null } })}
-      >
-        <Avatar person={framed(null)} play="always" size={56} />
-        {m.frame_none()}
-        {@render check(!frameNow)}
-      </button>
-      {#each data.accountFrames as account (account.provider)}
-        {@const value = `compte:${account.provider}`}
+      </div>
+    </section>
+  {:else}
+    <section class="space-y-3" aria-labelledby="panel-frames">
+      <h3 id="panel-frames" class="label">{m.frames_title()}</h3>
+      <div class="pick-grid">
         <button
           type="button"
           class="pick"
-          aria-pressed={frameNow === value}
-          onclick={() =>
-            onpick({
-              frame: { value, frame: account.frameUrl, motion: account.frameMotionUrl },
-            })}
+          aria-pressed={!frameNow}
+          onclick={() => onpick({ frame: { value: '', frame: null, motion: null } })}
         >
-          <Avatar
-            person={framed(account.frameUrl, account.frameMotionUrl)}
-            play="always"
-            size={56}
-          />
-          {PROVIDER_LABELS[account.provider]}
-          {@render check(frameNow === value)}
+          <Avatar person={framed(null)} play="always" size={56} />
+          {m.frame_none()}
+          {@render check(!frameNow)}
         </button>
-      {/each}
-      {#each FRAMES as frame (frame)}
-        {@const owned = data.frames.includes(frame)}
-        <button
-          type="button"
-          class="pick"
-          aria-pressed={frameNow === frame}
-          disabled={!owned}
-          title={owned ? undefined : frameHint(frame)}
-          onclick={() => onpick({ frame: { value: frame, frame, motion: null } })}
-        >
-          <Avatar person={framed(frame)} play="always" size={56} />
-          <span>
-            {frameLabel(frame)}
-            {#if !owned}<span class="mt-0.5 block font-normal text-muted">{frameHint(frame)}</span
-              >{/if}
-          </span>
-          {@render check(frameNow === frame)}
-        </button>
-      {/each}
-    </div>
-  </section>
+        {#each data.accountFrames as account (account.provider)}
+          {@const value = `compte:${account.provider}`}
+          <button
+            type="button"
+            class="pick"
+            aria-pressed={frameNow === value}
+            onclick={() =>
+              onpick({
+                frame: { value, frame: account.frameUrl, motion: account.frameMotionUrl },
+              })}
+          >
+            <Avatar
+              person={framed(account.frameUrl, account.frameMotionUrl)}
+              play="always"
+              size={56}
+            />
+            {PROVIDER_LABELS[account.provider]}
+            {@render check(frameNow === value)}
+          </button>
+        {/each}
+        {#each FRAMES as frame (frame)}
+          {@const owned = data.frames.includes(frame)}
+          <button
+            type="button"
+            class="pick"
+            aria-pressed={frameNow === frame}
+            disabled={!owned}
+            title={owned ? undefined : frameHint(frame)}
+            onclick={() => onpick({ frame: { value: frame, frame, motion: null } })}
+          >
+            <Avatar person={framed(frame)} play="always" size={56} />
+            <span>
+              {frameLabel(frame)}
+              {#if !owned}<span class="mt-0.5 block font-normal text-muted">{frameHint(frame)}</span
+                >{/if}
+            </span>
+            {@render check(frameNow === frame)}
+          </button>
+        {/each}
+      </div>
+    </section>
+  {/if}
 </div>

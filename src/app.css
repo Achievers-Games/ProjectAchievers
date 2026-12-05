@@ -2413,6 +2413,18 @@ html[data-edit-background] {
 .edit-title-empty {
   @apply rounded-md border border-dashed border-white/40 px-3 py-1 text-xs font-semibold text-white/80;
 }
+/* Les onglets du panneau de personnalisation : des pastilles sur une ligne, qui défile au
+   téléphone plutôt que de manger la hauteur du panneau. */
+.panel-tabs {
+  @apply -mx-1 flex gap-1.5 overflow-x-auto px-1;
+  scrollbar-width: none;
+}
+.panel-tab {
+  @apply shrink-0 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-ink;
+}
+.panel-tab[aria-selected='true'] {
+  @apply border-accent bg-accent text-on-accent;
+}
 /* Valider et Réinitialiser. Sur ordinateur, une pastille en haut, sous l'en-tête du site, posée
    par-dessus la page sans la décaler ; centrée sur ce qui reste de la page quand le panneau est
    ouvert. Sur téléphone, en bas de l'écran, ou au pied du panneau. */

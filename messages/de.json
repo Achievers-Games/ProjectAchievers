@@ -2686,6 +2686,12 @@
   "customize_leave": "Ohne Speichern deiner Änderungen verlassen?",
   "customize_mode": "Anpassen",
   "customize_none": "Keine Änderungen",
+  "customize_tab_avatar": "Avatar",
+  "customize_tab_frame": "Rahmen",
+  "customize_tab_title": "Titel",
+  "customize_tab_banner": "Banner",
+  "customize_tab_background": "Hintergrund",
+  "customize_tab_emblem": "Wappen",
   "customize_changes": [
     {
       "declarations": [

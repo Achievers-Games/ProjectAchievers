@@ -2718,6 +2718,12 @@
   "customize_leave": "Leave without saving your changes?",
   "customize_mode": "Customizing",
   "customize_none": "No changes",
+  "customize_tab_avatar": "Avatar",
+  "customize_tab_frame": "Frame",
+  "customize_tab_title": "Title",
+  "customize_tab_banner": "Banner",
+  "customize_tab_background": "Background",
+  "customize_tab_emblem": "Emblem",
   "customize_changes": [
     {
       "declarations": [

@@ -18,6 +18,9 @@
     revealZone,
     type ArtChoice,
     type ClanDraft,
+    CLAN_TABS,
+    tabZone,
+    type ClanTab,
   } from '#lib/appearance-draft';
   import EditActions from '#lib/components/appearance/EditActions.svelte';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
@@ -32,14 +35,14 @@
   const achievements = $derived(data.achievements);
   const owner = $derived(data.role === 'OWNER');
 
-  type ClanPanel = 'embleme' | 'banniere' | 'fond';
   type Dressing = NonNullable<Awaited<ReturnType<typeof clanDressing>>>;
   /**
    * Le chef personnalise son clan sur place : emblème, cadre, bannière et fond. Chaque choix ne
    * change que l'aperçu (`draft`) ; tout part au serveur en une fois, à « Valider ».
    */
   let editing = $state(false);
-  let panel = $state<ClanPanel | null>(null);
+  /** L'onglet ouvert du panneau ; fermé, le mode reste actif et la page reste cliquable. */
+  let panel = $state<ClanTab | null>(null);
   let draft = $state<ClanDraft>({});
   let saving = $state(false);
   /** Le pointeur est sur le fond de la page, hors de tout bloc : un clic choisira le fond. */
@@ -59,13 +62,14 @@
     const asked = page.url.searchParams.get('personnaliser');
     if (asked === null || !owner) return;
     editing = true;
-    if (asked === 'embleme' || asked === 'banniere' || asked === 'fond') panel = asked;
+    panel = CLAN_TABS.find((tab) => tab === asked) ?? 'embleme';
   });
-  const PANEL_TITLES = {
-    embleme: m.customize_emblem,
-    banniere: m.banner_title,
-    fond: m.background_page,
-  } satisfies Record<ClanPanel, () => string>;
+  const TAB_LABELS = {
+    embleme: m.customize_tab_emblem,
+    cadre: m.customize_tab_frame,
+    banniere: m.customize_tab_banner,
+    fond: m.customize_tab_background,
+  } satisfies Record<ClanTab, () => string>;
 
   type Art = { images: string[]; cover: boolean } | null;
   /** Ce que dessine un jeu essayé, sans repasser par le serveur. */
@@ -84,7 +88,10 @@
   );
 
   function openPanel(which: string) {
-    panel = which as ClanPanel;
+    // L'emblème garde l'onglet Cadre s'il est ouvert.
+    if (!panel || tabZone(panel, 'embleme') !== which) {
+      panel = CLAN_TABS.find((tab) => tab === which) ?? 'embleme';
+    }
     revealZone(which);
   }
   function forgetAsked() {
@@ -143,11 +150,11 @@
     // En quittant le site, le navigateur pose lui-même la question.
     if (navigation.willUnload || !confirm(m.customize_leave())) navigation.cancel();
   });
-  const zone = (which: ClanPanel, label?: string) =>
+  const zone = (which: ClanTab, label?: string) =>
     owner && editing
       ? {
           'data-edit': which,
-          'data-active': panel === which ? '' : undefined,
+          'data-active': panel && tabZone(panel, 'embleme') === which ? '' : undefined,
           // Sans libellé, l'élément contient ses propres boutons : un bouton caché le remplace
           // au clavier, plutôt que d'imbriquer des boutons dans un bouton.
           ...(label
@@ -167,7 +174,7 @@
 />
 
 <svelte:window
-  onclickcapture={(event) => editing && editClick(event, openPanel, closePanel)}
+  onclickcapture={(event) => editing && editClick(event, openPanel)}
   onkeydowncapture={(event) => editing && editKey(event, openPanel)}
   onpointerover={(event) =>
     (overBackground = editing && event.pointerType !== 'touch' && onBackground(event.target))}
@@ -223,7 +230,14 @@
     </div>
     <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
       {#if owner && !editing}
-        <button type="button" class="btn" onclick={() => (editing = true)}>
+        <button
+          type="button"
+          class="btn"
+          onclick={() => {
+            editing = true;
+            panel = 'embleme';
+          }}
+        >
           <Palette size={14} aria-hidden="true" />
           {m.customize()}
         </button>
@@ -249,12 +263,27 @@
   {#if owner && editing}
     {@render actions(false)}
     {#if panel}
-      {@const which = panel}
+      {@const tab = panel}
+      {@const which = tab === 'cadre' ? 'embleme' : tab}
       {@const source = `/clans/${clan.slug}/apparence?panneau=${which}`}
-      <SidePanel title={PANEL_TITLES[which]()} {source} {cache} onclose={closePanel}>
+      <SidePanel title={m.customize()} view={tab} {source} {cache} onclose={closePanel}>
+        {#snippet tabs()}
+          <div class="panel-tabs" role="tablist" aria-label={m.customize()}>
+            {#each CLAN_TABS as each (each)}
+              <button
+                type="button"
+                role="tab"
+                class="panel-tab"
+                aria-selected={tab === each}
+                onclick={() => openPanel(each)}>{TAB_LABELS[each]()}</button
+              >
+            {/each}
+          </div>
+        {/snippet}
         {#snippet children(dressing: Dressing, reload)}
           {#if dressing.panel === 'embleme'}
             <EmblemPanel
+              show={tab === 'cadre' ? 'cadre' : 'embleme'}
               data={dressing}
               {draft}
               onpick={(change) => Object.assign(draft, change)}

@@ -2605,6 +2605,12 @@
   "customize_leave": "変更を保存せずに移動しますか？",
   "customize_mode": "カスタマイズ",
   "customize_none": "変更なし",
+  "customize_tab_avatar": "アバター",
+  "customize_tab_frame": "フレーム",
+  "customize_tab_title": "称号",
+  "customize_tab_banner": "バナー",
+  "customize_tab_background": "背景",
+  "customize_tab_emblem": "エンブレム",
   "customize_changes": [
     {
       "declarations": [

@@ -8,6 +8,7 @@
 
   let {
     data,
+    show,
     draft,
     onpick,
   }: {
@@ -19,6 +20,8 @@
       earned: string[];
     };
     draft: Pick<ClanDraft, 'emblem' | 'frame'>;
+    /** L'onglet affiché : l'image, ou les cadres. */
+    show: 'embleme' | 'cadre';
     onpick: (change: Pick<ClanDraft, 'emblem' | 'frame'>) => void;
   } = $props();
 
@@ -54,82 +57,84 @@
   {#if on}<span class="pick-check" aria-hidden="true"><Check size={12} /></span>{/if}
 {/snippet}
 
-<div class="space-y-6">
-  <section class="space-y-3" aria-labelledby="panel-emblem">
-    <h3 id="panel-emblem" class="label">{m.clan_image_title()}</h3>
-    <div class="flex items-center gap-4">
-      <Avatar person={emblem(null)} size={72} />
-      <div class="min-w-0 space-y-2">
-        <p class="text-sm text-muted">{m.clan_image_help()}</p>
-        {#if data.pending && !draft.emblem}
-          <p class="text-sm text-muted">{m.clan_image_waiting()}</p>
+<div>
+  {#if show !== 'cadre'}
+    <section class="space-y-3" aria-labelledby="panel-emblem">
+      <h3 id="panel-emblem" class="label">{m.clan_image_title()}</h3>
+      <div class="flex items-center gap-4">
+        <Avatar person={emblem(null)} size={72} />
+        <div class="min-w-0 space-y-2">
+          <p class="text-sm text-muted">{m.clan_image_help()}</p>
+          {#if data.pending && !draft.emblem}
+            <p class="text-sm text-muted">{m.clan_image_waiting()}</p>
+          {/if}
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="btn btn-primary">
+          {m.clan_image_choose()}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            class="sr-only"
+            onchange={pick}
+          />
+        </label>
+        {#if image}
+          <button
+            type="button"
+            class="btn btn-danger"
+            onclick={() => onpick({ emblem: { remove: true } })}
+          >
+            {m.clan_image_remove()}
+          </button>
         {/if}
       </div>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <label class="btn btn-primary">
-        {m.clan_image_choose()}
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          class="sr-only"
-          onchange={pick}
-        />
-      </label>
-      {#if image}
-        <button
-          type="button"
-          class="btn btn-danger"
-          onclick={() => onpick({ emblem: { remove: true } })}
-        >
-          {m.clan_image_remove()}
-        </button>
-      {/if}
-    </div>
-  </section>
-
-  <section class="space-y-3" aria-labelledby="panel-clan-frames">
-    <h3 id="panel-clan-frames" class="label">{m.frames_title()}</h3>
-    <div class="pick-grid">
-      <button
-        type="button"
-        class="pick"
-        aria-pressed={!choice}
-        onclick={() => onpick({ frame: { value: '', shown: best } })}
-      >
-        <Avatar person={emblem(best)} play="always" size={56} />
-        {m.frame_clan_best()}
-        {@render check(!choice)}
-      </button>
-      <button
-        type="button"
-        class="pick"
-        aria-pressed={choice === 'none'}
-        onclick={() => onpick({ frame: { value: 'none', shown: null } })}
-      >
-        <Avatar person={emblem(null)} size={56} />
-        {m.frame_none()}
-        {@render check(choice === 'none')}
-      </button>
-      {#each CLAN_FRAMES as { frame } (frame)}
-        {@const owned = data.earned.includes(frame)}
+    </section>
+  {:else}
+    <section class="space-y-3" aria-labelledby="panel-clan-frames">
+      <h3 id="panel-clan-frames" class="label">{m.frames_title()}</h3>
+      <div class="pick-grid">
         <button
           type="button"
           class="pick"
-          aria-pressed={choice === frame}
-          disabled={!owned}
-          title={owned ? undefined : frameHint(frame)}
-          onclick={() => onpick({ frame: { value: frame, shown: shownFor(frame) } })}
+          aria-pressed={!choice}
+          onclick={() => onpick({ frame: { value: '', shown: best } })}
         >
-          <Avatar person={emblem(frame)} play="always" size={56} />
-          <span>
-            {frameLabel(frame)}
-            {#if !owned}<span class="mt-0.5 block font-normal text-muted">{frameHint(frame)}</span
-              >{/if}
-          </span>
-          {@render check(choice === frame)}
+          <Avatar person={emblem(best)} play="always" size={56} />
+          {m.frame_clan_best()}
+          {@render check(!choice)}
         </button>
-      {/each}
-    </div>
-  </section>
+        <button
+          type="button"
+          class="pick"
+          aria-pressed={choice === 'none'}
+          onclick={() => onpick({ frame: { value: 'none', shown: null } })}
+        >
+          <Avatar person={emblem(null)} size={56} />
+          {m.frame_none()}
+          {@render check(choice === 'none')}
+        </button>
+        {#each CLAN_FRAMES as { frame } (frame)}
+          {@const owned = data.earned.includes(frame)}
+          <button
+            type="button"
+            class="pick"
+            aria-pressed={choice === frame}
+            disabled={!owned}
+            title={owned ? undefined : frameHint(frame)}
+            onclick={() => onpick({ frame: { value: frame, shown: shownFor(frame) } })}
+          >
+            <Avatar person={emblem(frame)} play="always" size={56} />
+            <span>
+              {frameLabel(frame)}
+              {#if !owned}<span class="mt-0.5 block font-normal text-muted">{frameHint(frame)}</span
+                >{/if}
+            </span>
+            {@render check(choice === frame)}
+          </button>
+        {/each}
+      </div>
+    </section>
+  {/if}
 </div>

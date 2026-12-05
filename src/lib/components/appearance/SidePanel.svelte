@@ -11,23 +11,34 @@
    */
   let {
     title,
+    view,
     source,
     cache,
     onclose,
     children,
+    tabs,
     footer,
   }: {
     title: string;
+    /** L'onglet affiché : en changer remonte le contenu en haut. */
+    view: string;
     source: string;
     /** Ce qui a déjà été lu pendant cette session de personnalisation, par adresse. */
     cache: Map<string, T>;
     onclose: () => void;
     children: Snippet<[T, (query?: Record<string, string>) => Promise<void>]>;
+    /** Les onglets, sous le titre : un clic sur la page en change aussi. */
+    tabs?: Snippet;
     /** Les boutons Valider et Réinitialiser, au pied du panneau sur téléphone. */
     footer?: Snippet;
   } = $props();
 
   let dialog = $state<HTMLDialogElement>();
+  let body = $state<HTMLDivElement>();
+  $effect(() => {
+    void view;
+    body?.scrollTo({ top: 0 });
+  });
   /** Le contenu reste lié à son adresse : un autre élément n'affiche jamais celui d'avant. */
   let loaded = $state<{ source: string; value: T } | null>(null);
   let failed = $state(false);
@@ -93,7 +104,8 @@
       <X size={18} aria-hidden="true" />
     </button>
   </header>
-  <div class="side-panel-body">
+  {#if tabs}<div class="side-panel-tabs">{@render tabs()}</div>{/if}
+  <div class="side-panel-body" bind:this={body}>
     {#if loaded && loaded.source === source}
       {@render children(loaded.value, reload)}
     {:else if failed}
@@ -154,6 +166,11 @@
   .side-panel-foot {
     display: none;
   }
+  .side-panel-tabs {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.75rem 1.25rem;
+  }
   .side-panel-body {
     flex: 1 1 auto;
     min-height: 0;
@@ -182,6 +199,9 @@
     }
     .side-panel[open] {
       animation-name: side-panel-up;
+    }
+    .side-panel-tabs {
+      padding: 0.5rem 1rem;
     }
     .side-panel-foot {
       display: block;

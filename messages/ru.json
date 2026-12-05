@@ -2759,6 +2759,12 @@
   "customize_leave": "Выйти, не сохранив изменения?",
   "customize_mode": "Оформление",
   "customize_none": "Нет изменений",
+  "customize_tab_avatar": "Аватар",
+  "customize_tab_frame": "Рамка",
+  "customize_tab_title": "Титул",
+  "customize_tab_banner": "Баннер",
+  "customize_tab_background": "Фон",
+  "customize_tab_emblem": "Эмблема",
   "customize_changes": [
     {
       "declarations": [

@@ -576,10 +576,14 @@ test.describe('membre', () => {
     await page.goto('/u/demo');
     await ready(page);
     await closePops(page);
-    // Le mode personnalisation : chaque élément du profil ouvre son panneau sur place.
+    // « Personnaliser » ouvre le panneau et ses onglets ; la page reste cliquable à côté.
     await page.getByRole('button', { name: 'Personnaliser' }).click();
-    await page.getByRole('button', { name: 'Changer : Avatar et cadre' }).click();
-    const panel = page.getByRole('dialog', { name: 'Avatar et cadre' });
+    const panel = page.getByRole('dialog', { name: 'Personnaliser' });
+    await expect(panel.getByRole('tab', { name: 'Avatar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await panel.getByRole('tab', { name: 'Cadre' }).click();
     await expect(panel.getByRole('button', { name: /Collectionneur/ })).toBeDisabled();
 
     // Un choix ne change que l'aperçu ; tout s'enregistre d'un coup à « Valider ».
@@ -601,10 +605,10 @@ test.describe('membre', () => {
     await expect(page.locator('.avatar-frame[data-frame="podium-1"]').first()).toBeVisible();
 
     // « Réinitialiser » oublie les essais et rend le profil tel qu'il était.
-    await page.goto('/u/demo?personnaliser=avatar');
+    await page.goto('/u/demo?personnaliser=cadre');
     await ready(page);
     await closePops(page);
-    const again = page.getByRole('dialog', { name: 'Avatar et cadre' });
+    const again = page.getByRole('dialog', { name: 'Personnaliser' });
     await again.getByRole('button', { name: 'Aucun', exact: true }).click();
     await expect(header.locator('.avatar-frame[data-frame="podium-1"]')).toHaveCount(0);
     await closePops(page);
@@ -613,8 +617,15 @@ test.describe('membre', () => {
     await expect(again).toBeHidden();
     await expect(header.locator('.avatar-frame[data-frame="podium-1"]')).toBeVisible();
 
+    // Un clic sur l'avatar ouvre son onglet ; le cadre est l'onglet voisin.
     await page.getByRole('button', { name: 'Personnaliser' }).click();
+    await again.getByRole('button', { name: 'Fermer le panneau' }).click();
     await page.getByRole('button', { name: 'Changer : Avatar et cadre' }).click();
+    await expect(again.getByRole('tab', { name: 'Avatar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await again.getByRole('tab', { name: 'Cadre' }).click();
     await again.getByRole('button', { name: 'Aucun', exact: true }).click();
     await closePops(page);
 
@@ -657,7 +668,7 @@ test.describe('membre', () => {
 
     const header = page.locator('header.profile-banner');
     const actions = page.getByRole('toolbar', { name: 'Personnaliser' });
-    const banner = page.getByRole('dialog', { name: 'Bannière' });
+    const banner = page.getByRole('dialog', { name: 'Personnaliser' });
     const choose = banner.getByRole('button', { name: 'Mettre Hollow Knight en bannière' });
     const before = (await header.getAttribute('style')) ?? '';
     await choose.click();
@@ -665,17 +676,16 @@ test.describe('membre', () => {
     // Le profil suit le choix derrière le panneau, sans rien enregistrer encore.
     await expect(header).not.toHaveAttribute('style', before);
 
-    // Le fond a son propre panneau, qui n'a pas bougé ; il s'ouvre d'un clic sur le côté de la
-    // page, hors de tout bloc, et remplace celui de la bannière.
+    // Le fond a son propre onglet, qui n'a pas bougé ; un clic sur le côté de la page, hors de
+    // tout bloc, y passe sans changer de panneau.
     await page.mouse.click(8, 500);
-    const background = page.getByRole('dialog', { name: 'Fond de la page' });
-    await expect(banner).toBeHidden();
+    await expect(banner.getByRole('tab', { name: 'Fond' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(
-      background.getByRole('button', { name: 'Mettre Hollow Knight en fond' }),
+      banner.getByRole('button', { name: 'Mettre Hollow Knight en fond' }),
     ).toHaveAttribute('aria-pressed', 'false');
-    // Un clic sur la page, hors de tout élément modifiable, ferme le panneau.
-    await page.getByRole('heading', { name: 'Jeux', exact: true }).click();
-    await expect(background).toBeHidden();
 
     await closePops(page);
 
@@ -687,6 +697,10 @@ test.describe('membre', () => {
     // bannière s'ouvre d'un clic sur elle-même, hors de ses liens et boutons.
     await page.getByRole('button', { name: 'Personnaliser' }).click();
     await header.click({ position: { x: 12, y: 12 } });
+    await expect(banner.getByRole('tab', { name: 'Bannière' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await banner.getByRole('button', { name: /^Auto/ }).click();
     await expect(banner.getByRole('button', { name: /^Auto/ })).toHaveAttribute(
       'aria-pressed',
@@ -897,8 +911,7 @@ test.describe('membre', () => {
     // Il se choisit sur la page du clan, dans le panneau de l'emblème.
     await page.getByTestId('clan-settings').getByRole('link', { name: 'Personnaliser' }).click();
     await ready(page);
-    await page.getByRole('button', { name: 'Changer : Emblème et cadre' }).click();
-    const emblem = page.getByRole('dialog', { name: 'Emblème et cadre' });
+    const emblem = page.getByRole('dialog', { name: 'Personnaliser' });
     await emblem.locator('input[type="file"]').setInputFiles({
       name: 'emblem.png',
       mimeType: 'image/png',
@@ -916,7 +929,6 @@ test.describe('membre', () => {
       .click();
     await expect(page.getByText(/Emblème reçu/).first()).toBeVisible();
     await page.getByRole('button', { name: 'Personnaliser' }).click();
-    await page.getByRole('button', { name: 'Changer : Emblème et cadre' }).click();
     await expect(emblem).toContainText('attend la modération');
     await page.goto('/moderation');
     await expect(page.getByTestId('mod-emblems')).toContainText(renamed);

@@ -28,6 +28,19 @@ export interface ClanDraft {
   fond?: ArtChoice;
 }
 
+/**
+ * Les onglets du panneau de personnalisation. L'avatar et son cadre, comme l'emblème et le sien,
+ * se lisent ensemble au serveur mais se choisissent chacun dans son onglet.
+ */
+export const PROFILE_TABS = ['avatar', 'cadre', 'titre', 'banniere', 'fond'] as const;
+export type ProfileTab = (typeof PROFILE_TABS)[number];
+export const CLAN_TABS = ['embleme', 'cadre', 'banniere', 'fond'] as const;
+export type ClanTab = (typeof CLAN_TABS)[number];
+
+/** L'élément de la page qu'un onglet change : le cadre se pose sur l'avatar ou l'emblème. */
+export const tabZone = (tab: string, owner: 'avatar' | 'embleme') =>
+  tab === 'cadre' ? owner : tab;
+
 /** La valeur qu'attend l'action d'enregistrement pour une image de profil. */
 export const artValue = (choice: ArtChoice) =>
   choice.kind === 'game' ? `game:${choice.id}` : choice.kind;
@@ -66,12 +79,11 @@ export function onBackground(target: EventTarget | null) {
 }
 
 /**
- * Un clic en mode personnalisation : sur un élément modifiable ou sur le fond de la page, son
- * panneau s'ouvre (à la place de celui déjà ouvert) ; ailleurs, sur rien d'interactif, le
- * panneau se ferme. Le panneau et les
- * boutons Valider et Réinitialiser ne comptent pas.
+ * Un clic en mode personnalisation : sur un élément modifiable ou sur le fond de la page, le
+ * panneau passe à son onglet (et s'ouvre s'il était fermé). Ailleurs, la page réagit comme
+ * d'habitude. Le panneau et les boutons Valider et Réinitialiser ne comptent pas.
  */
-export function editClick(event: MouseEvent, open: (zone: string) => void, close: () => void) {
+export function editClick(event: MouseEvent, open: (zone: string) => void) {
   const target = event.target;
   if (!(target instanceof Element) || target.closest('.side-panel, .edit-actions, dialog')) return;
   if (onBackground(target)) return open('fond');
@@ -80,7 +92,7 @@ export function editClick(event: MouseEvent, open: (zone: string) => void, close
     event.preventDefault();
     event.stopPropagation();
     open(zone.dataset.edit);
-  } else if (!target.closest(`${CONTROLS}, [role="button"], [tabindex]`)) close();
+  }
 }
 
 /** Entrée ou Espace sur un élément modifiable ouvre son panneau, comme un clic. */
