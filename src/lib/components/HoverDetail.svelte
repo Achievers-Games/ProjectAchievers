@@ -109,7 +109,13 @@
       button?.focus();
     }
   }}
-  onscrollcapture={() => open && hide()}
+  onscrollcapture={(event) => {
+    // Seul un défilement qui déplace le total le ferme : le carrousel de l'accueil ou le rail du
+    // direct, qui défilent seuls, le fermaient sinon au bout de quelques secondes.
+    const scrolled = event.target;
+    if (!open || !button) return;
+    if (scrolled === document || (scrolled instanceof Node && scrolled.contains(button))) hide();
+  }}
   onresize={() => open && hide()}
 />
 
