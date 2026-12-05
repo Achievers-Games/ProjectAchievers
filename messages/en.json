@@ -2441,6 +2441,7 @@
   "steam_reset_step_close": "Close the game.",
   "steam_reset_step_console": "Open the Steam console:",
   "steam_reset_open_console": "open the console",
+  "game_view_on_steam": "View on Steam",
   "steam_reset_step_command": "Type this command and press Enter. It resets every achievement in this game:",
   "steam_reset_step_replay": "Come back to this page: the block is lifted within seconds. You can then play again normally.",
   "steam_proof_title": "Are your achievements legitimate? Send proof",

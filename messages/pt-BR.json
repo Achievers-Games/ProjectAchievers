@@ -2441,6 +2441,7 @@
   "steam_reset_step_close": "Feche o jogo.",
   "steam_reset_step_console": "Abra o console da Steam:",
   "steam_reset_open_console": "abrir o console",
+  "game_view_on_steam": "Ver na Steam",
   "steam_reset_step_command": "Digite este comando e pressione Enter. Ele redefine todas as conquistas deste jogo:",
   "steam_reset_step_replay": "Volte a esta página: o bloqueio é removido em poucos segundos. Depois, jogue de novo normalmente.",
   "steam_proof_title": "Suas conquistas são legítimas? Envie uma prova",

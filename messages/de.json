@@ -2441,6 +2441,7 @@
   "steam_reset_step_close": "Schließe das Spiel.",
   "steam_reset_step_console": "Öffne die Steam-Konsole:",
   "steam_reset_open_console": "Konsole öffnen",
+  "game_view_on_steam": "Auf Steam ansehen",
   "steam_reset_step_command": "Gib diesen Befehl ein und drücke Enter. Er setzt alle Erfolge dieses Spiels zurück:",
   "steam_reset_step_replay": "Kehre auf diese Seite zurück: Die Sperre wird innerhalb von Sekunden aufgehoben. Danach kannst du normal weiterspielen.",
   "steam_proof_title": "Deine Erfolge sind echt? Sende einen Nachweis",

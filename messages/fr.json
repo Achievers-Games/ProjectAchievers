@@ -2441,6 +2441,7 @@
   "steam_reset_step_close": "Ferme le jeu.",
   "steam_reset_step_console": "Ouvre la console Steam :",
   "steam_reset_open_console": "ouvrir la console",
+  "game_view_on_steam": "Voir sur Steam",
   "steam_reset_step_command": "Tape cette commande puis Entrée. Elle remet à zéro tous les succès de ce jeu :",
   "steam_reset_step_replay": "Reviens sur cette page : le blocage est levé dans les secondes qui suivent. Tu peux ensuite rejouer normalement.",
   "steam_proof_title": "Tes succès sont légitimes ? Envoie une preuve",

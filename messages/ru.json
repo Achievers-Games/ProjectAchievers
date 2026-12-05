@@ -2491,6 +2491,7 @@
   "steam_reset_step_close": "Закройте игру.",
   "steam_reset_step_console": "Откройте консоль Steam:",
   "steam_reset_open_console": "открыть консоль",
+  "game_view_on_steam": "Открыть в Steam",
   "steam_reset_step_command": "Введите эту команду и нажмите Enter. Она сбрасывает все достижения этой игры:",
   "steam_reset_step_replay": "Вернитесь на эту страницу: блокировка снимается за несколько секунд. После этого играйте как обычно.",
   "steam_proof_title": "Ваши достижения честные? Отправьте доказательство",

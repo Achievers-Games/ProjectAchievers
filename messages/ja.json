@@ -2404,6 +2404,7 @@
   "steam_reset_step_close": "ゲームを終了します。",
   "steam_reset_step_console": "Steamコンソールを開きます：",
   "steam_reset_open_console": "コンソールを開く",
+  "game_view_on_steam": "Steamで見る",
   "steam_reset_step_command": "このコマンドを入力してEnterを押します。このゲームの実績がすべてリセットされます：",
   "steam_reset_step_replay": "このページに戻ってください。数秒でブロックが解除されます。その後は普通にプレイし直せます。",
   "steam_proof_title": "実績は正当ですか？証拠を送ってください",

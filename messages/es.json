@@ -2441,6 +2441,7 @@
   "steam_reset_step_close": "Cierra el juego.",
   "steam_reset_step_console": "Abre la consola de Steam:",
   "steam_reset_open_console": "abrir la consola",
+  "game_view_on_steam": "Ver en Steam",
   "steam_reset_step_command": "Escribe este comando y pulsa Intro. Restablece todos los logros de este juego:",
   "steam_reset_step_replay": "Vuelve a esta página: el bloqueo se levanta en pocos segundos. Después puedes volver a jugar con normalidad.",
   "steam_proof_title": "¿Tus logros son legítimos? Envía una prueba",

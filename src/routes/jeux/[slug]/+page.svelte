@@ -21,6 +21,8 @@
   import PointsChip from '#lib/components/PointsChip.svelte';
   import { rarityClassOf } from '#lib/score';
   import { tilt } from '#lib/actions/tilt';
+  import { steamLink, steamStore } from '#lib/actions/steam-link';
+  import ExternalLink from '@lucide/svelte/icons/external-link';
   import { submitWithToast } from '#lib/forms';
   import { HOLO_TIER } from '#lib/collection';
   import CardFx from '#lib/components/CardFx.svelte';
@@ -44,6 +46,7 @@
   type Filter =
     'tous' | 'obtenus' | 'restants' | 'manquables' | 'commun' | 'moi' | 'lui' | 'hors-score';
   const complete = $derived(isComplete(data.progress));
+  const steamAppId = $derived(data.game.platform === 'STEAM' ? data.game.platformGameId : null);
   /** Un jeu sans succès (Honkai Impact 3rd sur Steam) : seul le temps de jeu y est suivi. */
   const noAchievements = $derived(data.achievementTotal === 0);
   const toggleHidden = submitWithToast({ reset: false });
@@ -221,7 +224,23 @@
         data-live
         class="game-card relative w-full shrink-0 self-start overflow-hidden rounded-md sm:w-72"
       >
-        <img src={data.game.headerUrl} alt="" class="w-full" />
+        {#if steamAppId}
+          <!-- Doublon du titre pour la souris : le clavier et les lecteurs d'écran passent par le titre. -->
+          <a
+            href={steamStore(steamAppId).web}
+            use:steamLink={steamAppId}
+            target="_blank"
+            rel="noopener"
+            tabindex="-1"
+            aria-hidden="true"
+            title={m.game_view_on_steam()}
+            class="block transition-[filter] hover:brightness-110"
+          >
+            <img src={data.game.headerUrl} alt="" class="w-full" />
+          </a>
+        {:else}
+          <img src={data.game.headerUrl} alt="" class="w-full" />
+        {/if}
         {#if complete}
           {#if data.tier >= HOLO_TIER}<span class="foil" aria-hidden="true"></span>{/if}
           {#if data.copies > 1}<CardFx copies={data.copies} image={data.game.headerUrl} />{/if}
@@ -236,7 +255,27 @@
       </div>
     {/if}
     <div class="min-w-0 flex-1 space-y-2">
-      <h1>{data.game.name}</h1>
+      <h1>
+        {#if steamAppId}
+          <a
+            href={steamStore(steamAppId).web}
+            use:steamLink={steamAppId}
+            target="_blank"
+            rel="noopener"
+            title={m.game_view_on_steam()}
+            class="group decoration-1 underline-offset-4 hover:underline"
+          >
+            {data.game.name}<span class="sr-only"> ({m.game_view_on_steam()})</span>
+            <ExternalLink
+              size={18}
+              aria-hidden="true"
+              class="ml-1 inline align-baseline opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60"
+            />
+          </a>
+        {:else}
+          {data.game.name}
+        {/if}
+      </h1>
       {#if data.steamSuspended || data.hasExcluded}
         <p class="rounded-md border border-line bg-surface p-3 text-sm">
           {data.steamSuspended === 'REJECTED'
