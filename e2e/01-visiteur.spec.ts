@@ -140,7 +140,8 @@ test.describe('visiteur', () => {
 
   test('lit la fiche et le profil public sans compte', async ({ page }) => {
     await page.goto('/jeux/portal-2');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Portal 2');
+    // Le titre d'un jeu Steam mène à sa boutique : le lien le dit aux lecteurs d'écran.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Portal 2\b/);
     await page.goto('/u/lea');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Léa');
   });
