@@ -20,7 +20,8 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   echo 'Another deployment is running; retry after it finishes.' >&2
   exit 75
 fi
-trap 'rmdir "$LOCK"' EXIT
+STATE_TMP=$DIR/.deployed-image.incoming
+trap 'rm -f "$STATE_TMP"; rmdir "$LOCK"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' HUP TERM
 export HOME=/share/homes/BasicRem
@@ -50,7 +51,10 @@ if [ "$VERSION" != "$COMMIT" ]; then
   exit 1
 fi
 compose exec -T site node --input-type=module - https://achievers.games "$COMMIT" 120 < "$DIR/scripts/smoke.mjs"
-printf '%s\n' "$SITE_IMAGE" > "$DIR/.deployed-image"
+# The former root-owned poller created this file. Replace it atomically through
+# the writable parent directory instead of trying to truncate the old file.
+printf '%s\n' "$SITE_IMAGE" > "$STATE_TMP"
+mv -f "$STATE_TMP" "$DIR/.deployed-image"
 if "$DOCKER" container inspect "$POLLER" >/dev/null 2>&1; then
   "$DOCKER" rm "$POLLER" >/dev/null
 fi
