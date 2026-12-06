@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity';
   import { subscribeJson } from '#lib/sse';
   import { deserialize, enhance } from '$app/forms';
   import { submitWithToast } from '#lib/forms';
@@ -25,7 +24,7 @@
   } from '#lib/appearance-draft';
   import EditActions from '#lib/components/appearance/EditActions.svelte';
   import SidePanel from '#lib/components/appearance/SidePanel.svelte';
-  import EditSpotlight from '#lib/components/appearance/EditSpotlight.svelte';
+  import EditChip from '#lib/components/appearance/EditChip.svelte';
   import AvatarPanel from '#lib/components/appearance/AvatarPanel.svelte';
   import TitlePanel from '#lib/components/appearance/TitlePanel.svelte';
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
@@ -62,15 +61,10 @@
   let panel = $state<ProfileTab | null>(null);
   let draft = $state<ProfileDraft>({});
   let saving = $state(false);
-  /** Ce que pointent la souris et le clavier : le projecteur y passe avant l'onglet ouvert. */
+  /** Ce que pointent la souris et le clavier : son contour passe avant celui de l'onglet ouvert. */
   let hovered = $state<string | null>(null);
   let focused = $state<string | null>(null);
   const spot = $derived(hovered ?? focused ?? (panel ? tabZone(panel, 'avatar') : null));
-  /** Sans survol (téléphone) et sans rien de désigné, tout ce qui se change reste éclairé. */
-  const touch = new MediaQuery('(hover: none)');
-  const lit = $derived(
-    spot ? (spot === 'fond' ? [] : [spot]) : touch.current ? ['banniere', 'avatar', 'titre'] : [],
-  );
   $effect(() => {
     const root = document.documentElement;
     root.toggleAttribute('data-edit-background', hovered === 'fond');
@@ -362,7 +356,6 @@
     data-active={spot === 'fond' ? '' : undefined}
     aria-hidden="true"
   ></div>
-  <EditSpotlight zones={lit} />
   <button type="button" class="sr-only" data-edit="fond">
     {m.customize_change({ element: m.background_page() })}
   </button>
@@ -385,6 +378,7 @@
       <button type="button" class="sr-only" data-edit="banniere">
         {m.customize_change({ element: m.banner_title() })}
       </button>
+      <EditChip label={m.customize_tab_banner()} />
     {/if}
     {#if rewardShown}
       <FinishThemBanner />
@@ -411,6 +405,7 @@
     {#if isMe && editing}
       <div class="edit-avatar" {...zone('avatar', m.customize_avatar())}>
         <Avatar {person} play="always" size={112} />
+        <EditChip label="{m.customize_tab_avatar()} · {m.customize_tab_frame()}" place="below" />
       </div>
     {:else}
       <Avatar person={profile.user} play="always" size={112} />
@@ -430,6 +425,7 @@
             {#if shownTitle}<PlayerTitle title={shownTitle} />{:else}<span class="edit-title-empty"
                 >{m.customize_add_title()}</span
               >{/if}
+            {#if shownTitle}<EditChip label={m.customize_tab_title()} place="end" />{/if}
           </div>
         </div>
       {:else if profile.user.profileTitle}<div class="my-2">
@@ -538,6 +534,8 @@
       beside={!inline && Boolean(panel)}
       onsave={save}
       onreset={leave}
+      background={panel === 'fond'}
+      onbackground={() => showTab('fond')}
     />
   {/snippet}
   {#if isMe && editing}

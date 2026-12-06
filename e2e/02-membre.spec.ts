@@ -694,9 +694,14 @@ test.describe('membre', () => {
     await expect(page.getByRole('link', { name: 'Hollow Knight', exact: true })).toBeAttached();
 
     // Retour à la vitrine, pour laisser le profil comme les autres tests l'attendent. La
-    // bannière s'ouvre d'un clic sur elle-même, hors de ses liens et boutons.
+    // bannière s'ouvre d'un clic sur son étiquette, qui laisse le clic à la bannière.
     await page.getByRole('button', { name: 'Personnaliser' }).click();
-    await header.click({ position: { x: 12, y: 12 } });
+    const chip = await header.locator('.edit-chip').first().boundingBox();
+    const frame = await header.boundingBox();
+    if (!chip || !frame) throw new Error('bannière introuvable');
+    await header.click({
+      position: { x: chip.x - frame.x + chip.width / 2, y: chip.y - frame.y + chip.height / 2 },
+    });
     await expect(banner.getByRole('tab', { name: 'Bannière' })).toHaveAttribute(
       'aria-selected',
       'true',
