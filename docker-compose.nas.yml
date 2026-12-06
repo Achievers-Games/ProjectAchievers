@@ -55,8 +55,8 @@ services:
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups:ro
       # Les cartes publiées (scripts/nas-cards.sh), servies sous /cartes sans passer par l'image.
-      # CARDS_DIR doit être un chemin absolu dans le .env du NAS : le déployeur lance Compose
-      # depuis /app, où « ./cartes » désignerait un dossier vide.
+      # CARDS_DIR doit être un chemin absolu dans le .env du NAS pour que tous les
+      # modes de déploiement utilisent le même dossier.
       - ${CARDS_DIR:-./cartes}:/cartes:ro
     environment:
       DATABASE_URL: postgresql://achievers:${POSTGRES_PASSWORD}@db:5432/achievers
@@ -110,67 +110,6 @@ services:
       LURE_API_URL: ${LURE_API_URL:-}
       LURE_API_KEY: ${LURE_API_KEY:-}
       CONTACT_INBOX: ${CONTACT_INBOX:-}
-
-  # Met le site à jour tout seul dès que la CI publie une image de `main` : c'est le NAS qui tire,
-  # donc la CI n'a pas besoin de joindre le réseau local. Le code voyage dans l'image ; un
-  # changement de ce fichier ou du `.env` passe encore par scripts/deploy-nas.sh.
-  deployer:
-    image: docker:cli
-    restart: unless-stopped
-    mem_limit: 96m
-    logging: *logging
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - .:/app
-    environment:
-      DOCKER_CONFIG: /app/.docker
-      # Sans ces deux variables, Compose prendrait docker-compose.yml et créerait un second
-      # projet (« app ») avec sa propre base.
-      COMPOSE_FILE: /app/docker-compose.nas.yml
-      COMPOSE_PROJECT_NAME: project-achievers
-    working_dir: /app
-    # Résolution directe, comme pour le site : celle du NAS échoue par moments.
-    dns:
-      - 1.1.1.1
-      - 8.8.8.8
-    entrypoint: ['/bin/sh', '-c']
-    command:
-      - |
-        image=ghcr.io/achievers-games/projectachievers:latest
-        state=/app/.deployed-image
-        # Premier passage : on note l'image déjà en place, sans redémarrer le site pour rien.
-        if [ ! -s "$$state" ]; then
-          docker compose pull -q site >/dev/null || true
-          docker image inspect -f '{{index .RepoDigests 0}}' "$$image" > "$$state" 2>/dev/null || true
-        fi
-        while true; do
-          before=$$(cat "$$state" 2>/dev/null)
-          docker compose pull -q site >/dev/null || echo "Registre injoignable, nouvel essai dans 3 minutes."
-          after=$$(docker image inspect -f '{{index .RepoDigests 0}}' "$$image" 2>/dev/null)
-          if [ -n "$$after" ] && [ "$$after" != "$$before" ]; then
-            echo "Nouvelle image : $$after"
-            if ! docker compose up -d --no-build --wait --wait-timeout 240 site; then
-              echo "ÉCHEC du démarrage de $$after" >&2
-              sleep 180
-              continue
-            fi
-            version=$$(docker compose exec -T site printenv APP_VERSION)
-            if [ -z "$$version" ] || ! docker compose exec -T site node --input-type=module - https://achievers.games "$$version" 90 < /app/scripts/smoke.mjs; then
-              echo "ÉCHEC du contrôle de production pour $$after" >&2
-              sleep 180
-              continue
-            fi
-            echo "$$after" > "$$state"
-            # Une seule version suffit : sans cela, chaque déploiement laisse derrière lui son image.
-            # « rmi » sans -f refuse justement l'image que fait tourner un conteneur.
-            repo=$${image%:latest}
-            docker images "$$repo" --format '{{.ID}} {{.Tag}}' | grep -v latest |
-              cut -d' ' -f1 | sort -u |
-              while read id; do docker rmi "$$id" >/dev/null 2>&1 || true; done
-            docker image prune -f >/dev/null 2>&1 || true
-          fi
-          sleep 180
-        done
 
   # Une sauvegarde par jour, 14 jours conservés.
   backup:

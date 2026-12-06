@@ -202,10 +202,19 @@ La production tourne sur un QNAP TS-233 avec `docker-compose.nas.yml`, exposée 
 sans port ouvert. Le code, le fichier `.env` et les sauvegardes sont dans
 `/share/CACHEDEV1_DATA/project-achievers`.
 
-La CI publie une image ARM64 pour chaque commit de `main` qui passe les tests, et le NAS la tire
-lui-même : le service `deployer` de `docker-compose.nas.yml` interroge le registre toutes les trois
-minutes et redémarre le site quand l'image `latest` change. Un commit de `main` validé par la CI est
-donc en ligne quelques minutes plus tard, sans intervention.
+La CI publie une image ARM64 pour chaque commit de `main` qui passe les tests. Le workflow `Deploy`
+se déclenche après la réussite de `CI` et contacte le NAS en SSH par le tunnel Cloudflare
+`ssh.achievers.games`. `scripts/receive-image.sh` télécharge l'image identifiée par le SHA complet,
+recrée uniquement le site, puis vérifie la version et les pages de production. Le NAS n'interroge
+plus le registre en boucle : aucun service `deployer` n'est nécessaire.
+
+La clé SSH de GitHub est limitée à cette commande de réception, sans shell ni redirection de ports.
+Les secrets du dépôt sont `NAS_SSH_KEY`, `CF_ACCESS_CLIENT_ID` et `CF_ACCESS_CLIENT_SECRET`.
+Le jeton Cloudflare « GitHub Actions Achievers » est autorisé par une politique Service Auth de
+l'application « SSH Achievers » ; il doit être renouvelé avant son expiration annuelle.
+Installer le script sur le NAS et la clé restreinte avant d'activer le workflow. L'adresse SSH et la
+clé publique du serveur sont épinglées dans le workflow. Un verrou NAS sérialise les réceptions ;
+le déploiement n'est pas interrompu si une nouvelle CI démarre.
 
 Pour mettre en ligne à la main — nécessaire pour un changement de ce fichier compose ou du `.env`,
 que le déploiement automatique ne transporte pas — avec la clé SSH `~/.ssh/pa_nas` :
@@ -219,8 +228,9 @@ Le NAS doit avoir été autorisé une fois avec un jeton GitHub `read:packages`,
 `NAS_BUILD=1 bash scripts/deploy-nas.sh <ref>` reconstruit l'image sur le NAS.
 
 `bash scripts/deploy-nas.sh <sha>` épingle une image plus ancienne : c'est le retour en arrière, que
-le prochain commit de `main` remplacera. Pour suspendre le déploiement automatique sur le NAS :
-`docker compose -f docker-compose.nas.yml --profile tunnel stop deployer`.
+le prochain commit de `main` remplacera. Le workflow `Deploy` peut aussi être lancé à la main avec
+le SHA complet d'une image déjà publiée. Pour suspendre les déploiements automatiques, désactiver
+le workflow `Deploy` dans GitHub Actions ; le site continue de fonctionner.
 
 Une sauvegarde de la base est écrite chaque jour dans `backups/`, 14 jours sont conservés. Sur le NAS,
 c'est **Hybrid Backup Sync 3 (HBS 3)** qui écrit vers votre Google Drive : les 14 derniers dump sont

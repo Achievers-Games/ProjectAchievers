@@ -41,20 +41,17 @@ if [ -n "${NAS_BUILD:-}" ]; then
   # L'écriture du build échoue parfois sur le NAS (ENOENT sur mkdir) : un second essai suffit.
   nas "$compose build site" || nas "$compose build site"
 else
-  echo "Téléchargement de $IMAGE…"
-  # La CI peut encore tourner : l'image n'est publiée qu'une fois les tests passés.
-  until nas "$compose pull site"; do
-    n=$((${n:-0} + 1))
-    [ "$n" -lt 60 ] || { echo "Image introuvable après 20 minutes." >&2; exit 1; }
-    sleep 20
-  done
+  # Même réception, verrou et contrôles que GitHub Actions. L'image doit déjà être publiée.
+  nas "sh $DIR/scripts/receive-image.sh $(git rev-parse "$REF")"
+  exit 0
 fi
 
 echo "Redémarrage…"
-# Le déploiement automatique recrée le site dès qu'il voit la nouvelle image : s'il le fait au même
-# instant que ce script, Docker refuse le nom du conteneur et le site reste arrêté (13 novembre).
-# Il est donc mis en pause le temps du redémarrage ; `up` le relance avec le reste.
-nas "$compose stop deployer" || true
+# Le mode NAS_BUILD partage le verrou avec les déploiements Actions.
+nas "mkdir $DIR/.deploy-lock" || { echo 'Un autre déploiement est en cours.' >&2; exit 1; }
+trap 'nas "rmdir $DIR/.deploy-lock"' EXIT
+# Migration d'une ancienne installation : le polling ne doit pas revenir après le redémarrage.
+nas ". /etc/profile; if docker inspect project-achievers-deployer-1 >/dev/null 2>&1; then docker update --restart=no project-achievers-deployer-1 >/dev/null; docker stop project-achievers-deployer-1 >/dev/null; fi"
 # Un premier essai peut échouer sur une règle réseau de QTS : le second suffit.
 if [[ "$HOST" == *ssh.achievers.games ]]; then
   # Par le tunnel, ce redémarrage coupe la connexion qui le commande : lancé tel quel, il
