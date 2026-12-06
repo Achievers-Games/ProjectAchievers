@@ -2764,5 +2764,10 @@
   "frame_clan_best": "Best one earned",
   "appearance_clan_game": "A members' game",
   "clan_banner_off_desc": "The site gradient, without an image",
-  "feedback_empty_new": "No feedback to handle"
+  "feedback_empty_new": "No feedback to handle",
+  "feedback_decline": "Decline with a reason",
+  "feedback_decline_reason": "Why is this feedback declined? The player will read this message.",
+  "feedback_decline_send": "Decline and notify",
+  "feedback_reply_label": "Team reply",
+  "feedback_reply_push": "A reply to your feedback"
 }

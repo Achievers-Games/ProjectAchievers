@@ -2764,5 +2764,10 @@
   "frame_clan_best": "Le plus beau gagné",
   "appearance_clan_game": "Un jeu des membres",
   "clan_banner_off_desc": "Le dégradé du site, sans image",
-  "feedback_empty_new": "Aucun retour à traiter"
+  "feedback_empty_new": "Aucun retour à traiter",
+  "feedback_decline": "Refuser avec un motif",
+  "feedback_decline_reason": "Pourquoi ce retour est refusé ? Le joueur lira ce message.",
+  "feedback_decline_send": "Refuser et prévenir",
+  "feedback_reply_label": "Réponse de l'équipe",
+  "feedback_reply_push": "Réponse à ton retour"
 }

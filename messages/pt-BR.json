@@ -2764,5 +2764,10 @@
   "frame_clan_best": "O melhor conquistado",
   "appearance_clan_game": "Um jogo dos membros",
   "clan_banner_off_desc": "O degradê do site, sem imagem",
-  "feedback_empty_new": "Nenhum feedback pendente"
+  "feedback_empty_new": "Nenhum feedback pendente",
+  "feedback_decline": "Recusar com um motivo",
+  "feedback_decline_reason": "Por que este feedback foi recusado? O jogador vai ler esta mensagem.",
+  "feedback_decline_send": "Recusar e avisar",
+  "feedback_reply_label": "Resposta da equipe",
+  "feedback_reply_push": "Resposta ao seu feedback"
 }

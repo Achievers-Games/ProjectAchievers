@@ -2650,5 +2650,10 @@
   "frame_clan_best": "獲得した中で最高のもの",
   "appearance_clan_game": "メンバーのゲーム",
   "clan_banner_off_desc": "サイトのグラデーション、画像なし",
-  "feedback_empty_new": "対応待ちのフィードバックはありません"
+  "feedback_empty_new": "対応待ちのフィードバックはありません",
+  "feedback_decline": "理由を添えて却下",
+  "feedback_decline_reason": "このフィードバックを却下する理由は？プレイヤーに表示されます。",
+  "feedback_decline_send": "却下して通知",
+  "feedback_reply_label": "チームからの返信",
+  "feedback_reply_push": "フィードバックへの返信"
 }

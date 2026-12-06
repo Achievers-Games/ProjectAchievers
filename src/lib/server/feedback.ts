@@ -15,7 +15,15 @@ export const myFeedback = (userId: string) =>
     where: { userId },
     orderBy: { createdAt: 'desc' },
     take: 50,
-    select: { id: true, kind: true, area: true, status: true, content: true, createdAt: true },
+    select: {
+      id: true,
+      kind: true,
+      area: true,
+      status: true,
+      content: true,
+      reply: true,
+      createdAt: true,
+    },
   });
 
 /** Enregistre un retour, puis prévient les administrateurs par notification et par mail. */
@@ -62,12 +70,34 @@ export const recentFeedback = () =>
       area: true,
       status: true,
       content: true,
+      reply: true,
       userAgent: true,
       createdAt: true,
       user: { select: { handle: true, displayName: true } },
     },
   });
 
-export async function setFeedbackStatus(id: string, status: FeedbackStatus) {
-  await db.feedback.updateMany({ where: { id }, data: { status } });
+/** Longueur maximale d'une réponse de la modération. */
+export const FEEDBACK_REPLY_MAX = 1000;
+
+/**
+ * Change le statut d'un retour. Une réponse, si la modération en écrit une, est gardée pour le
+ * joueur et lui est annoncée : il sait pourquoi son retour est refusé sans avoir à le demander.
+ */
+export async function setFeedbackStatus(id: string, status: FeedbackStatus, reply?: string) {
+  const text = reply?.trim().slice(0, FEEDBACK_REPLY_MAX) || undefined;
+  const { count } = await db.feedback.updateMany({
+    where: { id },
+    data: { status, ...(text ? { reply: text } : {}) },
+  });
+  if (!count || !text) return;
+  const { userId } = await db.feedback.findUniqueOrThrow({
+    where: { id },
+    select: { userId: true },
+  });
+  notify(userId, 'event', `retour-reponse:${id}`, (locale) => ({
+    title: m.feedback_reply_push({}, { locale }),
+    body: text.slice(0, 140),
+    url: '/retours',
+  }));
 }

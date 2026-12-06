@@ -75,6 +75,12 @@
               {formatRelative(item.createdAt)}
             </p>
             <p class="whitespace-pre-wrap break-words text-sm">{item.content}</p>
+            {#if item.reply}
+              <div class="border-l-2 border-accent pl-3 text-sm">
+                <p class="text-xs font-medium text-muted">{m.feedback_reply_label()}</p>
+                <p class="whitespace-pre-wrap break-words">{item.reply}</p>
+              </div>
+            {/if}
           </li>
         {/each}
       </ul>

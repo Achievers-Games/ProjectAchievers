@@ -2732,5 +2732,10 @@
   "frame_clan_best": "Der beste verdiente",
   "appearance_clan_game": "Ein Spiel der Mitglieder",
   "clan_banner_off_desc": "Der Verlauf der Seite, ohne Bild",
-  "feedback_empty_new": "Kein offenes Feedback"
+  "feedback_empty_new": "Kein offenes Feedback",
+  "feedback_decline": "Mit Begründung ablehnen",
+  "feedback_decline_reason": "Warum wird dieses Feedback abgelehnt? Der Spieler liest diese Nachricht.",
+  "feedback_decline_send": "Ablehnen und benachrichtigen",
+  "feedback_reply_label": "Antwort des Teams",
+  "feedback_reply_push": "Antwort auf dein Feedback"
 }

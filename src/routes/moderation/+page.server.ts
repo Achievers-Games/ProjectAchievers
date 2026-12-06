@@ -219,7 +219,12 @@ export const actions: Actions = {
     const form = await request.formData();
     const status = feedbackStatus.safeParse(form.get('status'));
     if (!status.success) return fail(400, { error: m.action_failed() });
-    await setFeedbackStatus(String(form.get('id')), status.data);
+    const reply = form.get('reply');
+    await setFeedbackStatus(
+      String(form.get('id')),
+      status.data,
+      typeof reply === 'string' ? reply : undefined,
+    );
   },
 
   emblem: async ({ request, locals }) => {

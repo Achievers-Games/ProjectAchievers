@@ -543,6 +543,31 @@
             {/each}
           </select>
         </form>
+        {#if item.reply}
+          <p class="whitespace-pre-wrap break-words border-l-2 border-line pl-3 text-sm text-muted">
+            {item.reply}
+          </p>
+        {/if}
+        {#if item.status !== 'DECLINED'}
+          <details>
+            <summary class="cursor-pointer text-sm text-muted hover:text-ink">
+              {m.feedback_decline()}
+            </summary>
+            <form method="POST" action="?/feedback" use:enhance class="mt-2 space-y-2">
+              <input type="hidden" name="id" value={item.id} />
+              <input type="hidden" name="status" value="DECLINED" />
+              <textarea
+                name="reply"
+                rows="3"
+                required
+                maxlength={1000}
+                aria-label={m.feedback_decline_reason()}
+                placeholder={m.feedback_decline_reason()}
+                class="input h-auto py-2"></textarea>
+              <button class="btn btn-danger">{m.feedback_decline_send()}</button>
+            </form>
+          </details>
+        {/if}
       </article>
     {/snippet}
     {#each newFeedback as item (item.id)}

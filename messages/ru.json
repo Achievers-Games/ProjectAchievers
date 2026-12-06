@@ -2807,5 +2807,10 @@
   "frame_clan_best": "Лучшая полученная",
   "appearance_clan_game": "Игра участников",
   "clan_banner_off_desc": "Градиент сайта, без картинки",
-  "feedback_empty_new": "Нет отзывов для обработки"
+  "feedback_empty_new": "Нет отзывов для обработки",
+  "feedback_decline": "Отклонить с причиной",
+  "feedback_decline_reason": "Почему отзыв отклонён? Игрок прочитает это сообщение.",
+  "feedback_decline_send": "Отклонить и уведомить",
+  "feedback_reply_label": "Ответ команды",
+  "feedback_reply_push": "Ответ на ваш отзыв"
 }

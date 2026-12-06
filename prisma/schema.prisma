@@ -291,6 +291,8 @@ model Feedback {
   area      FeedbackArea   @default(OTHER)
   status    FeedbackStatus @default(NEW)
   content   String
+  /// La réponse de la modération, lue par le joueur sous son retour (le motif d'un refus).
+  reply     String?
   /// Le navigateur aide à reproduire un bug.
   userAgent String?
   createdAt DateTime       @default(now())
