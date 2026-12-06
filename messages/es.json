@@ -2763,5 +2763,6 @@
   "panel_failed": "No se pudieron cargar las opciones.",
   "frame_clan_best": "El mejor ganado",
   "appearance_clan_game": "Un juego de los miembros",
-  "clan_banner_off_desc": "El degradado del sitio, sin imagen"
+  "clan_banner_off_desc": "El degradado del sitio, sin imagen",
+  "feedback_empty_new": "No hay comentarios pendientes"
 }

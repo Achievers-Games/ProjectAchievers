@@ -2649,5 +2649,6 @@
   "panel_failed": "選択肢を読み込めませんでした。",
   "frame_clan_best": "獲得した中で最高のもの",
   "appearance_clan_game": "メンバーのゲーム",
-  "clan_banner_off_desc": "サイトのグラデーション、画像なし"
+  "clan_banner_off_desc": "サイトのグラデーション、画像なし",
+  "feedback_empty_new": "対応待ちのフィードバックはありません"
 }

@@ -14,6 +14,13 @@
   import { formatDate, formatRelative } from '#lib/labels';
 
   let { data, form } = $props();
+  /** Les retours à traiter restent ouverts ; les autres se rangent sous leur statut, repliés. */
+  const newFeedback = $derived(data.feedback.filter((item) => item.status === 'NEW'));
+  const sortedFeedback = $derived(
+    FEEDBACK_STATUSES.filter((status) => status !== 'NEW')
+      .map((status) => ({ status, items: data.feedback.filter((item) => item.status === status) }))
+      .filter((group) => group.items.length),
+  );
 
   /** La raison d'un échec de connexion, en mots. */
   const AUTH_REASONS: Record<string, () => string> = {
@@ -513,7 +520,7 @@
 
   <section class="space-y-3 pt-4">
     <h2>{m.feedback_title()}</h2>
-    {#each data.feedback as item (item.id)}
+    {#snippet feedbackItem(item: (typeof data.feedback)[number])}
       <article class="card space-y-2 p-4">
         <p class="text-xs text-muted">
           {feedbackKindLabel(item.kind)} · {feedbackAreaLabel(item.area)} ·
@@ -537,8 +544,21 @@
           </select>
         </form>
       </article>
+    {/snippet}
+    {#each newFeedback as item (item.id)}
+      {@render feedbackItem(item)}
     {:else}
-      <Empty title={m.feedback_empty()} />
+      <Empty title={sortedFeedback.length ? m.feedback_empty_new() : m.feedback_empty()} />
+    {/each}
+    {#each sortedFeedback as group (group.status)}
+      <details class="group">
+        <summary class="cursor-pointer text-sm font-medium text-muted hover:text-ink">
+          {feedbackStatusLabel(group.status)} ({group.items.length})
+        </summary>
+        <div class="mt-3 space-y-3">
+          {#each group.items as item (item.id)}{@render feedbackItem(item)}{/each}
+        </div>
+      </details>
     {/each}
   </section>
 

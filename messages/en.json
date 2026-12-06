@@ -2763,5 +2763,6 @@
   "panel_failed": "Could not load the choices.",
   "frame_clan_best": "Best one earned",
   "appearance_clan_game": "A members' game",
-  "clan_banner_off_desc": "The site gradient, without an image"
+  "clan_banner_off_desc": "The site gradient, without an image",
+  "feedback_empty_new": "No feedback to handle"
 }

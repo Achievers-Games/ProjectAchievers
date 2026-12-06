@@ -2763,5 +2763,6 @@
   "panel_failed": "Não foi possível carregar as opções.",
   "frame_clan_best": "O melhor conquistado",
   "appearance_clan_game": "Um jogo dos membros",
-  "clan_banner_off_desc": "O degradê do site, sem imagem"
+  "clan_banner_off_desc": "O degradê do site, sem imagem",
+  "feedback_empty_new": "Nenhum feedback pendente"
 }

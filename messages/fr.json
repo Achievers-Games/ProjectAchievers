@@ -2763,5 +2763,6 @@
   "panel_failed": "Impossible de charger les choix.",
   "frame_clan_best": "Le plus beau gagné",
   "appearance_clan_game": "Un jeu des membres",
-  "clan_banner_off_desc": "Le dégradé du site, sans image"
+  "clan_banner_off_desc": "Le dégradé du site, sans image",
+  "feedback_empty_new": "Aucun retour à traiter"
 }

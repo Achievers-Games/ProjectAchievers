@@ -2731,5 +2731,6 @@
   "panel_failed": "Die Auswahl konnte nicht geladen werden.",
   "frame_clan_best": "Der beste verdiente",
   "appearance_clan_game": "Ein Spiel der Mitglieder",
-  "clan_banner_off_desc": "Der Verlauf der Seite, ohne Bild"
+  "clan_banner_off_desc": "Der Verlauf der Seite, ohne Bild",
+  "feedback_empty_new": "Kein offenes Feedback"
 }

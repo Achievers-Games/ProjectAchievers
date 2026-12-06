@@ -2806,5 +2806,6 @@
   "panel_failed": "Не удалось загрузить варианты.",
   "frame_clan_best": "Лучшая полученная",
   "appearance_clan_game": "Игра участников",
-  "clan_banner_off_desc": "Градиент сайта, без картинки"
+  "clan_banner_off_desc": "Градиент сайта, без картинки",
+  "feedback_empty_new": "Нет отзывов для обработки"
 }
