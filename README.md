@@ -215,6 +215,9 @@ l'application « SSH Achievers » ; il doit être renouvelé avant son expiratio
 Installer le script sur le NAS et la clé restreinte avant d'activer le workflow. L'adresse SSH et la
 clé publique du serveur sont épinglées dans le workflow. Un verrou NAS sérialise les réceptions ;
 le déploiement n'est pas interrompu si une nouvelle CI démarre.
+La règle WAF de défi des hébergeurs cloud exclut uniquement `ssh.achievers.games` : les runners
+GitHub ne peuvent pas résoudre ce défi navigateur. `scripts/nas-cloudflare-previews.sh` conserve
+cette exception ; Cloudflare Access et l'authentification SSH restent nécessaires sur ce nom.
 
 Pour mettre en ligne à la main — nécessaire pour un changement de ce fichier compose ou du `.env`,
 que le déploiement automatique ne transporte pas — avec la clé SSH `~/.ssh/pa_nas` :

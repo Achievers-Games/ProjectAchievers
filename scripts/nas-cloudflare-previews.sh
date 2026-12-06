@@ -33,6 +33,9 @@ const PREVIEW_BOTS = [
 const previews =
   'not (' + PREVIEW_BOTS.map((bot) => `lower(http.user_agent) contains "${bot}"`).join(' or ') + ')';
 const shareImage = 'not ends_with(http.request.uri.path, "/partage.png")';
+// Le client SSH ne peut pas résoudre un défi navigateur. Access et la clé SSH
+// restreinte protègent déjà ce nom ; cette exception ne concerne pas le site public.
+const sshHost = 'http.host ne "ssh.achievers.games"';
 
 const [zone] = await api('zones?name=achievers.games');
 const ruleset = await api(`zones/${zone.id}/rulesets/phases/http_request_firewall_custom/entrypoint`);
@@ -42,8 +45,9 @@ if (!rule) throw new Error('Règle de défi des hébergeurs cloud introuvable');
 // Retire une ancienne version de ces exceptions avant de remettre la liste à jour.
 const base = rule.expression
   .replace(/ and not \(lower\(http\.user_agent\) contains "discordbot".*?\)(?= and |$)/, '')
-  .replace(` and ${shareImage}`, '');
-const expression = `${base} and ${shareImage} and ${previews}`;
+  .replace(` and ${shareImage}`, '')
+  .replace(` and ${sshHost}`, '');
+const expression = `${base} and ${shareImage} and ${previews} and ${sshHost}`;
 
 if (expression === rule.expression) {
   console.log('Déjà à jour : rien à changer.');
@@ -54,7 +58,7 @@ if (expression === rule.expression) {
       action: rule.action,
       expression,
       description:
-        "Remplace Bot Fight Mode : vérifie le trafic des hébergeurs cloud, sauf l'API partenaire, OAuth, les cartes de joueur et les aperçus de liens",
+        "Vérifie les hébergeurs cloud, sauf API, OAuth, cartes, aperçus et SSH protégé par Access",
       enabled: rule.enabled,
     }),
   });
