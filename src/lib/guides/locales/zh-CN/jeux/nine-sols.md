@@ -12,14 +12,14 @@ STEAM 1809540
 
 ## 开始之前
 
-| | |
-|---|---|
-| **难度** | 8/10（Boss 战要求熟练格挡） |
-| **100% 用时** | 25～35 小时 |
-| **成就** | 35 个，全部离线，没有 Bug 成就 |
-| **可错过** | 11 个（以 ❌ 标出） |
-| **周目** | 1 周目，备份 2 次存档（或 1 周目 + 第二个存档位玩约 1 小时） |
-| **难度要求** | **从头到尾都用标准模式。** 千万不要切换到故事模式，一分钟都不行。 |
+|               |                                                                   |
+| ------------- | ----------------------------------------------------------------- |
+| **难度**      | 8/10（Boss 战要求熟练格挡）                                       |
+| **100% 用时** | 25～35 小时                                                       |
+| **成就**      | 35 个，全部离线，没有 Bug 成就                                    |
+| **可错过**    | 11 个（以 ❌ 标出）                                               |
+| **周目**      | 1 周目，备份 2 次存档（或 1 周目 + 第二个存档位玩约 1 小时）      |
+| **难度要求**  | **从头到尾都用标准模式。** 千万不要切换到故事模式，一分钟都不行。 |
 
 **图例**
 
@@ -85,8 +85,8 @@ STEAM 1809540
   3. 退出游戏，**还原备份**，再打开。
   4. 这次**付 400 金**。从现在起**芯片一律购买，绝不强拔。**
   > **没有备份？** 整个周目都购买芯片，通关后在另一个存档位开新档，玩到这台机器人（约 1 小时）再强拔。
-  ![📸 截图：宝塔入口的山海机器人，对话菜单中的两个选项（付钱 / 强拔）](https://images.steamusercontent.com/ugc/2402195494350670946/9317134D7123D644CA1672C81E11D49249012A55/) ![📸 截图：宝塔入口的山海机器人，对话菜单中的两个选项（付钱 / 强拔）](https://images.steamusercontent.com/ugc/2402195494350672033/FE906E598DAE9C66965ECB69B8478AD8A294D815/)
-  *截图：KeeRay，Steam 指南*
+  > ![📸 截图：宝塔入口的山海机器人，对话菜单中的两个选项（付钱 / 强拔）](https://images.steamusercontent.com/ugc/2402195494350670946/9317134D7123D644CA1672C81E11D49249012A55/) ![📸 截图：宝塔入口的山海机器人，对话菜单中的两个选项（付钱 / 强拔）](https://images.steamusercontent.com/ugc/2402195494350672033/FE906E598DAE9C66965ECB69B8478AD8A294D815/)
+  > _截图：KeeRay，Steam 指南_
 - [ ] **13. 钢铁之玉（Steely Jade）。** 仍在能源储存区中区：从宝塔入口往右找，宝箱在根节点右边。
 - [ ] **14. 商人蚩尤。** 他在光桥附近开店。记下价格：之后全部要买。
 - [ ] **15. 四季亭。** 把**多功能工具组**交给轩轩，把芯片交给**山海 9000**。
@@ -112,8 +112,8 @@ STEAM 1809540
   - [ ] **礼物：未知种子（Unknown Seed）**：爬上去关掉水流，再打碎根节点上一层的罐子。
   - [ ] **Celestial Spectre: Shuigui**（小 Boss）：从根节点往左走到底，绕房间一圈。掉落**贪婪之玉（Avarice Jade）**。
 - [ ] **23. 瑶池遗迹（第 3 次）—— 最里面的房子。** 按 **1 → 2 → 3 → 2** 的顺序拉开关：**收魂之玉（Soul Reaper Jade）**。
-  ![📸 截图：最里面房子的 4 个开关，带编号](https://images.steamusercontent.com/ugc/2402195494352275425/1727072A21C2956521C8803E23C3E10F63A50D9E/) ![📸 截图：最里面房子的 4 个开关，带编号](https://images.steamusercontent.com/ugc/2402195494352275434/590D5C54E3D700C128018F7DDEF0CB4CD1C69054/)
-  *截图：KeeRay，Steam 指南*
+      ![📸 截图：最里面房子的 4 个开关，带编号](https://images.steamusercontent.com/ugc/2402195494352275425/1727072A21C2956521C8803E23C3E10F63A50D9E/) ![📸 截图：最里面房子的 4 个开关，带编号](https://images.steamusercontent.com/ugc/2402195494352275434/590D5C54E3D700C128018F7DDEF0CB4CD1C69054/)
+      _截图：KeeRay，Steam 指南_
 - [ ] **24. 四季亭。** 把**乐谱**、**种子**和**乾坤盘**交给轩轩。
 - [ ] **25. 水氧合成区（Water & Oxygen Synthesis）。**
   - [ ] **道果**：从根节点一直往左，再往上绕一小段。
@@ -125,8 +125,8 @@ STEAM 1809540
 - [ ] **27. 四季亭。** 和神农对话，交出所有毒物，每次都陪他喝（每喝一次提升生命值）。
 - [ ] **28. 农业大厅（Agrarian Hall）—— Boss：句芒（Goumang）。** 她会派出两个僵尸士兵，只有回来复活其中一个时才会受伤：把气留到那一刻。拿走**礼物：即食口粮（Ready-to-Eat Rations）**。🏆 [种瓜得瓜](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3)
 - [ ] **29. 瑶池遗迹（第 4 次）—— 破晓塔（Daybreak Tower）。** 乐谱已交给轩轩并拿到句芒的封印后，按 **2 → 5 → 1 → 4 → 3** 敲钟。奖励：**药壶 6 号**。🏆 [宫商角徵羽](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt)
-  ![📸 截图：破晓塔的 5 口钟及编号](https://images.steamusercontent.com/ugc/2402195494350735894/E13BF3460C7A0F1EF32A9001E743CE81ADC71D55/) ![📸 截图：破晓塔的 5 口钟及编号](https://images.steamusercontent.com/ugc/2402195494350735911/D5BEB56EB88892EB4B52AA6B6932F7E52E1B68B1/)
-  *截图：KeeRay，Steam 指南*
+      ![📸 截图：破晓塔的 5 口钟及编号](https://images.steamusercontent.com/ugc/2402195494350735894/E13BF3460C7A0F1EF32A9001E743CE81ADC71D55/) ![📸 截图：破晓塔的 5 口钟及编号](https://images.steamusercontent.com/ugc/2402195494350735911/D5BEB56EB88892EB4B52AA6B6932F7E52E1B68B1/)
+      _截图：KeeRay，Steam 指南_
 
 ---
 
@@ -134,8 +134,8 @@ STEAM 1809540
 
 - [ ] **30. 天道研究中心（Tiandao Research Center）。**
   - [ ] **礼物：天道学院期刊（Tiandao Academy Periodical）**：打碎地图上大雕像图标正左边的书架。
-  ![📸 截图：雕像左边可破坏的书架](https://images.steamusercontent.com/ugc/2402195494351868187/D2DA59D3345E2E28FCF3F377A820ACC8B6B8B07A/) ![📸 截图：雕像左边可破坏的书架](https://images.steamusercontent.com/ugc/2402195494351868178/70349E0D10880DA42D008CC3975F18F07E61B707/)
-  *截图：KeeRay，Steam 指南*
+        ![📸 截图：雕像左边可破坏的书架](https://images.steamusercontent.com/ugc/2402195494351868187/D2DA59D3345E2E28FCF3F377A820ACC8B6B8B07A/) ![📸 截图：雕像左边可破坏的书架](https://images.steamusercontent.com/ugc/2402195494351868178/70349E0D10880DA42D008CC3975F18F07E61B707/)
+        _截图：KeeRay，Steam 指南_
 - [ ] **31. 中央运输站（第 3 次，从天道进入）。**
   - [ ] **暗钢 1 号**：那间超高房间的正右边。
   - [ ] **礼物：文房四宝（Four Treasures of the Study）**：最底层，骇入两座雕像打开宝箱。如果雕像还没反应，学会无极反击（第 49 步）后再来。
@@ -218,10 +218,10 @@ STEAM 1809540
 - [ ] **60. 圣物殿（Shengwu Hall），第 1 次。** 宝箱里有**礼物：桀之剑（Sword of Jie）**。
 - [ ] **61. 四季亭。** 交出芯片、桀之剑和毒物。Boss 战前**花光所有金**。
 - [ ] **62. ❌ 圣物殿 —— Boss：Jiequan。** **战斗开始之前**，把**基因根除器**插进机器（注射口）。战后再插就没了。🏆 [不择手段](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl)
-  战斗：快速打破他的护盾，第二阶段小心两道火龙卷。🏆 [苦难铸英雄](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)
+      战斗：快速打破他的护盾，第二阶段小心两道火龙卷。🏆 [苦难铸英雄](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)
   - [ ] **大道果**和一个宝箱：**追踪飞镖（Homing Darts）**。
-  ![📸 截图：Jiequan 房间里带注射口的机器](https://images.steamusercontent.com/ugc/2402195494351937833/76A4640E05A86A46EA8DB851603A494EF82C0055/) ![📸 截图：Jiequan 房间里带注射口的机器](https://images.steamusercontent.com/ugc/2402195494351948845/7128E73A08ECF60835549DD261416CF1E5E300D2/)
-  *截图：KeeRay，Steam 指南*
+        ![📸 截图：Jiequan 房间里带注射口的机器](https://images.steamusercontent.com/ugc/2402195494351937833/76A4640E05A86A46EA8DB851603A494EF82C0055/) ![📸 截图：Jiequan 房间里带注射口的机器](https://images.steamusercontent.com/ugc/2402195494351948845/7128E73A08ECF60835549DD261416CF1E5E300D2/)
+        _截图：KeeRay，Steam 指南_
 - [ ] **63. 四季亭。**
   - [ ] 把**飞镖**交给夸父：新弹种**影猎（Shadow Hunter）**。
   - [ ] 轩轩送你**《猪猪英雄传》（The Legend of the Porky Heroes）**；蚩尤送你**铁肤之玉（Iron Skin Jade）**。
@@ -245,8 +245,8 @@ STEAM 1809540
   - [ ] **草药催化剂**：会走的宝箱；从根节点往右，下到下三分之一，通道左上方的平台。
   - [ ] **毒物：车前蛙（Plantago Frog）**：东石窟西侧，挑战房间后的死路里，可打碎的罐子中。
   - [ ] **两间格挡试炼室**：每间给一幅**秘密壁画**（3 幅中的 2 幅）。
-  ![📸 截图：东石窟两间格挡试炼室的入口](https://images.steamusercontent.com/ugc/2402195494355678169/E065CBB3599393795C7B53C0E2E68B8E0A4D94D3/) ![📸 截图：东石窟两间格挡试炼室的入口](https://images.steamusercontent.com/ugc/2402195494355682189/271D3A90E27D35A5C74C072DD8D070B8D407D9DF/)
-  *截图：KeeRay，Steam 指南*
+        ![📸 截图：东石窟两间格挡试炼室的入口](https://images.steamusercontent.com/ugc/2402195494355678169/E065CBB3599393795C7B53C0E2E68B8E0A4D94D3/) ![📸 截图：东石窟两间格挡试炼室的入口](https://images.steamusercontent.com/ugc/2402195494355682189/271D3A90E27D35A5C74C072DD8D070B8D407D9DF/)
+        _截图：KeeRay，Steam 指南_
 - [ ] **68. ❌ 💾 四季亭 —— 陶罐。** 把**红土**交给轩轩。在根节点休息 / 重新载入区域：她会做好几件陶器。在她完成给夸父的礼物之前、离开四季亭之前，**打碎最大的红色陶罐**。🏆 [看看你做的好事](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09)
   > 如果陶罐还没出现，再重新载入一次。交出红土前先备份比较保险。
 - [ ] **69. 经文石窟 · 东（第 2 次）。** 完成滚球与活板门谜题和剩下的宝箱。
@@ -277,15 +277,15 @@ STEAM 1809540
   - [ ] **在碰 Boss 之前**，走到长房间的最右端，用仙灵**解放采矿机器人**，坐进去。
   - [ ] **驾驶机器人**击败 **Great Miner: Tianshou**（大瀑布旁）。徒步打倒就错过了。🏆 [机器人大战](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu)
   - [ ] 掉落**暗钢 5 号**。这应该是你的第 13 个小 Boss。🏆 [天下无双](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp)（没跳的话对照文末小 Boss 清单）
-  ![📸 截图：长房间尽头机器人的位置](https://images.steamusercontent.com/ugc/2402195494355801472/BDA9AB0CE2EE14E11E851736A992646520628C76/) ![📸 截图：长房间尽头机器人的位置](https://images.steamusercontent.com/ugc/2402195494355801479/8C9189D05CAFFF12E5F390775C2883C6FFA2E6CA/)
-  *截图：KeeRay，Steam 指南*
+        ![📸 截图：长房间尽头机器人的位置](https://images.steamusercontent.com/ugc/2402195494355801472/BDA9AB0CE2EE14E11E851736A992646520628C76/) ![📸 截图：长房间尽头机器人的位置](https://images.steamusercontent.com/ugc/2402195494355801479/8C9189D05CAFFF12E5F390775C2883C6FFA2E6CA/)
+        _截图：KeeRay，Steam 指南_
 - [ ] **77. 天界区 · 居住区（Living Area）。**
   - [ ] **礼物：蓬莱食谱集（Penglai Recipe Collection）**：最顶端两栋大房子之间的小屋。
   - [ ] **毒物：龟蝎（Turtle Scorpion）**：某栋建筑的屋顶上。
   - [ ] **道果**：右上角的房间。
   - [ ] **祝福之语**：先到上面的房间看**太阳画**：画上的点代表敲钟顺序。攻略记载为 **2 → 5 → 4 → 1 → 2**；如果不对，重新数一遍画上的点。穿过门，启动机器 / 阅读资料。🏆 [祝福之语](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv)
-  ![📸 截图：带点的太阳画和 5 口钟](https://images.steamusercontent.com/ugc/2402195494355874944/1E5825F8F2AFE7DBB9104660433A17CB127D9991/) ![📸 截图：带点的太阳画和 5 口钟](https://images.steamusercontent.com/ugc/2402195494355874953/73F289E3EFFF0312BACE21DB9C181CBC2CA2C22F/)
-  *截图：KeeRay，Steam 指南*
+        ![📸 截图：带点的太阳画和 5 口钟](https://images.steamusercontent.com/ugc/2402195494355874944/1E5825F8F2AFE7DBB9104660433A17CB127D9991/) ![📸 截图：带点的太阳画和 5 口钟](https://images.steamusercontent.com/ugc/2402195494355874953/73F289E3EFFF0312BACE21DB9C181CBC2CA2C22F/)
+        _截图：KeeRay，Steam 指南_
 - [ ] **78. 🏆 四季亭 —— 重要节点。**
   - [ ] 把**蓬莱食谱集**（和剩下的礼物）交给轩轩。
   - [ ] **废物利用**：如果你的芯片全部是**买的**，并且已把多功能工具组和期刊交给轩轩，她的**占卜机**就做好了：使用它。🏆 [废物利用](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo)
@@ -370,36 +370,36 @@ STEAM 1809540
 
 ### 28 块玉（完璧之玉）
 
-| 玉 | 位置 | 步骤 |
-|---|---|---|
-| 静止（Stasis） | Baichang | 3 |
-| 稳重（Bearing） | 猿人深处，根节点左边跳下 | 10 |
-| 钢铁（Steely） | 能源储存区中 | 13 |
-| 贫者（Pauper） | 能源储存区东，会走的宝箱 | 16 |
-| 不动（Immovable） | 瑶池，第一间房子 | 20 |
-| 贪婪（Avarice） | Shuigui | 22 |
-| 收魂（Soul Reaper） | 瑶池，最里面的房子 | 23 |
-| 修炼（Cultivation） | 应龙渠 | 26 |
-| 速降（Swift Descent） | 工厂地下 | 35 |
-| 迅刃（Swift Blade） | 废弃矿坑 | 38 |
-| 喘息（Breather） | 外仓库 | 41 |
-| 气扫（Qi Swipe） | 无尽书库，5 个骇入点 | 44 |
-| 镇众·阴（Mob Quell Yin） | 监狱 | 48 |
-| 专注（Focus） | Wuqiang | 59 |
-| 铁肤（Iron Skin） | 蚩尤赠送 | 63 |
-| 御力（Harness Force） | 羿的画像送蚩尤 | 63 |
-| 气刃（Qi Blade） | 石窟入口 | 66 |
-| 神手（Divine Hand） | 石窟西 | 70 |
-| 刺猬（Hedgehog） | 魔豆，四季亭 | 75 |
-| 反弹（Ricochet） | 3D 打印机，500 金 | — |
-| 医疗（Medical） | 3D 打印机，500 金 | — |
-| 镇众·阳（Mob Quell Yang） | 3D 打印机，750 金 | — |
-| 夺命（Health Thief） | 蚩尤，600 金 | — |
-| 恢复（Recovery） | 蚩尤，1000 金 | — |
-| 速服（Quick Dose） | 蚩尤，1250 金 | — |
-| 背水（Last Stand） | 蚩尤，2000 金 | — |
-| 复活（Revival） | 蚩尤，2000 金（放下桥后，第 46 步） | — |
-| 回报（Reciprocation） | 蚩尤，4000 金，越狱后 | — |
+| 玉                        | 位置                                | 步骤 |
+| ------------------------- | ----------------------------------- | ---- |
+| 静止（Stasis）            | Baichang                            | 3    |
+| 稳重（Bearing）           | 猿人深处，根节点左边跳下            | 10   |
+| 钢铁（Steely）            | 能源储存区中                        | 13   |
+| 贫者（Pauper）            | 能源储存区东，会走的宝箱            | 16   |
+| 不动（Immovable）         | 瑶池，第一间房子                    | 20   |
+| 贪婪（Avarice）           | Shuigui                             | 22   |
+| 收魂（Soul Reaper）       | 瑶池，最里面的房子                  | 23   |
+| 修炼（Cultivation）       | 应龙渠                              | 26   |
+| 速降（Swift Descent）     | 工厂地下                            | 35   |
+| 迅刃（Swift Blade）       | 废弃矿坑                            | 38   |
+| 喘息（Breather）          | 外仓库                              | 41   |
+| 气扫（Qi Swipe）          | 无尽书库，5 个骇入点                | 44   |
+| 镇众·阴（Mob Quell Yin）  | 监狱                                | 48   |
+| 专注（Focus）             | Wuqiang                             | 59   |
+| 铁肤（Iron Skin）         | 蚩尤赠送                            | 63   |
+| 御力（Harness Force）     | 羿的画像送蚩尤                      | 63   |
+| 气刃（Qi Blade）          | 石窟入口                            | 66   |
+| 神手（Divine Hand）       | 石窟西                              | 70   |
+| 刺猬（Hedgehog）          | 魔豆，四季亭                        | 75   |
+| 反弹（Ricochet）          | 3D 打印机，500 金                   | —    |
+| 医疗（Medical）           | 3D 打印机，500 金                   | —    |
+| 镇众·阳（Mob Quell Yang） | 3D 打印机，750 金                   | —    |
+| 夺命（Health Thief）      | 蚩尤，600 金                        | —    |
+| 恢复（Recovery）          | 蚩尤，1000 金                       | —    |
+| 速服（Quick Dose）        | 蚩尤，1250 金                       | —    |
+| 背水（Last Stand）        | 蚩尤，2000 金                       | —    |
+| 复活（Revival）           | 蚩尤，2000 金（放下桥后，第 46 步） | —    |
+| 回报（Reciprocation）     | 蚩尤，4000 金，越狱后               | —    |
 
 ### 18 颗道果（奇经八脉）
 
@@ -412,23 +412,23 @@ STEAM 1809540
 
 ### 15 种毒物（我叫羿，我有酗酒问题）
 
-| 毒物 | 位置 |
-|---|---|
-| 药用黄晶（Medicinal Citrine） | 猿人深处（10） |
-| 金应龙蛋（Golden Yinglong Egg） | 应龙渠（26） |
-| 天马蜕皮（Molted Tianma Hide） | 内仓库（43） |
-| 猪宝石（Porcine Gem） | 村庄巫师（55） |
-| 残发（Residual Hair） | 工厂生产区（59） |
-| 车前蛙（Plantago Frog） | 石窟东（67） |
-| Oriander | 天塔（74） |
-| 龟蝎（Turtle Scorpion） | 居住区（77） |
-| 风味球（Ball of Flavor） | 蚩尤，600 金 |
-| 龙鞭（Dragon's Whip） | 蚩尤，600 金 |
-| Necroceps | 蚩尤，1200 金 |
-| Guiseng | 蚩尤，1200 金 |
-| 雷蜈蚣（Thunder Centipede） | 蚩尤，1800 金，越狱后 |
-| 壁虎（Wall-climbing Gecko） | 蚩尤，1800 金，越狱后 |
-| 断肠果（Gutwrench Fruit） | 蚩尤，3600 金，越狱后 |
+| 毒物                            | 位置                  |
+| ------------------------------- | --------------------- |
+| 药用黄晶（Medicinal Citrine）   | 猿人深处（10）        |
+| 金应龙蛋（Golden Yinglong Egg） | 应龙渠（26）          |
+| 天马蜕皮（Molted Tianma Hide）  | 内仓库（43）          |
+| 猪宝石（Porcine Gem）           | 村庄巫师（55）        |
+| 残发（Residual Hair）           | 工厂生产区（59）      |
+| 车前蛙（Plantago Frog）         | 石窟东（67）          |
+| Oriander                        | 天塔（74）            |
+| 龟蝎（Turtle Scorpion）         | 居住区（77）          |
+| 风味球（Ball of Flavor）        | 蚩尤，600 金          |
+| 龙鞭（Dragon's Whip）           | 蚩尤，600 金          |
+| Necroceps                       | 蚩尤，1200 金         |
+| Guiseng                         | 蚩尤，1200 金         |
+| 雷蜈蚣（Thunder Centipede）     | 蚩尤，1800 金，越狱后 |
+| 壁虎（Wall-climbing Gecko）     | 蚩尤，1800 金，越狱后 |
+| 断肠果（Gutwrench Fruit）       | 蚩尤，3600 金，越狱后 |
 
 ### 给轩轩的 16 件礼物
 
@@ -454,43 +454,43 @@ STEAM 1809540
 
 按本攻略中解锁的顺序排列。❌ = 可错过。
 
-| # | 成就 | 方法 | 步骤 |
-|---|---|---|---|
-| 1 | [復仇的开端](https://achievers.games/succes/cmvvgkp0b125k2mjuhe1n1s17) | 击败 Baichang | 3 |
-| 2 | ❌ [冷血溷蛋](https://achievers.games/succes/cmvvgkp2k127e2mjuj92ycash) | 强拔山海芯片（备份） | 12 |
-| 3 | [老友，好久不见](https://achievers.games/succes/cmvvgkp0d125m2mju26ekk6wk) | 击败英招 | 18 |
-| 4 | [种瓜得瓜](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3) | 击败句芒 | 28 |
-| 5 | [宫商角徵羽](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt) | 破晓塔敲钟 | 29 |
-| 6 | [敬老尊贤](https://achievers.games/succes/cmvvgkp0h125q2mjuazaxvohk) | 击败 Yanlao | 45 |
-| 7 | [越狱](https://achievers.games/succes/cmvvgkp0i125s2mjuf8uvlyv5) | 越狱 | 48 |
-| 8 | [低买高卖](https://achievers.games/succes/cmvvgkp2f127c2mjuhsu7tu34) | 回收轩轩的纪念币 | 50 |
-| 9 | [救援任务](https://achievers.games/succes/cmvvgkp14126c2mjubqn5c34s) | 救出村民 | 55 |
-| 10 | ❌ [不择手段](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl) | Jiequan 战前使用根除器 | 62 |
-| 11 | [苦难铸英雄](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41) | 击败 Jiequan | 62 |
-| 12 | [梦醒时分](https://achievers.games/succes/cmvvgkp0m125w2mjuzwndydgh) | 击败 Lady Ethereal | 64 |
-| 13 | [奇珍异宝](https://achievers.games/succes/cmvvgkp2q127g2mju0f6cbgow) | 与轩轩建立深厚羁绊 | 65 |
-| 14 | ❌ [看看你做的好事](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09) | 打碎大陶罐 | 68 |
-| 15 | [千年之缘](https://achievers.games/succes/cmvvgkp1j126q2mjudbcaw0q5) | 壁画、Cixing、Lear | 70 |
-| 16 | [终将一死](https://achievers.games/succes/cmvvgkp0p125y2mjun75nah2f) | 击败 Ji | 72 |
-| 17 | [轩轩与豌豆](https://achievers.games/succes/cmvvgkp1e126m2mjuysmwgaa1) | 种出魔豆 | 75 |
-| 18 | ❌ [机器人大战](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu) | 驾驶机器人击败 Tianshou | 76 |
-| 19 | [天下无双](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp) | 13 个小 Boss | 76 |
-| 20 | [祝福之语](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv) | 居住区敲钟 | 77 |
-| 21 | ❌ [废物利用](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo) | 占卜机 | 78 |
-| 22 | [我叫羿，我有酗酒问题](https://achievers.games/succes/cmvvgkp2112742mjuqtorlgsn) | 15 种毒物 | 78 |
-| 23 | [传承](https://achievers.games/succes/cmvvgkp16126e2mju5b2oz61e) | 神农成为村长 | 79 |
-| 24 | [天下无不散的宴席](https://achievers.games/succes/cmvvgkp0r12602mjubbqzvnvr) | 击败伏羲与女娲 | 81 |
-| 25 | [工欲善其事，必先利其器](https://achievers.games/succes/cmvvgkp1x12722mjual21zpoy) | 弓强化满级 | 84 |
-| 26 | [完璧之玉](https://achievers.games/succes/cmvvgkp1u12702mjurdbpo76b) | 28 块玉 | 84 |
-| 27 | [奇经八脉](https://achievers.games/succes/cmvvgkp1p126w2mjugu73v412) | 全部技能 | 84 |
-| 28 | ❌ [进化的终点](https://achievers.games/succes/cmvvgkp1c126k2mjuc0dib0m4) | 研究院秘密通道 | 87 |
-| 29 | ❌ [上山下海找到你](https://achievers.games/succes/cmvvgkp1a126i2mjum1y9wcpk) | 找到小倩 | 88 |
-| 30 | ❌ [在下多谢羿兄](https://achievers.games/succes/cmvvgkp18126g2mjucz8x5frs) | 刑天第二战 | 88 |
-| 31 | [不放过一丝一毫](https://achievers.games/succes/cmvvgkp1s126y2mju72hcp889) | 山海 9000 标记的全部物品 | 90 |
-| 32 | [青出于蓝](https://achievers.games/succes/cmvvgkp0t12622mju2q8mcdcv) | 击败 Eigong | 91 |
-| 33 | ❌ [不畏艰难](https://achievers.games/succes/cmvvgkp1012682mjuyhhwnewc) | 标准模式通关 | 91 |
-| 34 | ❌ [后羿射日](https://achievers.games/succes/cmvvgkp0v12642mjuae3s46yq) | 真结局 | 91 |
-| 35 | [故土](https://achievers.games/succes/cmvvgkp0x12662mjukd8iea0z) | 普通结局 | 92 |
+| #   | 成就                                                                               | 方法                     | 步骤 |
+| --- | ---------------------------------------------------------------------------------- | ------------------------ | ---- |
+| 1   | [復仇的开端](https://achievers.games/succes/cmvvgkp0b125k2mjuhe1n1s17)             | 击败 Baichang            | 3    |
+| 2   | ❌ [冷血溷蛋](https://achievers.games/succes/cmvvgkp2k127e2mjuj92ycash)            | 强拔山海芯片（备份）     | 12   |
+| 3   | [老友，好久不见](https://achievers.games/succes/cmvvgkp0d125m2mju26ekk6wk)         | 击败英招                 | 18   |
+| 4   | [种瓜得瓜](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3)               | 击败句芒                 | 28   |
+| 5   | [宫商角徵羽](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt)             | 破晓塔敲钟               | 29   |
+| 6   | [敬老尊贤](https://achievers.games/succes/cmvvgkp0h125q2mjuazaxvohk)               | 击败 Yanlao              | 45   |
+| 7   | [越狱](https://achievers.games/succes/cmvvgkp0i125s2mjuf8uvlyv5)                   | 越狱                     | 48   |
+| 8   | [低买高卖](https://achievers.games/succes/cmvvgkp2f127c2mjuhsu7tu34)               | 回收轩轩的纪念币         | 50   |
+| 9   | [救援任务](https://achievers.games/succes/cmvvgkp14126c2mjubqn5c34s)               | 救出村民                 | 55   |
+| 10  | ❌ [不择手段](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl)            | Jiequan 战前使用根除器   | 62   |
+| 11  | [苦难铸英雄](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)             | 击败 Jiequan             | 62   |
+| 12  | [梦醒时分](https://achievers.games/succes/cmvvgkp0m125w2mjuzwndydgh)               | 击败 Lady Ethereal       | 64   |
+| 13  | [奇珍异宝](https://achievers.games/succes/cmvvgkp2q127g2mju0f6cbgow)               | 与轩轩建立深厚羁绊       | 65   |
+| 14  | ❌ [看看你做的好事](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09)      | 打碎大陶罐               | 68   |
+| 15  | [千年之缘](https://achievers.games/succes/cmvvgkp1j126q2mjudbcaw0q5)               | 壁画、Cixing、Lear       | 70   |
+| 16  | [终将一死](https://achievers.games/succes/cmvvgkp0p125y2mjun75nah2f)               | 击败 Ji                  | 72   |
+| 17  | [轩轩与豌豆](https://achievers.games/succes/cmvvgkp1e126m2mjuysmwgaa1)             | 种出魔豆                 | 75   |
+| 18  | ❌ [机器人大战](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu)          | 驾驶机器人击败 Tianshou  | 76   |
+| 19  | [天下无双](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp)               | 13 个小 Boss             | 76   |
+| 20  | [祝福之语](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv)               | 居住区敲钟               | 77   |
+| 21  | ❌ [废物利用](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo)            | 占卜机                   | 78   |
+| 22  | [我叫羿，我有酗酒问题](https://achievers.games/succes/cmvvgkp2112742mjuqtorlgsn)   | 15 种毒物                | 78   |
+| 23  | [传承](https://achievers.games/succes/cmvvgkp16126e2mju5b2oz61e)                   | 神农成为村长             | 79   |
+| 24  | [天下无不散的宴席](https://achievers.games/succes/cmvvgkp0r12602mjubbqzvnvr)       | 击败伏羲与女娲           | 81   |
+| 25  | [工欲善其事，必先利其器](https://achievers.games/succes/cmvvgkp1x12722mjual21zpoy) | 弓强化满级               | 84   |
+| 26  | [完璧之玉](https://achievers.games/succes/cmvvgkp1u12702mjurdbpo76b)               | 28 块玉                  | 84   |
+| 27  | [奇经八脉](https://achievers.games/succes/cmvvgkp1p126w2mjugu73v412)               | 全部技能                 | 84   |
+| 28  | ❌ [进化的终点](https://achievers.games/succes/cmvvgkp1c126k2mjuc0dib0m4)          | 研究院秘密通道           | 87   |
+| 29  | ❌ [上山下海找到你](https://achievers.games/succes/cmvvgkp1a126i2mjum1y9wcpk)      | 找到小倩                 | 88   |
+| 30  | ❌ [在下多谢羿兄](https://achievers.games/succes/cmvvgkp18126g2mjucz8x5frs)        | 刑天第二战               | 88   |
+| 31  | [不放过一丝一毫](https://achievers.games/succes/cmvvgkp1s126y2mju72hcp889)         | 山海 9000 标记的全部物品 | 90   |
+| 32  | [青出于蓝](https://achievers.games/succes/cmvvgkp0t12622mju2q8mcdcv)               | 击败 Eigong              | 91   |
+| 33  | ❌ [不畏艰难](https://achievers.games/succes/cmvvgkp1012682mjuyhhwnewc)            | 标准模式通关             | 91   |
+| 34  | ❌ [后羿射日](https://achievers.games/succes/cmvvgkp0v12642mjuae3s46yq)            | 真结局                   | 91   |
+| 35  | [故土](https://achievers.games/succes/cmvvgkp0x12662mjukd8iea0z)                   | 普通结局                 | 92   |
 
 ---
 

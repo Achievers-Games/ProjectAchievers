@@ -12,13 +12,13 @@ Diese Lösung folgt dem Spiel der Reihe nach, Gebiet für Gebiet. Jeder Schritt 
 
 ## Bevor du anfängst
 
-| | |
-|---|---|
-| **Schwierigkeit** | 8/10 (die Bosse verlangen sicheres Parieren) |
-| **Dauer für 100 %** | 25 bis 35 Stunden |
-| **Erfolge** | 35, alle offline, keiner verbuggt |
-| **Verpassbar** | 11 (mit ❌ markiert) |
-| **Durchgänge** | 1, mit 2 Sicherungskopien (oder 1 Durchgang + etwa 1 Stunde auf einem zweiten Slot) |
+|                           |                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| **Schwierigkeit**         | 8/10 (die Bosse verlangen sicheres Parieren)                                              |
+| **Dauer für 100 %**       | 25 bis 35 Stunden                                                                         |
+| **Erfolge**               | 35, alle offline, keiner verbuggt                                                         |
+| **Verpassbar**            | 11 (mit ❌ markiert)                                                                      |
+| **Durchgänge**            | 1, mit 2 Sicherungskopien (oder 1 Durchgang + etwa 1 Stunde auf einem zweiten Slot)       |
 | **Pflicht-Schwierigkeit** | **Standardmodus von Anfang bis Ende.** Wechsle nie in den Story-Modus, nicht einmal kurz. |
 
 **Legende**
@@ -85,8 +85,8 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
   3. Spiel beenden, **Kopie zurücklegen**, neu starten.
   4. Diesmal **die 400 Jin zahlen**. Ab jetzt **Chips immer kaufen, nie herausreißen.**
   > **Keine Kopie?** Spiel den ganzen Durchgang mit gekauften Chips, starte danach ein neues Spiel auf einem anderen Slot und spiel bis zu diesem Roboter (ca. 1 Stunde), um ihn dort auszureißen.
-  ![der Shanhai-Roboter am Pagodeneingang, Dialogmenü mit beiden Optionen (zahlen / herausreißen)](https://images.steamusercontent.com/ugc/2402195494350670946/9317134D7123D644CA1672C81E11D49249012A55/) ![der Shanhai-Roboter am Pagodeneingang, Dialogmenü mit beiden Optionen (zahlen / herausreißen)](https://images.steamusercontent.com/ugc/2402195494350672033/FE906E598DAE9C66965ECB69B8478AD8A294D815/)
-  *Screenshot: KeeRay, Steam-Guide*
+  > ![der Shanhai-Roboter am Pagodeneingang, Dialogmenü mit beiden Optionen (zahlen / herausreißen)](https://images.steamusercontent.com/ugc/2402195494350670946/9317134D7123D644CA1672C81E11D49249012A55/) ![der Shanhai-Roboter am Pagodeneingang, Dialogmenü mit beiden Optionen (zahlen / herausreißen)](https://images.steamusercontent.com/ugc/2402195494350672033/FE906E598DAE9C66965ECB69B8478AD8A294D815/)
+  > _Screenshot: KeeRay, Steam-Guide_
 - [ ] **13. Stahl-Jade (Steely Jade).** Noch im Reservoir Zentral: vom Pagodeneingang aus rechts suchen, Truhe rechts vom Wurzelknoten.
 - [ ] **14. Händler Chiyou.** Er hat einen Laden nahe der Lichtbrücke. Merk dir seine Preise: Du kaufst später alles.
 - [ ] **15. Pavillon.** Gib Shuanshuan das **Multiwerkzeug-Set** und **Shanhai 9000** den Chip.
@@ -112,8 +112,8 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
   - [ ] **Geschenk: Unbekannter Samen (Unknown Seed)**: Klettere hoch, um den Wasserfluss zu stoppen, und zerschlag den Topf ein Stockwerk über dem Wurzelknoten.
   - [ ] **Celestial Spectre: Shuigui** (Miniboss): vom Knoten nach links bis es nicht weitergeht, dann um den Raum herum. Lässt die **Habgier-Jade (Avarice Jade)** fallen.
 - [ ] **23. Ruinen des Yaochi-Sees (3. Besuch) — hinteres Haus.** Schalter in der Reihenfolge **1 → 2 → 3 → 2**: **Seelenschnitter-Jade (Soul Reaper Jade)**.
-  ![die 4 Schalter im hinteren Haus, nummeriert](https://images.steamusercontent.com/ugc/2402195494352275425/1727072A21C2956521C8803E23C3E10F63A50D9E/) ![die 4 Schalter im hinteren Haus, nummeriert](https://images.steamusercontent.com/ugc/2402195494352275434/590D5C54E3D700C128018F7DDEF0CB4CD1C69054/)
-  *Screenshot: KeeRay, Steam-Guide*
+      ![die 4 Schalter im hinteren Haus, nummeriert](https://images.steamusercontent.com/ugc/2402195494352275425/1727072A21C2956521C8803E23C3E10F63A50D9E/) ![die 4 Schalter im hinteren Haus, nummeriert](https://images.steamusercontent.com/ugc/2402195494352275434/590D5C54E3D700C128018F7DDEF0CB4CD1C69054/)
+      _Screenshot: KeeRay, Steam-Guide_
 - [ ] **24. Pavillon.** Gib **Notenschrift**, **Samen** und **Qiankun-Brett** an Shuanshuan.
 - [ ] **25. Wasser- und Sauerstoffsynthese (Water & Oxygen Synthesis).**
   - [ ] **Tao-Frucht**: vom Wurzelknoten ganz nach links, dann kleiner Abstecher nach oben.
@@ -125,8 +125,8 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
 - [ ] **27. Pavillon.** Sprich mit Shennong, gib ihm alle Gifte und trink jedes Mal mit ihm (jeder Trunk erhöht deine Gesundheit).
 - [ ] **28. Agrarhalle (Agrarian Hall) — Boss: Goumang.** Sie schickt zwei Jiangshi-Soldaten und ist nur verwundbar, wenn sie zurückkommt, um einen wiederzubeleben: Spar dein Qi für diesen Moment. Nimm das **Geschenk: Fertigrationen (Ready-to-Eat Rations)**. 🏆 [Man erntet, was man sät](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3)
 - [ ] **29. Ruinen des Yaochi-Sees (4. Besuch) — Turm der Morgendämmerung (Daybreak Tower).** Mit der an Shuanshuan übergebenen Notenschrift und Goumangs Siegel läutest du die Glocken in der Reihenfolge **2 → 5 → 1 → 4 → 3**. Belohnung: **Phiole Nr. 6**. 🏆 [Do Re Mi So La](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt)
-  ![die 5 Glocken des Turms mit ihren Nummern](https://images.steamusercontent.com/ugc/2402195494350735894/E13BF3460C7A0F1EF32A9001E743CE81ADC71D55/) ![die 5 Glocken des Turms mit ihren Nummern](https://images.steamusercontent.com/ugc/2402195494350735911/D5BEB56EB88892EB4B52AA6B6932F7E52E1B68B1/)
-  *Screenshot: KeeRay, Steam-Guide*
+      ![die 5 Glocken des Turms mit ihren Nummern](https://images.steamusercontent.com/ugc/2402195494350735894/E13BF3460C7A0F1EF32A9001E743CE81ADC71D55/) ![die 5 Glocken des Turms mit ihren Nummern](https://images.steamusercontent.com/ugc/2402195494350735911/D5BEB56EB88892EB4B52AA6B6932F7E52E1B68B1/)
+      _Screenshot: KeeRay, Steam-Guide_
 
 ---
 
@@ -134,8 +134,8 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
 
 - [ ] **30. Tiandao-Forschungszentrum (Tiandao Research Center).**
   - [ ] **Geschenk: Zeitschrift der Tiandao-Akademie (Tiandao Academy Periodical)**: Zerstöre das Bücherregal direkt links vom großen Statuen-Symbol auf der Karte.
-  ![das zerstörbare Bücherregal links von der Statue](https://images.steamusercontent.com/ugc/2402195494351868187/D2DA59D3345E2E28FCF3F377A820ACC8B6B8B07A/) ![das zerstörbare Bücherregal links von der Statue](https://images.steamusercontent.com/ugc/2402195494351868178/70349E0D10880DA42D008CC3975F18F07E61B707/)
-  *Screenshot: KeeRay, Steam-Guide*
+        ![das zerstörbare Bücherregal links von der Statue](https://images.steamusercontent.com/ugc/2402195494351868187/D2DA59D3345E2E28FCF3F377A820ACC8B6B8B07A/) ![das zerstörbare Bücherregal links von der Statue](https://images.steamusercontent.com/ugc/2402195494351868178/70349E0D10880DA42D008CC3975F18F07E61B707/)
+        _Screenshot: KeeRay, Steam-Guide_
 - [ ] **31. Transportknoten (3. Besuch, Zugang über Tiandao).**
   - [ ] **Dunkelstahl Nr. 1**: direkt rechts vom sehr hohen Raum.
   - [ ] **Geschenk: Vier Schätze des Gelehrtenzimmers (Four Treasures of the Study)**: unterstes Stockwerk, hack die beiden Statuen, um die Truhe zu öffnen. Reagieren die Statuen noch nicht, komm nach dem Grenzenlosen Konter (Schritt 49) zurück.
@@ -218,10 +218,10 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
 - [ ] **60. Shengwu-Halle (Shengwu Hall), 1. Besuch.** **Geschenk: Schwert von Jie (Sword of Jie)** in der Truhe.
 - [ ] **61. Pavillon.** Chip, Schwert von Jie und Gifte abgeben. **Gib all dein Jin aus** vor dem Boss.
 - [ ] **62. ❌ Shengwu-Halle — Boss: Jiequan.** **BEVOR der Kampf beginnt**, setz den **Gen-Eradikator** in die Maschine (Injektionsanschluss) ein. Danach ist es zu spät. 🏆 [Schmutzig kämpfen](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl)
-  Der Kampf: Brich seinen Schild schnell, und achte in Phase 2 auf die zwei Feuertornados. 🏆 [Ohne Fleiß kein Preis](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)
+      Der Kampf: Brich seinen Schild schnell, und achte in Phase 2 auf die zwei Feuertornados. 🏆 [Ohne Fleiß kein Preis](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)
   - [ ] **Große Tao-Frucht** und eine Truhe: **Zielsuchende Pfeile (Homing Darts)**.
-  ![die Maschine mit dem Injektionsanschluss in Jiequans Raum](https://images.steamusercontent.com/ugc/2402195494351937833/76A4640E05A86A46EA8DB851603A494EF82C0055/) ![die Maschine mit dem Injektionsanschluss in Jiequans Raum](https://images.steamusercontent.com/ugc/2402195494351948845/7128E73A08ECF60835549DD261416CF1E5E300D2/)
-  *Screenshot: KeeRay, Steam-Guide*
+        ![die Maschine mit dem Injektionsanschluss in Jiequans Raum](https://images.steamusercontent.com/ugc/2402195494351937833/76A4640E05A86A46EA8DB851603A494EF82C0055/) ![die Maschine mit dem Injektionsanschluss in Jiequans Raum](https://images.steamusercontent.com/ugc/2402195494351948845/7128E73A08ECF60835549DD261416CF1E5E300D2/)
+        _Screenshot: KeeRay, Steam-Guide_
 - [ ] **63. Pavillon.**
   - [ ] Gib Kuafu die **Pfeile**: neue Munition, **Schattenjäger (Shadow Hunter)**.
   - [ ] Shuanshuan schenkt dir **Die Legende der Schweinehelden (The Legend of the Porky Heroes)**; Chiyou schenkt dir die **Eisenhaut-Jade (Iron Skin Jade)**.
@@ -245,8 +245,8 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
   - [ ] **Kräuterkatalysator**: laufende Truhe; vom Knoten nach rechts und ins untere Drittel, obere linke Plattform des Durchgangs.
   - [ ] **Gift: Wegerichfrosch (Plantago Frog)**: in einem zerbrechlichen Topf, Sackgasse hinter einem Herausforderungsraum, Westteil der Grotte Ost.
   - [ ] **Zwei Parade-Prüfungsräume**: jeder gibt ein **Geheimes Wandbild** (2 von 3).
-  ![Eingänge der beiden Parade-Prüfungsräume in der Grotte Ost](https://images.steamusercontent.com/ugc/2402195494355678169/E065CBB3599393795C7B53C0E2E68B8E0A4D94D3/) ![Eingänge der beiden Parade-Prüfungsräume in der Grotte Ost](https://images.steamusercontent.com/ugc/2402195494355682189/271D3A90E27D35A5C74C072DD8D070B8D407D9DF/)
-  *Screenshot: KeeRay, Steam-Guide*
+        ![Eingänge der beiden Parade-Prüfungsräume in der Grotte Ost](https://images.steamusercontent.com/ugc/2402195494355678169/E065CBB3599393795C7B53C0E2E68B8E0A4D94D3/) ![Eingänge der beiden Parade-Prüfungsräume in der Grotte Ost](https://images.steamusercontent.com/ugc/2402195494355682189/271D3A90E27D35A5C74C072DD8D070B8D407D9DF/)
+        _Screenshot: KeeRay, Steam-Guide_
 - [ ] **68. ❌ 💾 Pavillon — der Topf.** Gib Shuanshuan den **Ton**. Ruh dich am Knoten aus / lade das Gebiet neu: Sie töpfert mehrere Stücke. **Zerschlag den größten roten Topf**, bevor sie Kuafus Geschenk fertig hat und bevor du den Pavillon verlässt. 🏆 [Was hast du getan?!](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09)
   > Ist der Topf noch nicht da, lade das Gebiet ein zweites Mal neu. Leg vor der Tonübergabe sicherheitshalber eine Kopie an.
 - [ ] **69. Grotte der Schriften — Ost (2. Besuch).** Beende das Kugel-und-Klappen-Rätsel und die restlichen Truhen.
@@ -277,15 +277,15 @@ Dabei **Steam Cloud für Nine Sols ausschalten** (Spiel-Eigenschaften → Allgem
   - [ ] **Bevor du den Boss anrührst**, geh ganz ans rechte Ende des langen Raums und **befreie den Bergbauroboter** mit der Nymphe. Steig ein.
   - [ ] Besiege **Great Miner: Tianshou** (am großen Wasserfall) **im Roboter**. Zu Fuß besiegt ist der Erfolg weg. 🏆 [Robo-Kampf!](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu)
   - [ ] Er lässt **Dunkelstahl Nr. 5** fallen. Das sollte dein 13. Miniboss sein. 🏆 [Ein-Mann-Armee](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp) (sonst die Minibossliste am Ende prüfen)
-  ![wo der Roboter am Ende des langen Raums steht](https://images.steamusercontent.com/ugc/2402195494355801472/BDA9AB0CE2EE14E11E851736A992646520628C76/) ![wo der Roboter am Ende des langen Raums steht](https://images.steamusercontent.com/ugc/2402195494355801479/8C9189D05CAFFF12E5F390775C2883C6FFA2E6CA/)
-  *Screenshot: KeeRay, Steam-Guide*
+        ![wo der Roboter am Ende des langen Raums steht](https://images.steamusercontent.com/ugc/2402195494355801472/BDA9AB0CE2EE14E11E851736A992646520628C76/) ![wo der Roboter am Ende des langen Raums steht](https://images.steamusercontent.com/ugc/2402195494355801479/8C9189D05CAFFF12E5F390775C2883C6FFA2E6CA/)
+        _Screenshot: KeeRay, Steam-Guide_
 - [ ] **77. Empyreischer Bezirk — Wohngebiet (Living Area).**
   - [ ] **Geschenk: Penglai-Rezeptsammlung (Penglai Recipe Collection)**: kleines Haus zwischen zwei großen Häusern, ganz oben.
   - [ ] **Gift: Schildkrötenskorpion (Turtle Scorpion)**: auf dem Dach eines Gebäudes.
   - [ ] **Tao-Frucht**: Raum oben rechts.
   - [ ] **Gesegnete Nachrichten**: Geh zuerst in den Raum darüber und sieh dir das **Sonnengemälde** an: Seine Punkte geben die Glockenreihenfolge. Die Guides nennen **2 → 5 → 4 → 1 → 2**; klappt es nicht, zähl die Punkte auf dem Bild nach. Geh durch die Tür und starte die Maschine / lies den Dateneintrag. 🏆 [Gesegnete Nachrichten](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv)
-  ![das Sonnengemälde mit seinen Punkten und die 5 Glocken](https://images.steamusercontent.com/ugc/2402195494355874944/1E5825F8F2AFE7DBB9104660433A17CB127D9991/) ![das Sonnengemälde mit seinen Punkten und die 5 Glocken](https://images.steamusercontent.com/ugc/2402195494355874953/73F289E3EFFF0312BACE21DB9C181CBC2CA2C22F/)
-  *Screenshot: KeeRay, Steam-Guide*
+        ![das Sonnengemälde mit seinen Punkten und die 5 Glocken](https://images.steamusercontent.com/ugc/2402195494355874944/1E5825F8F2AFE7DBB9104660433A17CB127D9991/) ![das Sonnengemälde mit seinen Punkten und die 5 Glocken](https://images.steamusercontent.com/ugc/2402195494355874953/73F289E3EFFF0312BACE21DB9C181CBC2CA2C22F/)
+        _Screenshot: KeeRay, Steam-Guide_
 - [ ] **78. 🏆 Pavillon — großer Meilenstein.**
   - [ ] Gib Shuanshuan die **Penglai-Rezeptsammlung** (und jedes übrige Geschenk).
   - [ ] **Wiederverwendet**: Hast du alle Chips **gekauft** und Shuanshuan Multiwerkzeug-Set und Zeitschrift gegeben, ist ihre **Wahrsagemaschine** bereit: benutzen. 🏆 [Wiederverwendet](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo)
@@ -370,36 +370,36 @@ Alles vor Schritt 87 abhaken.
 
 ### Die 28 Jaden (Gut vorbereitet)
 
-| Jade | Wo | Schritt |
-|---|---|---|
-| Stasis (Stasis) | Baichang | 3 |
-| Standhaftigkeit (Bearing) | Apeman-Tiefen, links vom Knoten fallen | 10 |
-| Stahl (Steely) | Reservoir Zentral | 13 |
-| Bettler (Pauper) | Reservoir Ost, laufende Truhe | 16 |
-| Unerschütterlich (Immovable) | Yaochi-See, 1. Haus | 20 |
-| Habgier (Avarice) | Shuigui | 22 |
-| Seelenschnitter (Soul Reaper) | Yaochi-See, hinteres Haus | 23 |
-| Kultivierung (Cultivation) | Yinglong-Kanal | 26 |
-| Sturzflug (Swift Descent) | Fabrik Untergrund | 35 |
-| Flinke Klinge (Swift Blade) | Verlassene Minen | 38 |
-| Atempause (Breather) | Äußere Lagerhalle | 41 |
-| Qi-Wisch (Qi Swipe) | Grenzenloses Archiv, 5 Hacks | 44 |
-| Mengenbändiger Yin (Mob Quell Yin) | Gefängnis | 48 |
-| Fokus (Focus) | Wuqiang | 59 |
-| Eisenhaut (Iron Skin) | Geschenk von Chiyou | 63 |
-| Kraftbändiger (Harness Force) | Porträt von Yi an Chiyou | 63 |
-| Qi-Klinge (Qi Blade) | Grotte, Eingang | 66 |
-| Götterhand (Divine Hand) | Grotte West | 70 |
-| Igel (Hedgehog) | Bohnenranke, Pavillon | 75 |
-| Abprall (Ricochet) | 3D-Drucker, 500 Jin | — |
-| Medizin (Medical) | 3D-Drucker, 500 Jin | — |
-| Mengenbändiger Yang (Mob Quell Yang) | 3D-Drucker, 750 Jin | — |
-| Lebensdieb (Health Thief) | Chiyou, 600 Jin | — |
-| Erholung (Recovery) | Chiyou, 1.000 Jin | — |
-| Schnelldosis (Quick Dose) | Chiyou, 1.250 Jin | — |
-| Letztes Gefecht (Last Stand) | Chiyou, 2.000 Jin | — |
-| Wiederbelebung (Revival) | Chiyou, 2.000 Jin (Brücke gesenkt, Schritt 46) | — |
-| Vergeltung (Reciprocation) | Chiyou, 4.000 Jin, nach dem Gefängnis | — |
+| Jade                                 | Wo                                             | Schritt |
+| ------------------------------------ | ---------------------------------------------- | ------- |
+| Stasis (Stasis)                      | Baichang                                       | 3       |
+| Standhaftigkeit (Bearing)            | Apeman-Tiefen, links vom Knoten fallen         | 10      |
+| Stahl (Steely)                       | Reservoir Zentral                              | 13      |
+| Bettler (Pauper)                     | Reservoir Ost, laufende Truhe                  | 16      |
+| Unerschütterlich (Immovable)         | Yaochi-See, 1. Haus                            | 20      |
+| Habgier (Avarice)                    | Shuigui                                        | 22      |
+| Seelenschnitter (Soul Reaper)        | Yaochi-See, hinteres Haus                      | 23      |
+| Kultivierung (Cultivation)           | Yinglong-Kanal                                 | 26      |
+| Sturzflug (Swift Descent)            | Fabrik Untergrund                              | 35      |
+| Flinke Klinge (Swift Blade)          | Verlassene Minen                               | 38      |
+| Atempause (Breather)                 | Äußere Lagerhalle                              | 41      |
+| Qi-Wisch (Qi Swipe)                  | Grenzenloses Archiv, 5 Hacks                   | 44      |
+| Mengenbändiger Yin (Mob Quell Yin)   | Gefängnis                                      | 48      |
+| Fokus (Focus)                        | Wuqiang                                        | 59      |
+| Eisenhaut (Iron Skin)                | Geschenk von Chiyou                            | 63      |
+| Kraftbändiger (Harness Force)        | Porträt von Yi an Chiyou                       | 63      |
+| Qi-Klinge (Qi Blade)                 | Grotte, Eingang                                | 66      |
+| Götterhand (Divine Hand)             | Grotte West                                    | 70      |
+| Igel (Hedgehog)                      | Bohnenranke, Pavillon                          | 75      |
+| Abprall (Ricochet)                   | 3D-Drucker, 500 Jin                            | —       |
+| Medizin (Medical)                    | 3D-Drucker, 500 Jin                            | —       |
+| Mengenbändiger Yang (Mob Quell Yang) | 3D-Drucker, 750 Jin                            | —       |
+| Lebensdieb (Health Thief)            | Chiyou, 600 Jin                                | —       |
+| Erholung (Recovery)                  | Chiyou, 1.000 Jin                              | —       |
+| Schnelldosis (Quick Dose)            | Chiyou, 1.250 Jin                              | —       |
+| Letztes Gefecht (Last Stand)         | Chiyou, 2.000 Jin                              | —       |
+| Wiederbelebung (Revival)             | Chiyou, 2.000 Jin (Brücke gesenkt, Schritt 46) | —       |
+| Vergeltung (Reciprocation)           | Chiyou, 4.000 Jin, nach dem Gefängnis          | —       |
 
 ### Die 18 Tao-Früchte (Der innere Krieger)
 
@@ -412,23 +412,23 @@ Alles vor Schritt 87 abhaken.
 
 ### Die 15 Gifte (Ich bin Yi, und ich habe ein Alkoholproblem)
 
-| Gift | Wo |
-|---|---|
-| Medizinischer Citrin (Medicinal Citrine) | Apeman-Tiefen (10) |
-| Goldenes Yinglong-Ei (Golden Yinglong Egg) | Yinglong-Kanal (26) |
-| Gehäutete Tianma-Haut (Molted Tianma Hide) | Innere Lagerhalle (43) |
-| Schweinejuwel (Porcine Gem) | Dorfschamane (55) |
-| Haarreste (Residual Hair) | Fabrik, Produktionsbereich (59) |
-| Wegerichfrosch (Plantago Frog) | Grotte Ost (67) |
-| Oriander (Oriander) | Himmelsturm (74) |
-| Schildkrötenskorpion (Turtle Scorpion) | Wohngebiet (77) |
-| Geschmackskugel (Ball of Flavor) | Chiyou, 600 Jin |
-| Drachenpeitsche (Dragon's Whip) | Chiyou, 600 Jin |
-| Necroceps | Chiyou, 1.200 Jin |
-| Guiseng | Chiyou, 1.200 Jin |
-| Donnertausendfüßer (Thunder Centipede) | Chiyou, 1.800 Jin, nach dem Gefängnis |
-| Kletternder Gecko (Wall-climbing Gecko) | Chiyou, 1.800 Jin, nach dem Gefängnis |
-| Bauchgrimmfrucht (Gutwrench Fruit) | Chiyou, 3.600 Jin, nach dem Gefängnis |
+| Gift                                       | Wo                                    |
+| ------------------------------------------ | ------------------------------------- |
+| Medizinischer Citrin (Medicinal Citrine)   | Apeman-Tiefen (10)                    |
+| Goldenes Yinglong-Ei (Golden Yinglong Egg) | Yinglong-Kanal (26)                   |
+| Gehäutete Tianma-Haut (Molted Tianma Hide) | Innere Lagerhalle (43)                |
+| Schweinejuwel (Porcine Gem)                | Dorfschamane (55)                     |
+| Haarreste (Residual Hair)                  | Fabrik, Produktionsbereich (59)       |
+| Wegerichfrosch (Plantago Frog)             | Grotte Ost (67)                       |
+| Oriander (Oriander)                        | Himmelsturm (74)                      |
+| Schildkrötenskorpion (Turtle Scorpion)     | Wohngebiet (77)                       |
+| Geschmackskugel (Ball of Flavor)           | Chiyou, 600 Jin                       |
+| Drachenpeitsche (Dragon's Whip)            | Chiyou, 600 Jin                       |
+| Necroceps                                  | Chiyou, 1.200 Jin                     |
+| Guiseng                                    | Chiyou, 1.200 Jin                     |
+| Donnertausendfüßer (Thunder Centipede)     | Chiyou, 1.800 Jin, nach dem Gefängnis |
+| Kletternder Gecko (Wall-climbing Gecko)    | Chiyou, 1.800 Jin, nach dem Gefängnis |
+| Bauchgrimmfrucht (Gutwrench Fruit)         | Chiyou, 3.600 Jin, nach dem Gefängnis |
 
 ### Die 16 Geschenke für Shuanshuan
 
@@ -454,43 +454,43 @@ Einer pro Gebiet: [ ] Energiereservoir · [ ] Agrarzone · [ ] Lagerhallen · [ 
 
 In der Reihenfolge, in der sie mit dieser Lösung kommen. ❌ = verpassbar.
 
-| # | Erfolg | Wie | Schritt |
-|---|---|---|---|
-| 1 | [Hier beginnt meine Rache](https://achievers.games/succes/cmvvgkp0b125k2mjuhe1n1s17) | Baichang besiegen | 3 |
-| 2 | ❌ [Du Mistkerl ...](https://achievers.games/succes/cmvvgkp2k127e2mjuj92ycash) | Einem Shanhai den Chip ausreißen (Kopie) | 12 |
-| 3 | [Ich bin hinter dir her, alter Freund](https://achievers.games/succes/cmvvgkp0d125m2mju26ekk6wk) | Yingzhao besiegen | 18 |
-| 4 | [Man erntet, was man sät](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3) | Goumang besiegen | 28 |
-| 5 | [Do Re Mi So La](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt) | Glocken im Turm der Morgendämmerung | 29 |
-| 6 | [Man sollte die Älteren respektieren](https://achievers.games/succes/cmvvgkp0h125q2mjuazaxvohk) | Yanlao besiegen | 45 |
-| 7 | [Gefängnisausbruch](https://achievers.games/succes/cmvvgkp0i125s2mjuf8uvlyv5) | Aus dem Gefängnis fliehen | 48 |
-| 8 | [Stonks!](https://achievers.games/succes/cmvvgkp2f127c2mjuhsu7tu34) | Shuanshuans Münze recyceln | 50 |
-| 9 | [Die Kavallerie ist hier](https://achievers.games/succes/cmvvgkp14126c2mjubqn5c34s) | Das Dorf retten | 55 |
-| 10 | ❌ [Schmutzig kämpfen](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl) | Eradikator vor Jiequan | 62 |
-| 11 | [Ohne Fleiß kein Preis](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41) | Jiequan besiegen | 62 |
-| 12 | [Erwachen aus meiner Sünde](https://achievers.games/succes/cmvvgkp0m125w2mjuzwndydgh) | Lady Ethereal besiegen | 64 |
-| 13 | [Gib mir, Gib mir](https://achievers.games/succes/cmvvgkp2q127g2mju0f6cbgow) | Tiefe Bindung mit Shuanshuan | 65 |
-| 14 | ❌ [Was hast du getan?!](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09) | Den großen Topf zerschlagen | 68 |
-| 15 | [Durch Zeit und Raum](https://achievers.games/succes/cmvvgkp1j126q2mjudbcaw0q5) | Wandbilder, Cixing, Lear | 70 |
-| 16 | [Komm, süßer Tod](https://achievers.games/succes/cmvvgkp0p125y2mjun75nah2f) | Ji besiegen | 72 |
-| 17 | [Magische Bohne](https://achievers.games/succes/cmvvgkp1e126m2mjuysmwgaa1) | Bohnenranke wachsen lassen | 75 |
-| 18 | ❌ [Robo-Kampf!](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu) | Tianshou im Roboter | 76 |
-| 19 | [Ein-Mann-Armee](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp) | Alle 13 Minibosse | 76 |
-| 20 | [Gesegnete Nachrichten](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv) | Glocken im Wohngebiet | 77 |
-| 21 | ❌ [Wiederverwendet](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo) | Wahrsagemaschine | 78 |
-| 22 | [Ich bin Yi, und ich habe ein Alkoholproblem](https://achievers.games/succes/cmvvgkp2112742mjuqtorlgsn) | Alle 15 Gifte | 78 |
-| 23 | [Zepter-Übergabe](https://achievers.games/succes/cmvvgkp16126e2mju5b2oz61e) | Shennong wird Oberhaupt | 79 |
-| 24 | [Wir haben einander](https://achievers.games/succes/cmvvgkp0r12602mjubbqzvnvr) | Fuxi und Nuwa besiegen | 81 |
-| 25 | [Mein treuester Freund](https://achievers.games/succes/cmvvgkp1x12722mjual21zpoy) | Bogen voll ausgebaut | 84 |
-| 26 | [Gut vorbereitet](https://achievers.games/succes/cmvvgkp1u12702mjurdbpo76b) | 28 Jaden | 84 |
-| 27 | [Der innere Krieger](https://achievers.games/succes/cmvvgkp1p126w2mjugu73v412) | Alle Fertigkeiten | 84 |
-| 28 | ❌ [Evolution](https://achievers.games/succes/cmvvgkp1c126k2mjuc0dib0m4) | Geheimgang im Institut | 87 |
-| 29 | ❌ [Habe dich gefunden](https://achievers.games/succes/cmvvgkp1a126i2mjum1y9wcpk) | Xiaoqian gefunden | 88 |
-| 30 | ❌ [Ruhe für die Bösen](https://achievers.games/succes/cmvvgkp18126g2mjucz8x5frs) | Xingtian, 2. Kampf | 88 |
-| 31 | [Schatzsucher](https://achievers.games/succes/cmvvgkp1s126y2mju72hcp889) | Alles, was Shanhai 9000 markiert | 90 |
-| 32 | [Vom Besten gelernt](https://achievers.games/succes/cmvvgkp0t12622mju2q8mcdcv) | Eigong besiegen | 91 |
-| 33 | ❌ [Kampf mit Hindernissen](https://achievers.games/succes/cmvvgkp1012682mjuyhhwnewc) | Im Standardmodus beenden | 91 |
-| 34 | ❌ [Sternschnuppe](https://achievers.games/succes/cmvvgkp0v12642mjuae3s46yq) | Wahres Ende | 91 |
-| 35 | [Trautes Heim, Glück allein](https://achievers.games/succes/cmvvgkp0x12662mjukd8iea0z) | Normales Ende | 92 |
+| #   | Erfolg                                                                                                  | Wie                                      | Schritt |
+| --- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------- |
+| 1   | [Hier beginnt meine Rache](https://achievers.games/succes/cmvvgkp0b125k2mjuhe1n1s17)                    | Baichang besiegen                        | 3       |
+| 2   | ❌ [Du Mistkerl ...](https://achievers.games/succes/cmvvgkp2k127e2mjuj92ycash)                          | Einem Shanhai den Chip ausreißen (Kopie) | 12      |
+| 3   | [Ich bin hinter dir her, alter Freund](https://achievers.games/succes/cmvvgkp0d125m2mju26ekk6wk)        | Yingzhao besiegen                        | 18      |
+| 4   | [Man erntet, was man sät](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3)                     | Goumang besiegen                         | 28      |
+| 5   | [Do Re Mi So La](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt)                              | Glocken im Turm der Morgendämmerung      | 29      |
+| 6   | [Man sollte die Älteren respektieren](https://achievers.games/succes/cmvvgkp0h125q2mjuazaxvohk)         | Yanlao besiegen                          | 45      |
+| 7   | [Gefängnisausbruch](https://achievers.games/succes/cmvvgkp0i125s2mjuf8uvlyv5)                           | Aus dem Gefängnis fliehen                | 48      |
+| 8   | [Stonks!](https://achievers.games/succes/cmvvgkp2f127c2mjuhsu7tu34)                                     | Shuanshuans Münze recyceln               | 50      |
+| 9   | [Die Kavallerie ist hier](https://achievers.games/succes/cmvvgkp14126c2mjubqn5c34s)                     | Das Dorf retten                          | 55      |
+| 10  | ❌ [Schmutzig kämpfen](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl)                        | Eradikator vor Jiequan                   | 62      |
+| 11  | [Ohne Fleiß kein Preis](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)                       | Jiequan besiegen                         | 62      |
+| 12  | [Erwachen aus meiner Sünde](https://achievers.games/succes/cmvvgkp0m125w2mjuzwndydgh)                   | Lady Ethereal besiegen                   | 64      |
+| 13  | [Gib mir, Gib mir](https://achievers.games/succes/cmvvgkp2q127g2mju0f6cbgow)                            | Tiefe Bindung mit Shuanshuan             | 65      |
+| 14  | ❌ [Was hast du getan?!](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09)                      | Den großen Topf zerschlagen              | 68      |
+| 15  | [Durch Zeit und Raum](https://achievers.games/succes/cmvvgkp1j126q2mjudbcaw0q5)                         | Wandbilder, Cixing, Lear                 | 70      |
+| 16  | [Komm, süßer Tod](https://achievers.games/succes/cmvvgkp0p125y2mjun75nah2f)                             | Ji besiegen                              | 72      |
+| 17  | [Magische Bohne](https://achievers.games/succes/cmvvgkp1e126m2mjuysmwgaa1)                              | Bohnenranke wachsen lassen               | 75      |
+| 18  | ❌ [Robo-Kampf!](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu)                              | Tianshou im Roboter                      | 76      |
+| 19  | [Ein-Mann-Armee](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp)                              | Alle 13 Minibosse                        | 76      |
+| 20  | [Gesegnete Nachrichten](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv)                       | Glocken im Wohngebiet                    | 77      |
+| 21  | ❌ [Wiederverwendet](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo)                          | Wahrsagemaschine                         | 78      |
+| 22  | [Ich bin Yi, und ich habe ein Alkoholproblem](https://achievers.games/succes/cmvvgkp2112742mjuqtorlgsn) | Alle 15 Gifte                            | 78      |
+| 23  | [Zepter-Übergabe](https://achievers.games/succes/cmvvgkp16126e2mju5b2oz61e)                             | Shennong wird Oberhaupt                  | 79      |
+| 24  | [Wir haben einander](https://achievers.games/succes/cmvvgkp0r12602mjubbqzvnvr)                          | Fuxi und Nuwa besiegen                   | 81      |
+| 25  | [Mein treuester Freund](https://achievers.games/succes/cmvvgkp1x12722mjual21zpoy)                       | Bogen voll ausgebaut                     | 84      |
+| 26  | [Gut vorbereitet](https://achievers.games/succes/cmvvgkp1u12702mjurdbpo76b)                             | 28 Jaden                                 | 84      |
+| 27  | [Der innere Krieger](https://achievers.games/succes/cmvvgkp1p126w2mjugu73v412)                          | Alle Fertigkeiten                        | 84      |
+| 28  | ❌ [Evolution](https://achievers.games/succes/cmvvgkp1c126k2mjuc0dib0m4)                                | Geheimgang im Institut                   | 87      |
+| 29  | ❌ [Habe dich gefunden](https://achievers.games/succes/cmvvgkp1a126i2mjum1y9wcpk)                       | Xiaoqian gefunden                        | 88      |
+| 30  | ❌ [Ruhe für die Bösen](https://achievers.games/succes/cmvvgkp18126g2mjucz8x5frs)                       | Xingtian, 2. Kampf                       | 88      |
+| 31  | [Schatzsucher](https://achievers.games/succes/cmvvgkp1s126y2mju72hcp889)                                | Alles, was Shanhai 9000 markiert         | 90      |
+| 32  | [Vom Besten gelernt](https://achievers.games/succes/cmvvgkp0t12622mju2q8mcdcv)                          | Eigong besiegen                          | 91      |
+| 33  | ❌ [Kampf mit Hindernissen](https://achievers.games/succes/cmvvgkp1012682mjuyhhwnewc)                   | Im Standardmodus beenden                 | 91      |
+| 34  | ❌ [Sternschnuppe](https://achievers.games/succes/cmvvgkp0v12642mjuae3s46yq)                            | Wahres Ende                              | 91      |
+| 35  | [Trautes Heim, Glück allein](https://achievers.games/succes/cmvvgkp0x12662mjukd8iea0z)                  | Normales Ende                            | 92      |
 
 ---
 

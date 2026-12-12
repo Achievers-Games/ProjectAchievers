@@ -12,14 +12,14 @@ STEAM 1809540
 
 ## 始める前に
 
-| | |
-|---|---|
-| **難易度** | 8/10（ボス戦ではパリィの習熟が必須） |
-| **100%までの時間** | 25～35時間 |
-| **実績** | 35個、すべてオフライン、バグ実績なし |
-| **取り逃し要素** | 11個（❌で表示） |
-| **周回数** | 1周、バックアップ2回（または1周＋別スロットで約1時間） |
-| **必須難易度** | **最初から最後までスタンダードモード。** ストーリーモードには一瞬たりとも切り替えないこと。 |
+|                    |                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| **難易度**         | 8/10（ボス戦ではパリィの習熟が必須）                                                        |
+| **100%までの時間** | 25～35時間                                                                                  |
+| **実績**           | 35個、すべてオフライン、バグ実績なし                                                        |
+| **取り逃し要素**   | 11個（❌で表示）                                                                            |
+| **周回数**         | 1周、バックアップ2回（または1周＋別スロットで約1時間）                                      |
+| **必須難易度**     | **最初から最後までスタンダードモード。** ストーリーモードには一瞬たりとも切り替えないこと。 |
 
 **凡例**
 
@@ -85,8 +85,8 @@ STEAM 1809540
   3. ゲームを終了し、**コピーを復元**して再起動。
   4. 今度は **400金を払う**。以降は **チップは必ず買い、絶対にむしり取らない。**
   > **バックアップしなかった場合**：本編はすべてチップを購入してクリアし、その後別スロットで新規ゲームを始め、このロボットまで進めて（約1時間）むしり取ってください。
-  ![📸 スクリーンショット：塔の入口の山海ロボット、2つの選択肢（払う／むしり取る）がある会話メニュー](https://images.steamusercontent.com/ugc/2402195494350670946/9317134D7123D644CA1672C81E11D49249012A55/) ![📸 スクリーンショット：塔の入口の山海ロボット、2つの選択肢（払う／むしり取る）がある会話メニュー](https://images.steamusercontent.com/ugc/2402195494350672033/FE906E598DAE9C66965ECB69B8478AD8A294D815/)
-  *スクリーンショット：KeeRay、Steamガイド*
+  > ![📸 スクリーンショット：塔の入口の山海ロボット、2つの選択肢（払う／むしり取る）がある会話メニュー](https://images.steamusercontent.com/ugc/2402195494350670946/9317134D7123D644CA1672C81E11D49249012A55/) ![📸 スクリーンショット：塔の入口の山海ロボット、2つの選択肢（払う／むしり取る）がある会話メニュー](https://images.steamusercontent.com/ugc/2402195494350672033/FE906E598DAE9C66965ECB69B8478AD8A294D815/)
+  > _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **13. 鋼鉄の玉（Steely Jade）。** 引き続き動力貯蔵区・中央：塔の入口から右を探す。根ノードの右の宝箱。
 - [ ] **14. 商人・蚩尤。** 光の橋の近くで店を開いています。値段を覚えておこう：後で全部買います。
 - [ ] **15. 四季亭。** **マルチツールキット** を軒軒に、チップを **山海9000** に渡す。
@@ -112,8 +112,8 @@ STEAM 1809540
   - [ ] **贈り物：謎の種（Unknown Seed）**：上に登って水の流れを止め、根ノードの1階上の壺を割る。
   - [ ] **Celestial Spectre: Shuigui**（中ボス）：根ノードから行き止まりまで左へ進み、部屋を回り込む。**強欲の玉（Avarice Jade）** を落とします。
 - [ ] **23. 瑶池遺跡（3回目）— 奥の家。** スイッチを **1 → 2 → 3 → 2** の順に作動：**魂狩りの玉（Soul Reaper Jade）**。
-  ![📸 スクリーンショット：奥の家の4つのスイッチ（番号付き）](https://images.steamusercontent.com/ugc/2402195494352275425/1727072A21C2956521C8803E23C3E10F63A50D9E/) ![📸 スクリーンショット：奥の家の4つのスイッチ（番号付き）](https://images.steamusercontent.com/ugc/2402195494352275434/590D5C54E3D700C128018F7DDEF0CB4CD1C69054/)
-  *スクリーンショット：KeeRay、Steamガイド*
+      ![📸 スクリーンショット：奥の家の4つのスイッチ（番号付き）](https://images.steamusercontent.com/ugc/2402195494352275425/1727072A21C2956521C8803E23C3E10F63A50D9E/) ![📸 スクリーンショット：奥の家の4つのスイッチ（番号付き）](https://images.steamusercontent.com/ugc/2402195494352275434/590D5C54E3D700C128018F7DDEF0CB4CD1C69054/)
+      _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **24. 四季亭。** **楽譜**、**種**、**乾坤盤** を軒軒に渡す。
 - [ ] **25. 水・酸素合成区（Water & Oxygen Synthesis）。**
   - [ ] **道果**：根ノードから一番左まで進み、少し上に寄り道。
@@ -125,8 +125,8 @@ STEAM 1809540
 - [ ] **27. 四季亭。** 神農と話し、毒をすべて渡して毎回一緒に飲む（飲むたびに体力が上がります）。
 - [ ] **28. 農業ホール（Agrarian Hall）— ボス：句芒（Goumang）。** キョンシー兵を2体繰り出し、1体を蘇生しに戻ってきたときだけダメージが通ります：その瞬間まで気を温存。**贈り物：即席レーション（Ready-to-Eat Rations）** を回収。🏆 [自分で蒔いた種](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3)
 - [ ] **29. 瑶池遺跡（4回目）— 夜明けの塔（Daybreak Tower）。** 楽譜を軒軒に渡し、句芒の封印を持った状態で、鐘を **2 → 5 → 1 → 4 → 3** の順に鳴らす。報酬：**薬壺6号**。🏆 [ドレミソラ](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt)
-  ![📸 スクリーンショット：夜明けの塔の5つの鐘と番号](https://images.steamusercontent.com/ugc/2402195494350735894/E13BF3460C7A0F1EF32A9001E743CE81ADC71D55/) ![📸 スクリーンショット：夜明けの塔の5つの鐘と番号](https://images.steamusercontent.com/ugc/2402195494350735911/D5BEB56EB88892EB4B52AA6B6932F7E52E1B68B1/)
-  *スクリーンショット：KeeRay、Steamガイド*
+      ![📸 スクリーンショット：夜明けの塔の5つの鐘と番号](https://images.steamusercontent.com/ugc/2402195494350735894/E13BF3460C7A0F1EF32A9001E743CE81ADC71D55/) ![📸 スクリーンショット：夜明けの塔の5つの鐘と番号](https://images.steamusercontent.com/ugc/2402195494350735911/D5BEB56EB88892EB4B52AA6B6932F7E52E1B68B1/)
+      _スクリーンショット：KeeRay、Steamガイド_
 
 ---
 
@@ -134,8 +134,8 @@ STEAM 1809540
 
 - [ ] **30. 天道研究センター（Tiandao Research Center）。**
   - [ ] **贈り物：天道学院の定期刊行物（Tiandao Academy Periodical）**：マップ上の大きな像のアイコンのすぐ左の本棚を壊す。
-  ![📸 スクリーンショット：像の左にある破壊できる本棚](https://images.steamusercontent.com/ugc/2402195494351868187/D2DA59D3345E2E28FCF3F377A820ACC8B6B8B07A/) ![📸 スクリーンショット：像の左にある破壊できる本棚](https://images.steamusercontent.com/ugc/2402195494351868178/70349E0D10880DA42D008CC3975F18F07E61B707/)
-  *スクリーンショット：KeeRay、Steamガイド*
+        ![📸 スクリーンショット：像の左にある破壊できる本棚](https://images.steamusercontent.com/ugc/2402195494351868187/D2DA59D3345E2E28FCF3F377A820ACC8B6B8B07A/) ![📸 スクリーンショット：像の左にある破壊できる本棚](https://images.steamusercontent.com/ugc/2402195494351868178/70349E0D10880DA42D008CC3975F18F07E61B707/)
+        _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **31. 中央交通ハブ（3回目、天道側から入る）。**
   - [ ] **暗鋼1号**：とても高い部屋のすぐ右。
   - [ ] **贈り物：文房四宝（Four Treasures of the Study）**：最下層。2体の像をハッキングして宝箱を開ける。像がまだ反応しない場合は、無限反撃（ステップ49）を覚えてから戻る。
@@ -218,10 +218,10 @@ STEAM 1809540
 - [ ] **60. 聖物殿（Shengwu Hall）、1回目。** 宝箱に **贈り物：桀の剣（Sword of Jie）**。
 - [ ] **61. 四季亭。** チップ、桀の剣、毒を渡す。ボス戦の前に **金を使い切る**。
 - [ ] **62. ❌ 聖物殿 — ボス：Jiequan。** **戦闘開始前に** **遺伝子根絶装置** を機械（注入口）に差し込むこと。戦闘後では手遅れです。🏆 [卑劣な戦法](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl)
-  戦闘：シールドを素早く壊し、第2段階の2本の炎の竜巻に注意。🏆 [苦難は英雄を鍛える](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)
+      戦闘：シールドを素早く壊し、第2段階の2本の炎の竜巻に注意。🏆 [苦難は英雄を鍛える](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)
   - [ ] **大道果** と宝箱：**追尾ダーツ（Homing Darts）**。
-  ![📸 スクリーンショット：Jiequanの部屋にある注入口付きの機械](https://images.steamusercontent.com/ugc/2402195494351937833/76A4640E05A86A46EA8DB851603A494EF82C0055/) ![📸 スクリーンショット：Jiequanの部屋にある注入口付きの機械](https://images.steamusercontent.com/ugc/2402195494351948845/7128E73A08ECF60835549DD261416CF1E5E300D2/)
-  *スクリーンショット：KeeRay、Steamガイド*
+        ![📸 スクリーンショット：Jiequanの部屋にある注入口付きの機械](https://images.steamusercontent.com/ugc/2402195494351937833/76A4640E05A86A46EA8DB851603A494EF82C0055/) ![📸 スクリーンショット：Jiequanの部屋にある注入口付きの機械](https://images.steamusercontent.com/ugc/2402195494351948845/7128E73A08ECF60835549DD261416CF1E5E300D2/)
+        _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **63. 四季亭。**
   - [ ] **ダーツ** を夸父に渡す：新しい矢 **影狩り（Shadow Hunter）**。
   - [ ] 軒軒から **『ブタ英雄伝』（The Legend of the Porky Heroes）**、蚩尤から **鉄皮の玉（Iron Skin Jade）** をもらえます。
@@ -245,8 +245,8 @@ STEAM 1809540
   - [ ] **薬草の触媒**：歩く宝箱。根ノードから右へ、下3分の1まで降り、通路の左上の足場。
   - [ ] **毒：オオバコガエル（Plantago Frog）**：東の洞窟の西側、チャレンジ部屋の先の行き止まりにある割れる壺の中。
   - [ ] **パリィ試練の部屋2つ**：それぞれ **秘密の壁画** が1枚（3枚中2枚）。
-  ![📸 スクリーンショット：東の洞窟の2つのパリィ試練部屋の入口](https://images.steamusercontent.com/ugc/2402195494355678169/E065CBB3599393795C7B53C0E2E68B8E0A4D94D3/) ![📸 スクリーンショット：東の洞窟の2つのパリィ試練部屋の入口](https://images.steamusercontent.com/ugc/2402195494355682189/271D3A90E27D35A5C74C072DD8D070B8D407D9DF/)
-  *スクリーンショット：KeeRay、Steamガイド*
+        ![📸 スクリーンショット：東の洞窟の2つのパリィ試練部屋の入口](https://images.steamusercontent.com/ugc/2402195494355678169/E065CBB3599393795C7B53C0E2E68B8E0A4D94D3/) ![📸 スクリーンショット：東の洞窟の2つのパリィ試練部屋の入口](https://images.steamusercontent.com/ugc/2402195494355682189/271D3A90E27D35A5C74C072DD8D070B8D407D9DF/)
+        _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **68. ❌ 💾 四季亭 — 壺。** **赤土** を軒軒に渡す。根ノードで休む／エリアを読み込み直すと、陶器をいくつか作ってくれます。夸父への贈り物が完成する前、そして四季亭を出る前に、**一番大きな赤い壺を割る**。🏆 [なんて酷いこと](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09)
   > 壺がまだなければ、もう一度エリアを読み込み直す。念のため赤土を渡す前にバックアップを。
 - [ ] **69. 経典の洞窟・東（2回目）。** ボールと落とし戸のパズル、残りの宝箱を片付ける。
@@ -277,15 +277,15 @@ STEAM 1809540
   - [ ] **ボスに手を出す前に**、長い部屋の右端まで行き、妖精で **採掘ロボットを解放** して乗り込む。
   - [ ] **ロボットに乗ったまま** **Great Miner: Tianshou**（大きな滝のそば）を倒す。生身で倒すと取り逃します。🏆 [ロボット大戦](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu)
   - [ ] **暗鋼5号** を落とします。これで中ボス13体目のはず。🏆 [一騎当千](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp)（解除されなければ巻末の中ボス一覧を確認）
-  ![📸 スクリーンショット：長い部屋の端にあるロボットの位置](https://images.steamusercontent.com/ugc/2402195494355801472/BDA9AB0CE2EE14E11E851736A992646520628C76/) ![📸 スクリーンショット：長い部屋の端にあるロボットの位置](https://images.steamusercontent.com/ugc/2402195494355801479/8C9189D05CAFFF12E5F390775C2883C6FFA2E6CA/)
-  *スクリーンショット：KeeRay、Steamガイド*
+        ![📸 スクリーンショット：長い部屋の端にあるロボットの位置](https://images.steamusercontent.com/ugc/2402195494355801472/BDA9AB0CE2EE14E11E851736A992646520628C76/) ![📸 スクリーンショット：長い部屋の端にあるロボットの位置](https://images.steamusercontent.com/ugc/2402195494355801479/8C9189D05CAFFF12E5F390775C2883C6FFA2E6CA/)
+        _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **77. 天界区・居住区（Living Area）。**
   - [ ] **贈り物：蓬莱料理集（Penglai Recipe Collection）**：最上部、大きな家2軒の間の小さな家。
   - [ ] **毒：亀サソリ（Turtle Scorpion）**：建物の屋根の上。
   - [ ] **道果**：右上の部屋。
   - [ ] **お祝いの言葉**：まず上の部屋の **太陽の絵** を見る：絵の点が鐘の順番を示しています。攻略では **2 → 5 → 4 → 1 → 2** とされています。うまくいかなければ絵の点を数え直すこと。扉を抜けて機械を起動／データを読む。🏆 [お祝いの言葉](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv)
-  ![📸 スクリーンショット：点のある太陽の絵と5つの鐘](https://images.steamusercontent.com/ugc/2402195494355874944/1E5825F8F2AFE7DBB9104660433A17CB127D9991/) ![📸 スクリーンショット：点のある太陽の絵と5つの鐘](https://images.steamusercontent.com/ugc/2402195494355874953/73F289E3EFFF0312BACE21DB9C181CBC2CA2C22F/)
-  *スクリーンショット：KeeRay、Steamガイド*
+        ![📸 スクリーンショット：点のある太陽の絵と5つの鐘](https://images.steamusercontent.com/ugc/2402195494355874944/1E5825F8F2AFE7DBB9104660433A17CB127D9991/) ![📸 スクリーンショット：点のある太陽の絵と5つの鐘](https://images.steamusercontent.com/ugc/2402195494355874953/73F289E3EFFF0312BACE21DB9C181CBC2CA2C22F/)
+        _スクリーンショット：KeeRay、Steamガイド_
 - [ ] **78. 🏆 四季亭 — 大きな節目。**
   - [ ] **蓬莱料理集**（と残りの贈り物）を軒軒に渡す。
   - [ ] **再利用**：チップをすべて **購入** し、マルチツールキットと定期刊行物を軒軒に渡していれば、**占い機** が完成しています：使う。🏆 [再利用](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo)
@@ -370,36 +370,36 @@ STEAM 1809540
 
 ### 玉28個（準備万端）
 
-| 玉 | 場所 | ステップ |
-|---|---|---|
-| 静止（Stasis） | Baichang | 3 |
-| 不動心（Bearing） | 猿人深部、根ノードの左から降りる | 10 |
-| 鋼鉄（Steely） | 動力貯蔵区・中央 | 13 |
-| 貧者（Pauper） | 動力貯蔵区・東、歩く宝箱 | 16 |
-| 不動（Immovable） | 瑶池、1軒目の家 | 20 |
-| 強欲（Avarice） | Shuigui | 22 |
-| 魂狩り（Soul Reaper） | 瑶池、奥の家 | 23 |
-| 修練（Cultivation） | 応龍運河 | 26 |
-| 急降下（Swift Descent） | 工場・地下 | 35 |
-| 迅刃（Swift Blade） | 廃鉱山 | 38 |
-| 一息（Breather） | 外倉庫 | 41 |
-| 気払い（Qi Swipe） | 無尽書庫、5つのハッキング | 44 |
-| 群衆鎮圧・陰（Mob Quell Yin） | 監獄 | 48 |
-| 集中（Focus） | Wuqiang | 59 |
-| 鉄皮（Iron Skin） | 蚩尤から | 63 |
-| 力御（Harness Force） | 羿の肖像を蚩尤へ | 63 |
-| 気刃（Qi Blade） | 洞窟・入口 | 66 |
-| 神手（Divine Hand） | 洞窟・西 | 70 |
-| ハリネズミ（Hedgehog） | 豆の木、四季亭 | 75 |
-| 跳弾（Ricochet） | 3Dプリンター、500金 | — |
-| 医療（Medical） | 3Dプリンター、500金 | — |
-| 群衆鎮圧・陽（Mob Quell Yang） | 3Dプリンター、750金 | — |
-| 生命盗み（Health Thief） | 蚩尤、600金 | — |
-| 回復（Recovery） | 蚩尤、1000金 | — |
-| 速効（Quick Dose） | 蚩尤、1250金 | — |
-| 背水（Last Stand） | 蚩尤、2000金 | — |
-| 蘇生（Revival） | 蚩尤、2000金（橋を下ろした後、ステップ46） | — |
-| 報復（Reciprocation） | 蚩尤、4000金、脱獄後 | — |
+| 玉                             | 場所                                       | ステップ |
+| ------------------------------ | ------------------------------------------ | -------- |
+| 静止（Stasis）                 | Baichang                                   | 3        |
+| 不動心（Bearing）              | 猿人深部、根ノードの左から降りる           | 10       |
+| 鋼鉄（Steely）                 | 動力貯蔵区・中央                           | 13       |
+| 貧者（Pauper）                 | 動力貯蔵区・東、歩く宝箱                   | 16       |
+| 不動（Immovable）              | 瑶池、1軒目の家                            | 20       |
+| 強欲（Avarice）                | Shuigui                                    | 22       |
+| 魂狩り（Soul Reaper）          | 瑶池、奥の家                               | 23       |
+| 修練（Cultivation）            | 応龍運河                                   | 26       |
+| 急降下（Swift Descent）        | 工場・地下                                 | 35       |
+| 迅刃（Swift Blade）            | 廃鉱山                                     | 38       |
+| 一息（Breather）               | 外倉庫                                     | 41       |
+| 気払い（Qi Swipe）             | 無尽書庫、5つのハッキング                  | 44       |
+| 群衆鎮圧・陰（Mob Quell Yin）  | 監獄                                       | 48       |
+| 集中（Focus）                  | Wuqiang                                    | 59       |
+| 鉄皮（Iron Skin）              | 蚩尤から                                   | 63       |
+| 力御（Harness Force）          | 羿の肖像を蚩尤へ                           | 63       |
+| 気刃（Qi Blade）               | 洞窟・入口                                 | 66       |
+| 神手（Divine Hand）            | 洞窟・西                                   | 70       |
+| ハリネズミ（Hedgehog）         | 豆の木、四季亭                             | 75       |
+| 跳弾（Ricochet）               | 3Dプリンター、500金                        | —        |
+| 医療（Medical）                | 3Dプリンター、500金                        | —        |
+| 群衆鎮圧・陽（Mob Quell Yang） | 3Dプリンター、750金                        | —        |
+| 生命盗み（Health Thief）       | 蚩尤、600金                                | —        |
+| 回復（Recovery）               | 蚩尤、1000金                               | —        |
+| 速効（Quick Dose）             | 蚩尤、1250金                               | —        |
+| 背水（Last Stand）             | 蚩尤、2000金                               | —        |
+| 蘇生（Revival）                | 蚩尤、2000金（橋を下ろした後、ステップ46） | —        |
+| 報復（Reciprocation）          | 蚩尤、4000金、脱獄後                       | —        |
 
 ### 道果18個（内なる戦士）
 
@@ -412,23 +412,23 @@ STEAM 1809540
 
 ### 毒15種（羿です、アル中です）
 
-| 毒 | 場所 |
-|---|---|
-| 薬用シトリン（Medicinal Citrine） | 猿人深部（10） |
-| 金色の応龍の卵（Golden Yinglong Egg） | 応龍運河（26） |
-| 天馬の抜け殻（Molted Tianma Hide） | 内倉庫（43） |
-| 豚の宝石（Porcine Gem） | 村のシャーマン（55） |
-| 残り毛（Residual Hair） | 工場・生産エリア（59） |
-| オオバコガエル（Plantago Frog） | 洞窟・東（67） |
-| Oriander | 天の塔（74） |
-| 亀サソリ（Turtle Scorpion） | 居住区（77） |
-| 風味の玉（Ball of Flavor） | 蚩尤、600金 |
-| 竜の鞭（Dragon's Whip） | 蚩尤、600金 |
-| Necroceps | 蚩尤、1200金 |
-| Guiseng | 蚩尤、1200金 |
-| 雷ムカデ（Thunder Centipede） | 蚩尤、1800金、脱獄後 |
-| 壁登りヤモリ（Wall-climbing Gecko） | 蚩尤、1800金、脱獄後 |
-| 断腸の実（Gutwrench Fruit） | 蚩尤、3600金、脱獄後 |
+| 毒                                    | 場所                   |
+| ------------------------------------- | ---------------------- |
+| 薬用シトリン（Medicinal Citrine）     | 猿人深部（10）         |
+| 金色の応龍の卵（Golden Yinglong Egg） | 応龍運河（26）         |
+| 天馬の抜け殻（Molted Tianma Hide）    | 内倉庫（43）           |
+| 豚の宝石（Porcine Gem）               | 村のシャーマン（55）   |
+| 残り毛（Residual Hair）               | 工場・生産エリア（59） |
+| オオバコガエル（Plantago Frog）       | 洞窟・東（67）         |
+| Oriander                              | 天の塔（74）           |
+| 亀サソリ（Turtle Scorpion）           | 居住区（77）           |
+| 風味の玉（Ball of Flavor）            | 蚩尤、600金            |
+| 竜の鞭（Dragon's Whip）               | 蚩尤、600金            |
+| Necroceps                             | 蚩尤、1200金           |
+| Guiseng                               | 蚩尤、1200金           |
+| 雷ムカデ（Thunder Centipede）         | 蚩尤、1800金、脱獄後   |
+| 壁登りヤモリ（Wall-climbing Gecko）   | 蚩尤、1800金、脱獄後   |
+| 断腸の実（Gutwrench Fruit）           | 蚩尤、3600金、脱獄後   |
 
 ### 軒軒への贈り物16個
 
@@ -454,43 +454,43 @@ STEAM 1809540
 
 このガイドで解除される順番に並べています。❌ = 取り逃し注意。
 
-| # | 実績 | 方法 | ステップ |
-|---|---|---|---|
-| 1 | [復讐の始まり](https://achievers.games/succes/cmvvgkp0b125k2mjuhe1n1s17) | Baichangを倒す | 3 |
-| 2 | ❌ [人でなし](https://achievers.games/succes/cmvvgkp2k127e2mjuj92ycash) | 山海のチップをむしり取る（バックアップ） | 12 |
-| 3 | [会えて嬉しいよ、相棒](https://achievers.games/succes/cmvvgkp0d125m2mju26ekk6wk) | 英招を倒す | 18 |
-| 4 | [自分で蒔いた種](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3) | 句芒を倒す | 28 |
-| 5 | [ドレミソラ](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt) | 夜明けの塔の鐘 | 29 |
-| 6 | [年上を敬え](https://achievers.games/succes/cmvvgkp0h125q2mjuazaxvohk) | Yanlaoを倒す | 45 |
-| 7 | [脱獄](https://achievers.games/succes/cmvvgkp0i125s2mjuf8uvlyv5) | 脱獄する | 48 |
-| 8 | [一攫千金](https://achievers.games/succes/cmvvgkp2f127c2mjuhsu7tu34) | 軒軒のコインを分解 | 50 |
-| 9 | [援軍到着](https://achievers.games/succes/cmvvgkp14126c2mjubqn5c34s) | 村人を救出 | 55 |
-| 10 | ❌ [卑劣な戦法](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl) | Jiequan戦の前に根絶装置 | 62 |
-| 11 | [苦難は英雄を鍛える](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41) | Jiequanを倒す | 62 |
-| 12 | [罪からの解放](https://achievers.games/succes/cmvvgkp0m125w2mjuzwndydgh) | Lady Etherealを倒す | 64 |
-| 13 | [ちょうだい、ちょうだい](https://achievers.games/succes/cmvvgkp2q127g2mju0f6cbgow) | 軒軒と深い絆を結ぶ | 65 |
-| 14 | ❌ [なんて酷いこと](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09) | 大きな壺を割る | 68 |
-| 15 | [時空を超えて](https://achievers.games/succes/cmvvgkp1j126q2mjudbcaw0q5) | 壁画、Cixing、Lear | 70 |
-| 16 | [甘き死よ、来たれ](https://achievers.games/succes/cmvvgkp0p125y2mjun75nah2f) | Jiを倒す | 72 |
-| 17 | [魔法の豆](https://achievers.games/succes/cmvvgkp1e126m2mjuysmwgaa1) | 豆の木を育てる | 75 |
-| 18 | ❌ [ロボット大戦](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu) | ロボットでTianshouを倒す | 76 |
-| 19 | [一騎当千](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp) | 中ボス13体 | 76 |
-| 20 | [お祝いの言葉](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv) | 居住区の鐘 | 77 |
-| 21 | ❌ [再利用](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo) | 占い機 | 78 |
-| 22 | [羿です、アル中です](https://achievers.games/succes/cmvvgkp2112742mjuqtorlgsn) | 毒15種 | 78 |
-| 23 | [世代交代](https://achievers.games/succes/cmvvgkp16126e2mju5b2oz61e) | 神農が村長に | 79 |
-| 24 | [相思相愛](https://achievers.games/succes/cmvvgkp0r12602mjubbqzvnvr) | 伏羲と女媧を倒す | 81 |
-| 25 | [最高の相棒](https://achievers.games/succes/cmvvgkp1x12722mjual21zpoy) | 弓を最大強化 | 84 |
-| 26 | [準備万端](https://achievers.games/succes/cmvvgkp1u12702mjurdbpo76b) | 玉28個 | 84 |
-| 27 | [内なる戦士](https://achievers.games/succes/cmvvgkp1p126w2mjugu73v412) | 全スキル | 84 |
-| 28 | ❌ [進化？](https://achievers.games/succes/cmvvgkp1c126k2mjuc0dib0m4) | 研究院の隠し通路 | 87 |
-| 29 | ❌ [みいつけた](https://achievers.games/succes/cmvvgkp1a126i2mjum1y9wcpk) | 小倩を見つける | 88 |
-| 30 | ❌ [かたじけない](https://achievers.games/succes/cmvvgkp18126g2mjucz8x5frs) | 刑天2戦目 | 88 |
-| 31 | [トレジャーハンター](https://achievers.games/succes/cmvvgkp1s126y2mju72hcp889) | 山海9000が示すものすべて | 90 |
-| 32 | [藍より青し](https://achievers.games/succes/cmvvgkp0t12622mju2q8mcdcv) | Eigongを倒す | 91 |
-| 33 | ❌ [困難に打ち勝つ](https://achievers.games/succes/cmvvgkp1012682mjuyhhwnewc) | スタンダードでクリア | 91 |
-| 34 | ❌ [太陽を射抜く](https://achievers.games/succes/cmvvgkp0v12642mjuae3s46yq) | 真エンド | 91 |
-| 35 | [愛しき我が家](https://achievers.games/succes/cmvvgkp0x12662mjukd8iea0z) | 通常エンド | 92 |
+| #   | 実績                                                                               | 方法                                     | ステップ |
+| --- | ---------------------------------------------------------------------------------- | ---------------------------------------- | -------- |
+| 1   | [復讐の始まり](https://achievers.games/succes/cmvvgkp0b125k2mjuhe1n1s17)           | Baichangを倒す                           | 3        |
+| 2   | ❌ [人でなし](https://achievers.games/succes/cmvvgkp2k127e2mjuj92ycash)            | 山海のチップをむしり取る（バックアップ） | 12       |
+| 3   | [会えて嬉しいよ、相棒](https://achievers.games/succes/cmvvgkp0d125m2mju26ekk6wk)   | 英招を倒す                               | 18       |
+| 4   | [自分で蒔いた種](https://achievers.games/succes/cmvvgkp0f125o2mjuzfiyc5r3)         | 句芒を倒す                               | 28       |
+| 5   | [ドレミソラ](https://achievers.games/succes/cmvvgkp1n126u2mjuy8odmnxt)             | 夜明けの塔の鐘                           | 29       |
+| 6   | [年上を敬え](https://achievers.games/succes/cmvvgkp0h125q2mjuazaxvohk)             | Yanlaoを倒す                             | 45       |
+| 7   | [脱獄](https://achievers.games/succes/cmvvgkp0i125s2mjuf8uvlyv5)                   | 脱獄する                                 | 48       |
+| 8   | [一攫千金](https://achievers.games/succes/cmvvgkp2f127c2mjuhsu7tu34)               | 軒軒のコインを分解                       | 50       |
+| 9   | [援軍到着](https://achievers.games/succes/cmvvgkp14126c2mjubqn5c34s)               | 村人を救出                               | 55       |
+| 10  | ❌ [卑劣な戦法](https://achievers.games/succes/cmvvgkp12126a2mju2qiq40gl)          | Jiequan戦の前に根絶装置                  | 62       |
+| 11  | [苦難は英雄を鍛える](https://achievers.games/succes/cmvvgkp0k125u2mjuhm692q41)     | Jiequanを倒す                            | 62       |
+| 12  | [罪からの解放](https://achievers.games/succes/cmvvgkp0m125w2mjuzwndydgh)           | Lady Etherealを倒す                      | 64       |
+| 13  | [ちょうだい、ちょうだい](https://achievers.games/succes/cmvvgkp2q127g2mju0f6cbgow) | 軒軒と深い絆を結ぶ                       | 65       |
+| 14  | ❌ [なんて酷いこと](https://achievers.games/succes/cmvvgkp2712782mjuswbn2h09)      | 大きな壺を割る                           | 68       |
+| 15  | [時空を超えて](https://achievers.games/succes/cmvvgkp1j126q2mjudbcaw0q5)           | 壁画、Cixing、Lear                       | 70       |
+| 16  | [甘き死よ、来たれ](https://achievers.games/succes/cmvvgkp0p125y2mjun75nah2f)       | Jiを倒す                                 | 72       |
+| 17  | [魔法の豆](https://achievers.games/succes/cmvvgkp1e126m2mjuysmwgaa1)               | 豆の木を育てる                           | 75       |
+| 18  | ❌ [ロボット大戦](https://achievers.games/succes/cmvvgkp2d127a2mjupcqduahu)        | ロボットでTianshouを倒す                 | 76       |
+| 19  | [一騎当千](https://achievers.games/succes/cmvvgkp2312762mju4pjr5tnp)               | 中ボス13体                               | 76       |
+| 20  | [お祝いの言葉](https://achievers.games/succes/cmvvgkp1l126s2mju36coj7tv)           | 居住区の鐘                               | 77       |
+| 21  | ❌ [再利用](https://achievers.games/succes/cmvvgkp1h126o2mjusfa8lnpo)              | 占い機                                   | 78       |
+| 22  | [羿です、アル中です](https://achievers.games/succes/cmvvgkp2112742mjuqtorlgsn)     | 毒15種                                   | 78       |
+| 23  | [世代交代](https://achievers.games/succes/cmvvgkp16126e2mju5b2oz61e)               | 神農が村長に                             | 79       |
+| 24  | [相思相愛](https://achievers.games/succes/cmvvgkp0r12602mjubbqzvnvr)               | 伏羲と女媧を倒す                         | 81       |
+| 25  | [最高の相棒](https://achievers.games/succes/cmvvgkp1x12722mjual21zpoy)             | 弓を最大強化                             | 84       |
+| 26  | [準備万端](https://achievers.games/succes/cmvvgkp1u12702mjurdbpo76b)               | 玉28個                                   | 84       |
+| 27  | [内なる戦士](https://achievers.games/succes/cmvvgkp1p126w2mjugu73v412)             | 全スキル                                 | 84       |
+| 28  | ❌ [進化？](https://achievers.games/succes/cmvvgkp1c126k2mjuc0dib0m4)              | 研究院の隠し通路                         | 87       |
+| 29  | ❌ [みいつけた](https://achievers.games/succes/cmvvgkp1a126i2mjum1y9wcpk)          | 小倩を見つける                           | 88       |
+| 30  | ❌ [かたじけない](https://achievers.games/succes/cmvvgkp18126g2mjucz8x5frs)        | 刑天2戦目                                | 88       |
+| 31  | [トレジャーハンター](https://achievers.games/succes/cmvvgkp1s126y2mju72hcp889)     | 山海9000が示すものすべて                 | 90       |
+| 32  | [藍より青し](https://achievers.games/succes/cmvvgkp0t12622mju2q8mcdcv)             | Eigongを倒す                             | 91       |
+| 33  | ❌ [困難に打ち勝つ](https://achievers.games/succes/cmvvgkp1012682mjuyhhwnewc)      | スタンダードでクリア                     | 91       |
+| 34  | ❌ [太陽を射抜く](https://achievers.games/succes/cmvvgkp0v12642mjuae3s46yq)        | 真エンド                                 | 91       |
+| 35  | [愛しき我が家](https://achievers.games/succes/cmvvgkp0x12662mjukd8iea0z)           | 通常エンド                               | 92       |
 
 ---
 
