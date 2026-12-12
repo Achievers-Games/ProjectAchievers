@@ -129,6 +129,39 @@ describe('centre de notifications', () => {
     expect(late.map((item) => [item.kind, item.unread])).toEqual([['unlock', true]]);
   });
 
+  it('place le jeu terminé au-dessus du succès qui l’a terminé', async () => {
+    const me = await player();
+    const game = await upsertGame({
+      platform: 'PSN',
+      platformGameId: `${PREFIX}-${Math.random()}`,
+      name: `${PREFIX} fini`,
+    });
+    await saveAchievements(
+      game.id,
+      [0, 1].map((i) => ({
+        platformAchievementId: String(i),
+        name: `${PREFIX} T${i}`,
+        description: '',
+        hidden: false,
+        trophyType: 'GOLD' as const,
+      })),
+    );
+    // Le dernier succès et le jeu terminé portent la même heure.
+    const at = new Date();
+    await saveProgress(me.id, game.id, [
+      { platformAchievementId: '0', unlockedAt: new Date(at.getTime() - 60_000) },
+      { platformAchievementId: '1', unlockedAt: at },
+    ]);
+    const items = (await notifications(me.id)).filter((item) =>
+      ['card', 'unlock'].includes(item.kind),
+    );
+    expect(items.map((item) => [item.kind, item.title])).toEqual([
+      ['card', game.name],
+      ['unlock', `${PREFIX} T1`],
+      ['unlock', `${PREFIX} T0`],
+    ]);
+  });
+
   it('garde les plus récentes quand la liste est bornée', async () => {
     const { me } = await busyPlayer();
     const [newest] = await notifications(me.id);

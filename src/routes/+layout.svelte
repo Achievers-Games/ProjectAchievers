@@ -32,7 +32,7 @@
   import { subscribeJson } from '#lib/sse';
   import { hasDock, incoming, invites, isChatOpen, unread } from '#lib/stores/chat';
   import { refreshPresence, watchPresence } from '#lib/stores/presence';
-  import { rewards, syncState, type SyncProgress } from '#lib/stores/sync';
+  import { addRewards, syncState, type SyncProgress } from '#lib/stores/sync';
   import { toast } from '#lib/stores/toast';
   import { batchRefresh } from '#lib/refresh';
   import type { ChatEvent, InviteEvent, LiveEvent } from '#lib/server/sync/events';
@@ -149,6 +149,7 @@
           if (event.type === 'chat') receive(event);
           else if (event.type === 'invite') receiveInvite(event);
           else if (event.type === 'unlocks') celebrateOnce(event.achievements);
+          else if (event.type === 'cards') addRewards(event.rewards);
           else if (event.type === 'steam-review') {
             void invalidate('app:notices');
             void invalidate('app:steam-review');
@@ -167,13 +168,7 @@
               ? m.sync_gained({ count: gained, platform: PROVIDER_LABELS[event.provider] })
               : m.sync_done({ platform: PROVIDER_LABELS[event.provider] }),
           );
-          if (event.rewards?.length) {
-            const cards = event.rewards;
-            rewards.update((pending) => ({
-              cards: [...pending.cards, ...cards],
-              more: pending.more + (event.moreRewards ?? 0),
-            }));
-          }
+          if (event.rewards?.length) addRewards(event.rewards, event.moreRewards ?? 0);
           refreshData.request();
         } else if (event.quiet) {
           return;

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { profileSchema, resolveIdentity, updateProfile, type Identity } from './accounts';
 import { db } from './db';
 import { mergeUsers } from './merge';
+import { pendingCards } from './sync/announcements';
 import {
   markCelebrated,
   recentUnlocks,
@@ -222,6 +223,28 @@ describe('calcul de la progression', () => {
     await markCelebrated(userId, [first!.id]);
     const recent = await recentUnlocks(userId);
     expect(recent.map((unlock) => unlock.title)).toEqual(['T1']);
+  });
+
+  it('garde la carte d’un jeu terminé loin du site jusqu’à ce que le joueur la voie', async () => {
+    const { userId, gameId } = await fixture(['GOLD', 'GOLD']);
+    const hour = 60 * 60 * 1000;
+    await saveProgress(userId, gameId, [
+      { platformAchievementId: '0', unlockedAt: new Date(Date.now() - 2 * hour) },
+      { platformAchievementId: '1', unlockedAt: new Date(Date.now() - hour) },
+    ]);
+    const [last] = await recentUnlocks(userId, 1);
+    const cards = await pendingCards(userId);
+    expect(cards).toMatchObject([{ game: { name: `${PREFIX} jeu` }, celebrate: last!.id }]);
+
+    // Le succès qui l'a terminé a été fêté, ou la carte révélée : elle n'attend plus.
+    await markCelebrated(userId, [last!.id]);
+    expect(await pendingCards(userId)).toEqual([]);
+  });
+
+  it('n’attend pas le joueur pour un jeu pas encore terminé', async () => {
+    const { userId, gameId } = await fixture(['GOLD', 'GOLD']);
+    await saveProgress(userId, gameId, [{ platformAchievementId: '0', unlockedAt: new Date() }]);
+    expect(await pendingCards(userId)).toEqual([]);
   });
 
   it('ne garde que les trois derniers succès récents', async () => {

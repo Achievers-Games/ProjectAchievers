@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { logger } from '#lib/logger';
 import { eventStream } from '#lib/server/sse';
 import { onChat, onSync, type LiveEvent, type SyncEvent } from '#lib/server/sync/events';
+import { pendingCards } from '#lib/server/sync/announcements';
 import { recentUnlocks } from '#lib/server/sync/store';
 import type { RequestHandler } from './$types';
 import { m } from '#lib/paraglide/messages';
@@ -24,6 +25,12 @@ export const GET: RequestHandler = ({ locals, request }) => {
           if (achievements.length) send({ type: 'unlocks', achievements });
         })
         .catch((cause) => log.error('Succès récents :', cause));
+      // Un jeu terminé loin du site garde sa carte : elle se révèle au retour du joueur.
+      void pendingCards(user.id)
+        .then((rewards) => {
+          if (rewards.length) send({ type: 'cards', rewards });
+        })
+        .catch((cause) => log.error('Cartes en attente :', cause));
       return () => {
         stopSync();
         stopChat();

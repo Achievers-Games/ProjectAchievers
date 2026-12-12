@@ -121,8 +121,19 @@ interface UnlocksEvent {
   achievements: UnlockPop[];
 }
 
+/** Les cartes gagnées pendant l'absence du joueur, révélées à son retour. */
+interface CardsEvent {
+  type: 'cards';
+  rewards: Reward[];
+}
+
 export type LiveEvent =
-  ChatEvent | InviteEvent | SiteAchievementEvent | UnlocksEvent | { type: 'steam-review' };
+  | ChatEvent
+  | InviteEvent
+  | SiteAchievementEvent
+  | UnlocksEvent
+  | CardsEvent
+  | { type: 'steam-review' };
 
 export const publishChat = (userId: string, event: LiveEvent) => bus.emit(`chat:${userId}`, event);
 

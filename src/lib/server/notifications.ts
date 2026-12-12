@@ -327,8 +327,13 @@ export async function notifications(userId: string, limit = PANEL_NOTICES): Prom
   });
 
   // Messages et succès se mélangent : le panneau montre le plus récent en haut, sans doublon.
+  // Un jeu terminé porte l'heure de son dernier succès : il passe au-dessus de lui, puisqu'il
+  // en est la conséquence.
   const unique = new Map(notices.map((notice) => [notice.id, notice]));
-  return [...unique.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
+  const after = (notice: Notice) => (notice.kind === 'card' ? 1 : 0);
+  return [...unique.values()]
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || after(b) - after(a))
+    .slice(0, limit);
 }
 
 /** Ce que le badge doit compter en plus des messages et des invitations déjà comptés ailleurs. */

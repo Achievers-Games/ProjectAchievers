@@ -22,6 +22,11 @@ export interface Reward {
   tier?: number;
   /** Nombre de plateformes terminées : ×2, ×3 ou ×4. */
   copies?: number;
+  /**
+   * Le succès qui a terminé le jeu : la page l'accuse une fois la carte révélée, et la carte
+   * cesse d'attendre le joueur.
+   */
+  celebrate?: string | null;
 }
 
 /** Une carte obtenue, affichée dans le fil en direct. */

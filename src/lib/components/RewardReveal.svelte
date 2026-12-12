@@ -4,6 +4,7 @@
   import GameCard from './GameCard.svelte';
   import { tierLabel } from '#lib/labels';
   import { NO_REWARDS, persistRewards, rewards } from '#lib/stores/sync';
+  import { acknowledge } from '#lib/stores/achievement-pop';
 
   const MAX_CARDS = 10;
   const FIRST_FLIP = 320;
@@ -48,10 +49,17 @@
     return () => clearTimeout(timer);
   });
 
-  /** Un premier clic montre tout, le suivant ferme. */
+  /**
+   * Un premier clic montre tout, le suivant ferme. Les cartes vues n'attendent plus le joueur
+   * sur ses autres pages ni à sa prochaine visite.
+   */
   function advance() {
-    if (finished) rewards.set(NO_REWARDS);
-    else flipped = cards.length;
+    if (!finished) {
+      flipped = cards.length;
+      return;
+    }
+    acknowledge($rewards.cards.flatMap((card) => (card.celebrate ? [card.celebrate] : [])));
+    rewards.set(NO_REWARDS);
   }
 </script>
 

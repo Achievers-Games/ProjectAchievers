@@ -60,7 +60,7 @@ function writeSeen(ids: string[]) {
 }
 
 /** Le joueur a vu ces succès : le compte les retient, aucun appareil ne les rejouera. */
-function acknowledge(ids: string[]) {
+export function acknowledge(ids: string[]) {
   if (!ids.length) return;
   writeSeen(ids);
   void fetch('/api/sync/fetes', {

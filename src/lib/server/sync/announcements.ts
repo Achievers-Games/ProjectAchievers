@@ -81,9 +81,7 @@ function newRewards(
   before: Map<string, CardReward>,
   after: Map<string, CardReward>,
 ) {
-  return [...after]
-    .filter(([id]) => !before.has(id) && firstAnnouncement(userId, id))
-    .map(([, card]) => card);
+  return [...after].filter(([id]) => !before.has(id) && firstAnnouncement(userId, id));
 }
 
 export const syncUser = (userId: string) =>
@@ -112,6 +110,82 @@ export function announceUnlock(user: SyncUser, userId: string, game: UnlockedGam
   });
 }
 
+/** Le niveau et les exemplaires d'une carte viennent de toute sa famille de jeux terminés. */
+function dressCards(
+  cards: [gameId: string, card: CardReward][],
+  after: Map<string, CardReward>,
+  showAdult: boolean,
+  celebrate: Map<string, string>,
+) {
+  const families = Map.groupBy(after.values(), ({ game }) => game.familyKey ?? game.slug);
+  return cards
+    .map(([gameId, card]) => {
+      const family = families.get(card.game.familyKey ?? card.game.slug) ?? [card];
+      return {
+        ...card,
+        tier: Math.max(...family.map(({ game }) => game.tier ?? 1)),
+        copies: copiesFor(new Set(family.map(({ game }) => copyKey(game))).size),
+        celebrate: celebrate.get(gameId) ?? null,
+      };
+    })
+    .filter(({ game }) => showAdult || !game.adultOnly);
+}
+
+/** Le dernier succès arrivé sur chacun de ces jeux : celui qui a fait tomber la carte. */
+async function finishingUnlocks(userId: string, gameIds: string[]) {
+  if (!gameIds.length) return new Map<string, string>();
+  const rows = await db.$queryRaw<{ gameId: string; achievementId: string }[]>`
+    SELECT DISTINCT ON (a."gameId") a."gameId", ua."achievementId"
+    FROM "UserAchievement" ua
+    JOIN "Achievement" a ON a.id = ua."achievementId"
+    WHERE ua."userId" = ${userId} AND a."gameId" = ANY(${gameIds}::text[])
+    ORDER BY a."gameId", ua."unlockedAt" DESC, ua."achievementId"`;
+  return new Map(rows.map((row) => [row.gameId, row.achievementId]));
+}
+
+/** Au-delà, une carte manquée n'est plus une nouvelle : la collection la montre déjà. */
+const PENDING_CARD_DAYS = 7;
+
+/**
+ * Les cartes que le joueur n'a pas encore vues : un jeu terminé pendant qu'aucune de ses pages
+ * n'était ouverte (le suivi Steam lit aussi les joueurs absents) se révèle à son retour. Une
+ * carte attend tant que le succès qui l'a fait tomber n'a été fêté sur aucune page.
+ */
+export async function pendingCards(userId: string) {
+  const since = new Date(Date.now() - PENDING_CARD_DAYS * 24 * 60 * 60 * 1000);
+  const rows = await db.$queryRaw<{ gameId: string; achievementId: string }[]>`
+    SELECT ug."gameId", (
+      SELECT ua."achievementId"
+      FROM "UserAchievement" ua JOIN "Achievement" a ON a.id = ua."achievementId"
+      WHERE ua."userId" = ug."userId" AND a."gameId" = ug."gameId"
+        AND ua."unlockedAt" = ug."lastUnlockedAt"
+      ORDER BY ua."achievementId" LIMIT 1
+    ) AS "achievementId"
+    FROM "UserGame" ug
+    WHERE ug."userId" = ${userId} AND NOT ug.hidden AND ug.completion >= 100
+      AND ug."lastUnlockedAt" >= ${since}
+      AND NOT EXISTS (
+        SELECT 1
+        FROM "UserAchievement" ua JOIN "Achievement" a ON a.id = ua."achievementId"
+        WHERE ua."userId" = ug."userId" AND a."gameId" = ug."gameId"
+          AND ua."unlockedAt" = ug."lastUnlockedAt" AND ua."celebratedAt" IS NOT NULL
+      )
+    ORDER BY ug."lastUnlockedAt" DESC
+    LIMIT ${MAX_REWARDS}`;
+  const waiting = rows.filter((row) => row.achievementId);
+  if (!waiting.length) return [];
+  const [after, user] = await Promise.all([
+    rareCards(userId),
+    db.user.findUniqueOrThrow({ where: { id: userId }, select: { showAdult: true } }),
+  ]);
+  const cards = waiting.flatMap(({ gameId }): [string, CardReward][] => {
+    const card = after.get(gameId);
+    return card ? [[gameId, card]] : [];
+  });
+  const celebrate = new Map(waiting.map((row) => [row.gameId, row.achievementId]));
+  return dressCards(cards, after, user.showAdult, celebrate);
+}
+
 /** Annonce les cartes apparues depuis `before` et renvoie celles à révéler au joueur. */
 export async function announceCards(
   user: SyncUser,
@@ -119,17 +193,12 @@ export async function announceCards(
   before: Map<string, CardReward>,
 ) {
   const after = await rareCards(userId);
-  const families = Map.groupBy(after.values(), ({ game }) => game.familyKey ?? game.slug);
-  const rewards = newRewards(userId, before, after)
-    .map((card) => {
-      const family = families.get(card.game.familyKey ?? card.game.slug) ?? [card];
-      return {
-        ...card,
-        tier: Math.max(...family.map(({ game }) => game.tier ?? 1)),
-        copies: copiesFor(new Set(family.map(({ game }) => copyKey(game))).size),
-      };
-    })
-    .filter(({ game }) => user.showAdult || !game.adultOnly);
+  const fresh = newRewards(userId, before, after);
+  const celebrate = await finishingUnlocks(
+    userId,
+    fresh.map(([gameId]) => gameId),
+  );
+  const rewards = dressCards(fresh, after, user.showAdult, celebrate);
   if (user.isPublic) {
     const { displayName, handle, avatarUrl, avatarMotionUrl, frame, frameMotionUrl } = user;
     for (const { game, unlockedAt, copies, tier } of rewards) {

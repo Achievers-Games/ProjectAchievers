@@ -30,6 +30,18 @@ export const NO_REWARDS: PendingRewards = { cards: [], more: 0 };
 /** Cartes à révéler. */
 export const rewards = writable<PendingRewards>(NO_REWARDS);
 
+/**
+ * Ajoute des cartes à révéler. Une carte peut arriver deux fois (en direct, puis au retour du
+ * joueur avant qu'il l'ait vue) : elle ne se révèle qu'une fois.
+ */
+export function addRewards(cards: Reward[], more = 0) {
+  rewards.update((pending) => {
+    const known = new Set(pending.cards.map((card) => card.game.slug));
+    const fresh = cards.filter((card) => !known.has(card.game.slug));
+    return { cards: [...pending.cards, ...fresh], more: pending.more + more };
+  });
+}
+
 const PENDING_KEY = 'pa_cartes';
 
 /** Garde les cartes à révéler le temps de l'onglet : un rechargement ne doit pas les perdre. */
