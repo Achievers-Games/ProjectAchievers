@@ -401,11 +401,21 @@ Coche tout avant l'étape 87.
 
 ### Les 18 Fruits du Tao (Une âme de guerrier)
 
-- [ ] Profondeurs Apeman (10) · [ ] Réservoir Ouest (11) · [ ] Synthèse eau/oxygène (25)
-- [ ] Usine Grand Hall, fosse de flammes (34) · [ ] Usine Grand Hall, long saut (40) · [ ] Mines abandonnées (38)
-- [ ] Entrepôt intérieur (43) · [ ] Grand : Yanlao (45) · [ ] Grand : Salles des machines (49)
-- [ ] Quai galactique / village (55) · [ ] Grand : Jiequan (62) · [ ] Grand : Dame Éthérée (64)
-- [ ] Tombe de Lear ×3 (70) · [ ] Tour céleste (74) · [ ] Quartier résidentiel (77)
+- [ ] Profondeurs Apeman (10)
+- [ ] Réservoir Ouest (11)
+- [ ] Synthèse eau/oxygène (25)
+- [ ] Usine Grand Hall, fosse de flammes (34)
+- [ ] Usine Grand Hall, long saut (40)
+- [ ] Mines abandonnées (38)
+- [ ] Entrepôt intérieur (43)
+- [ ] Grand : Yanlao (45)
+- [ ] Grand : Salles des machines (49)
+- [ ] Quai galactique / village (55)
+- [ ] Grand : Jiequan (62)
+- [ ] Grand : Dame Éthérée (64)
+- [ ] Tombe de Lear ×3 (70)
+- [ ] Tour céleste (74)
+- [ ] Quartier résidentiel (77)
 - [ ] Jumeau : Fuxi et Nuwa (81)
 
 ### Les 15 poisons (Je m'appelle Yi…)
@@ -430,21 +440,71 @@ Coche tout avant l'étape 87.
 
 ### Les 16 cadeaux pour Shuanshuan
 
-- [ ] Kit multi-outils (11) · [ ] Plateau Qiankun (21) · [ ] Partition ancienne (20) · [ ] Graine inconnue (22)
-- [ ] Rations prêtes à manger (28) · [ ] Périodique Tiandao (30) · [ ] Portrait de l'Immortel (33) · [ ] Amulette Fusang (36)
-- [ ] Engrais n°1 (40) · [ ] Casque VR (41) · [ ] Disque vinyle (44) · [ ] Épée de Jie (60)
-- [ ] Argile de Guifang (67) · [ ] Engrais n°2 (74) · [ ] Recueil de Penglai (77) · [ ] Quatre Trésors du Lettré (31)
+- [ ] Kit multi-outils (11)
+- [ ] Plateau Qiankun (21)
+- [ ] Partition ancienne (20)
+- [ ] Graine inconnue (22)
+- [ ] Rations prêtes à manger (28)
+- [ ] Périodique Tiandao (30)
+- [ ] Portrait de l'Immortel (33)
+- [ ] Amulette Fusang (36)
+- [ ] Engrais n°1 (40)
+- [ ] Casque VR (41)
+- [ ] Disque vinyle (44)
+- [ ] Épée de Jie (60)
+- [ ] Argile de Guifang (67)
+- [ ] Engrais n°2 (74)
+- [ ] Recueil de Penglai (77)
+- [ ] Quatre Trésors du Lettré (31)
 
 ### Acier sombre (6), Unités de calcul (8), Fioles (6), Catalyseurs d'herbe (8)
 
-- **Acier sombre** : [ ] Centre de transport (31) · [ ] Dépôt infini (44) · [ ] Lieguan (53) · [ ] Grotte Entrée (21) · [ ] Tianshou (76) · [ ] Tiandao, parade aérienne (83)
-- **Unités de calcul** : [ ] Chiyou 1 000 · [ ] Chiyou 1 800 · [ ] Chiyou 3 500 (après prison) · [ ] Chiyou 5 000 (après prison) · [ ] Haricot (75) · [ ] Jiaoduan (16) · [ ] Grotte Ouest (70) · [ ] Sanctuaire (80)
-- **Fioles** : [ ] Imprimante 1 000 · [ ] 2 000 · [ ] 4 000 · [ ] 6 000 · [ ] Arène du Hall central (7) · [ ] Tour de l'Aube (29)
-- **Catalyseurs d'herbe** : [ ] Yingzhao (18) · [ ] Synthèse eau/oxygène (25) · [ ] Shangui (36) · [ ] Yinyue (38) · [ ] Entrepôt intérieur (43) · [ ] Salles des machines (49) · [ ] Grotte Est (67) · [ ] Passages Empyréens (76)
+- **Acier sombre** :
+  - [ ] Centre de transport (31)
+  - [ ] Dépôt infini (44)
+  - [ ] Lieguan (53)
+  - [ ] Grotte Entrée (21)
+  - [ ] Tianshou (76)
+  - [ ] Tiandao, parade aérienne (83)
+- **Unités de calcul** :
+  - [ ] Chiyou 1 000
+  - [ ] Chiyou 1 800
+  - [ ] Chiyou 3 500 (après prison)
+  - [ ] Chiyou 5 000 (après prison)
+  - [ ] Haricot (75)
+  - [ ] Jiaoduan (16)
+  - [ ] Grotte Ouest (70)
+  - [ ] Sanctuaire (80)
+- **Fioles** :
+  - [ ] Imprimante 1 000
+  - [ ] 2 000
+  - [ ] 4 000
+  - [ ] 6 000
+  - [ ] Arène du Hall central (7)
+  - [ ] Tour de l'Aube (29)
+- **Catalyseurs d'herbe** :
+  - [ ] Yingzhao (18)
+  - [ ] Synthèse eau/oxygène (25)
+  - [ ] Shangui (36)
+  - [ ] Yinyue (38)
+  - [ ] Entrepôt intérieur (43)
+  - [ ] Salles des machines (49)
+  - [ ] Grotte Est (67)
+  - [ ] Passages Empyréens (76)
 
 ### Les 9 puces de carte (Shanhai 9000)
 
-Une par zone : [ ] Réservoir d'énergie · [ ] Zone agricole · [ ] Entrepôts · [ ] Zone de transmutation (Usine, robot hostile) · [ ] Mines abandonnées · [ ] Noyau central (Cortex) · [ ] District Empyréen · [ ] Grotte des Écritures · [ ] Institut de recherche
+Une par zone :
+
+- [ ] Réservoir d'énergie
+- [ ] Zone agricole
+- [ ] Entrepôts
+- [ ] Zone de transmutation (Usine, robot hostile)
+- [ ] Mines abandonnées
+- [ ] Noyau central (Cortex)
+- [ ] District Empyréen
+- [ ] Grotte des Écritures
+- [ ] Institut de recherche
 
 ---
 

@@ -403,11 +403,21 @@ Márcalo todo antes del paso 87.
 
 ### Los 18 Frutos del Tao (El guerrero interior)
 
-- [ ] Profundidades Apeman (10) · [ ] Depósito Oeste (11) · [ ] Síntesis agua/oxígeno (25)
-- [ ] Fábrica Gran Salón, foso de llamas (34) · [ ] Fábrica Gran Salón, salto largo (40) · [ ] Minas abandonadas (38)
-- [ ] Almacén interior (43) · [ ] Grande: Yanlao (45) · [ ] Grande: Sala de máquinas (49)
-- [ ] Muelle Galáctico / aldea (55) · [ ] Grande: Jiequan (62) · [ ] Grande: Dama Etérea (64)
-- [ ] Tumba de Lear ×3 (70) · [ ] Torre Celeste (74) · [ ] Zona residencial (77)
+- [ ] Profundidades Apeman (10)
+- [ ] Depósito Oeste (11)
+- [ ] Síntesis agua/oxígeno (25)
+- [ ] Fábrica Gran Salón, foso de llamas (34)
+- [ ] Fábrica Gran Salón, salto largo (40)
+- [ ] Minas abandonadas (38)
+- [ ] Almacén interior (43)
+- [ ] Grande: Yanlao (45)
+- [ ] Grande: Sala de máquinas (49)
+- [ ] Muelle Galáctico / aldea (55)
+- [ ] Grande: Jiequan (62)
+- [ ] Grande: Dama Etérea (64)
+- [ ] Tumba de Lear ×3 (70)
+- [ ] Torre Celeste (74)
+- [ ] Zona residencial (77)
 - [ ] Gemelo: Fuxi y Nuwa (81)
 
 ### Los 15 venenos (Me llamo Yi y soy alcohólico)
@@ -432,21 +442,71 @@ Márcalo todo antes del paso 87.
 
 ### Los 16 regalos para Shuanshuan
 
-- [ ] Kit multiherramienta (11) · [ ] Tablero Qiankun (21) · [ ] Partitura antigua (20) · [ ] Semilla desconocida (22)
-- [ ] Raciones listas para comer (28) · [ ] Revista Tiandao (30) · [ ] Retrato del Inmortal (33) · [ ] Amuleto Fusang (36)
-- [ ] Fertilizante n.º 1 (40) · [ ] Dispositivo VR (41) · [ ] Disco de vinilo (44) · [ ] Espada de Jie (60)
-- [ ] Arcilla de Guifang (67) · [ ] Fertilizante n.º 2 (74) · [ ] Recetario de Penglai (77) · [ ] Cuatro Tesoros del Estudio (31)
+- [ ] Kit multiherramienta (11)
+- [ ] Tablero Qiankun (21)
+- [ ] Partitura antigua (20)
+- [ ] Semilla desconocida (22)
+- [ ] Raciones listas para comer (28)
+- [ ] Revista Tiandao (30)
+- [ ] Retrato del Inmortal (33)
+- [ ] Amuleto Fusang (36)
+- [ ] Fertilizante n.º 1 (40)
+- [ ] Dispositivo VR (41)
+- [ ] Disco de vinilo (44)
+- [ ] Espada de Jie (60)
+- [ ] Arcilla de Guifang (67)
+- [ ] Fertilizante n.º 2 (74)
+- [ ] Recetario de Penglai (77)
+- [ ] Cuatro Tesoros del Estudio (31)
 
 ### Acero oscuro (6), Unidades de cómputo (8), Viales (6), Catalizadores herbales (8)
 
-- **Acero oscuro**: [ ] Centro de Transporte (31) · [ ] Depósito Ilimitado (44) · [ ] Lieguan (53) · [ ] Gruta Entrada (21) · [ ] Tianshou (76) · [ ] Tiandao, parry aéreo (83)
-- **Unidades de cómputo**: [ ] Chiyou 1000 · [ ] Chiyou 1800 · [ ] Chiyou 3500 (tras prisión) · [ ] Chiyou 5000 (tras prisión) · [ ] Judía (75) · [ ] Jiaoduan (16) · [ ] Gruta Oeste (70) · [ ] Santuario (80)
-- **Viales**: [ ] Impresora 1000 · [ ] 2000 · [ ] 4000 · [ ] 6000 · [ ] Arena del Gran Salón (7) · [ ] Torre del Alba (29)
-- **Catalizadores herbales**: [ ] Yingzhao (18) · [ ] Síntesis agua/oxígeno (25) · [ ] Shangui (36) · [ ] Yinyue (38) · [ ] Almacén interior (43) · [ ] Sala de máquinas (49) · [ ] Gruta Este (67) · [ ] Pasajes Empíreos (76)
+- **Acero oscuro**:
+  - [ ] Centro de Transporte (31)
+  - [ ] Depósito Ilimitado (44)
+  - [ ] Lieguan (53)
+  - [ ] Gruta Entrada (21)
+  - [ ] Tianshou (76)
+  - [ ] Tiandao, parry aéreo (83)
+- **Unidades de cómputo**:
+  - [ ] Chiyou 1000
+  - [ ] Chiyou 1800
+  - [ ] Chiyou 3500 (tras prisión)
+  - [ ] Chiyou 5000 (tras prisión)
+  - [ ] Judía (75)
+  - [ ] Jiaoduan (16)
+  - [ ] Gruta Oeste (70)
+  - [ ] Santuario (80)
+- **Viales**:
+  - [ ] Impresora 1000
+  - [ ] 2000
+  - [ ] 4000
+  - [ ] 6000
+  - [ ] Arena del Gran Salón (7)
+  - [ ] Torre del Alba (29)
+- **Catalizadores herbales**:
+  - [ ] Yingzhao (18)
+  - [ ] Síntesis agua/oxígeno (25)
+  - [ ] Shangui (36)
+  - [ ] Yinyue (38)
+  - [ ] Almacén interior (43)
+  - [ ] Sala de máquinas (49)
+  - [ ] Gruta Este (67)
+  - [ ] Pasajes Empíreos (76)
 
 ### Los 9 chips de mapa (Shanhai 9000)
 
-Uno por zona: [ ] Depósito de Energía · [ ] Zona Agrícola · [ ] Almacenes · [ ] Zona de Transmutación (Fábrica, robot hostil) · [ ] Minas abandonadas · [ ] Núcleo Central (Córtex) · [ ] Distrito Empíreo · [ ] Gruta de las Escrituras · [ ] Instituto de Investigación
+Uno por zona:
+
+- [ ] Depósito de Energía
+- [ ] Zona Agrícola
+- [ ] Almacenes
+- [ ] Zona de Transmutación (Fábrica, robot hostil)
+- [ ] Minas abandonadas
+- [ ] Núcleo Central (Córtex)
+- [ ] Distrito Empíreo
+- [ ] Gruta de las Escrituras
+- [ ] Instituto de Investigación
 
 ---
 

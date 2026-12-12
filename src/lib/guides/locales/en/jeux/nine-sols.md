@@ -401,11 +401,21 @@ Tick everything before step 87.
 
 ### The 18 Tao Fruits (The Warrior Within)
 
-- [ ] Apeman Depths (10) · [ ] Power Reservoir West (11) · [ ] Water & Oxygen Synthesis (25)
-- [ ] Factory Great Hall, flame pit (34) · [ ] Factory Great Hall, long jump (40) · [ ] Abandoned Mines (38)
-- [ ] Inner Warehouse (43) · [ ] Greater: Yanlao (45) · [ ] Greater: Machine Room (49)
-- [ ] Galactic Dock / village (55) · [ ] Greater: Jiequan (62) · [ ] Greater: Lady Ethereal (64)
-- [ ] Lear's Tomb ×3 (70) · [ ] Sky Tower (74) · [ ] Living Area (77)
+- [ ] Apeman Depths (10)
+- [ ] Power Reservoir West (11)
+- [ ] Water & Oxygen Synthesis (25)
+- [ ] Factory Great Hall, flame pit (34)
+- [ ] Factory Great Hall, long jump (40)
+- [ ] Abandoned Mines (38)
+- [ ] Inner Warehouse (43)
+- [ ] Greater: Yanlao (45)
+- [ ] Greater: Machine Room (49)
+- [ ] Galactic Dock / village (55)
+- [ ] Greater: Jiequan (62)
+- [ ] Greater: Lady Ethereal (64)
+- [ ] Lear's Tomb ×3 (70)
+- [ ] Sky Tower (74)
+- [ ] Living Area (77)
 - [ ] Twin: Fuxi and Nuwa (81)
 
 ### The 15 poisons (I'm Yi, I Have a Drinking Problem)
@@ -430,21 +440,71 @@ Tick everything before step 87.
 
 ### The 16 gifts for Shuanshuan
 
-- [ ] Multi-tool Kit (11) · [ ] Qiankun Board (21) · [ ] Ancient Sheet Music (20) · [ ] Unknown Seed (22)
-- [ ] Ready-to-Eat Rations (28) · [ ] Tiandao Academy Periodical (30) · [ ] Kunlun Immortal Portrait (33) · [ ] Fusang Amulet (36)
-- [ ] GM Fertilizer #1 (40) · [ ] VR Device (41) · [ ] Antique Vinyl Record (44) · [ ] Sword of Jie (60)
-- [ ] Red Guifang Clay (67) · [ ] GM Fertilizer #2 (74) · [ ] Penglai Recipe Collection (77) · [ ] Four Treasures of the Study (31)
+- [ ] Multi-tool Kit (11)
+- [ ] Qiankun Board (21)
+- [ ] Ancient Sheet Music (20)
+- [ ] Unknown Seed (22)
+- [ ] Ready-to-Eat Rations (28)
+- [ ] Tiandao Academy Periodical (30)
+- [ ] Kunlun Immortal Portrait (33)
+- [ ] Fusang Amulet (36)
+- [ ] GM Fertilizer #1 (40)
+- [ ] VR Device (41)
+- [ ] Antique Vinyl Record (44)
+- [ ] Sword of Jie (60)
+- [ ] Red Guifang Clay (67)
+- [ ] GM Fertilizer #2 (74)
+- [ ] Penglai Recipe Collection (77)
+- [ ] Four Treasures of the Study (31)
 
 ### Dark Steel (6), Computing Units (8), Pipe Vials (6), Herb Catalysts (8)
 
-- **Dark Steel**: [ ] Central Transport Hub (31) · [ ] Boundless Repository (44) · [ ] Lieguan (53) · [ ] Grotto Entry (21) · [ ] Tianshou (76) · [ ] Tiandao, air parry (83)
-- **Computing Units**: [ ] Chiyou 1,000 · [ ] Chiyou 1,800 · [ ] Chiyou 3,500 (after prison) · [ ] Chiyou 5,000 (after prison) · [ ] Beanstalk (75) · [ ] Jiaoduan (16) · [ ] Grotto West (70) · [ ] Sanctum (80)
-- **Pipe Vials**: [ ] Printer 1,000 · [ ] 2,000 · [ ] 4,000 · [ ] 6,000 · [ ] Central Hall arena (7) · [ ] Daybreak Tower (29)
-- **Herb Catalysts**: [ ] Yingzhao (18) · [ ] Water & Oxygen Synthesis (25) · [ ] Shangui (36) · [ ] Yinyue (38) · [ ] Inner Warehouse (43) · [ ] Machine Room (49) · [ ] Grotto East (67) · [ ] Empyrean Passages (76)
+- **Dark Steel**:
+  - [ ] Central Transport Hub (31)
+  - [ ] Boundless Repository (44)
+  - [ ] Lieguan (53)
+  - [ ] Grotto Entry (21)
+  - [ ] Tianshou (76)
+  - [ ] Tiandao, air parry (83)
+- **Computing Units**:
+  - [ ] Chiyou 1,000
+  - [ ] Chiyou 1,800
+  - [ ] Chiyou 3,500 (after prison)
+  - [ ] Chiyou 5,000 (after prison)
+  - [ ] Beanstalk (75)
+  - [ ] Jiaoduan (16)
+  - [ ] Grotto West (70)
+  - [ ] Sanctum (80)
+- **Pipe Vials**:
+  - [ ] Printer 1,000
+  - [ ] 2,000
+  - [ ] 4,000
+  - [ ] 6,000
+  - [ ] Central Hall arena (7)
+  - [ ] Daybreak Tower (29)
+- **Herb Catalysts**:
+  - [ ] Yingzhao (18)
+  - [ ] Water & Oxygen Synthesis (25)
+  - [ ] Shangui (36)
+  - [ ] Yinyue (38)
+  - [ ] Inner Warehouse (43)
+  - [ ] Machine Room (49)
+  - [ ] Grotto East (67)
+  - [ ] Empyrean Passages (76)
 
 ### The 9 map chips (Shanhai 9000)
 
-One per area: [ ] Power Reservoir · [ ] Agriculture Zone · [ ] Warehouse Zone · [ ] Transmutation Zone (Factory, hostile robot) · [ ] Abandoned Mines · [ ] Central Core (Cortex) · [ ] Empyrean District · [ ] Grotto of Scriptures · [ ] Research Institute
+One per area:
+
+- [ ] Power Reservoir
+- [ ] Agriculture Zone
+- [ ] Warehouse Zone
+- [ ] Transmutation Zone (Factory, hostile robot)
+- [ ] Abandoned Mines
+- [ ] Central Core (Cortex)
+- [ ] Empyrean District
+- [ ] Grotto of Scriptures
+- [ ] Research Institute
 
 ---
 

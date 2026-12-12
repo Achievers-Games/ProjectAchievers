@@ -403,11 +403,21 @@ Alles vor Schritt 87 abhaken.
 
 ### Die 18 Tao-Früchte (Der innere Krieger)
 
-- [ ] Apeman-Tiefen (10) · [ ] Reservoir West (11) · [ ] Wasser-/Sauerstoffsynthese (25)
-- [ ] Fabrik Große Halle, Flammengrube (34) · [ ] Fabrik Große Halle, weiter Sprung (40) · [ ] Verlassene Minen (38)
-- [ ] Innere Lagerhalle (43) · [ ] Groß: Yanlao (45) · [ ] Groß: Maschinenraum (49)
-- [ ] Galaktisches Dock / Dorf (55) · [ ] Groß: Jiequan (62) · [ ] Groß: Lady Ethereal (64)
-- [ ] Lears Grab ×3 (70) · [ ] Himmelsturm (74) · [ ] Wohngebiet (77)
+- [ ] Apeman-Tiefen (10)
+- [ ] Reservoir West (11)
+- [ ] Wasser-/Sauerstoffsynthese (25)
+- [ ] Fabrik Große Halle, Flammengrube (34)
+- [ ] Fabrik Große Halle, weiter Sprung (40)
+- [ ] Verlassene Minen (38)
+- [ ] Innere Lagerhalle (43)
+- [ ] Groß: Yanlao (45)
+- [ ] Groß: Maschinenraum (49)
+- [ ] Galaktisches Dock / Dorf (55)
+- [ ] Groß: Jiequan (62)
+- [ ] Groß: Lady Ethereal (64)
+- [ ] Lears Grab ×3 (70)
+- [ ] Himmelsturm (74)
+- [ ] Wohngebiet (77)
 - [ ] Zwilling: Fuxi und Nuwa (81)
 
 ### Die 15 Gifte (Ich bin Yi, und ich habe ein Alkoholproblem)
@@ -432,21 +442,71 @@ Alles vor Schritt 87 abhaken.
 
 ### Die 16 Geschenke für Shuanshuan
 
-- [ ] Multiwerkzeug-Set (11) · [ ] Qiankun-Brett (21) · [ ] Alte Notenschrift (20) · [ ] Unbekannter Samen (22)
-- [ ] Fertigrationen (28) · [ ] Tiandao-Zeitschrift (30) · [ ] Porträt des Unsterblichen (33) · [ ] Fusang-Amulett (36)
-- [ ] Dünger Nr. 1 (40) · [ ] VR-Gerät (41) · [ ] Schallplatte (44) · [ ] Schwert von Jie (60)
-- [ ] Guifang-Ton (67) · [ ] Dünger Nr. 2 (74) · [ ] Penglai-Rezeptsammlung (77) · [ ] Vier Schätze (31)
+- [ ] Multiwerkzeug-Set (11)
+- [ ] Qiankun-Brett (21)
+- [ ] Alte Notenschrift (20)
+- [ ] Unbekannter Samen (22)
+- [ ] Fertigrationen (28)
+- [ ] Tiandao-Zeitschrift (30)
+- [ ] Porträt des Unsterblichen (33)
+- [ ] Fusang-Amulett (36)
+- [ ] Dünger Nr. 1 (40)
+- [ ] VR-Gerät (41)
+- [ ] Schallplatte (44)
+- [ ] Schwert von Jie (60)
+- [ ] Guifang-Ton (67)
+- [ ] Dünger Nr. 2 (74)
+- [ ] Penglai-Rezeptsammlung (77)
+- [ ] Vier Schätze (31)
 
 ### Dunkelstahl (6), Recheneinheiten (8), Phiolen (6), Kräuterkatalysatoren (8)
 
-- **Dunkelstahl**: [ ] Transportknoten (31) · [ ] Grenzenloses Archiv (44) · [ ] Lieguan (53) · [ ] Grotte Eingang (21) · [ ] Tianshou (76) · [ ] Tiandao, Luftparade (83)
-- **Recheneinheiten**: [ ] Chiyou 1.000 · [ ] Chiyou 1.800 · [ ] Chiyou 3.500 (nach Gefängnis) · [ ] Chiyou 5.000 (nach Gefängnis) · [ ] Bohnenranke (75) · [ ] Jiaoduan (16) · [ ] Grotte West (70) · [ ] Sanktum (80)
-- **Phiolen**: [ ] Drucker 1.000 · [ ] 2.000 · [ ] 4.000 · [ ] 6.000 · [ ] Arena der Zentralhalle (7) · [ ] Turm der Morgendämmerung (29)
-- **Kräuterkatalysatoren**: [ ] Yingzhao (18) · [ ] Wasser-/Sauerstoffsynthese (25) · [ ] Shangui (36) · [ ] Yinyue (38) · [ ] Innere Lagerhalle (43) · [ ] Maschinenraum (49) · [ ] Grotte Ost (67) · [ ] Empyreische Passagen (76)
+- **Dunkelstahl**:
+  - [ ] Transportknoten (31)
+  - [ ] Grenzenloses Archiv (44)
+  - [ ] Lieguan (53)
+  - [ ] Grotte Eingang (21)
+  - [ ] Tianshou (76)
+  - [ ] Tiandao, Luftparade (83)
+- **Recheneinheiten**:
+  - [ ] Chiyou 1.000
+  - [ ] Chiyou 1.800
+  - [ ] Chiyou 3.500 (nach Gefängnis)
+  - [ ] Chiyou 5.000 (nach Gefängnis)
+  - [ ] Bohnenranke (75)
+  - [ ] Jiaoduan (16)
+  - [ ] Grotte West (70)
+  - [ ] Sanktum (80)
+- **Phiolen**:
+  - [ ] Drucker 1.000
+  - [ ] 2.000
+  - [ ] 4.000
+  - [ ] 6.000
+  - [ ] Arena der Zentralhalle (7)
+  - [ ] Turm der Morgendämmerung (29)
+- **Kräuterkatalysatoren**:
+  - [ ] Yingzhao (18)
+  - [ ] Wasser-/Sauerstoffsynthese (25)
+  - [ ] Shangui (36)
+  - [ ] Yinyue (38)
+  - [ ] Innere Lagerhalle (43)
+  - [ ] Maschinenraum (49)
+  - [ ] Grotte Ost (67)
+  - [ ] Empyreische Passagen (76)
 
 ### Die 9 Kartenchips (Shanhai 9000)
 
-Einer pro Gebiet: [ ] Energiereservoir · [ ] Agrarzone · [ ] Lagerhallen · [ ] Transmutationszone (Fabrik, feindlicher Roboter) · [ ] Verlassene Minen · [ ] Zentralkern (Cortex) · [ ] Empyreischer Bezirk · [ ] Grotte der Schriften · [ ] Forschungsinstitut
+Einer pro Gebiet:
+
+- [ ] Energiereservoir
+- [ ] Agrarzone
+- [ ] Lagerhallen
+- [ ] Transmutationszone (Fabrik, feindlicher Roboter)
+- [ ] Verlassene Minen
+- [ ] Zentralkern (Cortex)
+- [ ] Empyreischer Bezirk
+- [ ] Grotte der Schriften
+- [ ] Forschungsinstitut
 
 ---
 
