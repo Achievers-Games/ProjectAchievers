@@ -99,25 +99,32 @@ describe('cache public borné', () => {
     expect(await cache.read('podium', async () => 3)).toBe(2);
   });
 
-  it("écarte une relecture partie avant l'écriture d'un joueur", async () => {
+  it("relit encore une relecture partie avant l'écriture d'un joueur", async () => {
     const cache = new PublicCache();
     expect(await cache.read('podium', async () => 1)).toBe(1);
     cache.markStale();
     let finish!: (value: number) => void;
-    const before = () =>
-      new Promise<number>((resolve) => {
-        finish = resolve;
-      });
+    const before = vi.fn(
+      () =>
+        new Promise<number>((resolve) => {
+          finish = resolve;
+        }),
+    );
     expect(await cache.read('podium', before)).toBe(1);
     await Promise.resolve();
     cache.markStale();
-    expect(await cache.read('podium', async () => 3)).toBe(1);
+    // Une seule relecture à la fois, même quand les écritures se suivent.
+    expect(await cache.read('podium', before)).toBe(1);
+    expect(before).toHaveBeenCalledOnce();
     finish(2);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Arrivée après l'écriture, elle est servie mais aussitôt relue.
+    expect(await cache.read('podium', async () => 3)).toBe(2);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(await cache.read('podium', async () => 4)).toBe(3);
   });
 
-  it("relance une première lecture encore en vol au moment d'une écriture", async () => {
+  it("relit une première lecture encore en vol au moment d'une écriture", async () => {
     const cache = new PublicCache();
     let finish!: (value: number) => void;
     const old = cache.read(
@@ -129,9 +136,10 @@ describe('cache public borné', () => {
     );
     await Promise.resolve();
     cache.markStale();
-    expect(await cache.read('podium', async () => 2)).toBe(2);
     finish(1);
     expect(await old).toBe(1);
+    expect(await cache.read('podium', async () => 2)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(await cache.read('podium', async () => 3)).toBe(2);
   });
 

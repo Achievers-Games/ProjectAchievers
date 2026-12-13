@@ -3,6 +3,8 @@ type Entry = {
   value: Promise<unknown>;
   /** La relecture en cours, pendant que l'ancienne valeur reste servie. */
   refreshing?: Promise<unknown>;
+  /** Les données ont changé pendant une lecture : sa valeur sera relue dès son arrivée. */
+  outdated?: boolean;
 };
 
 /**
@@ -36,7 +38,8 @@ export class PublicCache {
     while (this.entries.size > this.maximum) this.entries.delete(this.entries.keys().next().value!);
     entry.value.then(
       () => {
-        entry.expires = this.now() + ttl;
+        entry.expires = entry.outdated ? 0 : this.now() + ttl;
+        entry.outdated = false;
       },
       () => {
         if (this.entries.get(key) === entry) this.entries.delete(key);
@@ -56,7 +59,8 @@ export class PublicCache {
         // Un `clear` pendant la relecture l'a rendue caduque.
         if (this.entries.get(key) !== entry) return;
         entry.value = refreshing;
-        entry.expires = this.now() + ttl;
+        entry.expires = entry.outdated ? 0 : this.now() + ttl;
+        entry.outdated = false;
       },
       () => {
         // L'ancienne valeur reste servie ; la lecture suivante retentera.
@@ -66,15 +70,15 @@ export class PublicCache {
   }
 
   /**
-   * Des données ont changé : la prochaine lecture relance la requête sans l'attendre. Une relecture
-   * déjà en vol a pu lire l'état d'avant : son résultat est écarté au profit d'une nouvelle.
+   * Des données ont changé : la prochaine lecture relance la requête sans l'attendre. Une lecture
+   * déjà en vol a pu lire l'état d'avant : sa valeur est gardée, mais relue dès son arrivée.
+   * L'écarter laissait l'ancienne valeur en place indéfiniment quand les écritures se suivent
+   * plus vite que la lecture (le podium prend deux secondes).
    */
   markStale() {
-    for (const [key, entry] of this.entries) {
-      // Une première lecture encore en vol n'a rien d'ancien à servir : la suivante repart de zéro.
-      if (entry.expires === Infinity) this.entries.delete(key);
+    for (const entry of this.entries.values()) {
+      if (entry.expires === Infinity || entry.refreshing) entry.outdated = true;
       else entry.expires = 0;
-      entry.refreshing = undefined;
     }
   }
 

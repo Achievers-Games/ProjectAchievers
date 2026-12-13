@@ -1,6 +1,6 @@
 // Tests sur un vrai PostgreSQL : `npm run dev:db` ou le service de la CI.
 import 'dotenv/config';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   allCollectors,
   activityFeed,
@@ -12,6 +12,7 @@ import {
 } from './queries';
 import { resolveIdentity } from './accounts';
 import { db } from './db';
+import { invalidatePublicCache } from './public-cache';
 import { mergeUsers } from './merge';
 import { notifications } from './notifications';
 import { markActive, subscribersToNotify, usersWhoLeft } from './push';
@@ -57,6 +58,9 @@ import { playerCardData } from './player-card';
 import { PUT as acknowledgeMessage } from '../../routes/api/messages/[id]/+server';
 
 setupIntegration();
+
+// Les clans passent par le cache public : chaque test écrit directement en base.
+beforeEach(invalidatePublicCache);
 
 describe('amis, clans et discussions', () => {
   async function players() {

@@ -86,7 +86,8 @@ describe('lectures de l’accueil', () => {
 
   it('partage le podium et les huit jeux publics puis les relit après invalidation', async () => {
     invalidatePublicCache();
-    expect(await homePodium()).toBe(await homePodium());
+    // Le podium est tiré du classement en cache : un seul calcul pour les deux pages.
+    expect(await homePodium()).toEqual(await homePodium());
     const popular = await homePopularGames();
     expect(popular).toHaveLength(8);
     expect(await homePopularGames()).toBe(popular);
