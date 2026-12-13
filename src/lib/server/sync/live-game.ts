@@ -1,6 +1,6 @@
 import { logger } from '#lib/logger';
 import { db } from '../db';
-import { invalidatePublicCache } from '../public-cache';
+import { refreshPublicCache } from '../public-cache';
 import {
   rareCards,
   syncUser,
@@ -82,7 +82,7 @@ export async function runLiveGame(
     { steamId, complete: true },
   );
   if (gained === 0) return 0;
-  invalidatePublicCache();
+  refreshPublicCache();
 
   const achievements = fresh.slice(0, MAX_POPS).map(({ id, name, iconUrl, globalRarity }) => ({
     id,

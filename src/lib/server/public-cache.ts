@@ -1,6 +1,20 @@
-/** Petit cache de lectures publiques : une seule requête en vol par clé, douze clés au plus. */
+type Entry = {
+  expires: number;
+  value: Promise<unknown>;
+  /** La relecture en cours, pendant que l'ancienne valeur reste servie. */
+  refreshing?: Promise<unknown>;
+};
+
+/**
+ * Petit cache de lectures publiques : une seule requête en vol par clé, douze clés au plus.
+ *
+ * Une valeur expirée, ou périmée après une synchronisation (`markStale`), reste servie pendant
+ * qu'une seule relecture tourne en arrière-plan : aucun visiteur n'attend le calcul du podium.
+ * Les synchronisations tournent sans arrêt ; quand elles vidaient le cache, presque chaque visite
+ * de l'accueil relisait tous les succès débloqués du site.
+ */
 export class PublicCache {
-  private entries = new Map<string, { expires: number; value: Promise<unknown> }>();
+  private entries = new Map<string, Entry>();
 
   constructor(
     private readonly maximum = 12,
@@ -10,7 +24,13 @@ export class PublicCache {
   read<T>(key: string, load: () => Promise<T>, ttl = 15_000): Promise<T> {
     const cached = this.entries.get(key);
     if (cached && cached.expires > this.now()) return cached.value as Promise<T>;
-    const entry = { expires: Infinity, value: Promise.resolve().then(load) };
+    // `expires` n'est fini qu'une fois la valeur arrivée : elle se sert pendant la relecture.
+    if (cached && cached.expires !== Infinity) {
+      this.refresh(key, cached, load, ttl);
+      return cached.value as Promise<T>;
+    }
+    const value = Promise.resolve().then(load);
+    const entry: Entry = { expires: Infinity, value };
     this.entries.delete(key);
     this.entries.set(key, entry);
     while (this.entries.size > this.maximum) this.entries.delete(this.entries.keys().next().value!);
@@ -22,9 +42,37 @@ export class PublicCache {
         if (this.entries.get(key) === entry) this.entries.delete(key);
       },
     );
-    return entry.value;
+    return value;
   }
 
+  private refresh(key: string, entry: Entry, load: () => Promise<unknown>, ttl: number) {
+    if (entry.refreshing) return;
+    const refreshing = Promise.resolve().then(load);
+    entry.refreshing = refreshing;
+    refreshing.then(
+      () => {
+        if (entry.refreshing !== refreshing) return;
+        entry.refreshing = undefined;
+        // Un `clear` pendant la relecture l'a rendue caduque.
+        if (this.entries.get(key) !== entry) return;
+        entry.value = refreshing;
+        entry.expires = this.now() + ttl;
+      },
+      () => {
+        // L'ancienne valeur reste servie ; la lecture suivante retentera.
+        if (entry.refreshing === refreshing) entry.refreshing = undefined;
+      },
+    );
+  }
+
+  /** Des données ont changé en arrière-plan : la prochaine lecture relance la requête sans l'attendre. */
+  markStale() {
+    for (const entry of this.entries.values()) {
+      if (entry.expires !== Infinity) entry.expires = 0;
+    }
+  }
+
+  /** Un joueur vient de changer des données publiques : sa page suivante les relit. */
   clear() {
     this.entries.clear();
   }
@@ -32,3 +80,5 @@ export class PublicCache {
 
 export const publicCache = new PublicCache();
 export const invalidatePublicCache = () => publicCache.clear();
+/** Après une synchronisation ou un suivi en direct : l'ancienne valeur reste servie le temps de la relire. */
+export const refreshPublicCache = () => publicCache.markStale();

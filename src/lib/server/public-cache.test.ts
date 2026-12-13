@@ -31,7 +31,54 @@ describe('cache public borné', () => {
     expect(load).toHaveBeenCalledOnce();
     now = 15001;
     await cache.read('podium', load);
+    await Promise.resolve();
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("sert l'ancienne valeur pendant une seule relecture en arrière-plan", async () => {
+    let now = 0,
+      finish!: (value: number) => void;
+    const cache = new PublicCache(2, () => now);
+    expect(await cache.read('podium', async () => 1)).toBe(1);
+    now = 15_001;
+    const slow = vi.fn(
+      () =>
+        new Promise<number>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    expect(await cache.read('podium', slow)).toBe(1);
+    expect(await cache.read('podium', slow)).toBe(1);
+    await Promise.resolve();
+    expect(slow).toHaveBeenCalledOnce();
+    finish(2);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(await cache.read('podium', slow)).toBe(2);
+  });
+
+  it('relit en arrière-plan après une synchronisation, sans faire attendre', async () => {
+    const cache = new PublicCache();
+    expect(await cache.read('podium', async () => 1)).toBe(1);
+    cache.markStale();
+    expect(await cache.read('podium', async () => 2)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cache.read('podium', async () => 3)).toBe(2);
+  });
+
+  it("garde l'ancienne valeur quand la relecture échoue", async () => {
+    const cache = new PublicCache();
+    await cache.read('podium', async () => 1);
+    cache.markStale();
+    expect(
+      await cache.read('podium', async () => {
+        throw new Error('offline');
+      }),
+    ).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cache.read('podium', async () => 2)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cache.read('podium', async () => 3)).toBe(2);
   });
 
   it('ne réintroduit pas une ancienne donnée après invalidation pendant une requête', async () => {

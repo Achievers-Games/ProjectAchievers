@@ -1,6 +1,6 @@
 import { logger } from '#lib/logger';
 import { db } from '../db';
-import { invalidatePublicCache } from '../public-cache';
+import { refreshPublicCache } from '../public-cache';
 import { backgroundWork } from '../workload';
 import { grantStarter } from '../shards';
 import { SyncError } from './errors';
@@ -46,7 +46,7 @@ export function runSync(job: SyncJob) {
     `Synchronisation ${job.provider}`,
     (yieldSlot) =>
       runAccountSync(job, yieldSlot)
-        .finally(invalidatePublicCache)
+        .finally(refreshPublicCache)
         .finally(async () => {
           if (job.provider !== 'STEAM') return;
           try {

@@ -128,7 +128,7 @@
                 {#if index !== 2 || rewardReveal}
                   <Avatar
                     name={user?.displayName ?? 'Achievers'}
-                    src={user?.avatarUrl ?? '/saison/frames/finish-them/portrait-demo.png'}
+                    src={user?.avatarUrl ?? '/saison/frames/finish-them/portrait-demo.webp'}
                     frame={step.frame}
                     size={index === 2 ? 124 : 88}
                     play="always"
