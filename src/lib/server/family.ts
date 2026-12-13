@@ -1,4 +1,4 @@
-import type { Platform } from '#prisma';
+import { Prisma, type Platform } from '#prisma';
 import { db } from './db';
 import { moveGameFamilies } from './card-rarity';
 
@@ -74,6 +74,56 @@ const MIN_SHARED = 5;
 /** L'état du catalogue au dernier passage qui n'a rien eu à déplacer. */
 let matchedCatalog: string | null = null;
 
+/**
+ * La signature de la liste de succès de chaque jeu. La calculer relit tous les succès du site
+ * (235 000 noms passés à une expression régulière, 9 s sur le NAS) : seuls les jeux modifiés
+ * depuis le passage précédent sont relus, et tout le catalogue de temps en temps par sécurité.
+ */
+const signatures = new Map<string, { signature: string; size: number }>();
+let signedSince: Date | null = null;
+let fullAt = 0;
+const FULL_EVERY = 6 * 3_600_000;
+/** Une écriture en cours au moment de la lecture garde une date un peu plus ancienne. */
+const MARGIN = 60_000;
+
+async function refreshSignatures() {
+  const now = Date.now();
+  const full = signedSince === null || now - fullAt >= FULL_EVERY;
+  const since = full ? null : signedSince;
+  const changed = since
+    ? Prisma.sql`AND "gameId" IN (SELECT id FROM "Game" WHERE "updatedAt" >= ${since})`
+    : Prisma.empty;
+  const rows = await db.$queryRaw<{ gameId: string; signature: string; size: bigint }[]>`
+    WITH names AS (
+      SELECT DISTINCT "gameId", lower(regexp_replace(name, '[^[:alnum:]]', '', 'g')) AS n
+      FROM "Achievement" WHERE "trophyType" <> 'PLATINUM' ${changed}
+    )
+    SELECT "gameId", md5(string_agg(n, '|' ORDER BY n)) AS signature, count(*) AS size
+    FROM names WHERE n <> '' GROUP BY "gameId"`;
+  if (full) {
+    signatures.clear();
+    fullAt = now;
+  } else if (since) {
+    // Un jeu modifié qui n'a plus aucun succès comparable perd sa signature.
+    const touched = await db.game.findMany({
+      where: { updatedAt: { gte: since } },
+      select: { id: true },
+    });
+    for (const { id } of touched) signatures.delete(id);
+  }
+  for (const row of rows) {
+    signatures.set(row.gameId, { signature: row.signature, size: Number(row.size) });
+  }
+  signedSince = new Date(now - MARGIN);
+}
+
+/** Pour les tests : tout relire au prochain passage. */
+export function resetFamilySignatures() {
+  signatures.clear();
+  signedSince = null;
+  matchedCatalog = null;
+}
+
 interface ListRow {
   id: string;
   name: string;
@@ -90,25 +140,24 @@ interface ListRow {
  * Renvoie le nombre de jeux déplacés.
  */
 export async function matchFamilies() {
-  // La comparaison relit tous les succès du site : inutile tant que le catalogue n'a pas bougé.
+  // La comparaison n'a rien à faire tant que le catalogue n'a pas bougé.
   // Toute création, tout renommage et tout import de succès modifient une ligne de `Game`.
   const [state] = await db.$queryRaw<{ games: bigint; changed: Date | null }[]>`
     SELECT count(*) AS games, max("updatedAt") AS changed FROM "Game"`;
   const catalog = `${state?.games ?? 0}:${state?.changed?.getTime() ?? 0}`;
   if (catalog === matchedCatalog) return 0;
 
-  const rows = await db.$queryRaw<ListRow[]>`
-    WITH names AS (
-      SELECT DISTINCT "gameId", lower(regexp_replace(name, '[^[:alnum:]]', '', 'g')) AS n
-      FROM "Achievement" WHERE "trophyType" <> 'PLATINUM'
-    ), lists AS (
-      SELECT "gameId", md5(string_agg(n, '|' ORDER BY n)) AS signature, count(*) AS size
-      FROM names WHERE n <> '' GROUP BY "gameId"
-    )
-    SELECT g.id, g.name, g.platform, g."familyKey", g."familyMatched",
-      CASE WHEN l.size >= ${MIN_SHARED} THEN l.signature END AS signature
-    FROM "Game" g LEFT JOIN lists l ON l."gameId" = g.id
-    WHERE NOT g."familyLocked" AND (g."familyMatched" OR l.size >= ${MIN_SHARED})`;
+  await refreshSignatures();
+  const games = await db.game.findMany({
+    where: { familyLocked: false },
+    select: { id: true, name: true, platform: true, familyKey: true, familyMatched: true },
+  });
+  const rows: ListRow[] = games.flatMap((game) => {
+    const list = signatures.get(game.id);
+    const shared = list !== undefined && list.size >= MIN_SHARED;
+    if (!game.familyMatched && !shared) return [];
+    return [{ ...game, signature: shared ? list.signature : null }];
+  });
 
   const targets = new Map<string, string>();
   for (const group of Map.groupBy(rows, (row) => row.signature).values()) {
