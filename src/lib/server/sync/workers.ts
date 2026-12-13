@@ -38,12 +38,15 @@ export async function startWorkers() {
       for (const job of jobs) await runSync(job.data);
     },
   );
-  await instance.work(SWEEP_QUEUE, async () => sweep());
+  // Les files d'entretien ne reçoivent qu'une tâche planifiée par minute au plus : inutile de
+  // relire la file toutes les deux secondes, comme pour les synchronisations demandées par un joueur.
+  const scheduled = { pollingIntervalSeconds: 15 };
+  await instance.work(SWEEP_QUEUE, scheduled, async () => sweep());
   await instance.schedule(SWEEP_QUEUE, '0 * * * *');
-  await instance.work(CONTENT_QUEUE, maintainContent);
+  await instance.work(CONTENT_QUEUE, scheduled, maintainContent);
   await instance.schedule(CONTENT_QUEUE, '*/5 * * * *');
   // File indépendante, mais le même budget de fond protège la mémoire du NAS.
-  await instance.work(WEBHOOK_QUEUE, async () =>
+  await instance.work(WEBHOOK_QUEUE, scheduled, async () =>
     backgroundWork('Webhooks partenaires', () => deliverPartnerWebhooks(), -1),
   );
   await instance.schedule(WEBHOOK_QUEUE, '* * * * *');

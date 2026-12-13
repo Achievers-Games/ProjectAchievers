@@ -2,6 +2,7 @@ import { Prisma, type TrophyType } from '#prisma';
 import { copiesFor } from '#lib/collection';
 import { liveReactions } from '../activity';
 import { db } from '../db';
+import { publicCache } from '../public-cache';
 import { publicGames, publicUser } from './shared';
 
 /** Les jeux terminés : 100 % des succès, DLC compris. */
@@ -277,8 +278,14 @@ async function tierMoments(showAdult: boolean, limit: number) {
   }));
 }
 
-/** Le fil de tout le site : les cartes obtenues et les exploits, pas chaque succès. */
-export async function highlights(showAdult = false, limit = 30) {
+/**
+ * Le fil de tout le site : les cartes obtenues et les exploits, pas chaque succès. Le même pour
+ * tous les visiteurs, et lent à relire (toutes les éditions terminées) : il passe par le cache.
+ */
+export const highlights = (showAdult = false, limit = 30) =>
+  publicCache.read(`highlights:${showAdult}:${limit}`, () => readHighlights(showAdult, limit));
+
+async function readHighlights(showAdult: boolean, limit: number) {
   const [cards, feats] = await Promise.all([
     tierMoments(showAdult, limit),
     activityFeed(showAdult, { feats: true, limit }),

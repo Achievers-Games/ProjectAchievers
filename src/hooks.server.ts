@@ -17,7 +17,7 @@ import { loadSavedNpsso } from '#lib/server/service-token';
 import { rateLimit } from '#lib/server/rate-limit';
 import { validateSession } from '#lib/server/session';
 import { logger } from '#lib/logger';
-import { invalidatePublicCache } from '#lib/server/public-cache';
+import { invalidatePublicCache, refreshPublicCache } from '#lib/server/public-cache';
 import { startLiveGames } from '#lib/server/sync/live';
 import { autoRefresh } from '#lib/server/sync/scheduling';
 import { startWorkers } from '#lib/server/sync/workers';
@@ -103,9 +103,9 @@ const PRIVATE_WRITES = [
 ];
 
 /**
- * Le cache public est vidé autour de chaque écriture, et d'un retour de connexion qui peut créer
+ * Le cache public est relu après chaque écriture, et après un retour de connexion qui peut créer
  * un profil. Un rapport d'erreur du navigateur ou un message privé n'y changent rien : les
- * compter vidait le cache en continu sur un site fréquenté.
+ * compter relançait les lectures en continu sur un site fréquenté.
  */
 function changesPublicData(method: string, path: string) {
   if (method === 'GET' || method === 'HEAD') {
@@ -113,6 +113,12 @@ function changesPublicData(method: string, path: string) {
   }
   return !PRIVATE_WRITES.some((prefix) => path.startsWith(prefix));
 }
+
+/**
+ * Clans et réglages du compte : l'auteur de l'écriture retrouve aussitôt son clan ou son profil
+ * dans les listes en cache. Ces écritures sont rares ; le cache est alors vidé, pas seulement relu.
+ */
+const CLEARS_CACHE = /^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/(?:clans?|compte)(?:\/|$)/;
 
 const secured: Handle = async ({ event, resolve }) => {
   // Les cookies et le contrôle d'origine ne valent que pour l'adresse officielle du site.
@@ -169,7 +175,6 @@ const secured: Handle = async ({ event, resolve }) => {
     event.locals.user = await validateSession(event.cookies);
     if (event.locals.user && page) autoRefresh(event.locals.user.id);
 
-    if (mutation) invalidatePublicCache();
     response = await resolve(event, {
       // Lu au rendu : une action peut avoir changé le cookie pendant cette requête.
       transformPageChunk: ({ html }) =>
@@ -179,7 +184,10 @@ const secured: Handle = async ({ event, resolve }) => {
     });
   } finally {
     clearTimeout(stuck);
-    if (mutation) invalidatePublicCache();
+    // Relu en arrière-plan, pas vidé : le visiteur suivant de l'accueil n'attend pas les deux
+    // secondes du podium parce qu'un joueur vient de commenter ou de voter.
+    if (mutation && CLEARS_CACHE.test(path)) invalidatePublicCache();
+    else if (mutation) refreshPublicCache();
   }
   if (page) {
     const duration = Math.round(performance.now() - started);

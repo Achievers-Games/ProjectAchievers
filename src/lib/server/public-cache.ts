@@ -6,7 +6,7 @@ type Entry = {
 };
 
 /**
- * Petit cache de lectures publiques : une seule requête en vol par clé, douze clés au plus.
+ * Petit cache de lectures publiques : une seule requête en vol par clé, vingt-quatre clés au plus.
  *
  * Une valeur expirée, ou périmée après une synchronisation (`markStale`), reste servie pendant
  * qu'une seule relecture tourne en arrière-plan : aucun visiteur n'attend le calcul du podium.
@@ -17,7 +17,7 @@ export class PublicCache {
   private entries = new Map<string, Entry>();
 
   constructor(
-    private readonly maximum = 12,
+    private readonly maximum = 24,
     private readonly now = Date.now,
   ) {}
 
@@ -65,10 +65,16 @@ export class PublicCache {
     );
   }
 
-  /** Des données ont changé en arrière-plan : la prochaine lecture relance la requête sans l'attendre. */
+  /**
+   * Des données ont changé : la prochaine lecture relance la requête sans l'attendre. Une relecture
+   * déjà en vol a pu lire l'état d'avant : son résultat est écarté au profit d'une nouvelle.
+   */
   markStale() {
-    for (const entry of this.entries.values()) {
-      if (entry.expires !== Infinity) entry.expires = 0;
+    for (const [key, entry] of this.entries) {
+      // Une première lecture encore en vol n'a rien d'ancien à servir : la suivante repart de zéro.
+      if (entry.expires === Infinity) this.entries.delete(key);
+      else entry.expires = 0;
+      entry.refreshing = undefined;
     }
   }
 
@@ -80,5 +86,8 @@ export class PublicCache {
 
 export const publicCache = new PublicCache();
 export const invalidatePublicCache = () => publicCache.clear();
-/** Après une synchronisation ou un suivi en direct : l'ancienne valeur reste servie le temps de la relire. */
+/**
+ * Après une synchronisation, un suivi en direct ou l'écriture d'un joueur : l'ancienne valeur reste
+ * servie le temps de la relire.
+ */
 export const refreshPublicCache = () => publicCache.markStale();

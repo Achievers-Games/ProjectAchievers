@@ -43,33 +43,45 @@ export const publicPlayerCount = (gameId: string) =>
   db.userGame.count({ where: { gameId, user: { isPublic: true } } });
 
 /** Les autres versions du jeu (même famille), avec la progression du visiteur sur chacune. */
-export const otherVersions = (
+export async function otherVersions(
   game: Pick<Game, 'id' | 'familyKey'>,
   viewer: { id: string; showAdult?: boolean } | null | undefined,
-) =>
-  game.familyKey
-    ? db.game.findMany({
-        where: {
-          familyKey: game.familyKey,
-          NOT: { id: game.id },
-          ...visibleGames(viewer?.showAdult),
-        },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          platform: true,
-          console: true,
-          tier: true,
-          guideReviewedAt: true,
-          _count: { select: { achievements: { where: { missable: true } } } },
-          players: {
-            where: { userId: viewer?.id ?? '' },
-            select: { completion: true },
-          },
-        },
-      })
-    : Promise.resolve([]);
+) {
+  if (!game.familyKey) return [];
+  const versions = await db.game.findMany({
+    where: {
+      familyKey: game.familyKey,
+      NOT: { id: game.id },
+      ...visibleGames(viewer?.showAdult),
+    },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      platform: true,
+      console: true,
+      tier: true,
+      guideReviewedAt: true,
+      players: {
+        where: { userId: viewer?.id ?? '' },
+        select: { completion: true },
+      },
+    },
+  });
+  if (versions.length === 0) return [];
+  // Compté à part : le `_count` filtré de Prisma regroupait les succès de tout le site (~160 ms)
+  // avant d'en garder ceux de la famille.
+  const missables = await db.achievement.groupBy({
+    by: ['gameId'],
+    where: { gameId: { in: versions.map((version) => version.id) }, missable: true },
+    _count: { _all: true },
+  });
+  const counts = new Map(missables.map((row) => [row.gameId, row._count._all]));
+  return versions.map((version) => ({
+    ...version,
+    _count: { achievements: counts.get(version.id) ?? 0 },
+  }));
+}
 
 /** Les guides complets du jeu, et les étapes cochées par le visiteur. */
 export const gameGuides = (game: Parameters<typeof gameGuidesWhere>[0], viewerId?: string) =>

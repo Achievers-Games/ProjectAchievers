@@ -7,6 +7,7 @@ import { clanImageUrl } from '../clan-image';
 import { toBanner } from '../profile-art';
 import { randomToken } from '../crypto';
 import { db } from '../db';
+import { publicCache } from '../public-cache';
 import { playerScores, rankedUser } from '../queries/shared';
 import { notify } from '../push';
 import { relationWith } from './friends';
@@ -311,9 +312,13 @@ const publicMembers = { user: { isPublic: true } };
 
 /**
  * Les clans classés au score cumulé de leurs membres publics, calculé comme au classement, avec
- * la bannière choisie par leur chef pour les montrer en cartes.
+ * la bannière choisie par leur chef pour les montrer en cartes. Le calcul relit les succès de tous
+ * les membres (plus d'une seconde sur le NAS) : il passe par le cache public, que toute écriture
+ * sur un clan vide (`hooks.server.ts`).
  */
-export async function listClans() {
+export const listClans = () => publicCache.read('clans', readClans);
+
+async function readClans() {
   const rows = await db.$queryRaw<
     {
       id: string;
@@ -364,7 +369,7 @@ export async function listClans() {
   );
 }
 
-export type ClanSummary = Awaited<ReturnType<typeof listClans>>[number];
+export type ClanSummary = Awaited<ReturnType<typeof readClans>>[number];
 
 /**
  * Le classement des clans, avec la place et le rôle du joueur dans le sien : la communauté et la

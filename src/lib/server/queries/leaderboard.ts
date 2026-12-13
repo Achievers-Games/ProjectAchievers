@@ -103,7 +103,8 @@ export async function collectors(limit = 100) {
 /** L'accueil partage uniquement le podium public ; les lectures métier restent fraîches. */
 export const publicCollectors = (limit = 100) =>
   publicCache.read(`collectors:${limit}`, () => collectors(limit));
-export const homePodium = () => publicCollectors(3);
+/** Les trois premiers du classement complet : un seul calcul en cache sert les deux pages. */
+export const homePodium = async () => (await publicCollectors(100)).slice(0, 3);
 
 /** Tout le classement, avec les identifiants : réservé à l'attribution des récompenses. */
 export const allCollectors = () => rankedCollectors(Number.MAX_SAFE_INTEGER);
