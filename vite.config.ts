@@ -6,10 +6,15 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
 import { paraglideOptions } from './paraglide.options.mjs';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     tailwindcss(),
-    paraglideVitePlugin(paraglideOptions),
+    // Les lots de 128 messages accélèrent le démarrage en dev, mais une page publiée en chargeait
+    // alors des centaines d'inutiles, dans les huit langues : la version publiée garde un module
+    // par message, pour que chaque page n'emporte que ceux qu'elle affiche.
+    paraglideVitePlugin(
+      command === 'build' ? { ...paraglideOptions, messageModuleSize: 1 } : paraglideOptions,
+    ),
     // Depuis SvelteKit 3, la configuration du kit vit ici : `svelte.config.js` n'est plus lu.
     sveltekit({
       preprocess: vitePreprocess(),
@@ -76,4 +81,4 @@ export default defineConfig({
       'svelte/transition',
     ],
   },
-});
+}));

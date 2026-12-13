@@ -227,12 +227,11 @@ export async function mergeUsers(
           return 'provider_conflict';
         }
 
-        const [source, target, sourceClans, targetClans] = await Promise.all([
-          tx.user.findUniqueOrThrow({ where: { id: sourceId } }),
-          tx.user.findUniqueOrThrow({ where: { id: targetId } }),
-          tx.clanMember.count({ where: { userId: sourceId } }),
-          tx.clanMember.count({ where: { userId: targetId } }),
-        ]);
+        // Une transaction n'a qu'une connexion : ses lectures passent l'une après l'autre.
+        const source = await tx.user.findUniqueOrThrow({ where: { id: sourceId } });
+        const target = await tx.user.findUniqueOrThrow({ where: { id: targetId } });
+        const sourceClans = await tx.clanMember.count({ where: { userId: sourceId } });
+        const targetClans = await tx.clanMember.count({ where: { userId: targetId } });
         if (sourceClans && targetClans && !clanChoice) return 'clan_choice';
 
         // Réunit les discussions avant que les déblocages en double soient supprimés.

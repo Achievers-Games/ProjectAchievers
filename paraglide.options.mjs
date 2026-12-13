@@ -9,7 +9,8 @@ export const paraglideOptions = {
   project: './project.inlang',
   outdir: './src/lib/paraglide',
   // Un lot de messages par module évite des milliers de requêtes au démarrage en dev.
-  // Vite et les vérifications doivent aussi publier la même structure dans cet outdir.
+  // Vite et les vérifications doivent aussi publier la même structure dans cet outdir. La
+  // version publiée revient à un message par module (vite.config.ts).
   outputStructure: 'message-modules',
   messageModuleSize: 128,
   strategy: ['cookie', 'preferredLanguage', 'baseLocale'],

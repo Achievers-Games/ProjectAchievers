@@ -299,23 +299,22 @@ async function assessSteamTrust(
     game: { platformGameId: string; totalAchievements: number };
   },
 ) {
-  const [account, row, rarities] = await Promise.all([
-    tx.linkedAccount.findUnique({
-      where: { provider_providerUserId: { provider: 'STEAM', providerUserId: steamId } },
-      select: { playtimeHidden: true },
-    }),
-    tx.userGame.findUnique({
-      where: { userId_gameId: { userId, gameId } },
-      select: { playtimeMinutes: true, offlinePlaytimeMinutes: true },
-    }),
-    tx.achievement.findMany({
-      where: {
-        gameId,
-        platformAchievementId: { in: [...new Set(flagged.map(steamAchievementId))] },
-      },
-      select: { globalRarity: true },
-    }),
-  ]);
+  // Une transaction n'a qu'une connexion : ses lectures passent l'une après l'autre.
+  const account = await tx.linkedAccount.findUnique({
+    where: { provider_providerUserId: { provider: 'STEAM', providerUserId: steamId } },
+    select: { playtimeHidden: true },
+  });
+  const row = await tx.userGame.findUnique({
+    where: { userId_gameId: { userId, gameId } },
+    select: { playtimeMinutes: true, offlinePlaytimeMinutes: true },
+  });
+  const rarities = await tx.achievement.findMany({
+    where: {
+      gameId,
+      platformAchievementId: { in: [...new Set(flagged.map(steamAchievementId))] },
+    },
+    select: { globalRarity: true },
+  });
   // Le temps total de Steam additionne le jeu connecté et hors ligne (`withOfflineTime`).
   const total = Math.max(activity.playtimeMinutes ?? 0, row?.playtimeMinutes ?? 0);
   const offline = Math.max(activity.offlinePlaytimeMinutes ?? 0, row?.offlinePlaytimeMinutes ?? 0);
@@ -458,16 +457,14 @@ async function steamPaceSuspects(
 ) {
   const tracked = unlocks.filter((unlock) => unlock.unlockedAt.getTime() >= PACE_FROM);
   if (tracked.length < PACE_MIN_UNLOCKS) return [];
-  const [account, row] = await Promise.all([
-    tx.linkedAccount.findUnique({
-      where: { provider_providerUserId: { provider: 'STEAM', providerUserId: steamId } },
-      select: { playtimeHidden: true },
-    }),
-    tx.userGame.findUnique({
-      where: { userId_gameId: { userId, gameId } },
-      select: { playtimeMinutes: true },
-    }),
-  ]);
+  const account = await tx.linkedAccount.findUnique({
+    where: { provider_providerUserId: { provider: 'STEAM', providerUserId: steamId } },
+    select: { playtimeHidden: true },
+  });
+  const row = await tx.userGame.findUnique({
+    where: { userId_gameId: { userId, gameId } },
+    select: { playtimeMinutes: true },
+  });
   const minutes = Math.max(activity.playtimeMinutes ?? 0, row?.playtimeMinutes ?? 0);
   if (account?.playtimeHidden || !minutes) return [];
   const expected = await expectedMinutes(tx, userId, gameId, game, tracked.length);
@@ -580,10 +577,8 @@ export async function filterSteamProgress(
     crossProgress: true,
     name: true,
   };
-  const [game, stored] = await Promise.all([
-    tx.game.findUniqueOrThrow({ where: { id: gameId }, select: gameSelect }),
-    tx.steamIntegrityReview.findUnique({ where: scope }),
-  ]);
+  const game = await tx.game.findUniqueOrThrow({ where: { id: gameId }, select: gameSelect });
+  const stored = await tx.steamIntegrityReview.findUnique({ where: scope });
   if (stored?.suspendedAt && stored.userId !== userId) {
     await withdrawSteamProgress(tx, userId, gameId);
   }

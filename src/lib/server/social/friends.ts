@@ -86,7 +86,8 @@ export async function acceptFriend(userId: string, otherId: string): Promise<Soc
       where: { requesterId: otherId, addresseeId: userId, accepted: false },
     });
     if (!link) return null;
-    const [mine, theirs] = await Promise.all([countFriends(tx, userId), countFriends(tx, otherId)]);
+    const mine = await countFriends(tx, userId);
+    const theirs = await countFriends(tx, otherId);
     if (mine >= MAX_FRIENDS || theirs >= MAX_FRIENDS) return 'friends_full';
     await tx.friendship.update({ where: { id: link.id }, data: { accepted: true } });
     return null;
