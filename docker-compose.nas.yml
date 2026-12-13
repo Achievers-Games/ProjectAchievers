@@ -17,11 +17,16 @@ services:
     command:
       - postgres
       - -c
-      - shared_buffers=64MB
+      - shared_buffers=128MB
       - -c
       - effective_cache_size=256MB
       - -c
-      - work_mem=4MB
+      - work_mem=8MB
+      # Relève le temps de chaque requête : `SELECT … FROM pg_stat_statements` dans la base.
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
       - -c
       - max_connections=30
     environment:
