@@ -108,26 +108,28 @@
       </dialog>
     {/if}
 
-    {#if data.suggested?.finish.length}
-      <SuggestionRail id="a-finir" title={m.home_finish()} items={data.suggested.finish} />
-    {:else if data.home.almost.length}
-      <section class="home-panel" aria-labelledby="presque">
-        <h2 id="presque">{m.home_almost()}</h2>
-        <GameRail labelledby="presque" items={data.home.almost} key={(row) => row.game.id}>
-          {#snippet item(row)}
-            <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
-          {/snippet}
-        </GameRail>
-      </section>
-    {/if}
+    {#await data.rails then rails}
+      {#if rails?.suggested?.finish.length}
+        <SuggestionRail id="a-finir" title={m.home_finish()} items={rails.suggested.finish} />
+      {:else if data.home.almost.length}
+        <section class="home-panel" aria-labelledby="presque">
+          <h2 id="presque">{m.home_almost()}</h2>
+          <GameRail labelledby="presque" items={data.home.almost} key={(row) => row.game.id}>
+            {#snippet item(row)}
+              <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
+            {/snippet}
+          </GameRail>
+        </section>
+      {/if}
 
-    {#if data.suggested?.start.length}
-      <SuggestionRail id="a-commencer" title={m.home_start()} items={data.suggested.start} />
-    {/if}
+      {#if rails?.suggested?.start.length}
+        <SuggestionRail id="a-commencer" title={m.home_start()} items={rails.suggested.start} />
+      {/if}
 
-    {#if data.profitable.length}
-      <ProfitableRail items={data.profitable} />
-    {/if}
+      {#if rails?.profitable.length}
+        <ProfitableRail items={rails.profitable} />
+      {/if}
+    {/await}
 
     {#if data.home.recent.length}
       <section class="home-panel" aria-labelledby="derniers">

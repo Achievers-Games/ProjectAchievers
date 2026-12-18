@@ -348,17 +348,27 @@ export async function profitableGames(userId: string, showAdult = false) {
       SELECT o.id, min(lure."completionistMinutes")::int AS minutes,
         bool_or(s.tags && ${ONLINE_TAGS}::int[]) AS online
       FROM owned o
-      JOIN "Game" s ON s.platform = 'STEAM' AND (s.id = o.id OR s."familyKey" = o."familyKey")
+      -- Deux jointures exactes plutôt qu'un OU : celui-ci comparait chaque jeu possédé à tout
+      -- le catalogue Steam (700 000 lignes pour une bibliothèque de 900 jeux).
+      JOIN LATERAL (
+        SELECT s.tags, s."platformGameId" FROM "Game" s WHERE s.id = o.id AND s.platform = 'STEAM'
+        UNION ALL
+        SELECT s.tags, s."platformGameId" FROM "Game" s
+        WHERE s."familyKey" = o."familyKey" AND s.platform = 'STEAM' AND s.id <> o.id
+      ) s ON true
       JOIN "LureGame" lure ON lure."steamAppId" = s."platformGameId"
         AND lure.found AND lure."completionistMinutes" > 0
       GROUP BY o.id
+    ), mine AS MATERIALIZED (
+      -- Les succès du joueur lus d'un bloc : un par un, c'était dix mille lectures d'index.
+      SELECT ua."achievementId" FROM "UserAchievement" ua WHERE ua."userId" = ${userId}
     ), points AS (
       SELECT a."gameId",
         sum(${achievementPoints(Prisma.sql`a."globalRarity"`)})::int AS total,
         COALESCE(sum(${achievementPoints(Prisma.sql`a."globalRarity"`)})
           FILTER (WHERE ua."achievementId" IS NOT NULL), 0)::int AS earned
       FROM "Achievement" a
-      LEFT JOIN "UserAchievement" ua ON ua."achievementId" = a.id AND ua."userId" = ${userId}
+      LEFT JOIN mine ua ON ua."achievementId" = a.id
       WHERE a."gameId" IN (SELECT id FROM timed WHERE NOT online)
       GROUP BY a."gameId"
       -- Ce qui reste a un taux connu et à portée.

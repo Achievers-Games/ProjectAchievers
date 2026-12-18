@@ -16,7 +16,10 @@ import { commentActions } from '#lib/server/comments';
 import { homeGuides } from '#lib/server/guides';
 import { profitableGames, suggestions } from '#lib/server/recommendations';
 import { randomTagline } from '#lib/taglines';
+import { logger } from '#lib/logger';
 import type { Actions, PageServerLoad } from './$types';
+
+const log = logger('Accueil');
 
 const selected = (viewer: App.Locals['user'], url: URL) => {
   const handle = url.searchParams.get('ami');
@@ -32,6 +35,17 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
   if (locals.user) {
     setHeaders({ 'cache-control': 'private, no-store' });
     const viewer = locals.user;
+    // Les recommandations sont les plus longues à calculer (jusqu'à plusieurs secondes sur le NAS)
+    // et s'affichent sous la ligne de flottaison : la page part sans elles, elles suivent.
+    const rails = Promise.all([
+      suggestions(viewer.id, viewer.showAdult),
+      profitableGames(viewer.id, viewer.showAdult),
+    ])
+      .then(([suggested, profitable]) => ({ suggested, profitable }))
+      .catch((cause) => {
+        log.error('Recommandations :', cause);
+        return { suggested: null, profitable: [] };
+      });
     const [
       podium,
       home,
@@ -44,8 +58,6 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       guides,
       unlocks,
       thread,
-      suggested,
-      profitable,
     ] = await Promise.all([
       podiumTask,
       dashboard(locals.user.id, locals.user.showAdult),
@@ -60,8 +72,6 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       Promise.resolve(selected(viewer, url)).then((row) =>
         row ? loadUnlockDiscussion(viewer, row, url) : null,
       ),
-      suggestions(viewer.id, viewer.showAdult),
-      profitableGames(viewer.id, viewer.showAdult),
     ]);
     const { games, tiers } = home.stats;
     const { text: tagline, barelyPlayed: aboutBarelyPlayed } = randomTagline({
@@ -82,8 +92,7 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       friends,
       unlocks,
       thread,
-      suggested,
-      profitable,
+      rails,
       guides,
       popular: null,
       tagline,
@@ -104,7 +113,7 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
     friends: [],
     unlocks: [],
     thread: null,
-    suggested: null,
+    rails: null,
     guides,
     cards,
     podium,
