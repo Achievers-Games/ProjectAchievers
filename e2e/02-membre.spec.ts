@@ -1,3 +1,4 @@
+import pg from 'pg';
 import { expect } from '@playwright/test';
 import { test, closePops, login, ready, dismissedSeason } from './helpers';
 
@@ -743,11 +744,39 @@ test.describe('membre', () => {
   });
 
   test('repère les jeux qui comptent pour la saison', async ({ page }) => {
-    await login(page);
-    await page.goto('/jeux?filtre=saison&tri=progression');
-    await expect(page.locator('.season-badge').first()).toBeVisible();
-    await page.locator('.game-card').first().click();
-    await expect(page.getByText('Ce jeu compte pour la saison.')).toBeVisible();
+    // Les succès de la seed datent de quelques jours avant son lancement : passé le début de la
+    // saison de quelques semaines, plus aucun n'est antérieur. On en recule un, le temps du test.
+    const database = new URL(process.env.DATABASE_URL!);
+    database.pathname = '/achievers_test';
+    const client = new pg.Client({ connectionString: database.href });
+    await client.connect();
+    const moved = await client.query<{ userId: string; achievementId: string; unlockedAt: Date }>(`
+      WITH oldest AS (
+        SELECT ua."userId", ua."achievementId", ua."unlockedAt"
+        FROM "UserAchievement" ua
+        JOIN "Achievement" a ON a.id = ua."achievementId"
+        JOIN "UserGame" ug ON ug."userId" = ua."userId" AND ug."gameId" = a."gameId"
+        WHERE ua."userId" = (SELECT id FROM "User" WHERE handle = 'demo')
+          AND ug.completion > 0 AND ug.completion < 100 AND NOT ug.hidden
+        ORDER BY ua."unlockedAt" LIMIT 1
+      )
+      UPDATE "UserAchievement" ua SET "unlockedAt" = '2026-11-01T00:00:00Z'
+      FROM oldest o WHERE ua."userId" = o."userId" AND ua."achievementId" = o."achievementId"
+      RETURNING o."userId", o."achievementId", o."unlockedAt"`);
+    try {
+      await login(page);
+      await page.goto('/jeux?filtre=saison&tri=progression');
+      await expect(page.locator('.season-badge').first()).toBeVisible();
+      await page.locator('.game-card').first().click();
+      await expect(page.getByText('Ce jeu compte pour la saison.')).toBeVisible();
+    } finally {
+      for (const row of moved.rows)
+        await client.query(
+          'UPDATE "UserAchievement" SET "unlockedAt" = $1 WHERE "userId" = $2 AND "achievementId" = $3',
+          [row.unlockedAt, row.userId, row.achievementId],
+        );
+      await client.end();
+    }
   });
 
   test('explique les règles de la saison', async ({ page }) => {
