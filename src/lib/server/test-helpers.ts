@@ -1,7 +1,8 @@
 import 'dotenv/config';
-import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest';
 import type { Identity } from './accounts';
 import { db } from './db';
+import { repairScoreCounts } from './score-counts';
 
 const PREFIX = 'zz-test';
 const STEAM_ID = '76561190000000001';
@@ -24,8 +25,11 @@ export function setupIntegration() {
   beforeAll(cleanup);
   afterEach(() => vi.unstubAllGlobals());
   afterAll(async () => {
+    // Quoi qu'un fichier de test ait écrit, les points par jeu doivent être restés justes.
+    const drifted = await repairScoreCounts();
     await cleanup();
     await db.$disconnect();
+    expect(drifted, 'jeux dont les points ne suivent plus les succès').toBe(0);
   });
 }
 

@@ -823,6 +823,12 @@ model UserGame {
   /// si une seconde lecture, au moins une heure plus tard, le confirme.
   removalSeenAt          DateTime?
   reportedUnlockedCount  Int?
+  /// Ses succès par classe de rareté (`src/lib/score.ts`), dont le score fait la somme. Tenus à jour
+  /// par des déclencheurs de la base (migration `score_counts`) : ne jamais les écrire d'ici.
+  unlockedCommon         Int                    @default(0)
+  unlockedUncommon       Int                    @default(0)
+  unlockedRare           Int                    @default(0)
+  unlockedEpic           Int                    @default(0)
   completionSamples      GameCompletionSample[]
   liveReactions          LiveReaction[]
 

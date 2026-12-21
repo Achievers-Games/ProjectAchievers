@@ -16,6 +16,7 @@ import { syncCardCatalogue } from '../card-catalogue';
 import { grantMissingStarters } from '../shards';
 import { backfillCompletionTimes } from '../completion-time';
 import { reviewNewPlayers } from '../site-achievements';
+import { nightlyScoreCheck } from '../score-counts';
 import { fillWowCatalog } from './blizzard-catalog';
 import { refreshDiscordAccounts } from './discord';
 import { fillHiddenDescriptions, refreshStaleSchemas, syncSteamGroups } from './steam-schema-tasks';
@@ -137,6 +138,7 @@ const MAINTENANCE: { label: string; run: () => Promise<unknown>; budget?: false 
   { label: 'Jeton PSN', run: () => warnPsnToken() },
   { label: 'Sauvegarde', run: () => warnStaleBackup(), budget: false },
   { label: 'Chiffrement', run: () => rewrapSecrets(), budget: false },
+  { label: 'Points par jeu', run: () => nightlyScoreCheck() },
   { label: 'Noms de clan', run: () => flagProfaneClans() },
   // Le catalogue des cartes suit le code : un jeu ajouté au dépôt entre dans les boosters.
   { label: 'Catalogue de cartes', run: () => syncCardCatalogue(), budget: false },
