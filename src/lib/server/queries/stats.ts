@@ -1,5 +1,6 @@
 import { Prisma } from '#prisma';
 import { db } from '../db';
+import { PLAYER_TTL, playerCache } from '../public-cache';
 import {
   breakdownColumns,
   playerScores,
@@ -35,7 +36,11 @@ export async function barelyPlayedGame(userId: string, showAdult = false) {
   return { name, slug, headerUrl, minutes: picked.playtimeMinutes };
 }
 
-export async function userStats(userId: string) {
+/** Les chiffres d'un joueur, gardés entre deux de ses pages (voir `playerCache`). */
+export const userStats = (userId: string) =>
+  playerCache.read(`${userId}:stats`, () => readUserStats(userId), PLAYER_TTL);
+
+async function readUserStats(userId: string) {
   const [collection, unlocked, played, earned] = await Promise.all([
     db.$queryRaw<(TierCounts & { games: bigint })[]>`
       SELECT count(*) AS games,

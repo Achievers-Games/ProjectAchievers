@@ -1,6 +1,6 @@
 import { Prisma, type Platform } from '#prisma';
 import { db } from './db';
-import { PublicCache } from './public-cache';
+import { PLAYER_TTL, PublicCache, playerCache } from './public-cache';
 import { gameScore } from '#lib/score';
 import { achievementPoints } from './queries/shared';
 
@@ -313,7 +313,14 @@ const PROFITABLE_MIN_MINUTES = 15;
  * (la durée du 100 %, au prorata des succès qui manquent). Chaque version compte à part, comme
  * dans le score.
  */
-export async function profitableGames(userId: string, showAdult = false) {
+export const profitableGames = (userId: string, showAdult = false) =>
+  playerCache.read(
+    `${userId}:rentables:${showAdult}`,
+    () => readProfitableGames(userId, showAdult),
+    PLAYER_TTL,
+  );
+
+async function readProfitableGames(userId: string, showAdult: boolean) {
   const rows = await db.$queryRaw<
     {
       id: string;

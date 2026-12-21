@@ -86,12 +86,37 @@ export class PublicCache {
   clear() {
     this.entries.clear();
   }
+
+  /** Oublie les clés qui commencent ainsi : la lecture suivante attend une valeur neuve. */
+  forget(prefix: string) {
+    for (const key of [...this.entries.keys()]) {
+      if (key.startsWith(prefix)) this.entries.delete(key);
+    }
+  }
 }
 
 export const publicCache = new PublicCache();
-export const invalidatePublicCache = () => publicCache.clear();
+
+/**
+ * Les calculs propres à un joueur connecté (score, jeux les plus rentables) : 0,7 s chacun sur le
+ * NAS, refaits à chaque page (mesuré le 21/12 : l'accueil connecté à 0,9 s contre 0,2 s sans
+ * compte). Ses propres écritures les effacent (`forgetPlayer`) ; celles des autres, qui ne bougent
+ * que les raretés, les font relire en arrière-plan.
+ */
+export const playerCache = new PublicCache(256);
+/** Un quart d'heure au plus : au-delà, la valeur est relue même sans aucune écriture. */
+export const PLAYER_TTL = 15 * 60_000;
+export const forgetPlayer = (userId: string) => playerCache.forget(`${userId}:`);
+
+export const invalidatePublicCache = () => {
+  publicCache.clear();
+  playerCache.markStale();
+};
 /**
  * Après une synchronisation, un suivi en direct ou l'écriture d'un joueur : l'ancienne valeur reste
  * servie le temps de la relire.
  */
-export const refreshPublicCache = () => publicCache.markStale();
+export const refreshPublicCache = () => {
+  publicCache.markStale();
+  playerCache.markStale();
+};
