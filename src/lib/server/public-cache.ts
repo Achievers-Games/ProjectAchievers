@@ -89,8 +89,9 @@ export class PublicCache {
    * L'écarter laissait l'ancienne valeur en place indéfiniment quand les écritures se suivent
    * plus vite que la lecture (le podium prend deux secondes).
    */
-  markStale() {
-    for (const entry of this.entries.values()) {
+  markStale(prefix = '') {
+    for (const [key, entry] of this.entries) {
+      if (!key.startsWith(prefix)) continue;
       if (entry.expires === Infinity || entry.refreshing) entry.outdated = true;
       else entry.expires = Math.min(entry.expires, entry.floor ?? 0);
     }
@@ -129,6 +130,12 @@ export const playerCache = new PublicCache(256);
 /** Un quart d'heure au plus : au-delà, la valeur est relue même sans aucune écriture. */
 export const PLAYER_TTL = 15 * 60_000;
 export const forgetPlayer = (userId: string) => playerCache.forget(`${userId}:`);
+/**
+ * Une synchronisation a trouvé du neuf : ses calculs restent servis le temps d'être relus en
+ * arrière-plan. Les oublier faisait attendre l'accueil suivant (1 à 2 s le 21/12), puisque chaque
+ * visite lance les synchronisations des autres plateformes.
+ */
+export const stalePlayer = (userId: string) => playerCache.markStale(`${userId}:`);
 
 export const invalidatePublicCache = () => {
   publicCache.clear();

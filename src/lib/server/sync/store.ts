@@ -20,7 +20,7 @@ import {
   steamReviewUnlocks,
   withdrawSteamProgress,
 } from '../steam-integrity';
-import { forgetPlayer, invalidatePublicCache, refreshPublicCache } from '../public-cache';
+import { stalePlayer, invalidatePublicCache, refreshPublicCache } from '../public-cache';
 import { connectedUsers, publishChat } from './events';
 import { slugify } from '#lib/slug';
 import { logger } from '#lib/logger';
@@ -476,7 +476,7 @@ export async function saveProgress(
     { timeout: 30_000 },
   );
   // Une synchronisation sans rien de neuf (la plupart, à chaque visite) garde ses calculs.
-  if (result.gained || result.removed || result.withdrawn) forgetPlayer(userId);
+  if (result.gained || result.removed || result.withdrawn) stalePlayer(userId);
   if (result.withdrawn) refreshPublicCache();
   if (result.reviewChanged) await publishSteamReview(userId);
   return { gained: result.gained, fresh: result.fresh, removed: result.removed };
@@ -712,7 +712,7 @@ export async function resolveSteamReview(
     { timeout: 30_000 },
   );
   if (!review) return false;
-  if (review.userId) forgetPlayer(review.userId);
+  if (review.userId) stalePlayer(review.userId);
   invalidatePublicCache();
   await publishSteamReview(review.userId, moderatorId);
   return true;

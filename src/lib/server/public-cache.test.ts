@@ -183,4 +183,17 @@ describe('cache public borné', () => {
     expect(await cache.read('u1:stats', async () => 10)).toBe(10);
     expect(await cache.read('u2:stats', async () => 20)).toBe(2);
   });
+
+  it('périme les clés d’un joueur : l’ancienne valeur est servie pendant la relecture', async () => {
+    let now = 0;
+    const cache = new PublicCache(4, () => now);
+    await cache.read('u1:accueil', async () => 1, 60_000);
+    await cache.read('u2:accueil', async () => 2, 60_000);
+    now = 1_000;
+    cache.markStale('u1:');
+    expect(await cache.read('u1:accueil', async () => 10, 60_000)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cache.read('u1:accueil', async () => 11, 60_000)).toBe(10);
+    expect(await cache.read('u2:accueil', async () => 20, 60_000)).toBe(2);
+  });
 });
