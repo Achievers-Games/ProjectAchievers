@@ -29,6 +29,9 @@ services:
       - pg_stat_statements.track=all
       - -c
       - max_connections=30
+    # Aussi, par ALTER SYSTEM dans la base (postgresql.auto.conf, 21/12) :
+    # max_parallel_workers_per_gather=0. Les requêtes parallèles échouaient faute de mémoire
+    # partagée (/dev/shm de 64 Mo du conteneur) et n'apportent rien sur ce disque dur.
     environment:
       POSTGRES_USER: achievers
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
@@ -45,6 +48,11 @@ services:
     build: .
     restart: unless-stopped
     mem_limit: 512m
+    # Le swap du NAS est sur disque dur (27 ms par lecture, mesuré le 21/12) : 77 Mo du site y
+    # dormaient, et chaque passage du ramasse-miettes les relisait, d'où des gels de 1 à 4 s.
+    # À 1, le noyau n'y met plus le site qu'en dernier recours : il y met les services du NAS au
+    # repos. Pas 0 : Docker Compose prend 0 pour « non réglé » et garde les 60 du système.
+    mem_swappiness: 1
     logging: *logging
     # Résolution directe : celle du NAS a déjà échoué par moments.
     dns:

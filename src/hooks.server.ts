@@ -192,7 +192,13 @@ const secured: Handle = async ({ event, resolve }) => {
   if (page) {
     const duration = Math.round(performance.now() - started);
     response.headers.append('Server-Timing', `app;dur=${duration}`);
-    if (duration >= 500) log.warn('Page lente', { route: event.route.id, durationMs: duration });
+    if (duration >= 500) {
+      log.warn('Page lente', {
+        route: event.route.id,
+        durationMs: duration,
+        connected: Boolean(event.locals.user),
+      });
+    }
   }
   const csp = response.headers.get('content-security-policy');
   if (path === '/oauth/authorize' && csp) {
