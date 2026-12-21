@@ -244,7 +244,15 @@ async function hardestRarity(gameIds: string[]) {
 }
 
 /** Les prochains 100 % proposés au joueur sur l'accueil, ou rien si ses goûts sont inconnus. */
-export async function suggestions(userId: string, showAdult = false) {
+/** Jusqu'à 1 s sur le NAS : gardées comme les jeux rentables (voir `playerCache`). */
+export const suggestions = (userId: string, showAdult = false) =>
+  playerCache.read(
+    `${userId}:suggestions:${showAdult}`,
+    () => readSuggestions(userId, showAdult),
+    PLAYER_TTL,
+  );
+
+async function readSuggestions(userId: string, showAdult: boolean) {
   const [versions, rarity] = await Promise.all([
     db.$queryRaw<OwnedVersion[]>`
       SELECT g.id, g.name, g.slug, g.platform::text AS platform, g.console, g."headerUrl",

@@ -16,6 +16,8 @@ import { commentActions } from '#lib/server/comments';
 import { homeGuides } from '#lib/server/guides';
 import { profitableGames, suggestions } from '#lib/server/recommendations';
 import { randomTagline } from '#lib/taglines';
+import { getLocale } from '#lib/paraglide/runtime';
+import { playerCache } from '#lib/server/public-cache';
 import { logger } from '#lib/logger';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -39,6 +41,58 @@ function stopwatch() {
   return { time, report };
 }
 
+/**
+ * L'accueil connecté lit onze choses de front ; sur le NAS, elles s'attendaient l'une l'autre
+ * (0,5 à 0,9 s mesurés le 21/12, même sans rien de neuf). Il est gardé par joueur : servi
+ * aussitôt, et relu en arrière-plan après une synchronisation ; ses propres écritures
+ * l'effacent (`forgetPlayer`). Au-delà de dix minutes, la page attend une lecture neuve.
+ */
+const HOME_TTL = 60_000;
+const HOME_MAX_AGE = 10 * 60_000;
+
+type Viewer = NonNullable<App.Locals['user']>;
+
+async function readConnectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
+  const { time, report } = stopwatch();
+  const [home, accounts, cards, banners, barelyPlayed, unlinked, friends, guides, unlocks] =
+    await Promise.all([
+      time('dashboard', dashboard(viewer.id, viewer.showAdult)),
+      time('accounts', db.linkedAccount.count({ where: { userId: viewer.id } })),
+      time('cards', cardFeed(viewer.showAdult, 12, viewer.id)),
+      time(
+        'banners',
+        podium.then((rows) => homeBanners(rows[0], viewer.id)),
+      ),
+      time('barelyPlayed', barelyPlayedGame(viewer.id, viewer.showAdult)),
+      time('unlinked', unlinkedPlatforms(viewer.id)),
+      time('friends', friendsPlaying(viewer.id, viewer.showAdult)),
+      time('guides', homeGuides(viewer.showAdult)),
+      time('unlocks', friendUnlocks(viewer)),
+    ]);
+  report('Accueil connecté lent');
+  return {
+    at: Date.now(),
+    home,
+    accounts,
+    cards,
+    banners,
+    barelyPlayed,
+    unlinked,
+    friends,
+    guides,
+    unlocks,
+  };
+}
+
+async function connectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
+  const key = `${viewer.id}:accueil:${viewer.showAdult}:${getLocale()}`;
+  const read = () => playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL);
+  const cached = await read();
+  if (Date.now() - cached.at <= HOME_MAX_AGE) return cached;
+  playerCache.forget(key);
+  return read();
+}
+
 const selected = (viewer: App.Locals['user'], url: URL) => {
   const handle = url.searchParams.get('ami');
   const id = url.searchParams.get('deblocage');
@@ -53,7 +107,6 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
   if (locals.user) {
     setHeaders({ 'cache-control': 'private, no-store' });
     const viewer = locals.user;
-    const { time, report } = stopwatch();
     // Les recommandations sont les plus longues à calculer (jusqu'à plusieurs secondes sur le NAS)
     // et s'affichent sous la ligne de flottaison : la page part sans elles, elles suivent.
     const railTimer = stopwatch();
@@ -69,40 +122,16 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
         log.error('Recommandations :', cause);
         return { suggested: null, profitable: [] };
       });
-    const [
-      podium,
-      home,
-      accounts,
-      cards,
-      banners,
-      barelyPlayed,
-      unlinked,
-      friends,
-      guides,
-      unlocks,
-      thread,
-    ] = await Promise.all([
-      time('podium', podiumTask),
-      time('dashboard', dashboard(locals.user.id, locals.user.showAdult)),
-      time('accounts', db.linkedAccount.count({ where: { userId: locals.user.id } })),
-      time('cards', cardFeed(viewer.showAdult, 12, viewer.id)),
-      time(
-        'banners',
-        podiumTask.then((podium) => homeBanners(podium[0], locals.user!.id)),
-      ),
-      time('barelyPlayed', barelyPlayedGame(locals.user.id, locals.user.showAdult)),
-      time('unlinked', unlinkedPlatforms(locals.user.id)),
-      time('friends', friendsPlaying(locals.user.id, locals.user.showAdult)),
-      time('guides', homeGuides(locals.user.showAdult)),
-      time('unlocks', friendUnlocks(viewer)),
-      time(
-        'thread',
-        Promise.resolve(selected(viewer, url)).then((row) =>
-          row ? loadUnlockDiscussion(viewer, row, url) : null,
-        ),
+    const [podium, bundle, thread] = await Promise.all([
+      podiumTask,
+      connectedHome(viewer, podiumTask),
+      Promise.resolve(selected(viewer, url)).then((row) =>
+        row ? loadUnlockDiscussion(viewer, row, url) : null,
       ),
     ]);
-    report('Accueil connecté lent');
+    const { home, accounts, cards, barelyPlayed, unlinked, friends, guides, unlocks } = bundle;
+    // Une copie : la bannière de saison change d'une visite à l'autre, le cache ne bouge pas.
+    const banners = { ...bundle.banners };
     const { games, tiers } = home.stats;
     const { text: tagline, barelyPlayed: aboutBarelyPlayed } = randomTagline({
       games,

@@ -124,14 +124,23 @@ const visitInterval = (provider: Provider) =>
 
 const AUTO_CHECK = 60_000;
 const SITE_CHECK = 10 * 60 * 1000;
+/**
+ * Les synchronisations d'une visite partent après la page : lancées avec elle, elles prenaient
+ * les connexions et le processeur de la page même qui les déclenchait (4,2 s le 21/12, contre
+ * 0,6 s une fois parties).
+ */
+const VISIT_DELAY = 8_000;
 
 /** À chaque visite, sans la ralentir : au plus une vérification par minute et par joueur. */
 export function autoRefresh(userId: string) {
   if (!rateLimit(`rafraichissement:${userId}`, 1, AUTO_CHECK)) return;
-  if (rateLimit(`succes-site:${userId}`, 1, SITE_CHECK)) {
-    void backgroundWork('Succès du site', () => reviewSiteAchievements(userId), -1);
-  }
-  void refreshAccounts(userId, visitInterval, true).catch((cause) =>
-    log.error('Rafraîchissement :', cause),
-  );
+  const siteCheck = rateLimit(`succes-site:${userId}`, 1, SITE_CHECK);
+  setTimeout(() => {
+    if (siteCheck) {
+      void backgroundWork('Succès du site', () => reviewSiteAchievements(userId), -1);
+    }
+    void refreshAccounts(userId, visitInterval, true).catch((cause) =>
+      log.error('Rafraîchissement :', cause),
+    );
+  }, VISIT_DELAY).unref();
 }
