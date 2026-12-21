@@ -2769,5 +2769,21 @@
   "feedback_decline_reason": "Why is this feedback declined? The player will read this message.",
   "feedback_decline_send": "Decline and notify",
   "feedback_reply_label": "Team reply",
-  "feedback_reply_push": "A reply to your feedback"
+  "feedback_reply_push": "A reply to your feedback",
+  "ach_pop_games": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "In {n} game",
+        "c=*": "Across {n} games"
+      }
+    }
+  ]
 }

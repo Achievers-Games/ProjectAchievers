@@ -221,8 +221,66 @@ describe('calcul de la progression', () => {
     ]);
     const [first] = await recentUnlocks(userId);
     await markCelebrated(userId, [first!.id]);
+    expect(await recentUnlocks(userId)).toEqual([]);
+  });
+
+  it('montre au retour tous les succès arrivés depuis, puis plus rien', async () => {
+    const { userId, gameId } = await fixture(['GOLD', 'GOLD', 'GOLD', 'GOLD', 'GOLD']);
+    const hour = 60 * 60 * 1000;
+    await saveProgress(
+      userId,
+      gameId,
+      [0, 1, 2, 3, 4].map((i) => ({
+        platformAchievementId: String(i),
+        unlockedAt: new Date(Date.now() - (i + 1) * hour),
+      })),
+    );
+    const shown = await recentUnlocks(userId);
+    expect(shown).toHaveLength(5);
+    await markCelebrated(
+      userId,
+      shown.map((unlock) => unlock.id),
+    );
+    expect(await recentUnlocks(userId)).toEqual([]);
+  });
+
+  it('fête un succès arrivé après la dernière annonce, même débloqué plus tôt', async () => {
+    const { userId, gameId } = await fixture(['GOLD', 'GOLD']);
+    const hour = 60 * 60 * 1000;
+    await saveProgress(userId, gameId, [
+      { platformAchievementId: '0', unlockedAt: new Date(Date.now() - hour) },
+    ]);
+    const [first] = await recentUnlocks(userId);
+    await markCelebrated(userId, [first!.id]);
+    // Une plateforme lente rapporte après coup un succès débloqué avant celui déjà fêté.
+    await saveProgress(userId, gameId, [
+      { platformAchievementId: '1', unlockedAt: new Date(Date.now() - 2 * hour) },
+    ]);
+    await db.userAchievement.updateMany({
+      where: { userId, achievementId: { not: first!.id } },
+      data: { createdAt: new Date(Date.now() + 1000) },
+    });
     const recent = await recentUnlocks(userId);
     expect(recent.map((unlock) => unlock.title)).toEqual(['T1']);
+  });
+
+  it('ne recule pas la borne quand un vieil onglet accuse en retard', async () => {
+    const { userId, gameId } = await fixture(['GOLD', 'GOLD']);
+    await saveProgress(userId, gameId, [{ platformAchievementId: '0', unlockedAt: new Date() }]);
+    const [old] = await recentUnlocks(userId);
+    await db.userAchievement.updateMany({
+      where: { userId },
+      data: { createdAt: new Date(Date.now() - 60_000) },
+    });
+    await saveProgress(userId, gameId, [{ platformAchievementId: '1', unlockedAt: new Date() }]);
+    const [last] = await recentUnlocks(userId);
+    await markCelebrated(userId, [last!.id]);
+    await markCelebrated(userId, [old!.id]);
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+    const row = await db.userAchievement.findFirstOrThrow({
+      where: { userId, achievementId: last!.id },
+    });
+    expect(user.unlocksSeenAt).toEqual(row.createdAt);
   });
 
   it('garde la carte d’un jeu terminé loin du site jusqu’à ce que le joueur la voie', async () => {
@@ -258,7 +316,7 @@ describe('calcul de la progression', () => {
         unlockedAt: new Date(Date.now() - i * hour),
       })),
     );
-    const recent = await recentUnlocks(userId);
+    const recent = await recentUnlocks(userId, 3);
     expect(recent.map((unlock) => unlock.title)).toEqual(['T0', 'T1', 'T2']);
   });
 });

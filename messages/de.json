@@ -2737,5 +2737,21 @@
   "feedback_decline_reason": "Warum wird dieses Feedback abgelehnt? Der Spieler liest diese Nachricht.",
   "feedback_decline_send": "Ablehnen und benachrichtigen",
   "feedback_reply_label": "Antwort des Teams",
-  "feedback_reply_push": "Antwort auf dein Feedback"
+  "feedback_reply_push": "Antwort auf dein Feedback",
+  "ach_pop_games": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "In {n} Spiel",
+        "c=*": "In {n} Spielen"
+      }
+    }
+  ]
 }

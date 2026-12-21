@@ -719,17 +719,29 @@ export async function resolveSteamReview(
 
 /** Au-delà, un succès retrouvé à la visite suivante n'est plus une nouvelle. */
 const CATCH_UP_DAYS = 7;
+/** Assez pour une grosse synchronisation ; la page les résume en une annonce au-delà de quelques jeux. */
+export const CATCH_UP_MAX = 100;
 
 /**
- * Les derniers succès du joueur, pour les fêter quand il revient sur le site : ceux
- * débloqués pendant qu'il n'avait pas la page ouverte n'ont encore rien montré. Ceux déjà
- * fêtés sur une de ses pages restent tus, quel que soit l'appareil.
+ * Les succès que le joueur n'a pas encore vus : arrivés sur le site après sa borne « vus
+ * jusqu'à », pour les fêter à son retour ou en direct. Une fois l'annonce montrée, la borne
+ * avance (`markCelebrated`) et la visite suivante n'a plus rien à montrer, quel que soit
+ * l'appareil. Les plus récemment arrivés d'abord : l'accusé des premiers couvre les autres.
  */
-export async function recentUnlocks(userId: string, limit = 3) {
+export async function recentUnlocks(userId: string, limit = CATCH_UP_MAX) {
   const since = new Date(Date.now() - CATCH_UP_DAYS * 24 * 60 * 60 * 1000);
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { unlocksSeenAt: true },
+  });
   const rows = await db.userAchievement.findMany({
-    where: { userId, unlockedAt: { gte: since }, celebratedAt: null },
-    orderBy: { unlockedAt: 'desc' },
+    where: {
+      userId,
+      unlockedAt: { gte: since },
+      celebratedAt: null,
+      ...(user?.unlocksSeenAt && { createdAt: { gt: user.unlocksSeenAt } }),
+    },
+    orderBy: [{ createdAt: 'desc' }, { unlockedAt: 'desc' }],
     take: limit,
     select: {
       achievement: {
@@ -753,11 +765,23 @@ export async function recentUnlocks(userId: string, limit = 3) {
   }));
 }
 
-/** Ces succès viennent d'être envoyés à une page du joueur : plus aucun appareil ne les rejoue. */
+/**
+ * Le joueur a vu l'annonce de ces succès : ils sont fêtés, et la borne « vus jusqu'à » avance
+ * jusqu'au plus récent d'entre eux. Tout ce qui était déjà sur le site avant reste tu.
+ */
 export async function markCelebrated(userId: string, achievementIds: string[]) {
   if (!achievementIds.length) return;
+  const where = { userId, achievementId: { in: achievementIds } };
+  const { _max: last } = await db.userAchievement.aggregate({ where, _max: { createdAt: true } });
   await db.userAchievement.updateMany({
-    where: { userId, achievementId: { in: achievementIds }, celebratedAt: null },
+    where: { ...where, celebratedAt: null },
     data: { celebratedAt: new Date() },
+  });
+  const seen = last.createdAt;
+  if (!seen) return;
+  // Jamais en arrière : un vieil onglet qui accuse en retard ne rouvre pas ce qui était vu.
+  await db.user.updateMany({
+    where: { id: userId, OR: [{ unlocksSeenAt: null }, { unlocksSeenAt: { lt: seen } }] },
+    data: { unlocksSeenAt: seen },
   });
 }

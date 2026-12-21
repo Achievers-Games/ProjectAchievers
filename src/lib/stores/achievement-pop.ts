@@ -1,4 +1,5 @@
 import { get, writable } from 'svelte/store';
+import { m } from '#lib/paraglide/messages';
 import type { UnlockPop } from './sync';
 
 /** Un succès à fêter, du site ou d'une plateforme. */
@@ -22,6 +23,8 @@ export interface SitePop {
   count?: number;
   /** Les succès de plateforme annoncés : le serveur attend que le joueur les ait vus. */
   unlocks?: UnlockPop[];
+  /** Tout un retour résumé en une annonce, au-delà de quelques jeux. */
+  summary?: boolean;
 }
 
 /** Une annonce de la pile : un succès à la fois. */
@@ -73,9 +76,13 @@ export function acknowledge(ids: string[]) {
   });
 }
 
+/** Au-delà de ce nombre de jeux, un retour se résume en une seule annonce. */
+export const MAX_GAME_POPS = 3;
+
 /**
  * Met en file des succès de plateforme. Rien n'est retenu ici : un succès reçu par un onglet
- * caché, ou un téléphone en veille, reste à fêter tant que le joueur ne l'a pas vu.
+ * caché, ou un téléphone en veille, reste à fêter tant que le joueur ne l'a pas vu. Une annonce
+ * par jeu ; au-delà de quelques jeux, une seule qui les résume tous.
  */
 export function celebrateOnce(unlocks: UnlockPop[]) {
   if (!unlocks.length) return;
@@ -85,19 +92,56 @@ export function celebrateOnce(unlocks: UnlockPop[]) {
   if (!fresh.length) return;
   popQueue.update((queue) => {
     const next = [...queue];
+    // Un résumé attend déjà derrière : tout le rejoint. Jamais celui affiché, qui changerait
+    // sous les yeux du joueur.
+    const summary = next.findIndex((item, index) => index > 0 && item.pop.summary);
+    if (summary > 0) {
+      next[summary] = {
+        ...next[summary]!,
+        pop: summaryPop([...next[summary]!.pop.unlocks!, ...fresh]),
+      };
+      return next;
+    }
     // Pas de `Map.groupBy` ici : ce code tourne dans des navigateurs qui ne l'ont pas encore.
     const byGame = new Map<string, UnlockPop[]>();
     for (const unlock of fresh)
       byGame.set(unlock.slug, [...(byGame.get(unlock.slug) ?? []), unlock]);
+    const waiting = new Set(
+      next.slice(1).flatMap((item) => (item.pop.unlocks?.[0] ? [item.pop.unlocks[0].slug] : [])),
+    );
+    const games = new Set([...waiting, ...byGame.keys()]);
+    if (games.size > MAX_GAME_POPS) {
+      // Trop de jeux pour les passer un par un : les annonces de jeux en attente se fondent
+      // avec les nouvelles dans un résumé.
+      const absorbed = next.filter((item, index) => index > 0 && item.pop.category === 'platform');
+      const kept = next.filter((item) => !absorbed.includes(item));
+      const all = [...absorbed.flatMap((item) => item.pop.unlocks ?? []), ...fresh];
+      return [...kept, { id: nextId++, pop: summaryPop(all) }];
+    }
     for (const [slug, list] of byGame) {
-      // Le jeu attend déjà derrière : ses nouveaux succès le rejoignent. Jamais celui affiché,
-      // qui changerait sous les yeux du joueur.
+      // Le jeu attend déjà derrière : ses nouveaux succès le rejoignent.
       const at = next.findIndex((item, index) => index > 0 && item.pop.unlocks?.[0]?.slug === slug);
       if (at > 0) next[at] = { ...next[at]!, pop: gamePop([...next[at]!.pop.unlocks!, ...list]) };
       else next.push({ id: nextId++, pop: gamePop(list) });
     }
     return next;
   });
+}
+
+/** Tout un retour en une annonce : combien de succès, sur combien de jeux, vers les notifications. */
+function summaryPop(unlocks: UnlockPop[]): SitePop {
+  const games = new Set(unlocks.map((unlock) => unlock.slug)).size;
+  return {
+    icon: '',
+    category: 'platform',
+    level: 0,
+    image: unlocks[0]?.icon ?? null,
+    unlocks,
+    title: m.ach_pop_games({ count: games }),
+    count: unlocks.length,
+    summary: true,
+    href: '/notifications',
+  };
 }
 
 /**

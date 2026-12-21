@@ -96,4 +96,25 @@ describe('succès affiché par-dessus la page', () => {
     await tick();
     expect(container.querySelector('.pop')?.textContent).toContain('Troisième');
   });
+
+  it('résume un retour sur beaucoup de jeux et mène aux notifications', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(null, { status: 204 }))),
+    );
+    celebrateOnce(
+      Array.from({ length: 5 }, (_, i) => ({
+        id: `jeu-${i}`,
+        title: `Succès ${i}`,
+        icon: null,
+        game: `Jeu ${i}`,
+        slug: `jeu-${i}`,
+      })),
+    );
+    const { container } = render(AchievementPop);
+    const link = container.querySelector('a.pop') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/notifications');
+    expect(link.textContent).toContain('5 achievements unlocked');
+    expect(link.textContent).toContain('Across 5 games');
+  });
 });

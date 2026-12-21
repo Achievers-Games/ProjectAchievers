@@ -13,7 +13,7 @@ describe('accusé de réception des succès fêtés', () => {
     expect(parseCelebratedIds('[""]')).toBeNull();
     expect(parseCelebratedIds(JSON.stringify(['x'.repeat(65)]))).toBeNull();
     expect(
-      parseCelebratedIds(JSON.stringify(Array.from({ length: 51 }, (_, i) => `${i}`))),
+      parseCelebratedIds(JSON.stringify(Array.from({ length: 101 }, (_, i) => `${i}`))),
     ).toBeNull();
   });
 });

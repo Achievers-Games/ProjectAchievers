@@ -2769,5 +2769,21 @@
   "feedback_decline_reason": "Pourquoi ce retour est refusé ? Le joueur lira ce message.",
   "feedback_decline_send": "Refuser et prévenir",
   "feedback_reply_label": "Réponse de l'équipe",
-  "feedback_reply_push": "Réponse à ton retour"
+  "feedback_reply_push": "Réponse à ton retour",
+  "ach_pop_games": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "Dans {n} jeu",
+        "c=*": "Dans {n} jeux"
+      }
+    }
+  ]
 }

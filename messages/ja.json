@@ -2655,5 +2655,21 @@
   "feedback_decline_reason": "このフィードバックを却下する理由は？プレイヤーに表示されます。",
   "feedback_decline_send": "却下して通知",
   "feedback_reply_label": "チームからの返信",
-  "feedback_reply_push": "フィードバックへの返信"
+  "feedback_reply_push": "フィードバックへの返信",
+  "ach_pop_games": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} 本のゲーム",
+        "c=*": "{n} 本のゲーム"
+      }
+    }
+  ]
 }

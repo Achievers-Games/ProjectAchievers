@@ -1,5 +1,5 @@
-/** Quelques succès à la fois : le rattrapage en envoie trois, une synchronisation un peu plus. */
-const MAX_IDS = 50;
+/** Une annonce peut résumer tout un rattrapage (`CATCH_UP_MAX`). */
+const MAX_IDS = 100;
 const MAX_ID_LENGTH = 64;
 
 /** Les identifiants envoyés par la page, ou `null` s'ils ne ressemblent à rien d'attendu. */

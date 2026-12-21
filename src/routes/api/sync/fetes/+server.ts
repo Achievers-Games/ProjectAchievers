@@ -5,7 +5,7 @@ import { markCelebrated } from '#lib/server/sync/store';
 import { m } from '#lib/paraglide/messages';
 import type { RequestHandler } from './$types';
 
-const MAX_BODY = 4096;
+const MAX_BODY = 8192;
 
 /**
  * La page a vraiment montré ces succès au joueur, onglet visible : plus aucun appareil ne les

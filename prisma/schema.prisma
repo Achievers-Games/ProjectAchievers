@@ -201,6 +201,8 @@ model User {
   clansSeenAt         DateTime?
   /// Dernière lecture du centre de notifications : succès et jeux terminés avant cette date sont vus.
   notificationsSeenAt DateTime?
+  /// Annonces de succès : ceux arrivés sur le site jusqu'à cette date ont été montrés au joueur.
+  unlocksSeenAt       DateTime?
   role                Role         @default(USER)
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt

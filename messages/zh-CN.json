@@ -2655,5 +2655,21 @@
   "feedback_decline_reason": "为什么拒绝这条反馈？玩家会看到这条消息。",
   "feedback_decline_send": "拒绝并通知",
   "feedback_reply_label": "团队回复",
-  "feedback_reply_push": "你的反馈有了回复"
+  "feedback_reply_push": "你的反馈有了回复",
+  "ach_pop_games": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "来自 {n} 款游戏",
+        "c=*": "来自 {n} 款游戏"
+      }
+    }
+  ]
 }

@@ -159,4 +159,40 @@ describe('succès fêtés à la visite', () => {
     // Baldur’s Gate 3 reste à l'écran ; le succès du site passe devant Tunic.
     expect(get(popQueue).map((item) => item.pop.title)).toEqual(['Bêta', 'Fort Knox', 'Épée']);
   });
+
+  /** Un succès de chaque jeu, pour dépasser le nombre d'annonces par jeu. */
+  const games = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      ...unlock,
+      id: `jeu-${i}`,
+      title: `Succès ${i}`,
+      game: `Jeu ${i}`,
+      slug: `jeu-${i}`,
+    }));
+
+  it('résume un retour sur beaucoup de jeux en une seule annonce', () => {
+    celebrateOnce([...games(5), { ...unlock, id: 'jeu-0-bis', slug: 'jeu-0' }]);
+    const pops = get(popQueue).map((item) => item.pop);
+    expect(pops).toHaveLength(1);
+    expect(pops[0]).toMatchObject({ count: 6, summary: true, href: '/notifications' });
+    expect(pops[0]!.title).toContain('5');
+  });
+
+  it('accuse réception de tout le résumé d’un coup', () => {
+    celebrateOnce(games(4));
+    present(get(popQueue)[0]!);
+    expect(acknowledged()).toEqual([['jeu-0', 'jeu-1', 'jeu-2', 'jeu-3']]);
+  });
+
+  it('fond les jeux en attente dans le résumé, sans toucher à l’annonce affichée', () => {
+    celebrateOnce(games(2));
+    celebrateOnce(games(6).slice(2));
+    const pops = get(popQueue).map((item) => item.pop);
+    // Jeu 0 reste à l'écran ; Jeu 1 attendait et rejoint les quatre nouveaux.
+    expect(pops.map((pop) => pop.title)).toEqual(['Succès 0', expect.any(String)]);
+    expect(pops[1]).toMatchObject({ count: 5, summary: true });
+    // Les suivants rejoignent le résumé qui attend.
+    celebrateOnce([{ ...unlock, id: 'jeu-9', slug: 'jeu-9' }]);
+    expect(get(popQueue)[1]!.pop.count).toBe(6);
+  });
 });

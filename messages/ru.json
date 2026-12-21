@@ -2812,5 +2812,21 @@
   "feedback_decline_reason": "Почему отзыв отклонён? Игрок прочитает это сообщение.",
   "feedback_decline_send": "Отклонить и уведомить",
   "feedback_reply_label": "Ответ команды",
-  "feedback_reply_push": "Ответ на ваш отзыв"
+  "feedback_reply_push": "Ответ на ваш отзыв",
+  "ach_pop_games": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "В {n} игре",
+        "c=*": "В {n} играх"
+      }
+    }
+  ]
 }
