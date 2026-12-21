@@ -1,6 +1,6 @@
 import { Prisma, type Platform } from '#prisma';
 import { db } from './db';
-import { PLAYER_TTL, PublicCache, playerCache } from './public-cache';
+import { PLAYER_TTL, PublicCache, forgetPlayer, playerCache } from './public-cache';
 import { gameScore } from '#lib/score';
 import { achievementPoints } from './queries/shared';
 
@@ -442,5 +442,7 @@ export async function dismissSuggestion(userId: string, gameId: string, dismisse
   } else {
     await db.dismissedSuggestion.deleteMany({ where: { userId, gameId } });
   }
+  // Ses suggestions et son accueil sont gardés : sans cela, le jeu écarté y resterait.
+  forgetPlayer(userId);
   return true;
 }
