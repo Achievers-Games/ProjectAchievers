@@ -14,6 +14,10 @@ services:
     restart: unless-stopped
     logging: *logging
     mem_limit: 384m
+    # Comme le site : hors du swap, qui est sur le disque dur (voir le service site).
+    mem_swappiness: 1
+    # Les 64 Mo par défaut de /dev/shm faisaient échouer les tris et jointures en mémoire partagée.
+    shm_size: 256m
     command:
       - postgres
       - -c
@@ -31,7 +35,7 @@ services:
       - max_connections=30
     # Aussi, par ALTER SYSTEM dans la base (postgresql.auto.conf, 21/12) :
     # max_parallel_workers_per_gather=0. Les requêtes parallèles échouaient faute de mémoire
-    # partagée (/dev/shm de 64 Mo du conteneur) et n'apportent rien sur ce disque dur.
+    # partagée et n'apportent rien sur ce disque dur.
     environment:
       POSTGRES_USER: achievers
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
