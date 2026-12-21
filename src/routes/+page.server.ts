@@ -48,8 +48,6 @@ function stopwatch() {
  * l'effacent (`forgetPlayer`). Au-delà de dix minutes, la page attend une lecture neuve.
  */
 const HOME_TTL = 60_000;
-/** Les synchronisations des autres joueurs ne le font pas relire plus d'une fois par minute. */
-const HOME_MIN_AGE = 60_000;
 const HOME_MAX_AGE = 10 * 60_000;
 
 type Viewer = NonNullable<App.Locals['user']>;
@@ -89,7 +87,7 @@ async function readConnectedHome(viewer: Viewer, podium: ReturnType<typeof homeP
 async function connectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
   const key = `${viewer.id}:accueil:${viewer.showAdult}:${getLocale()}`;
   const read = () =>
-    playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL, HOME_MIN_AGE);
+    playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL);
   const cached = await read();
   if (Date.now() - cached.at <= HOME_MAX_AGE) return cached;
   playerCache.forget(key);
