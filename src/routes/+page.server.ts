@@ -21,6 +21,24 @@ import type { Actions, PageServerLoad } from './$types';
 
 const log = logger('Accueil');
 
+/** Au-delà, l'accueil connecté écrit au journal la durée de chaque lecture (mesure du 21/12). */
+const SLOW_HOME = 400;
+
+/** Chronomètre chaque lecture de l'accueil : le journal dit laquelle retient la page. */
+function stopwatch() {
+  const started = performance.now();
+  const parts: Record<string, number> = {};
+  const time = <T>(name: string, task: Promise<T>) =>
+    task.finally(() => {
+      parts[name] = Math.round(performance.now() - started);
+    });
+  const report = (label: string) => {
+    const total = Math.round(performance.now() - started);
+    if (total >= SLOW_HOME) log.warn(label, { totalMs: total, ...parts });
+  };
+  return { time, report };
+}
+
 const selected = (viewer: App.Locals['user'], url: URL) => {
   const handle = url.searchParams.get('ami');
   const id = url.searchParams.get('deblocage');
@@ -35,13 +53,18 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
   if (locals.user) {
     setHeaders({ 'cache-control': 'private, no-store' });
     const viewer = locals.user;
+    const { time, report } = stopwatch();
     // Les recommandations sont les plus longues à calculer (jusqu'à plusieurs secondes sur le NAS)
     // et s'affichent sous la ligne de flottaison : la page part sans elles, elles suivent.
+    const railTimer = stopwatch();
     const rails = Promise.all([
-      suggestions(viewer.id, viewer.showAdult),
-      profitableGames(viewer.id, viewer.showAdult),
+      railTimer.time('suggestions', suggestions(viewer.id, viewer.showAdult)),
+      railTimer.time('profitable', profitableGames(viewer.id, viewer.showAdult)),
     ])
-      .then(([suggested, profitable]) => ({ suggested, profitable }))
+      .then(([suggested, profitable]) => {
+        railTimer.report('Rangées lentes');
+        return { suggested, profitable };
+      })
       .catch((cause) => {
         log.error('Recommandations :', cause);
         return { suggested: null, profitable: [] };
@@ -59,20 +82,27 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       unlocks,
       thread,
     ] = await Promise.all([
-      podiumTask,
-      dashboard(locals.user.id, locals.user.showAdult),
-      db.linkedAccount.count({ where: { userId: locals.user.id } }),
-      cardFeed(viewer.showAdult, 12, viewer.id),
-      podiumTask.then((podium) => homeBanners(podium[0], locals.user!.id)),
-      barelyPlayedGame(locals.user.id, locals.user.showAdult),
-      unlinkedPlatforms(locals.user.id),
-      friendsPlaying(locals.user.id, locals.user.showAdult),
-      homeGuides(locals.user.showAdult),
-      friendUnlocks(viewer),
-      Promise.resolve(selected(viewer, url)).then((row) =>
-        row ? loadUnlockDiscussion(viewer, row, url) : null,
+      time('podium', podiumTask),
+      time('dashboard', dashboard(locals.user.id, locals.user.showAdult)),
+      time('accounts', db.linkedAccount.count({ where: { userId: locals.user.id } })),
+      time('cards', cardFeed(viewer.showAdult, 12, viewer.id)),
+      time(
+        'banners',
+        podiumTask.then((podium) => homeBanners(podium[0], locals.user!.id)),
+      ),
+      time('barelyPlayed', barelyPlayedGame(locals.user.id, locals.user.showAdult)),
+      time('unlinked', unlinkedPlatforms(locals.user.id)),
+      time('friends', friendsPlaying(locals.user.id, locals.user.showAdult)),
+      time('guides', homeGuides(locals.user.showAdult)),
+      time('unlocks', friendUnlocks(viewer)),
+      time(
+        'thread',
+        Promise.resolve(selected(viewer, url)).then((row) =>
+          row ? loadUnlockDiscussion(viewer, row, url) : null,
+        ),
       ),
     ]);
+    report('Accueil connecté lent');
     const { games, tiers } = home.stats;
     const { text: tagline, barelyPlayed: aboutBarelyPlayed } = randomTagline({
       games,
