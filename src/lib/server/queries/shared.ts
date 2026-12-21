@@ -107,49 +107,40 @@ const BEST_GAMES = 3;
  * paie, sans écraser ceux qui avancent partout. Chaque version d'un jeu possédé sur plusieurs
  * plateformes rapporte ses propres points : refaire un jeu ailleurs est un exploit de plus. Les
  * cartes, elles, comptent une fois par jeu ; un jeu caché par le joueur ne compte pas.
- * `scope` filtre les joueurs dès la lecture des succès, la partie la plus coûteuse.
+ * Les succès sont déjà comptés par jeu (`UserGame.unlockedCommon`…) : rien ne parcourt le
+ * catalogue. `scope` filtre les joueurs.
  */
 export const playerScores = (scope: (userId: Prisma.Sql) => Prisma.Sql) => {
-  const classes = RARITY_CLASSES.map(
-    (rarity) => Prisma.sql`count(*) FILTER (WHERE class = ${rarity}) AS ${Prisma.raw(rarity)}`,
-  );
   const steps = COMPLETION_STEPS.map(
     (_, index) => Prisma.sql`
       count(*) FILTER (WHERE step = ${index + 1}::int AND points > 0) AS ${Prisma.raw(`s${index + 1}`)},
       sum(total - points) FILTER (WHERE step = ${index + 1}::int) AS ${Prisma.raw(`b${index + 1}`)}`,
   );
   const stepColumns = COMPLETION_STEPS.flatMap((_, index) => [`s${index + 1}`, `b${index + 1}`]);
+  // Les colonnes tenues à jour par la base (migration `score_counts`), une par classe.
+  const columns = RARITY_CLASSES.map((rarity) => ({
+    rarity: Prisma.raw(rarity),
+    count: Prisma.raw(`ug."unlocked${rarity[0]!.toUpperCase()}${rarity.slice(1)}"`),
+    points: ACHIEVEMENT_POINTS[rarity],
+  }));
   return Prisma.sql`
-  unlocked AS (
-    SELECT ua."userId", a."gameId", ${rarityClass(Prisma.sql`a."globalRarity"`)} AS class
-    FROM "UserAchievement" ua
-    JOIN "Achievement" a ON a.id = ua."achievementId"
-    WHERE ${scope(Prisma.sql`ua."userId"`)}
-  ), earned AS (
-    SELECT "userId", "gameId", ${Prisma.join(classes)},
-           sum(CASE class ${Prisma.join(
-             RARITY_CLASSES.map(
-               (rarity) => Prisma.sql`WHEN ${rarity} THEN ${ACHIEVEMENT_POINTS[rarity]}::int`,
-             ),
-             ' ',
-           )} END) AS points
-    FROM unlocked
-    GROUP BY 1, 2
-  ), versions AS (
-    SELECT ug."userId", ug."gameId", COALESCE(g."familyKey", g.id) AS family,
-           max(COALESCE(g.tier, 1)) FILTER (WHERE ug.completion >= 100)
-             OVER (PARTITION BY ug."userId", COALESCE(g."familyKey", g.id)) AS tier,
-           floor(LEAST(GREATEST(ug.completion, 0), 100) / ${COMPLETION_STEP}::int) AS step,
-           COALESCE(e.common, 0) AS common, COALESCE(e.uncommon, 0) AS uncommon,
-           COALESCE(e.rare, 0) AS rare, COALESCE(e.epic, 0) AS epic,
-           COALESCE(e.points, 0) AS points,
-           floor(COALESCE(e.points, 0)
-             * (1 + floor(LEAST(GREATEST(ug.completion, 0), 100) / ${COMPLETION_STEP}::int)
-               * ${COMPLETION_STEP}::int / 100.0)) AS total
+  played AS (
+    SELECT ug."userId", ug."gameId", ug.completion,
+           ${Prisma.join(columns.map(({ rarity, count }) => Prisma.sql`${count} AS ${rarity}`))},
+           ${Prisma.join(
+             columns.map(({ count, points }) => Prisma.sql`${count} * ${points}::int`),
+             ' + ',
+           )} AS points,
+           floor(LEAST(GREATEST(ug.completion, 0), 100) / ${COMPLETION_STEP}::int) AS step
     FROM "UserGame" ug
-    JOIN "Game" g ON g.id = ug."gameId"
-    LEFT JOIN earned e ON e."userId" = ug."userId" AND e."gameId" = ug."gameId"
     WHERE NOT ug.hidden AND ${scope(Prisma.sql`ug."userId"`)}
+  ), versions AS (
+    SELECT p.*, COALESCE(g."familyKey", g.id) AS family,
+           max(COALESCE(g.tier, 1)) FILTER (WHERE p.completion >= 100)
+             OVER (PARTITION BY p."userId", COALESCE(g."familyKey", g.id)) AS tier,
+           floor(p.points * (1 + p.step * ${COMPLETION_STEP}::int / 100.0)) AS total
+    FROM played p
+    JOIN "Game" g ON g.id = p."gameId"
   ), families AS (
     -- Un jeu par ligne : sa meilleure carte, ses versions additionnées, et la version qui
     -- rapporte le plus pour le nommer.
