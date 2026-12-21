@@ -86,8 +86,7 @@ async function readConnectedHome(viewer: Viewer, podium: ReturnType<typeof homeP
 
 async function connectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
   const key = `${viewer.id}:accueil:${viewer.showAdult}:${getLocale()}`;
-  const read = () =>
-    playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL);
+  const read = () => playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL);
   const cached = await read();
   if (Date.now() - cached.at <= HOME_MAX_AGE) return cached;
   playerCache.forget(key);
