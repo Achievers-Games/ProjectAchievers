@@ -15,7 +15,9 @@ const waitMs = process.argv[4] === undefined ? 20 * 60_000 : Number(process.argv
 const get = (path) =>
   fetch(`${base}${path}`, {
     redirect: 'manual',
-    headers: { 'User-Agent': 'Achievers-Smoke/1' },
+    // Comme un clic depuis le site : Cloudflare met un défi sur /auth/*/start venu d'ailleurs
+    // (scripts/nas-cloudflare-bots.sh).
+    headers: { 'User-Agent': 'Achievers-Smoke/1', Referer: `${base}/connexion` },
     signal: AbortSignal.timeout(20_000),
   });
 
