@@ -6,6 +6,9 @@ import { unseenNotices } from '#lib/server/notifications';
 import { steamPrivacy } from '#lib/server/sync/steam-http';
 import { steamReviewState } from '#lib/steam-review-state';
 import type { LayoutServerLoad } from './$types';
+import { logger } from '#lib/logger';
+
+const log = logger('Mise en page');
 import { SEASON, SEASON_ANNOUNCEMENT_ID, seasonState } from '#lib/season';
 
 const REVIEW_DAYS = 30;
@@ -53,6 +56,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends }) => {
   depends('app:sync');
   depends('app:invites');
   depends('app:notices');
+  const started = performance.now();
   const [unread, invites, unseen, steam, steamReviews] = locals.user
     ? await Promise.all([
         unreadCount(locals.user.id),
@@ -66,6 +70,9 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends }) => {
         playerSteamReviews(locals.user.id),
       ])
     : [0, { friends: 0, clans: 0 }, 0, null, []];
+  const elapsed = Math.round(performance.now() - started);
+  // Mesure du 21/12 : l'accueil connecté reste lent alors que ses propres lectures sont gardées.
+  if (elapsed >= 300) log.warn('Lectures du compte lentes', { durationMs: elapsed });
   return {
     seasonAnnouncement:
       seasonState(SEASON) === 'running'

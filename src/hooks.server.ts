@@ -171,8 +171,10 @@ const secured: Handle = async ({ event, resolve }) => {
 
   const mutation = changesPublicData(event.request.method, path);
   let response: Response;
+  let sessionMs: number | undefined;
   try {
     event.locals.user = await validateSession(event.cookies);
+    sessionMs = Math.round(performance.now() - started);
     // Une action rend souvent la page dans la même requête : elle ne doit pas lire l'avant.
     if (mutation && event.locals.user) forgetPlayer(event.locals.user.id);
     if (event.locals.user && page) autoRefresh(event.locals.user.id);
@@ -201,6 +203,7 @@ const secured: Handle = async ({ event, resolve }) => {
         route: event.route.id,
         durationMs: duration,
         connected: Boolean(event.locals.user),
+        sessionMs,
       });
     }
   }

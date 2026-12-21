@@ -48,6 +48,8 @@ function stopwatch() {
  * l'effacent (`forgetPlayer`). Au-delà de dix minutes, la page attend une lecture neuve.
  */
 const HOME_TTL = 60_000;
+/** Les synchronisations des autres joueurs ne le font pas relire plus d'une fois par minute. */
+const HOME_MIN_AGE = 60_000;
 const HOME_MAX_AGE = 10 * 60_000;
 
 type Viewer = NonNullable<App.Locals['user']>;
@@ -86,7 +88,8 @@ async function readConnectedHome(viewer: Viewer, podium: ReturnType<typeof homeP
 
 async function connectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
   const key = `${viewer.id}:accueil:${viewer.showAdult}:${getLocale()}`;
-  const read = () => playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL);
+  const read = () =>
+    playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL, HOME_MIN_AGE);
   const cached = await read();
   if (Date.now() - cached.at <= HOME_MAX_AGE) return cached;
   playerCache.forget(key);
@@ -122,13 +125,19 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
         log.error('Recommandations :', cause);
         return { suggested: null, profitable: [] };
       });
+    const page = stopwatch();
     const [podium, bundle, thread] = await Promise.all([
-      podiumTask,
-      connectedHome(viewer, podiumTask),
-      Promise.resolve(selected(viewer, url)).then((row) =>
-        row ? loadUnlockDiscussion(viewer, row, url) : null,
+      page.time('podium', podiumTask),
+      page.time('home', connectedHome(viewer, podiumTask)),
+      page.time(
+        'thread',
+        Promise.resolve(selected(viewer, url)).then((row) =>
+          row ? loadUnlockDiscussion(viewer, row, url) : null,
+        ),
       ),
+      page.time('backdrop', backdropTask),
     ]);
+    page.report('Accueil connecté : attente de la page');
     const { home, accounts, cards, barelyPlayed, unlinked, friends, guides, unlocks } = bundle;
     // Une copie : la bannière de saison change d'une visite à l'autre, le cache ne bouge pas.
     const banners = { ...bundle.banners };
