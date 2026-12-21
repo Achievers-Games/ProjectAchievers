@@ -1,5 +1,5 @@
 import { SEASON, seasonState, type Season } from '#lib/season';
-import { publicCache } from './public-cache';
+import { HEAVY_MIN_AGE, HEAVY_TTL, publicCache } from './public-cache';
 import { seasonStats, type SeasonStats } from './queries/season';
 import { grantSeasonFrames } from './season-frames';
 import { grantSeasonBanners } from './season-banners';
@@ -7,7 +7,8 @@ import { grantSeasonTitles } from './titles';
 import type { SeasonFacts } from './site-rules';
 
 /** Une lecture commune aux pages et aux succès ; les synchronisations invalident ce cache. */
-export const currentSeasonStats = () => publicCache.read('season', () => seasonStats(SEASON));
+export const currentSeasonStats = () =>
+  publicCache.read('season', () => seasonStats(SEASON), HEAVY_TTL, HEAVY_MIN_AGE);
 
 export const seasonParticipant = (stats: SeasonStats, userId: string | undefined) =>
   stats.ranking.find((row) => row.id === userId);

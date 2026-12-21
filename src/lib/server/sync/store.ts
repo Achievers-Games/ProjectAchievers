@@ -475,7 +475,8 @@ export async function saveProgress(
     },
     { timeout: 30_000 },
   );
-  forgetPlayer(userId);
+  // Une synchronisation sans rien de neuf (la plupart, à chaque visite) garde ses calculs.
+  if (result.gained || result.removed || result.withdrawn) forgetPlayer(userId);
   if (result.withdrawn) refreshPublicCache();
   if (result.reviewChanged) await publishSteamReview(userId);
   return { gained: result.gained, fresh: result.fresh, removed: result.removed };

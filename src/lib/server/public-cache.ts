@@ -5,6 +5,8 @@ type Entry = {
   refreshing?: Promise<unknown>;
   /** Les données ont changé pendant une lecture : sa valeur sera relue dès son arrivée. */
   outdated?: boolean;
+  /** Avant cet instant, une écriture ne fait pas relire la valeur (`minAge`). */
+  floor?: number;
 };
 
 /**
@@ -23,12 +25,16 @@ export class PublicCache {
     private readonly now = Date.now,
   ) {}
 
-  read<T>(key: string, load: () => Promise<T>, ttl = 15_000): Promise<T> {
+  /**
+   * `minAge` : un calcul lourd n'est pas relancé par chaque écriture du site, seulement quand sa
+   * valeur a au moins cet âge. Le podium (2,4 s) était relu 89 fois en 1 h 40 le 21/12.
+   */
+  read<T>(key: string, load: () => Promise<T>, ttl = 15_000, minAge = 0): Promise<T> {
     const cached = this.entries.get(key);
     if (cached && cached.expires > this.now()) return cached.value as Promise<T>;
     // `expires` n'est fini qu'une fois la valeur arrivée : elle se sert pendant la relecture.
     if (cached && cached.expires !== Infinity) {
-      this.refresh(key, cached, load, ttl);
+      this.refresh(key, cached, load, ttl, minAge);
       return cached.value as Promise<T>;
     }
     const value = Promise.resolve().then(load);
@@ -39,6 +45,7 @@ export class PublicCache {
     entry.value.then(
       () => {
         entry.expires = entry.outdated ? 0 : this.now() + ttl;
+        entry.floor = this.now() + minAge;
         entry.outdated = false;
       },
       () => {
@@ -48,7 +55,13 @@ export class PublicCache {
     return value;
   }
 
-  private refresh(key: string, entry: Entry, load: () => Promise<unknown>, ttl: number) {
+  private refresh(
+    key: string,
+    entry: Entry,
+    load: () => Promise<unknown>,
+    ttl: number,
+    minAge: number,
+  ) {
     if (entry.refreshing) return;
     const refreshing = Promise.resolve().then(load);
     entry.refreshing = refreshing;
@@ -60,6 +73,7 @@ export class PublicCache {
         if (this.entries.get(key) !== entry) return;
         entry.value = refreshing;
         entry.expires = entry.outdated ? 0 : this.now() + ttl;
+        entry.floor = this.now() + minAge;
         entry.outdated = false;
       },
       () => {
@@ -78,7 +92,7 @@ export class PublicCache {
   markStale() {
     for (const entry of this.entries.values()) {
       if (entry.expires === Infinity || entry.refreshing) entry.outdated = true;
-      else entry.expires = 0;
+      else entry.expires = Math.min(entry.expires, entry.floor ?? 0);
     }
   }
 
@@ -96,6 +110,14 @@ export class PublicCache {
 }
 
 export const publicCache = new PublicCache();
+
+/**
+ * Podium, saison, clans : plus d'une seconde chacun, relus au plus toutes les deux minutes sur
+ * écriture, et toutes les cinq minutes sans écriture. Un vidage (`invalidatePublicCache`, après
+ * une écriture de clan ou de compte) les relit toujours aussitôt.
+ */
+export const HEAVY_TTL = 5 * 60_000;
+export const HEAVY_MIN_AGE = 2 * 60_000;
 
 /**
  * Les calculs propres à un joueur connecté (score, jeux les plus rentables) : 0,7 s chacun sur le

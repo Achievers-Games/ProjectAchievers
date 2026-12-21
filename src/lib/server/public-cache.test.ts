@@ -155,4 +155,32 @@ describe('cache public borné', () => {
     await cache.read('c', async () => 3);
     expect(await cache.read('a', async () => 4)).toBe(4);
   });
+
+  it("ne relit un calcul lourd sur écriture qu'une fois son âge minimum atteint", async () => {
+    let now = 0;
+    const cache = new PublicCache(2, () => now);
+    let value = 1;
+    const load = vi.fn(async () => value);
+    expect(await cache.read('podium', load, 300_000, 120_000)).toBe(1);
+    value = 2;
+    now = 60_000;
+    cache.markStale();
+    expect(await cache.read('podium', load, 300_000, 120_000)).toBe(1);
+    expect(load).toHaveBeenCalledOnce();
+    now = 130_000;
+    // Passé l'âge minimum, la valeur est périmée : l'ancienne est servie pendant la relecture.
+    expect(await cache.read('podium', load, 300_000, 120_000)).toBe(1);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(await cache.read('podium', load, 300_000, 120_000)).toBe(2);
+  });
+
+  it('oublie les clés d’un joueur sans toucher aux autres', async () => {
+    const cache = new PublicCache(4);
+    await cache.read('u1:stats', async () => 1);
+    await cache.read('u2:stats', async () => 2);
+    cache.forget('u1:');
+    expect(await cache.read('u1:stats', async () => 10)).toBe(10);
+    expect(await cache.read('u2:stats', async () => 20)).toBe(2);
+  });
 });
