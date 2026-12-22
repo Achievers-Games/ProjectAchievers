@@ -12,14 +12,29 @@ const base = (process.argv[2] ?? 'https://achievers.games').replace(/\/$/, '');
 const expected = process.argv[3];
 const waitMs = process.argv[4] === undefined ? 20 * 60_000 : Number(process.argv[4]) * 1000;
 
-const get = (path) =>
-  fetch(`${base}${path}`, {
+const get = (path, origin = base) =>
+  fetch(`${origin}${path}`, {
     redirect: 'manual',
-    // Comme un clic depuis le site : Cloudflare met un défi sur /auth/*/start venu d'ailleurs
-    // (scripts/nas-cloudflare-bots.sh).
-    headers: { 'User-Agent': 'Achievers-Smoke/1', Referer: `${base}/connexion` },
+    // L'adresse du visiteur vient de Cloudflare : sans lui, le site la demande quand même.
+    headers: {
+      'User-Agent': 'Achievers-Smoke/1',
+      ...(origin === base ? {} : { 'CF-Connecting-IP': '127.0.0.1' }),
+    },
     signal: AbortSignal.timeout(20_000),
   });
+
+/**
+ * Cloudflare met un défi sur tous les débuts de connexion (scripts/nas-cloudflare-bots.sh). Depuis
+ * le conteneur du site, la redirection se vérifie alors sans passer par lui ; d'ailleurs, le défi
+ * montre seulement que l'adresse est protégée.
+ */
+async function verify(path, check) {
+  const response = await get(path);
+  const challenged = response.headers.get('cf-mitigated') === 'challenge';
+  if (!challenged || !path.startsWith('/auth/')) return check(response);
+  if (!process.env.APP_VERSION) return null;
+  return check(await get(path, `http://127.0.0.1:${process.env.PORT ?? 3000}`));
+}
 
 async function waitForVersion() {
   const deadline = Date.now() + waitMs;
@@ -82,7 +97,7 @@ let failed = 0;
 for (const [path, check] of checks) {
   let problem;
   try {
-    problem = check(await get(path));
+    problem = await verify(path, check);
   } catch (error) {
     problem = String(error);
   }

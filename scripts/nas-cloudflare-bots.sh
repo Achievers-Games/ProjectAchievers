@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Deux réglages WAF contre les robots qui font ramer le NAS (mesuré le 21/12/2026) :
 # - un robot déguisé en Chrome 152-154 suivait ~23 000 fois par jour les liens « Se connecter
-#   avec… » (/auth/*/start) : défi Cloudflare sur ces adresses quand on n'arrive pas d'une page du
-#   site, sauf robots vérifiés (Google doit y lire le `noindex`). Un joueur qui clique sur le
-#   bouton envoie l'origine du site (Referrer-Policy) et ne voit aucun défi ;
+#   avec… » (/auth/*/start) : défi Cloudflare sur ces adresses, sauf robots vérifiés (Google doit
+#   y lire le `noindex`). Les clics venus du site en étaient dispensés jusqu'au 22/12/2026 : les
+#   robots se sont mis à envoyer la même origine, 7 300 fois en douze heures ;
 # - Amzn-SearchBot lisait ~8 600 pages par jour sans visiteur en retour : ajouté au blocage.
 # Le jeton reste sur le NAS ; l'appel part du conteneur du site, qui a Node.
 # Usage : bash scripts/nas-cloudflare-bots.sh
@@ -50,11 +50,11 @@ if (block.expression.includes(amazon)) {
   console.log('Amzn-SearchBot : ajouté au blocage.');
 }
 
-// 2. Défi sur les débuts de connexion venus d'ailleurs que du site, sauf robots vérifiés.
+// 2. Défi sur tous les débuts de connexion, sauf robots vérifiés.
 const LOGIN = 'Défi sur les débuts de connexion, sauf robots vérifiés';
 const login =
   '(http.request.uri.path contains "/auth/" and ends_with(http.request.uri.path, "/start")' +
-  ' and not starts_with(http.referer, "https://achievers.games/") and not cf.client.bot)';
+  ' and not cf.client.bot)';
 const existing = ruleset.rules.find((r) => r.description === LOGIN);
 const rule = { action: 'managed_challenge', expression: login, description: LOGIN, enabled: true };
 if (existing && existing.expression === login) {
