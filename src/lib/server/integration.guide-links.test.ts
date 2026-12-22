@@ -158,14 +158,14 @@ describe('liens d’un guide officiel', () => {
     const onXbox = await achievement(xbox.id, 'X1', 'Au travail');
     const md = '**Back to Work**, **Seulement ici**, **Jamais vu**';
 
-    const fromSteam = (await guideLinks(steam, 'fr'))(renderGuide(md), md);
+    const fromSteam = (await guideLinks(steam, 'fr'))(renderGuide(md), renderGuide(md));
     expect(fromSteam).toContain(`<a href="/succes/${onSteam.id}"><strong>Au travail`);
     expect(fromSteam).toContain(`<a href="/succes/${steamOnly.id}">`);
     expect(fromSteam).not.toContain('<a href="/succes/undefined');
     expect(fromSteam.match(/<a /g)).toHaveLength(2);
 
     // La version Xbox n'a pas de nom anglais : il passe par le succès Steam du même nom français.
-    const fromXbox = (await guideLinks(xbox, 'fr'))(renderGuide(md), md);
+    const fromXbox = (await guideLinks(xbox, 'fr'))(renderGuide(md), renderGuide(md));
     expect(fromXbox).toContain(`<a href="/succes/${onXbox.id}"><strong>Back to Work`);
     expect(fromXbox.match(/<a /g)).toHaveLength(1);
   });

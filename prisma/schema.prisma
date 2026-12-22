@@ -1019,9 +1019,22 @@ model Guide {
   checks       GuideCheck[]
   comments     Comment[]
   translations ContentTranslation[]
+  html         GuideHtml[]
 
   @@index([achievementId, score])
   @@index([gameId, score])
+}
+
+/// Un texte de guide déjà mis en forme. Un déclencheur l'efface quand le texte du guide change.
+model GuideHtml {
+  guideId   String
+  guide     Guide    @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  /// Empreinte du texte et de la version du rendu.
+  key       String
+  html      String
+  createdAt DateTime @default(now())
+
+  @@id([guideId, key])
 }
 
 /// Une case cochée par un joueur, repérée par son rang dans le guide.

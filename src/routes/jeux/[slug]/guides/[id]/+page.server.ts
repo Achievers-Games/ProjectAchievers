@@ -7,7 +7,7 @@ import { guideLinks } from '#lib/server/guide-links';
 import { guideEdition, guideSteps } from '#lib/server/guide-editions';
 import { guideTermNames } from '#lib/server/guide-terms';
 import { resolveGuideTerms } from '#lib/guide-term-markup';
-import { renderGuide } from '#lib/server/markdown';
+import { guideHtml } from '#lib/server/guide-html';
 import {
   canEditOfficial,
   checkGuideItem,
@@ -40,16 +40,23 @@ const forViewer = (user: App.Locals['user']) => (text: string, locale: string | 
  * Le rendu d'un texte du guide. Le sommaire s'appuie sur les parties numérotées : l'original et la
  * traduction les gardent. Un guide officiel mène aussi à la page de chaque succès qu'il nomme.
  */
-async function renderer(
+async function display(
   game: Awaited<ReturnType<typeof guideGame>>,
-  guide: { curatedKey: string | null; contentMd: string; locale?: string | null },
-) {
-  const locale = isLocale(guide.locale) ? guide.locale : getLocale();
-  const link = guide.curatedKey === null ? null : await guideLinks(game, locale);
-  return (text: string, locale: string | null) => {
-    const html = renderGuide(text, guideTermNames(guide.curatedKey, locale));
-    return anchorHeadings(link ? link(html, guide.contentMd) : html);
-  };
+  guide: { id: string; curatedKey: string | null; contentMd: string; locale?: string | null },
+  texts: { text: string; locale: string | null }[],
+): Promise<string[]> {
+  const official = guide.curatedKey !== null;
+  const [html, link] = await Promise.all([
+    guideHtml(guide.id, [
+      ...texts.map(({ text, locale }) =>
+        resolveGuideTerms(text, guideTermNames(guide.curatedKey, locale)),
+      ),
+      ...(official ? [guide.contentMd] : []),
+    ]),
+    official ? guideLinks(game, isLocale(guide.locale) ? guide.locale : getLocale()) : null,
+  ]);
+  const reference = html[texts.length]!;
+  return texts.map((_, rank) => anchorHeadings(link ? link(html[rank]!, reference) : html[rank]!));
 }
 
 /** Le guide doit appartenir à une version de ce jeu : une autre adresse ne l'ouvre pas. */
@@ -80,11 +87,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
   // robots qui exécutent le JS épuisaient le quota de traduction.
   const autoTranslate = foreign && Boolean(viewerId);
 
-  const [render, comments] = await Promise.all([
-    renderer(game, edition),
+  const text = clean(edition.contentMd, edition.locale);
+  const [[html = '', translatedHtml = null], comments] = await Promise.all([
+    display(game, edition, [
+      { text, locale: edition.locale },
+      ...(cached ? [{ text: clean(cached, locale), locale }] : []),
+    ]),
     loadComments({ guideId: guide.id }, locals.user, commentLimit(url)),
   ]);
-  const text = clean(edition.contentMd, edition.locale);
 
   return {
     game: { name: game.name, slug: game.slug },
@@ -95,11 +105,11 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
     guide: {
       id: guide.id,
       title: clean(edition.title ?? '', edition.locale),
-      html: render(text, edition.locale),
+      html,
       excerpt: excerpt(resolveGuideTerms(text, guideTermNames(guide.curatedKey, edition.locale))),
       locale: edition.locale,
       autoTranslate,
-      translatedHtml: cached ? render(clean(cached, locale), locale) : null,
+      translatedHtml,
       official: guide.curatedKey !== null,
       buried: isBuried(guide),
       score: guide.score,
@@ -182,8 +192,10 @@ export const actions: Actions = {
         translationQuota({ locals, getClientAddress }),
       );
       if (translated === null) return fail(429, { error: m.translate_failed() });
-      const render = await renderer(game, source);
-      return { html: render(forViewer(locals.user)(translated, getLocale()), getLocale()) };
+      const locale = getLocale();
+      const text = forViewer(locals.user)(translated, locale);
+      const [html] = await display(game, { id: params.id, ...source }, [{ text, locale }]);
+      return { html };
     } catch (cause) {
       log.error('Traduction :', cause);
       return fail(503, { error: m.translate_failed() });

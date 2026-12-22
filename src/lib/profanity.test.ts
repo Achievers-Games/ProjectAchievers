@@ -55,6 +55,13 @@ describe('censor', () => {
     }
   });
 
+  it('reconnaît une expression, une fin libre et un alphabet déguisé', () => {
+    expect(censor('ta  GUEULE, salopard', 'fr')).toBe('**********, ********');
+    expect(censor('сууука, Ган_дооон')).toBe('******, *********');
+    expect(censor('conard conne cons', 'es')).toBe('****** ***** cons');
+    expect(censor('𝒳cunt cunt')).toBe('𝒳cunt ****');
+  });
+
   it('garde les nombres seuls', () => {
     expect(censor('455 points', 'en')).toBe('455 points');
   });

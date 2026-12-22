@@ -3,7 +3,6 @@ import { plainText } from '#lib/guide-outline';
 import { baseLocale, type Locale } from '#lib/paraglide/runtime';
 import { ensureGameTexts } from './achievement-texts';
 import { db } from './db';
-import { renderGuide } from './markdown';
 import { sameName } from './same-name';
 
 interface LinkedGame {
@@ -88,13 +87,14 @@ export function nameIndex(achievements: { id: string; names: string[] }[]): Reso
 /**
  * Prépare les liens d'un guide officiel lu depuis `game`. Les guides nomment les succès en
  * français ou en anglais selon le jeu ; une version sans ces textes (Xbox) passe par le succès de
- * même nom d'une autre version. La fonction rendue ajoute les liens au HTML d'un texte du guide.
+ * même nom d'une autre version. La fonction rendue ajoute les liens au HTML d'un texte du guide ;
+ * `reference` est le HTML du texte d'origine.
  */
 export async function guideLinks(
   game: LinkedGame,
   locale: Locale,
   except?: string,
-): Promise<(html: string, source: string) => string> {
+): Promise<(html: string, reference: string) => string> {
   const family = game.familyKey
     ? await db.game.findMany({
         where: { familyKey: game.familyKey, id: { not: game.id } },
@@ -155,6 +155,6 @@ export async function guideLinks(
     }),
   );
 
-  return (html, source) =>
-    linkAchievements(html, resolve, { reference: renderGuide(source), except, names: localized });
+  return (html, reference) =>
+    linkAchievements(html, resolve, { reference, except, names: localized });
 }

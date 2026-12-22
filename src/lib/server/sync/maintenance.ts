@@ -32,6 +32,7 @@ const log = logger('Synchronisation');
 const STALE_AFTER = 24 * 60 * 60 * 1000;
 
 const RUN_HISTORY = 30 * 24 * 60 * 60 * 1000;
+const GUIDE_COPIES = 30 * 24 * 60 * 60 * 1000;
 const MESSAGE_RETENTION = 365 * 24 * 60 * 60 * 1000;
 const DELIVERED_EVENTS = 30 * 24 * 60 * 60 * 1000;
 const RESOLVED_REPORTS = 180 * 24 * 60 * 60 * 1000;
@@ -65,6 +66,8 @@ async function purgeExpired(now: Date) {
   // Les signalements retenus restent : ils comptent pour un succès du site.
   await db.report.deleteMany({ where: { upheld: false, resolvedAt: before(RESOLVED_REPORTS) } });
   await db.syncRun.deleteMany({ where: { startedAt: before(RUN_HISTORY) } });
+  // Une copie encore utile se refait à la visite suivante ; les autres ne servent plus.
+  await db.guideHtml.deleteMany({ where: { createdAt: before(GUIDE_COPIES) } });
   await db.message.deleteMany({ where: { createdAt: before(MESSAGE_RETENTION) } });
 }
 

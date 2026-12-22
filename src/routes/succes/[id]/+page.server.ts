@@ -7,6 +7,7 @@ import { censor } from '#lib/profanity';
 import { guideLinks } from '#lib/server/guide-links';
 import { guideEdition } from '#lib/server/guide-editions';
 import { guideTermNames } from '#lib/server/guide-terms';
+import { resolveGuideTerms } from '#lib/guide-term-markup';
 import { renderGuide, renderMarkdown } from '#lib/server/markdown';
 import {
   achievementExists,
@@ -111,9 +112,13 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
   const renderWith =
     (guide: { curatedKey: string | null; contentMd: string }) =>
     (text: string, textLocale: string | null) => {
-      const html = renderGuide(text, guideTermNames(guide.curatedKey, textLocale));
+      const shown = resolveGuideTerms(text, guideTermNames(guide.curatedKey, textLocale));
+      const html = renderGuide(shown);
       const link = links.get(isLocale(textLocale) ? textLocale : locale);
-      return link && guide.curatedKey !== null ? link(html, guide.contentMd) : html;
+      if (!link || guide.curatedKey === null) return html;
+      // Le plus souvent, le texte affiché est celui d'origine : un seul rendu suffit.
+      const original = resolveGuideTerms(guide.contentMd);
+      return link(html, original === shown ? html : renderGuide(original));
     };
 
   setHeaders(headers());
