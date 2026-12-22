@@ -6,6 +6,12 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '#prisma';
 
 /**
+ * `pg` ferme une connexion après dix secondes sans requête : le premier clic d'un visiteur en
+ * rouvrait huit d'un coup, 270 ms sur le NAS avant toute lecture (mesuré le 22/12).
+ */
+const IDLE_CONNECTION = 10 * 60_000;
+
+/**
  * Depuis Prisma 7, le client passe par le pilote `pg` : plus aucun moteur binaire à
  * générer par architecture (le NAS est en ARM). Le serveur et le seed passent par la
  * même fabrique ; seule l'instance qui les utilise diffère.
@@ -16,7 +22,7 @@ export function createPrismaClient(): PrismaClient {
   // `pg` garde ses valeurs par défaut et rien ne se connecte. La configuration est de
   // toute façon validée au démarrage du serveur (`hooks.server.ts`).
   return new PrismaClient({
-    adapter: new PrismaPg(url ? { connectionString: url } : {}),
+    adapter: new PrismaPg(url ? { connectionString: url, idleTimeoutMillis: IDLE_CONNECTION } : {}),
     // Le cache des plans compilés garde 1 000 requêtes et 1 000 lots par défaut. Chaque
     // `$transaction([...])` de taille différente y laisse son propre plan, d'autant plus gros
     // que le lot est long (environ 1 Mo pour 400 écritures) et rarement réutilisé : un import

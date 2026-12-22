@@ -18,7 +18,7 @@ import { loadSavedNpsso } from '#lib/server/service-token';
 import { rateLimit } from '#lib/server/rate-limit';
 import { validateSession } from '#lib/server/session';
 import { logger } from '#lib/logger';
-import { forgetPlayer, invalidatePublicCache, refreshPublicCache } from '#lib/server/public-cache';
+import { invalidatePublicCache, refreshPublicCache } from '#lib/server/public-cache';
 import { startLiveGames } from '#lib/server/sync/live';
 import { autoRefresh } from '#lib/server/sync/scheduling';
 import { startWorkers } from '#lib/server/sync/workers';
@@ -178,8 +178,6 @@ const secured: Handle = async ({ event, resolve }) => {
   try {
     event.locals.user = await validateSession(event.cookies);
     sessionMs = Math.round(performance.now() - started);
-    // Une action rend souvent la page dans la même requête : elle ne doit pas lire l'avant.
-    if (mutation && event.locals.user) forgetPlayer(event.locals.user.id);
     if (event.locals.user && page) autoRefresh(event.locals.user.id);
 
     response = await resolve(event, {
@@ -193,8 +191,6 @@ const secured: Handle = async ({ event, resolve }) => {
     clearTimeout(stuck);
     // Relu en arrière-plan, pas vidé : le visiteur suivant de l'accueil n'attend pas les deux
     // secondes du podium parce qu'un joueur vient de commenter ou de voter.
-    // Ses propres chiffres (score, jeux rentables) : relus tout de suite, pas en arrière-plan.
-    if (mutation && event.locals.user) forgetPlayer(event.locals.user.id);
     if (mutation && CLEARS_CACHE.test(path)) invalidatePublicCache();
     else if (mutation) refreshPublicCache();
   }

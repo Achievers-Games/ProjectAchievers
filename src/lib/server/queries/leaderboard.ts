@@ -1,6 +1,6 @@
 import { Prisma } from '#prisma';
 import { db } from '../db';
-import { HEAVY_MIN_AGE, HEAVY_TTL, publicCache } from '../public-cache';
+import { publicCache } from '../public-cache';
 import {
   breakdownColumns,
   playerScores,
@@ -102,7 +102,7 @@ export async function collectors(limit = 100) {
 
 /** L'accueil partage uniquement le podium public ; les lectures métier restent fraîches. */
 export const publicCollectors = (limit = 100) =>
-  publicCache.read(`collectors:${limit}`, () => collectors(limit), HEAVY_TTL, HEAVY_MIN_AGE);
+  publicCache.read(`collectors:${limit}`, () => collectors(limit));
 /** Les trois premiers du classement complet : un seul calcul en cache sert les deux pages. */
 export const homePodium = async () => (await publicCollectors(100)).slice(0, 3);
 

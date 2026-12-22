@@ -89,9 +89,8 @@ export class PublicCache {
    * L'écarter laissait l'ancienne valeur en place indéfiniment quand les écritures se suivent
    * plus vite que la lecture (le podium prend deux secondes).
    */
-  markStale(prefix = '') {
-    for (const [key, entry] of this.entries) {
-      if (!key.startsWith(prefix)) continue;
+  markStale() {
+    for (const entry of this.entries.values()) {
       if (entry.expires === Infinity || entry.refreshing) entry.outdated = true;
       else entry.expires = Math.min(entry.expires, entry.floor ?? 0);
     }
@@ -101,51 +100,20 @@ export class PublicCache {
   clear() {
     this.entries.clear();
   }
-
-  /** Oublie les clés qui commencent ainsi : la lecture suivante attend une valeur neuve. */
-  forget(prefix: string) {
-    for (const key of [...this.entries.keys()]) {
-      if (key.startsWith(prefix)) this.entries.delete(key);
-    }
-  }
 }
 
 export const publicCache = new PublicCache();
 
 /**
- * Podium, saison, clans : plus d'une seconde chacun, relus au plus toutes les deux minutes sur
- * écriture, et toutes les cinq minutes sans écriture. Un vidage (`invalidatePublicCache`, après
- * une écriture de clan ou de compte) les relit toujours aussitôt.
+ * La saison garde son propre calcul, plus d'une seconde sur le NAS : relue au plus toutes les deux
+ * minutes sur écriture, et toutes les cinq minutes sans écriture.
  */
 export const HEAVY_TTL = 5 * 60_000;
 export const HEAVY_MIN_AGE = 2 * 60_000;
 
-/**
- * Les calculs propres à un joueur connecté (score, jeux les plus rentables) : 0,7 s chacun sur le
- * NAS, refaits à chaque page (mesuré le 21/12 : l'accueil connecté à 0,9 s contre 0,2 s sans
- * compte). Ses propres écritures les effacent (`forgetPlayer`) ; celles des autres, qui ne bougent
- * que les raretés, les font relire en arrière-plan.
- */
-export const playerCache = new PublicCache(256);
-/** Un quart d'heure au plus : au-delà, la valeur est relue même sans aucune écriture. */
-export const PLAYER_TTL = 15 * 60_000;
-export const forgetPlayer = (userId: string) => playerCache.forget(`${userId}:`);
-/**
- * Une synchronisation a trouvé du neuf : ses calculs restent servis le temps d'être relus en
- * arrière-plan. Les oublier faisait attendre l'accueil suivant (1 à 2 s le 21/12), puisque chaque
- * visite lance les synchronisations des autres plateformes.
- */
-export const stalePlayer = (userId: string) => playerCache.markStale(`${userId}:`);
-
-export const invalidatePublicCache = () => {
-  publicCache.clear();
-  playerCache.markStale();
-};
+export const invalidatePublicCache = () => publicCache.clear();
 /**
  * Après une synchronisation, un suivi en direct ou l'écriture d'un joueur : l'ancienne valeur reste
  * servie le temps de la relire.
  */
-export const refreshPublicCache = () => {
-  publicCache.markStale();
-  playerCache.markStale();
-};
+export const refreshPublicCache = () => publicCache.markStale();

@@ -7,7 +7,7 @@ import { clanImageUrl } from '../clan-image';
 import { toBanner } from '../profile-art';
 import { randomToken } from '../crypto';
 import { db } from '../db';
-import { HEAVY_MIN_AGE, HEAVY_TTL, publicCache } from '../public-cache';
+import { publicCache } from '../public-cache';
 import { playerScores, rankedUser } from '../queries/shared';
 import { notify } from '../push';
 import { relationWith } from './friends';
@@ -316,7 +316,7 @@ const publicMembers = { user: { isPublic: true } };
  * les membres (plus d'une seconde sur le NAS) : il passe par le cache public, que toute écriture
  * sur un clan vide (`hooks.server.ts`).
  */
-export const listClans = () => publicCache.read('clans', readClans, HEAVY_TTL, HEAVY_MIN_AGE);
+export const listClans = () => publicCache.read('clans', readClans);
 
 async function readClans() {
   const rows = await db.$queryRaw<

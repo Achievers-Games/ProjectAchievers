@@ -1,6 +1,6 @@
 import { Prisma, type Platform } from '#prisma';
 import { db } from './db';
-import { PublicCache, forgetPlayer } from './public-cache';
+import { PublicCache } from './public-cache';
 import { gameScore } from '#lib/score';
 import { achievementPoints } from './queries/shared';
 
@@ -430,6 +430,5 @@ export async function dismissSuggestion(userId: string, gameId: string, dismisse
   }
   // Écarté, le jeu quitte de lui-même les rangées rangées ; remis, il faut les refaire.
   if (!dismissed) await db.homeRails.deleteMany({ where: { userId } });
-  forgetPlayer(userId);
   return true;
 }

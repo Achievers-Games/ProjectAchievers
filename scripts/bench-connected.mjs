@@ -38,6 +38,9 @@ async function measure(path) {
   return { first, total: performance.now() - started, bytes: body.length };
 }
 
+// Le premier `fetch` du script charge son propre client HTTP (0,5 s sur le NAS) : hors mesure.
+await fetch(`${base}/robots.txt`).then((response) => response.text());
+
 try {
   const { rows } = await client.query('SELECT id FROM "User" WHERE handle = $1', [handle]);
   if (!rows[0]) throw new Error('Joueur introuvable');
