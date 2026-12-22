@@ -29,7 +29,7 @@
    * synchronisation la relit : un bloc `await` la ferait disparaître à chaque fois.
    */
   let feed = $state.raw<Awaited<Member['feed']>>(null);
-  let rails = $state.raw<Awaited<Member['rails']>>(null);
+  let rails = $state.raw<Awaited<Member['rails']> | null>(null);
   $effect(() => {
     const member = data.member;
     if (!member) return;
@@ -38,7 +38,7 @@
       if (current && value) feed = value;
     });
     void member.rails.then((value) => {
-      if (current && value) rails = value;
+      if (current) rails = value;
     });
     return () => {
       current = false;
