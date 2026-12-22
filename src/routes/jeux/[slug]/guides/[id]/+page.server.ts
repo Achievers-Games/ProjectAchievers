@@ -4,14 +4,13 @@ import { requireLogin } from '#lib/server/auth';
 import { commentLimit } from '#lib/comments';
 import { censor } from '#lib/profanity';
 import { guideLinks } from '#lib/server/guide-links';
-import { guideEdition } from '#lib/server/guide-editions';
+import { guideEdition, guideSteps } from '#lib/server/guide-editions';
 import { guideTermNames } from '#lib/server/guide-terms';
 import { resolveGuideTerms } from '#lib/guide-term-markup';
 import { renderGuide } from '#lib/server/markdown';
 import {
   canEditOfficial,
   checkGuideItem,
-  countChecklist,
   deleteGuide,
   guideForPage,
   guideGame,
@@ -106,7 +105,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
       score: guide.score,
       myVote: guide.votes?.[0]?.value ?? 0,
       checked: guide.checks?.map((check) => check.item) ?? [],
-      steps: countChecklist(guide.contentMd),
+      steps: guideSteps(guide),
       author: guide.author,
       createdAt: guide.createdAt,
       updatedAt: guide.updatedAt,

@@ -4,7 +4,7 @@ import { groupLibrary } from '../library';
 import { bestCards, chosenCards } from './library';
 import { publicCache } from '../public-cache';
 import { MAX_SHOWCASE, publicGames } from './shared';
-import type { Collector } from './leaderboard';
+import { homePodium, type Collector } from './leaderboard';
 import { chosenGameSelect, profileArt, toBanner, type GameArt } from '../profile-art';
 export { toBanner, type BannerGame, type GameArt } from '../profile-art';
 
@@ -18,25 +18,38 @@ export async function artBySlug(slugs: string[]) {
   return new Map(rows.map(({ slug, ...art }) => [slug, art as GameArt]));
 }
 
-/** Le jeu le plus avancé du joueur ; à défaut, ou pour un invité, un jeu au hasard. */
-async function seasonBanner(userId?: string) {
-  // Une seule ligne revient de Postgres, en conservant le regroupement et l'exemplaire suivant.
-  const [closest] = userId
-    ? await db.$queryRaw<
-        {
-          name: string;
-          slug: string;
-          headerUrl: string;
-          heroUrl: string | null;
-          completion: number;
-        }[]
-      >`
-    WITH versions AS (
-      SELECT g.name, g.slug, g."headerUrl", g."heroUrl", g."totalAchievements", ug.completion,
-        COALESCE(g."familyKey", g.id) AS family, COALESCE(g.console, g.platform::text) AS edition,
-        row_number() OVER (PARTITION BY COALESCE(g."familyKey", g.id) ORDER BY ug.completion DESC, g.slug) AS position
+/** Un jeu lancé à peine une heure et jamais terminé peut prendre la bannière. */
+const BARELY_PLAYED_MINUTES = 60;
+
+/**
+ * Ce que le haut de l'accueil dit du joueur, en une seule lecture de sa bibliothèque : ses jeux,
+ * ses cartes, son jeu le plus avancé et un jeu à peine lancé, tiré au hasard. Quatre requêtes
+ * parcouraient auparavant les mêmes lignes.
+ */
+export async function playerHead(userId: string, showAdult = false) {
+  const [row] = await db.$queryRaw<
+    {
+      games: number;
+      finished: number;
+      closest: {
+        name: string;
+        slug: string;
+        headerUrl: string;
+        heroUrl: string | null;
+        completion: number;
+      } | null;
+      barelyPlayed: { name: string; slug: string; headerUrl: string; minutes: number } | null;
+    }[]
+  >`
+    WITH library AS MATERIALIZED (
+      SELECT g.name, g.slug, g."headerUrl", g."heroUrl", g."totalAchievements", g."adultOnly",
+        ug.completion, ug."playtimeMinutes" AS minutes,
+        COALESCE(g."familyKey", g.id) AS family, COALESCE(g.console, g.platform::text) AS edition
       FROM "UserGame" ug JOIN "Game" g ON g.id = ug."gameId"
-      WHERE ug."userId" = ${userId} AND NOT ug.hidden AND NOT g."adultOnly"
+      WHERE ug."userId" = ${userId} AND NOT ug.hidden
+    ), versions AS (
+      SELECT *, row_number() OVER (PARTITION BY family ORDER BY completion DESC, slug) AS position
+      FROM library WHERE NOT "adultOnly"
     ), finished AS (
       SELECT DISTINCT family, edition FROM versions WHERE completion >= 100
     ), next_versions AS (
@@ -45,22 +58,36 @@ async function seasonBanner(userId?: string) {
       WHERE done.family IS NULL AND v.completion > 0 AND v.completion < 100
       GROUP BY v.family
     ), cards AS (
-      SELECT best.name, best.slug, best."headerUrl", best."heroUrl", best."totalAchievements", best.completion,
-        next_versions.completion AS next
+      SELECT best.name, best.slug, best."headerUrl", best."heroUrl", best."totalAchievements",
+        best.completion, next_versions.completion AS next
       FROM versions best LEFT JOIN next_versions ON next_versions.family = best.family
       WHERE position = 1
+    ), closest AS (
+      SELECT name, slug, "headerUrl", "heroUrl", COALESCE(next, completion) AS completion
+      FROM cards
+      WHERE "headerUrl" IS NOT NULL
+        AND (next IS NOT NULL OR (completion < 100 AND "totalAchievements" > 0))
+      ORDER BY COALESCE(next, completion) DESC, name, slug LIMIT 1
+    ), barely AS (
+      -- Un jeu sans succès n'a rien à terminer.
+      SELECT name, slug, "headerUrl", minutes FROM library
+      WHERE completion < 100 AND minutes > 0 AND minutes < ${BARELY_PLAYED_MINUTES}::int
+        AND "headerUrl" IS NOT NULL AND "totalAchievements" > 0
+        AND (${showAdult} OR NOT "adultOnly")
+      ORDER BY random() LIMIT 1
     )
-    SELECT name, slug, "headerUrl", "heroUrl", COALESCE(next, completion) AS completion FROM cards
-    WHERE "headerUrl" IS NOT NULL AND (next IS NOT NULL OR (completion < 100 AND "totalAchievements" > 0))
-    ORDER BY COALESCE(next, completion) DESC, name, slug LIMIT 1`
-    : [];
-  if (closest?.headerUrl) {
-    return toBanner({
-      ...closest,
-      headerUrl: closest.headerUrl,
-      completion: closest.completion,
-    });
-  }
+    SELECT (SELECT count(DISTINCT family)::int FROM library) AS games,
+      (SELECT count(DISTINCT family)::int FROM library WHERE completion >= 100) AS finished,
+      (SELECT to_jsonb(closest) FROM closest) AS closest,
+      (SELECT to_jsonb(barely) FROM barely) AS "barelyPlayed"`;
+  return row ?? { games: 0, finished: 0, closest: null, barelyPlayed: null };
+}
+
+type Closest = Awaited<ReturnType<typeof playerHead>>['closest'];
+
+/** Le jeu le plus avancé du joueur ; à défaut, ou pour un invité, un jeu au hasard. */
+export async function seasonBanner(closest: Closest) {
+  if (closest) return toBanner(closest);
 
   // Un jeu pas encore classé pourrait être un jeu adulte : il ne s'affiche pas à l'accueil.
   const random = await publicCache.read('home:random-banner', async () => {
@@ -193,11 +220,18 @@ async function rankingBanner(leader: Collector | undefined) {
 
 export async function homeBanners(firstCollector: Collector | undefined, userId?: string) {
   const [season, { leader, game }] = await Promise.all([
-    seasonBanner(userId),
+    userId ? playerHead(userId).then((head) => seasonBanner(head.closest)) : seasonBanner(null),
     rankingBanner(firstCollector),
   ]);
   return { season, ranking: game, leader };
 }
+
+/** La bannière du numéro 1, la même pour tous les visiteurs : gardée avec le podium. */
+export const homeRanking = () =>
+  publicCache.read('home:ranking', async () => {
+    const { leader, game } = await rankingBanner((await homePodium())[0]);
+    return { leader, ranking: game };
+  });
 
 /** Les jeux qui peuvent habiller l'accueil : les plus joués du site, relus toutes les heures. */
 const backdropPool = () =>

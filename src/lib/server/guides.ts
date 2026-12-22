@@ -4,7 +4,8 @@ import { m } from '#lib/paraglide/messages';
 import { getLocale } from '#lib/paraglide/runtime';
 import { db } from './db';
 import { fileReport } from './moderation/reports';
-import { guideEdition } from './guide-editions';
+import { editionTitle } from './guide-editions';
+import { countChecklist } from './markdown';
 import { publicUser, visibleGames } from './queries/shared';
 
 export { countChecklist } from './markdown';
@@ -94,7 +95,10 @@ export function createGuide(
   authorId: string,
   data: { title: string; contentMd: string; locale: string },
 ) {
-  return db.guide.create({ data: { gameId, authorId, ...data }, select: { id: true } });
+  return db.guide.create({
+    data: { gameId, authorId, ...data, steps: countChecklist(data.contentMd) },
+    select: { id: true },
+  });
 }
 
 /**
@@ -138,7 +142,10 @@ export async function editGuide(
     const own = await tx.guide.count({ where: { id, ...editableGuides(user) } });
     if (!own) return false;
     await tx.contentTranslation.deleteMany({ where: { guideId: id } });
-    await tx.guide.update({ where: { id }, data });
+    await tx.guide.update({
+      where: { id },
+      data: { ...data, steps: countChecklist(data.contentMd) },
+    });
     return true;
   });
 }
@@ -223,7 +230,7 @@ export async function homeGuides(showAdult = false) {
       where: { ...where, curatedKey: { not: null } },
       orderBy: { createdAt: 'desc' },
       take: HOME_GUIDES,
-      select: { ...select, curatedKey: true, locale: true, contentMd: true },
+      select: { ...select, curatedKey: true, locale: true, steps: true },
     }),
     db.guide.findMany({
       where: { ...where, curatedKey: null, score: { gte: HOME_GUIDE_SCORE } },
@@ -233,9 +240,9 @@ export async function homeGuides(showAdult = false) {
     }),
   ]);
   return {
-    official: official.map(({ curatedKey, contentMd, locale: language, ...guide }) => ({
+    official: official.map(({ curatedKey, steps, locale: language, ...guide }) => ({
       ...guide,
-      title: guideEdition({ ...guide, curatedKey, contentMd, locale: language }, locale).title,
+      title: editionTitle({ ...guide, curatedKey, steps, locale: language }, locale),
     })),
     community,
   };

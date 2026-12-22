@@ -12,11 +12,17 @@ import { getLocale } from '#lib/paraglide/runtime';
 const PLATFORMS: Platform[] = ['STEAM', 'PSN', 'XBOX', 'RETRO', 'BLIZZARD'];
 
 /** Les plateformes de jeu ouvertes sur ce site que le joueur n'a pas encore liées. */
-export async function unlinkedPlatforms(userId: string) {
+export const unlinkedPlatforms = async (userId: string) => (await linkedPlatforms(userId)).unlinked;
+
+/** Le nombre de comptes liés du joueur, et les plateformes qu'il peut encore relier. */
+export async function linkedPlatforms(userId: string) {
   const available = availableProviders();
   const linked = await db.linkedAccount.findMany({ where: { userId }, select: { provider: true } });
   const taken = new Set<Provider>(linked.map((account) => account.provider));
-  return PLATFORMS.filter((platform) => available[platform] && !taken.has(platform));
+  return {
+    accounts: linked.length,
+    unlinked: PLATFORMS.filter((platform) => available[platform] && !taken.has(platform)),
+  };
 }
 
 export const profileSchema = z.object({

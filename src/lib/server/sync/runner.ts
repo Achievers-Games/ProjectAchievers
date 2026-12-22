@@ -1,5 +1,6 @@
 import { logger } from '#lib/logger';
 import { db } from '../db';
+import { refreshHomeRails } from '../home-rails';
 import { refreshPublicCache } from '../public-cache';
 import { backgroundWork } from '../workload';
 import { grantStarter } from '../shards';
@@ -47,6 +48,10 @@ export function runSync(job: SyncJob) {
     (yieldSlot) =>
       runAccountSync(job, yieldSlot)
         .finally(refreshPublicCache)
+        // Dans le créneau de la synchro : l'accueil trouve ses suggestions prêtes.
+        .finally(() =>
+          refreshHomeRails(job.userId).catch((cause) => log.error('Suggestions :', cause)),
+        )
         .finally(async () => {
           if (job.provider !== 'STEAM') return;
           try {

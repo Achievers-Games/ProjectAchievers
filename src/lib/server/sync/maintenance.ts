@@ -17,6 +17,7 @@ import { grantMissingStarters } from '../shards';
 import { backfillCompletionTimes } from '../completion-time';
 import { reviewNewPlayers } from '../site-achievements';
 import { nightlyScoreCheck } from '../score-counts';
+import { fillGuideSteps } from '../guide-editions';
 import { fillWowCatalog } from './blizzard-catalog';
 import { refreshDiscordAccounts } from './discord';
 import { fillHiddenDescriptions, refreshStaleSchemas, syncSteamGroups } from './steam-schema-tasks';
@@ -139,6 +140,7 @@ const MAINTENANCE: { label: string; run: () => Promise<unknown>; budget?: false 
   { label: 'Sauvegarde', run: () => warnStaleBackup(), budget: false },
   { label: 'Chiffrement', run: () => rewrapSecrets(), budget: false },
   { label: 'Points par jeu', run: () => nightlyScoreCheck() },
+  { label: 'Cases des guides', run: () => fillGuideSteps() },
   { label: 'Noms de clan', run: () => flagProfaneClans() },
   // Le catalogue des cartes suit le code : un jeu ajouté au dépôt entre dans les boosters.
   { label: 'Catalogue de cartes', run: () => syncCardCatalogue(), budget: false },

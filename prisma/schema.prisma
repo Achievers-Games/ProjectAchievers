@@ -232,6 +232,7 @@ model User {
   siteUnlocks     SiteUnlock[]
   pinned          PinnedGame[]
   dismissed       DismissedSuggestion[]
+  homeRails       HomeRails[]
 
   friendRequests Friendship[]         @relation("FriendRequester")
   friendReceived Friendship[]         @relation("FriendAddressee")
@@ -470,6 +471,20 @@ model DismissedSuggestion {
 
   @@id([userId, gameId])
   @@index([gameId])
+}
+
+/// Les suggestions de l'accueil d'un joueur, préparées après ses synchronisations.
+model HomeRails {
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showAdult  Boolean
+  suggested  Json
+  profitable Json
+  /// Début du calcul : périmé si `staleAt` tombe après.
+  computedAt DateTime
+  staleAt    DateTime?
+
+  @@id([userId, showAdult])
 }
 
 /// Un succès du site obtenu ; le catalogue est dans `$lib/site-achievements`.
@@ -995,6 +1010,8 @@ model Guide {
   /// Le texte du dépôt au dernier import (titre compris pour un guide de jeu). Tant que le fichier
   /// ne change pas, l'import garde les modifications faites sur le site par un modérateur.
   curatedSource String?
+  /// Nombre de cases à cocher du texte d'origine, compté à l'écriture ; vide si pas encore compté.
+  steps         Int?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

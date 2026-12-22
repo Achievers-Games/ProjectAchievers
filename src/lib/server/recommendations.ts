@@ -1,6 +1,6 @@
 import { Prisma, type Platform } from '#prisma';
 import { db } from './db';
-import { PLAYER_TTL, PublicCache, forgetPlayer, playerCache } from './public-cache';
+import { PublicCache, forgetPlayer } from './public-cache';
 import { gameScore } from '#lib/score';
 import { achievementPoints } from './queries/shared';
 
@@ -244,15 +244,8 @@ async function hardestRarity(gameIds: string[]) {
 }
 
 /** Les prochains 100 % proposés au joueur sur l'accueil, ou rien si ses goûts sont inconnus. */
-/** Jusqu'à 1 s sur le NAS : gardées comme les jeux rentables (voir `playerCache`). */
-export const suggestions = (userId: string, showAdult = false) =>
-  playerCache.read(
-    `${userId}:suggestions:${showAdult}`,
-    () => readSuggestions(userId, showAdult),
-    PLAYER_TTL,
-  );
-
-async function readSuggestions(userId: string, showAdult: boolean) {
+/** Jusqu'à 1 s sur le NAS : l'accueil les lit toutes prêtes (`home-rails.ts`). */
+export async function suggestions(userId: string, showAdult = false) {
   const [versions, rarity] = await Promise.all([
     db.$queryRaw<OwnedVersion[]>`
       SELECT g.id, g.name, g.slug, g.platform::text AS platform, g.console, g."headerUrl",
@@ -321,14 +314,7 @@ const PROFITABLE_MIN_MINUTES = 15;
  * (la durée du 100 %, au prorata des succès qui manquent). Chaque version compte à part, comme
  * dans le score.
  */
-export const profitableGames = (userId: string, showAdult = false) =>
-  playerCache.read(
-    `${userId}:rentables:${showAdult}`,
-    () => readProfitableGames(userId, showAdult),
-    PLAYER_TTL,
-  );
-
-async function readProfitableGames(userId: string, showAdult: boolean) {
+export async function profitableGames(userId: string, showAdult = false) {
   const rows = await db.$queryRaw<
     {
       id: string;
@@ -442,7 +428,8 @@ export async function dismissSuggestion(userId: string, gameId: string, dismisse
   } else {
     await db.dismissedSuggestion.deleteMany({ where: { userId, gameId } });
   }
-  // Ses suggestions et son accueil sont gardés : sans cela, le jeu écarté y resterait.
+  // Écarté, le jeu quitte de lui-même les rangées rangées ; remis, il faut les refaire.
+  if (!dismissed) await db.homeRails.deleteMany({ where: { userId } });
   forgetPlayer(userId);
   return true;
 }

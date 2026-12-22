@@ -6,6 +6,7 @@ import { m } from '#lib/paraglide/messages';
 import { extractLocaleFromUrl, getLocale } from '#lib/paraglide/runtime';
 import { paraglideMiddleware } from '#lib/paraglide/server';
 import { syncCuratedGuides } from '#lib/server/curated-guides';
+import { fillGuideSteps } from '#lib/server/guide-editions';
 import { clientAddress } from '#lib/server/client-address';
 import { markRunning, markStopped, warnCrash } from '#lib/server/crash-alert';
 import { secureCookie } from '#lib/server/cookies';
@@ -40,7 +41,9 @@ export const init: ServerInit = async () => {
   startDigests();
   await grantFramesThrottled().catch((cause) => log.error('Cadres :', cause));
   // Sans l'attendre : le site répond pendant l'import, et l'entretien horaire rattrape un échec.
-  void syncCuratedGuides().catch((cause) => log.error('Guides officiels :', cause));
+  void syncCuratedGuides()
+    .then(fillGuideSteps)
+    .catch((cause) => log.error('Guides officiels :', cause));
   // `adapter-node` l'émet sur SIGTERM, une fois les requêtes terminées : la file et la base se
   // ferment proprement au lieu d'attendre que Docker tue le processus.
   process.once('sveltekit:shutdown', () => {

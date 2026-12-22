@@ -23,6 +23,27 @@
   import UnlockDiscussion from '#lib/components/UnlockDiscussion.svelte';
 
   let { data } = $props();
+  type Member = NonNullable<typeof data.member>;
+  /**
+   * La suite de la page arrive après le carrousel. L'ancienne reste affichée pendant qu'une
+   * synchronisation la relit : un bloc `await` la ferait disparaître à chaque fois.
+   */
+  let feed = $state.raw<Awaited<Member['feed']>>(null);
+  let rails = $state.raw<Awaited<Member['rails']>>(null);
+  $effect(() => {
+    const member = data.member;
+    if (!member) return;
+    let current = true;
+    void member.feed.then((value) => {
+      if (current && value) feed = value;
+    });
+    void member.rails.then((value) => {
+      if (current && value) rails = value;
+    });
+    return () => {
+      current = false;
+    };
+  });
   /**
    * Tiré une fois par visite : une synchronisation recharge les données de la page, et le fond
    * ne doit pas changer sous les yeux du joueur.
@@ -63,7 +84,7 @@
   <PageBackdrop images={backdrop.images} fit={backdrop.cover ? 'cover' : 'band'} soft />
 {/if}
 
-{#if data.home && data.user}
+{#if data.member && data.user}
   <div class="space-y-8">
     <h1>{m.home_hello({ name: data.user.displayName })}</h1>
 
@@ -77,20 +98,23 @@
       member
     />
 
-    {#if data.accounts === 0}
+    {#if data.member.accounts === 0}
       <Empty title={m.home_no_account()}>
         {m.home_no_account_text()}
         {#snippet action()}<a href="/compte" class="btn btn-primary">{m.link_account()}</a
           >{/snippet}
       </Empty>
     {:else}
-      <MissingPlatforms platforms={data.unlinked} />
+      <MissingPlatforms platforms={data.member.unlinked} />
     {/if}
 
-    <div class="home-panel"><LiveCards initial={data.cards} signedIn /></div>
-
-    <FriendsPlaying items={data.friends} />
-    <FriendUnlocks items={data.unlocks} open={openUnlock} />
+    {#if feed}
+      <div class="home-panel"><LiveCards initial={feed.cards} signedIn /></div>
+      <FriendsPlaying items={feed.friends} />
+      <FriendUnlocks items={feed.unlocks} open={openUnlock} />
+    {:else}
+      <div class="home-panel min-h-72" aria-hidden="true"></div>
+    {/if}
 
     {#if data.thread}
       <dialog
@@ -108,33 +132,12 @@
       </dialog>
     {/if}
 
-    {#await data.rails then rails}
-      {#if rails?.suggested?.finish.length}
-        <SuggestionRail id="a-finir" title={m.home_finish()} items={rails.suggested.finish} />
-      {:else if data.home.almost.length}
-        <section class="home-panel" aria-labelledby="presque">
-          <h2 id="presque">{m.home_almost()}</h2>
-          <GameRail labelledby="presque" items={data.home.almost} key={(row) => row.game.id}>
-            {#snippet item(row)}
-              <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
-            {/snippet}
-          </GameRail>
-        </section>
-      {/if}
-
-      {#if rails?.suggested?.start.length}
-        <SuggestionRail id="a-commencer" title={m.home_start()} items={rails.suggested.start} />
-      {/if}
-
-      {#if rails?.profitable.length}
-        <ProfitableRail items={rails.profitable} />
-      {/if}
-    {/await}
-
-    {#if data.home.recent.length}
-      <section class="home-panel" aria-labelledby="derniers">
-        <h2 id="derniers">{m.home_recent()}</h2>
-        <GameRail labelledby="derniers" items={data.home.recent} key={(row) => row.game.id}>
+    {#if rails?.suggested?.finish.length}
+      <SuggestionRail id="a-finir" title={m.home_finish()} items={rails.suggested.finish} />
+    {:else if rails && feed?.almost.length}
+      <section class="home-panel" aria-labelledby="presque">
+        <h2 id="presque">{m.home_almost()}</h2>
+        <GameRail labelledby="presque" items={feed.almost} key={(row) => row.game.id}>
           {#snippet item(row)}
             <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
           {/snippet}
@@ -142,19 +145,42 @@
       </section>
     {/if}
 
-    <div class="home-panel">
-      <HomeGuides official={data.guides.official} community={data.guides.community} />
-    </div>
+    {#if rails?.suggested?.start.length}
+      <SuggestionRail id="a-commencer" title={m.home_start()} items={rails.suggested.start} />
+    {/if}
+
+    {#if rails?.profitable.length}
+      <ProfitableRail items={rails.profitable} />
+    {/if}
+
+    {#if feed?.recent.length}
+      <section class="home-panel" aria-labelledby="derniers">
+        <h2 id="derniers">{m.home_recent()}</h2>
+        <GameRail labelledby="derniers" items={feed.recent} key={(row) => row.game.id}>
+          {#snippet item(row)}
+            <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
+          {/snippet}
+        </GameRail>
+      </section>
+    {/if}
+
+    {#if feed}
+      <div class="home-panel">
+        <HomeGuides official={feed.guides.official} community={feed.guides.community} />
+      </div>
+    {/if}
 
     <div class="home-panel"><Podium collectors={data.podium} /></div>
 
-    <StatGrid
-      games={data.home.stats.games}
-      unlocked={data.home.stats.unlocked}
-      tiers={data.home.stats.tiers}
-      points={data.home.stats.points}
-      breakdown={data.home.stats.breakdown}
-    />
+    {#if feed}
+      <StatGrid
+        games={feed.stats.games}
+        unlocked={feed.stats.unlocked}
+        tiers={feed.stats.tiers}
+        points={feed.stats.points}
+        breakdown={feed.stats.breakdown}
+      />
+    {/if}
   </div>
 {:else}
   <div class="space-y-10">
@@ -181,9 +207,11 @@
 
     <div class="home-panel"><Podium collectors={data.podium} /></div>
 
-    <div class="home-panel">
-      <HomeGuides official={data.guides.official} community={data.guides.community} />
-    </div>
+    {#if data.guides}
+      <div class="home-panel">
+        <HomeGuides official={data.guides.official} community={data.guides.community} />
+      </div>
+    {/if}
 
     {#if data.popular?.length}
       <section class="home-panel">

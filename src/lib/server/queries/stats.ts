@@ -6,35 +6,9 @@ import {
   playerScores,
   scoreBreakdown,
   tierCounts,
-  visibleGames,
   type BreakdownRow,
   type TierCounts,
 } from './shared';
-
-const BARELY_PLAYED_MINUTES = 60;
-
-/** Un jeu lancé à peine une heure et jamais terminé, tiré au hasard. */
-export async function barelyPlayedGame(userId: string, showAdult = false) {
-  const games = await db.userGame.findMany({
-    where: {
-      userId,
-      hidden: false,
-      completion: { lt: 100 },
-      playtimeMinutes: { gt: 0, lt: BARELY_PLAYED_MINUTES },
-      // Un jeu sans succès n'a rien à terminer.
-      game: { ...visibleGames(showAdult), headerUrl: { not: null }, totalAchievements: { gt: 0 } },
-    },
-    select: {
-      playtimeMinutes: true,
-      game: { select: { name: true, slug: true, headerUrl: true } },
-    },
-    take: 20,
-  });
-  const picked = games[Math.floor(Math.random() * games.length)];
-  if (!picked?.game.headerUrl) return null;
-  const { name, slug, headerUrl } = picked.game;
-  return { name, slug, headerUrl, minutes: picked.playtimeMinutes };
-}
 
 /** Les chiffres d'un joueur, gardés entre deux de ses pages (voir `playerCache`). */
 export const userStats = (userId: string) =>

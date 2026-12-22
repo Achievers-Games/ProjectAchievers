@@ -5,7 +5,7 @@ import { ensureGameTexts } from '#lib/server/achievement-texts';
 import { compareGame, seasonStartedGames } from '#lib/server/queries';
 import { gamePlayer } from '#lib/server/queries/compare';
 import { friendList } from '#lib/server/social';
-import { countChecklist, isBuried } from '#lib/server/guides';
+import { isBuried } from '#lib/server/guides';
 import {
   friendsOwning,
   gameAchievements,
@@ -24,7 +24,7 @@ import { compareAchievements, compareBucket } from '#lib/compare';
 import { SEASON, seasonState } from '#lib/season';
 import { ACHIEVEMENT_POINTS, gameScore, nextStep, rarityClassOf } from '#lib/score';
 import { getLocale } from '#lib/paraglide/runtime';
-import { guideEdition } from '#lib/server/guide-editions';
+import { guideEdition, guideSteps } from '#lib/server/guide-editions';
 import { lureGameFor } from '#lib/server/lure-games';
 import { excludedSteamUnlocks } from '#lib/server/steam-integrity';
 import { addSteamProof, type ProofFailure } from '#lib/server/steam-proof';
@@ -312,7 +312,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
         author: guide.author,
         createdAt: guide.createdAt,
         updatedAt: guide.updatedAt,
-        steps: countChecklist(guide.contentMd),
+        steps: guideSteps(guide),
         checked: guide._count.checks,
       };
     }),

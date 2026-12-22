@@ -93,6 +93,7 @@ export const gameGuides = (game: Parameters<typeof gameGuidesWhere>[0], viewerId
       id: true,
       title: true,
       contentMd: true,
+      steps: true,
       locale: true,
       score: true,
       curatedKey: true,

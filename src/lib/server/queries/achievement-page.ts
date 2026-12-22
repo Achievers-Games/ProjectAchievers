@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { GUIDE_ORDER } from '../guides';
 import { announce } from '../indexnow';
+import { countChecklist } from '../markdown';
 import { publicUser, visibleGames } from './shared';
 
 /** Le succès, son jeu, et la date à laquelle le visiteur l'a obtenu. */
@@ -54,7 +55,9 @@ export async function publishAchievementGuide(
     select: { hidden: true, game: { select: { adultOnly: true } } },
   });
   if (!target) return false;
-  await db.guide.create({ data: { achievementId, authorId, contentMd, locale } });
+  await db.guide.create({
+    data: { achievementId, authorId, contentMd, locale, steps: countChecklist(contentMd) },
+  });
   // Mêmes règles que le plan du site : ni succès caché, ni jeu réservé aux adultes.
   if (!target.hidden && !target.game.adultOnly) announce(`/succes/${achievementId}`);
   return true;

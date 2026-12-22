@@ -2,7 +2,7 @@ import { Prisma, type Platform, type Provider } from '#prisma';
 import { SEASON } from '#lib/season';
 import { FRIEND_SERIES, type FriendKey, type SiteCode } from '#lib/site-achievements';
 import { db } from './db';
-import { countChecklist } from './guides';
+import { guideSteps } from './guide-editions';
 import { RARE_CARD, userCards } from './queries';
 import { markBursts, type FriendProof, type SiteFacts } from './site-rules';
 import { seasonFacts } from './season';
@@ -26,11 +26,11 @@ async function finishedGuide(userId: string) {
   });
   const guides = await db.guide.findMany({
     where: { id: { in: checked.map((row) => row.guideId) }, status: 'PUBLISHED' },
-    select: { id: true, achievementId: true, contentMd: true },
+    select: { id: true, achievementId: true, contentMd: true, steps: true },
   });
   return (
     guides.find((guide) => {
-      const items = countChecklist(guide.contentMd);
+      const items = guideSteps(guide);
       const done = checked.find((row) => row.guideId === guide.id)?._count._all ?? 0;
       return items > 0 && done >= items;
     }) ?? null

@@ -1,6 +1,7 @@
 import type { Platform, Prisma } from '#prisma';
 import { logger } from '#lib/logger';
 import { db } from './db';
+import { countChecklist } from './markdown';
 import { sameName } from './same-name';
 
 const log = logger('Guides');
@@ -109,7 +110,9 @@ async function importCurated(
     select: { id: true, title: true, contentMd: true, curatedSource: true },
   });
   if (!guide) {
-    await db.guide.create({ data: { ...create, curatedKey, curatedSource: source } });
+    await db.guide.create({
+      data: { ...create, curatedKey, curatedSource: source, steps: countChecklist(text.contentMd) },
+    });
     return;
   }
   if (guide.curatedSource === source) return;
@@ -127,7 +130,10 @@ async function importCurated(
   }
   // Une traduction de l'ancien texte ne vaut plus pour le nouveau.
   await db.contentTranslation.deleteMany({ where: { guideId: guide.id } });
-  await db.guide.update({ where: { id: guide.id }, data: { ...text, curatedSource: source } });
+  await db.guide.update({
+    where: { id: guide.id },
+    data: { ...text, curatedSource: source, steps: countChecklist(text.contentMd) },
+  });
 }
 
 /** Le texte du dépôt dont chaque guide officiel vient, par clé : lu une fois par passage. */

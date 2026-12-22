@@ -1,5 +1,4 @@
 import {
-  barelyPlayedGame,
   cardFeed,
   homePodium,
   homePopularGames,
@@ -7,23 +6,23 @@ import {
   friendsPlaying,
   homeBackdrop,
   homeBanners,
+  homeRanking,
+  playerHead,
+  seasonBanner,
   toBanner,
 } from '#lib/server/queries';
-import { unlinkedPlatforms } from '#lib/server/accounts';
-import { db } from '#lib/server/db';
+import { linkedPlatforms } from '#lib/server/accounts';
 import { friendUnlocks, loadUnlockDiscussion, unlockThreadFor } from '#lib/server/activity';
 import { commentActions } from '#lib/server/comments';
 import { homeGuides } from '#lib/server/guides';
-import { profitableGames, suggestions } from '#lib/server/recommendations';
+import { homeRails } from '#lib/server/home-rails';
 import { randomTagline } from '#lib/taglines';
-import { getLocale } from '#lib/paraglide/runtime';
-import { playerCache } from '#lib/server/public-cache';
 import { logger } from '#lib/logger';
 import type { Actions, PageServerLoad } from './$types';
 
 const log = logger('Accueil');
 
-/** Au-delà, l'accueil connecté écrit au journal la durée de chaque lecture (mesure du 21/12). */
+/** Au-delà, l'accueil connecté écrit au journal la durée de chaque lecture. */
 const SLOW_HOME = 400;
 
 /** Chronomètre chaque lecture de l'accueil : le journal dit laquelle retient la page. */
@@ -41,57 +40,28 @@ function stopwatch() {
   return { time, report };
 }
 
-/**
- * L'accueil connecté lit onze choses de front ; sur le NAS, elles s'attendaient l'une l'autre
- * (0,5 à 0,9 s mesurés le 21/12, même sans rien de neuf). Il est gardé par joueur : servi
- * aussitôt, et relu en arrière-plan après une synchronisation ; ses propres écritures
- * l'effacent (`forgetPlayer`). Au-delà de dix minutes, la page attend une lecture neuve.
- */
-const HOME_TTL = 60_000;
-const HOME_MAX_AGE = 10 * 60_000;
-
 type Viewer = NonNullable<App.Locals['user']>;
 
-async function readConnectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
+/** Tout ce qui s'affiche sous le carrousel : lu une fois le haut de page parti. */
+async function readFeed(viewer: Viewer) {
   const { time, report } = stopwatch();
-  const [home, accounts, cards, banners, barelyPlayed, unlinked, friends, guides, unlocks] =
-    await Promise.all([
-      time('dashboard', dashboard(viewer.id, viewer.showAdult)),
-      time('accounts', db.linkedAccount.count({ where: { userId: viewer.id } })),
-      time('cards', cardFeed(viewer.showAdult, 12, viewer.id)),
-      time(
-        'banners',
-        podium.then((rows) => homeBanners(rows[0], viewer.id)),
-      ),
-      time('barelyPlayed', barelyPlayedGame(viewer.id, viewer.showAdult)),
-      time('unlinked', unlinkedPlatforms(viewer.id)),
-      time('friends', friendsPlaying(viewer.id, viewer.showAdult)),
-      time('guides', homeGuides(viewer.showAdult)),
-      time('unlocks', friendUnlocks(viewer)),
-    ]);
-  report('Accueil connecté lent');
-  return {
-    at: Date.now(),
-    home,
-    accounts,
-    cards,
-    banners,
-    barelyPlayed,
-    unlinked,
-    friends,
-    guides,
-    unlocks,
-  };
+  const [{ recent, almost, stats }, cards, friends, guides, unlocks] = await Promise.all([
+    time('dashboard', dashboard(viewer.id, viewer.showAdult)),
+    time('cards', cardFeed(viewer.showAdult, 12, viewer.id)),
+    time('friends', friendsPlaying(viewer.id, viewer.showAdult)),
+    time('guides', homeGuides(viewer.showAdult)),
+    time('unlocks', friendUnlocks(viewer)),
+  ]);
+  report('Suite de l’accueil lente');
+  return { recent, almost, stats, cards, friends, guides, unlocks };
 }
 
-async function connectedHome(viewer: Viewer, podium: ReturnType<typeof homePodium>) {
-  const key = `${viewer.id}:accueil:${viewer.showAdult}:${getLocale()}`;
-  const read = () => playerCache.read(key, () => readConnectedHome(viewer, podium), HOME_TTL);
-  const cached = await read();
-  if (Date.now() - cached.at <= HOME_MAX_AGE) return cached;
-  playerCache.forget(key);
-  return read();
-}
+/** La suite de la page arrive après elle : une panne y vide une rangée, pas l'accueil. */
+const later = <T, F>(task: Promise<T>, fallback: F) =>
+  task.catch((cause) => {
+    log.error('Suite de l’accueil :', cause);
+    return fallback;
+  });
 
 const selected = (viewer: App.Locals['user'], url: URL) => {
   const handle = url.searchParams.get('ami');
@@ -107,61 +77,51 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
   if (locals.user) {
     setHeaders({ 'cache-control': 'private, no-store' });
     const viewer = locals.user;
-    // Les recommandations sont les plus longues à calculer (jusqu'à plusieurs secondes sur le NAS)
-    // et s'affichent sous la ligne de flottaison : la page part sans elles, elles suivent.
-    const railTimer = stopwatch();
-    const rails = Promise.all([
-      railTimer.time('suggestions', suggestions(viewer.id, viewer.showAdult)),
-      railTimer.time('profitable', profitableGames(viewer.id, viewer.showAdult)),
-    ])
-      .then(([suggested, profitable]) => {
-        railTimer.report('Rangées lentes');
-        return { suggested, profitable };
-      })
-      .catch((cause) => {
-        log.error('Recommandations :', cause);
-        return { suggested: null, profitable: [] };
-      });
-    const page = stopwatch();
-    const [podium, bundle, thread] = await Promise.all([
-      page.time('podium', podiumTask),
-      page.time('home', connectedHome(viewer, podiumTask)),
-      page.time(
+    const top = stopwatch();
+    const [podium, { leader, ranking }, head, linked, thread, backdrop] = await Promise.all([
+      top.time('podium', podiumTask),
+      top.time('ranking', homeRanking()),
+      top.time('head', playerHead(viewer.id, viewer.showAdult)),
+      top.time('linked', linkedPlatforms(viewer.id)),
+      top.time(
         'thread',
         Promise.resolve(selected(viewer, url)).then((row) =>
           row ? loadUnlockDiscussion(viewer, row, url) : null,
         ),
       ),
-      page.time('backdrop', backdropTask),
+      top.time('backdrop', backdropTask),
     ]);
-    page.report('Accueil connecté : attente de la page');
-    const { home, accounts, cards, barelyPlayed, unlinked, friends, guides, unlocks } = bundle;
-    // Une copie : la bannière de saison change d'une visite à l'autre, le cache ne bouge pas.
-    const banners = { ...bundle.banners };
-    const { games, tiers } = home.stats;
+    const { games, finished, closest, barelyPlayed } = head;
+    const season = await seasonBanner(closest);
+    top.report('Haut de l’accueil lent');
     const { text: tagline, barelyPlayed: aboutBarelyPlayed } = randomTagline({
       games,
-      finished: tiers.reduce((sum, count) => sum + count, 0),
-      closest: banners.season?.completion ?? null,
-      closestName: banners.season?.name ?? null,
+      finished,
+      closest: season?.completion ?? null,
+      closestName: season?.name ?? null,
       barelyPlayed,
     });
-    if (aboutBarelyPlayed && barelyPlayed) banners.season = toBanner(barelyPlayed);
+    // Lancées seulement ici : de front avec le haut de page, elles se disputeraient le processeur
+    // du NAS et le retarderaient.
+    const feed = later(readFeed(viewer), null);
+    const rails = later(homeRails(viewer.id, viewer.showAdult), {
+      suggested: null,
+      profitable: [],
+    });
     return {
-      home,
-      accounts,
-      unlinked,
-      cards,
+      member: { ...linked, feed, rails },
+      cards: [],
+      guides: null,
       podium,
-      banners,
-      friends,
-      unlocks,
+      banners: {
+        season: aboutBarelyPlayed && barelyPlayed ? toBanner(barelyPlayed) : season,
+        ranking,
+        leader,
+      },
       thread,
-      rails,
-      guides,
       popular: null,
       tagline,
-      backdrop: await backdropTask,
+      backdrop,
     };
   }
   const [podium, games, cards, banners, guides] = await Promise.all([
@@ -172,13 +132,8 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
     homeGuides(),
   ]);
   return {
-    home: null,
-    accounts: 0,
-    unlinked: [],
-    friends: [],
-    unlocks: [],
+    member: null,
     thread: null,
-    rails: null,
     guides,
     cards,
     podium,
