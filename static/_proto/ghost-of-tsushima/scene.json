@@ -1,0 +1,844 @@
+{
+ "engine": 2,
+ "view": [
+  40,
+  8,
+  1292,
+  604
+ ],
+ "period": 8,
+ "curves": {
+  "gust": [
+   1.0,
+   1.8,
+   2.4,
+   3.8
+  ],
+  "lift": [
+   0.3,
+   2.8,
+   3.4,
+   4.9
+  ],
+  "fold": [
+   5.3,
+   6.0,
+   6.6,
+   7.6
+  ],
+  "look": [
+   0.8,
+   3.3,
+   3.9,
+   5.4
+  ],
+  "bl-eye-0-0": [
+   2.3,
+   2.3009999999999997,
+   2.3215,
+   2.3225
+  ],
+  "bl-eye-0-1": [
+   2.3225,
+   2.3234999999999997,
+   2.344,
+   2.3449999999999998
+  ],
+  "bl-eye-0-2": [
+   2.3449999999999998,
+   2.3459999999999996,
+   2.3665,
+   2.3674999999999997
+  ],
+  "bl-eye-0-3": [
+   2.3674999999999997,
+   2.3684999999999996,
+   2.429,
+   2.4299999999999997
+  ],
+  "bl-eye-0-4": [
+   2.4299999999999997,
+   2.4309999999999996,
+   2.469,
+   2.4699999999999998
+  ],
+  "bl-eye-0-5": [
+   2.4699999999999998,
+   2.4709999999999996,
+   2.509,
+   2.51
+  ],
+  "bl-eye-0-6": [
+   2.51,
+   2.5109999999999997,
+   2.549,
+   2.55
+  ],
+  "bl-eye-1-0": [
+   6.1,
+   6.101,
+   6.121499999999999,
+   6.1225
+  ],
+  "bl-eye-1-1": [
+   6.1225,
+   6.1235,
+   6.143999999999999,
+   6.145
+  ],
+  "bl-eye-1-2": [
+   6.145,
+   6.146,
+   6.166499999999999,
+   6.1674999999999995
+  ],
+  "bl-eye-1-3": [
+   6.1674999999999995,
+   6.1685,
+   6.228999999999999,
+   6.2299999999999995
+  ],
+  "bl-eye-1-4": [
+   6.2299999999999995,
+   6.231,
+   6.268999999999999,
+   6.27
+  ],
+  "bl-eye-1-5": [
+   6.27,
+   6.271,
+   6.308999999999999,
+   6.31
+  ],
+  "bl-eye-1-6": [
+   6.31,
+   6.311,
+   6.348999999999999,
+   6.35
+  ],
+  "bl-eye2-0-0": [
+   2.3,
+   2.3009999999999997,
+   2.3215,
+   2.3225
+  ],
+  "bl-eye2-0-1": [
+   2.3225,
+   2.3234999999999997,
+   2.344,
+   2.3449999999999998
+  ],
+  "bl-eye2-0-2": [
+   2.3449999999999998,
+   2.3459999999999996,
+   2.3665,
+   2.3674999999999997
+  ],
+  "bl-eye2-0-3": [
+   2.3674999999999997,
+   2.3684999999999996,
+   2.429,
+   2.4299999999999997
+  ],
+  "bl-eye2-0-4": [
+   2.4299999999999997,
+   2.4309999999999996,
+   2.469,
+   2.4699999999999998
+  ],
+  "bl-eye2-0-5": [
+   2.4699999999999998,
+   2.4709999999999996,
+   2.509,
+   2.51
+  ],
+  "bl-eye2-0-6": [
+   2.51,
+   2.5109999999999997,
+   2.549,
+   2.55
+  ],
+  "bl-eye2-1-0": [
+   6.1,
+   6.101,
+   6.121499999999999,
+   6.1225
+  ],
+  "bl-eye2-1-1": [
+   6.1225,
+   6.1235,
+   6.143999999999999,
+   6.145
+  ],
+  "bl-eye2-1-2": [
+   6.145,
+   6.146,
+   6.166499999999999,
+   6.1674999999999995
+  ],
+  "bl-eye2-1-3": [
+   6.1674999999999995,
+   6.1685,
+   6.228999999999999,
+   6.2299999999999995
+  ],
+  "bl-eye2-1-4": [
+   6.2299999999999995,
+   6.231,
+   6.268999999999999,
+   6.27
+  ],
+  "bl-eye2-1-5": [
+   6.27,
+   6.271,
+   6.308999999999999,
+   6.31
+  ],
+  "bl-eye2-1-6": [
+   6.31,
+   6.311,
+   6.348999999999999,
+   6.35
+  ]
+ },
+ "signals": {
+  "wind": {
+   "base": 0,
+   "waves": [
+    [
+     0.3,
+     0.785
+    ]
+   ],
+   "curves": {
+    "gust": 0.8
+   }
+  }
+ },
+ "background": {
+  "file": "back.jpg",
+  "parallax": [
+   -20,
+   -6
+  ],
+  "size": [
+   1372,
+   620
+  ]
+ },
+ "sprites": {
+  "leaf": {
+   "file": "leaf-sheet.png",
+   "frame": 128,
+   "frames": 4
+  }
+ },
+ "layers": [
+  {
+   "id": "figure",
+   "parallax": [
+    8,
+    3
+   ]
+  },
+  {
+   "id": "float",
+   "file": "float.png",
+   "parallax": [
+    13,
+    4
+   ],
+   "motion": [
+    {
+     "wave": 0.785,
+     "dx": 3
+    },
+    {
+     "curve": "gust",
+     "dx": 7,
+     "dy": -2
+    }
+   ]
+  },
+  {
+   "id": "cape",
+   "file": "cape.png",
+   "parent": "body",
+   "mesh": {
+    "rect": [
+     716,
+     198,
+     409,
+     262
+    ],
+    "grid": [
+     41,
+     26
+    ],
+    "deform": [
+     {
+      "type": "wave",
+      "axis": "y",
+      "reach": [
+       760,
+       1096
+      ],
+      "free": "bottom",
+      "push": {
+       "signal": "wind",
+       "amount": 42
+      },
+      "waves": [
+       [
+        13,
+        2.36,
+        -0.022
+       ],
+       [
+        5,
+        3.93,
+        -0.05
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "body",
+   "file": "body.png",
+   "parent": "figure",
+   "pivot": [
+    640,
+    620
+   ],
+   "motion": [
+    {
+     "wave": 1.571,
+     "shape": "breath",
+     "dy": -3
+    },
+    {
+     "wave": 0.785,
+     "angle": 0.008
+    },
+    {
+     "curve": "look",
+     "angle": 0.003
+    }
+   ]
+  },
+  {
+   "id": "forearm",
+   "file": "forearm.png",
+   "parent": "body",
+   "rigid": true,
+   "mesh": {
+    "rect": [
+     253,
+     171,
+     341,
+     316
+    ],
+    "deform": [
+     {
+      "type": "bend",
+      "pivot": [
+       552,
+       406
+      ],
+      "falloff": [
+       6,
+       34
+      ],
+      "motion": [
+       {
+        "curve": "lift",
+        "angle": 0.105
+       },
+       {
+        "curve": "fold",
+        "angle": -0.03
+       }
+      ]
+     }
+    ],
+    "grid": [
+     34,
+     32
+    ]
+   }
+  },
+  {
+   "id": "head",
+   "file": "head.png",
+   "parent": "body",
+   "pivot": [
+    600,
+    205
+   ],
+   "motion": [
+    {
+     "wave": 0.785,
+     "phase": -0.9,
+     "angle": 0.022,
+     "shape": "settle"
+    },
+    {
+     "curve": "gust",
+     "angle": -0.012
+    },
+    {
+     "curve": "look",
+     "angle": 0.014
+    }
+   ]
+  },
+  {
+   "id": "headband",
+   "file": "headband.png",
+   "parent": "head",
+   "mesh": {
+    "rect": [
+     613,
+     16,
+     194,
+     178
+    ],
+    "grid": [
+     19,
+     18
+    ],
+    "deform": [
+     {
+      "type": "wave",
+      "axis": "y",
+      "reach": [
+       655,
+       778
+      ],
+      "free": "bottom",
+      "push": {
+       "signal": "wind",
+       "amount": 14
+      },
+      "wave": {
+       "amp": 6,
+       "speed": 4.71,
+       "freq": -0.09
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tassel",
+   "file": "tassel.png",
+   "parent": "bow",
+   "mesh": {
+    "rect": [
+     821,
+     0,
+     119,
+     165
+    ],
+    "grid": [
+     12,
+     16
+    ],
+    "deform": [
+     {
+      "type": "wave",
+      "reach": [
+       42,
+       132
+      ],
+      "free": "bottom",
+      "push": {
+       "signal": "wind",
+       "amount": 16
+      },
+      "wave": {
+       "amp": 6,
+       "speed": 3.14,
+       "freq": 0.08
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "bow",
+   "file": "bow.png",
+   "parent": "body",
+   "rigid": true
+  },
+  {
+   "id": "eye-0-0",
+   "file": "eye-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-0",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-0-1",
+   "file": "eye-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-1",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-0-2",
+   "file": "eye-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-2",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-0-3",
+   "file": "eye-3.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-3",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-0-4",
+   "file": "eye-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-4",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-0-5",
+   "file": "eye-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-5",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-0-6",
+   "file": "eye-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-0-6",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-0",
+   "file": "eye-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-0",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-1",
+   "file": "eye-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-1",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-2",
+   "file": "eye-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-2",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-3",
+   "file": "eye-3.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-3",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-4",
+   "file": "eye-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-4",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-5",
+   "file": "eye-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-5",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye-1-6",
+   "file": "eye-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye-1-6",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-0",
+   "file": "eye2-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-0",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-1",
+   "file": "eye2-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-1",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-2",
+   "file": "eye2-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-2",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-3",
+   "file": "eye2-3.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-3",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-4",
+   "file": "eye2-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-4",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-5",
+   "file": "eye2-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-5",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-0-6",
+   "file": "eye2-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-0-6",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-0",
+   "file": "eye2-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-0",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-1",
+   "file": "eye2-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-1",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-2",
+   "file": "eye2-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-2",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-3",
+   "file": "eye2-3.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-3",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-4",
+   "file": "eye2-2.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-4",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-5",
+   "file": "eye2-1.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-5",
+    "amount": 1
+   }
+  },
+  {
+   "id": "eye2-1-6",
+   "file": "eye2-0.png",
+   "parent": "head",
+   "vfx": true,
+   "flicker": {
+    "base": 0,
+    "depth": 0,
+    "curve": "bl-eye2-1-6",
+    "amount": 1
+   }
+  }
+ ],
+ "effects": [
+  {
+   "type": "leaves",
+   "before": "cape",
+   "sprite": "leaf",
+   "count": 6,
+   "depth": 0.5,
+   "gust": "gust",
+   "area": [
+    -150,
+    20,
+    1600,
+    520
+   ],
+   "fall": 150
+  },
+  {
+   "type": "leaves",
+   "sprite": "leaf",
+   "count": 4,
+   "depth": 1.2,
+   "gust": "gust",
+   "area": [
+    -150,
+    20,
+    1600,
+    520
+   ],
+   "fall": 170
+  }
+ ]
+}

@@ -245,6 +245,15 @@
         "RELIEF": "repo",
         "VIVANTE": "repo"
       }
+    },
+    {
+      "name": "Ghost of Tsushima",
+      "steamAppId": "2215430",
+      "version": 1,
+      "editions": {
+        "RELIEF": "ghost-of-tsushima",
+        "VIVANTE": "ghost-of-tsushima"
+      }
     }
   ]
 }
