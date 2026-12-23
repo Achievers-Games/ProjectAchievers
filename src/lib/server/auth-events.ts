@@ -43,18 +43,22 @@ export async function signupStats(days = 14, now = new Date()) {
     db.user.count(),
     db.user.count({ where: { createdAt: { gte: new Date(now.getTime() - 7 * DAY) } } }),
     db.user.count({ where: { createdAt: { gte: new Date(now.getTime() - 30 * DAY) } } }),
-    db.authEvent.findMany({
-      where: { createdAt: { gte: since } },
-      select: { provider: true, kind: true, reason: true, createdAt: true },
-    }),
+    // Compté par la base : les robots laissent des centaines de milliers de départs, et les lire
+    // un par un figeait tout le site plusieurs secondes.
+    db.$queryRaw<
+      { day: string; provider: string; kind: string; reason: string | null; count: number }[]
+    >`
+      SELECT "createdAt"::date::text AS day, provider, kind, reason, count(*)::int AS count
+      FROM "AuthEvent" WHERE "createdAt" >= ${since}
+      GROUP BY "createdAt"::date, provider, kind, reason`,
   ]);
 
   const empty = () => ({ starts: 0, signups: 0, logins: 0, errors: 0 });
-  const add = (row: ReturnType<typeof empty>, kind: string) => {
-    if (kind === 'START') row.starts++;
-    else if (kind === 'SIGNUP') row.signups++;
-    else if (kind === 'LOGIN') row.logins++;
-    else row.errors++;
+  const add = (row: ReturnType<typeof empty>, kind: string, count: number) => {
+    if (kind === 'START') row.starts += count;
+    else if (kind === 'SIGNUP') row.signups += count;
+    else if (kind === 'LOGIN') row.logins += count;
+    else row.errors += count;
   };
 
   // Un jour par ligne, du plus récent au plus ancien, même les jours sans rien.
@@ -63,12 +67,12 @@ export async function signupStats(days = 14, now = new Date()) {
   const byProvider = new Map<string, ReturnType<typeof empty>>();
   const reasons = new Map<string, number>();
   for (const event of events) {
-    const day = byDay.get(dayKey(event.createdAt));
-    if (day) add(day, event.kind);
+    const day = byDay.get(event.day);
+    if (day) add(day, event.kind, event.count);
     if (!byProvider.has(event.provider)) byProvider.set(event.provider, empty());
-    add(byProvider.get(event.provider)!, event.kind);
+    add(byProvider.get(event.provider)!, event.kind, event.count);
     if (event.kind === 'ERROR' && event.reason) {
-      reasons.set(event.reason, (reasons.get(event.reason) ?? 0) + 1);
+      reasons.set(event.reason, (reasons.get(event.reason) ?? 0) + event.count);
     }
   }
 
