@@ -27,6 +27,7 @@
   import { HOLO_TIER } from '#lib/collection';
   import CardFx from '#lib/components/CardFx.svelte';
   import LureCard from '#lib/components/LureCard.svelte';
+  import MoreLinks from '#lib/components/MoreLinks.svelte';
   import Seo from '#lib/components/Seo.svelte';
   import GameGuides from './GameGuides.svelte';
   import SteamProofForm from './SteamProofForm.svelte';
@@ -858,4 +859,13 @@
       </a>
     {/if}
   {/if}
+
+  <MoreLinks
+    title={m.game_neighbours()}
+    links={data.neighbours.map((game) => ({
+      href: `/jeux/${game.slug}`,
+      name: game.name,
+      note: editionLabel(game),
+    }))}
+  />
 </div>

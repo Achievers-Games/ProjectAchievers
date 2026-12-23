@@ -83,6 +83,37 @@ export async function otherVersions(
   }));
 }
 
+/**
+ * Les jeux qui l'entourent dans l'ordre alphabétique : chaque fiche est ainsi liée par ses
+ * voisines, même celle d'un jeu que personne n'affiche. Ses autres versions ont déjà leur lien.
+ */
+export async function neighbourGames(
+  game: Pick<Game, 'id' | 'name' | 'familyKey'>,
+  showAdult?: boolean,
+) {
+  const side = (order: 'asc' | 'desc') => {
+    const past = order === 'asc' ? 'gt' : 'lt';
+    return db.game.findMany({
+      where: {
+        ...visibleGames(showAdult),
+        AND: [
+          // Borne simple d'abord : l'index sur le nom part du bon endroit au lieu du début.
+          { name: { [`${past}e`]: game.name } },
+          { OR: [{ name: { [past]: game.name } }, { id: { [past]: game.id } }] },
+          ...(game.familyKey
+            ? [{ OR: [{ familyKey: null }, { familyKey: { not: game.familyKey } }] }]
+            : []),
+        ],
+      },
+      orderBy: [{ name: order }, { id: order }],
+      select: { slug: true, name: true, platform: true, console: true },
+      take: 4,
+    });
+  };
+  const [before, after] = await Promise.all([side('desc'), side('asc')]);
+  return [...before.reverse(), ...after];
+}
+
 /** Les guides complets du jeu, et les étapes cochées par le visiteur. */
 export const gameGuides = (game: Parameters<typeof gameGuidesWhere>[0], viewerId?: string) =>
   db.guide.findMany({

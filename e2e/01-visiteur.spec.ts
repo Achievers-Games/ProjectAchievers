@@ -124,6 +124,21 @@ test.describe('visiteur', () => {
     await page.goto('/jeux');
     await page.getByRole('link', { name: 'Afficher plus' }).click();
     await expect(page).toHaveURL(/page=2/);
+    // Pour les moteurs, cette page n'est pas un double de la première : elle mène à d'autres jeux.
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/jeux\?page=2$/);
+    const pages = page.getByRole('navigation', { name: 'Pages de la liste' });
+    await expect(pages.getByRole('link', { name: 'Page 2', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await pages.getByRole('link', { name: 'Page 1', exact: true }).click();
+    await expect(page).toHaveURL(/\/jeux$/);
+
+    // Une fiche mène à ses voisines du catalogue.
+    await page.locator('main a[href^="/jeux/"]').first().click();
+    const others = page.getByRole('navigation', { name: 'D’autres jeux du catalogue' });
+    await others.getByRole('link').first().click();
+    await expect(page).toHaveURL(/\/jeux\/.+/);
     await context.close();
   });
 

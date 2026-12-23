@@ -40,6 +40,27 @@ export const achievementGuides = (achievementId: string, locale: string, viewerI
 export const publicUnlockerCount = (achievementId: string) =>
   db.userAchievement.count({ where: { achievementId, user: { isPublic: true } } });
 
+/**
+ * D'autres succès du jeu qui ont un guide, voisins de celui-ci : au-delà des soixante premiers,
+ * la fiche du jeu ne les montre pas d'emblée.
+ */
+export async function neighbourGuides(achievement: { id: string; gameId: string }) {
+  const side = (order: 'asc' | 'desc') =>
+    db.achievement.findMany({
+      where: {
+        gameId: achievement.gameId,
+        id: order === 'asc' ? { gt: achievement.id } : { lt: achievement.id },
+        hidden: false,
+        guides: { some: { status: 'PUBLISHED' } },
+      },
+      orderBy: { id: order },
+      select: { id: true, name: true },
+      take: 4,
+    });
+  const [before, after] = await Promise.all([side('desc'), side('asc')]);
+  return [...before.reverse(), ...after];
+}
+
 export const achievementExists = async (id: string) =>
   (await db.achievement.count({ where: { id } })) > 0;
 

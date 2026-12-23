@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
+  import { pageLinks } from '#lib/pagination';
   import Seo from '#lib/components/Seo.svelte';
   import { afterNavigate, goto, snapshot } from '$app/navigation';
   import { page } from '$app/state';
@@ -160,6 +161,10 @@
       page.url.searchParams.has(key),
     ),
   );
+  /** La page du catalogue public au-delà de la première, sans aucun filtre. */
+  const catalogPage = $derived(
+    data.params.page > 1 && page.url.searchParams.size === 1 ? data.params.page : null,
+  );
   const clearHref = $derived.by(() => {
     const vue = page.url.searchParams.get('vue');
     const joueur = page.url.searchParams.get('joueur');
@@ -206,7 +211,15 @@
   ];
 </script>
 
-<Seo title="{heading} — Project Achievers" description={m.site_description()} />
+<!-- Chaque page de la liste a sa propre adresse pour les moteurs : elle mène à d'autres jeux. -->
+<Seo
+  title="{catalogPage
+    ? `${heading} — ${m.page_number({ page: catalogPage })}`
+    : heading} — Project Achievers"
+  description={m.site_description()}
+  path={catalogPage ? `/jeux?page=${catalogPage}` : undefined}
+  noindex={catalogPage !== null && data.games.length === 0}
+/>
 
 <div class="space-y-5">
   <div class="flex items-baseline justify-between gap-4">
@@ -411,6 +424,25 @@
         </a>
       </div>
     {/key}
+  {/if}
+
+  {#if !data.user && data.pages > 1}
+    <nav class="flex flex-wrap justify-center gap-1" aria-label={m.games_pages()}>
+      {#each pageLinks(data.params.page, data.pages) as number (number)}
+        <a
+          href={hrefWith({ page: number > 1 ? String(number) : null })}
+          data-sveltekit-preload-data="false"
+          aria-label={m.page_number({ page: number })}
+          aria-current={number === data.params.page ? 'page' : undefined}
+          class="tabular rounded px-2.5 py-1 text-sm transition-colors hover:bg-raised {number ===
+          data.params.page
+            ? 'bg-raised'
+            : 'text-muted'}"
+        >
+          {number}
+        </a>
+      {/each}
+    </nav>
   {/if}
 </div>
 

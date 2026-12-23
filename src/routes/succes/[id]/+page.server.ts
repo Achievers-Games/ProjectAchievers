@@ -13,6 +13,7 @@ import {
   achievementExists,
   achievementGuides,
   achievementPage,
+  neighbourGuides,
   publicUnlockerCount,
   publishAchievementGuide,
   translationSource,
@@ -81,10 +82,11 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     return { autoTranslate, translatedHtml: cached ? render(clean(cached, locale), locale) : null };
   };
 
-  const [guides, comments, unlockers] = await Promise.all([
+  const [guides, comments, unlockers, neighbours] = await Promise.all([
     achievementGuides(params.id, locale, viewerId),
     loadComments({ achievementId: params.id }, locals.user, commentLimit(url)),
     publicUnlockerCount(params.id),
+    neighbourGuides(achievement).then((list) => localizeAchievements(list, locale)),
   ]);
 
   mark('achievement_related');
@@ -137,6 +139,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     },
     unlockedAt: unlock,
     unlockers,
+    neighbours: neighbours.map(({ id, name }) => ({ id, name })),
     canTranslate: canTranslate(),
     canWriteGuide: canWriteGuide(locals.user),
     // Un guide dévoile le succès : il reste caché tant que le succès l'est.

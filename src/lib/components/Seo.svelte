@@ -11,7 +11,7 @@
     /** Titre du partage : par défaut celui de l'onglet. */
     shareTitle?: string;
     shareDescription?: string | null;
-    /** Chemin de l'adresse canonique : par défaut la page sans ses paramètres. */
+    /** Adresse canonique, paramètres compris s'ils changent la page : par défaut, sans eux. */
     path?: string;
     image?: string | null;
     /** Dimensions connues de l'image : l'aperçu s'affiche sans attendre de la télécharger. */
@@ -46,7 +46,7 @@
   // Chaque langue a son adresse (/en/…, /de/…, sans préfixe pour le français) : c'est elle que les
   // moteurs gardent, même pour une visite arrivée par une autre adresse de la même page.
   const inLocale = (locale: string) =>
-    new URL(localizedPath(base.pathname, locale), page.url.origin).href;
+    new URL(localizedPath(base.pathname, locale) + base.search, page.url.origin).href;
   const canonical = $derived(inLocale(getLocale()));
   const alternates = $derived(locales.map((locale) => ({ locale, href: inLocale(locale) })));
   const picture = $derived(image ? absolute(image) : null);

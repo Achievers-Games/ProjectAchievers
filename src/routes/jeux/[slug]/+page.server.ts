@@ -15,6 +15,7 @@ import {
   gameProgress,
   gameUnlocks,
   latestSteamReview,
+  neighbourGames,
   otherVersions,
   publicPlayerCount,
   setGameHidden,
@@ -103,6 +104,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     achievements,
     player,
     steamReview,
+    neighbours,
   ] = await Promise.all([
     locals.user ? gameProgress(locals.user.id, game.id) : null,
     locals.user ? gameUnlocks(locals.user.id, game.id) : [],
@@ -119,6 +121,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     achievementQuery(),
     ofHandle ? gamePlayer({ viewerId: viewerId ?? null, gameId: game.id, handle: ofHandle }) : null,
     viewerId && game.platform === 'STEAM' ? latestSteamReview(viewerId, game.id) : null,
+    neighbourGames(game, locals.user?.showAdult),
   ]);
   const completionTime = times.get(game.id) ?? null;
 
@@ -380,6 +383,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     players,
     lure,
     completionTime,
+    neighbours,
     versions: others.map((other) => ({
       slug: other.slug,
       name: other.name,

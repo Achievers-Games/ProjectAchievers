@@ -13,6 +13,7 @@
   import AchievementIcon from '#lib/components/AchievementIcon.svelte';
   import Discussion from '#lib/components/Discussion.svelte';
   import Empty from '#lib/components/Empty.svelte';
+  import MoreLinks from '#lib/components/MoreLinks.svelte';
   import Seo from '#lib/components/Seo.svelte';
   import TranslateButton from '#lib/components/TranslateButton.svelte';
   import { formatDateTime, formatRarity, formatRelative } from '#lib/labels';
@@ -297,6 +298,11 @@
       {/if}
     {/if}
   </section>
+
+  <MoreLinks
+    title={m.achievement_neighbours()}
+    links={data.neighbours.map(({ id, name }) => ({ href: `/succes/${id}`, name }))}
+  />
 
   <Discussion
     comments={data.comments}
