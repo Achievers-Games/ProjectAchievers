@@ -1,4 +1,4 @@
-// Décrite par scene.json : ce script ne fait que charger le moteur commun.
+// Carte décrite par scene.json (moteur commun de l'atelier), faite par tools/cards-v3/flow_rig.py.
 (() => {
   const folder = new URL('.', document.currentScript.src);
   let scene;

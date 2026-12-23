@@ -1290,7 +1290,7 @@ const EFFECTS = {
       const py = fx.y - height * age * (1.24 - age * 0.24) + py0 * state.pointer.y;
       const opacity = ease(0.0, 0.13, age) * (1 - ease(0.48, 1, age));
       const flicker = 0.71 + 0.29 * Math.sin(state.elapsed * (6 + (index % 4)) + index * 2.1);
-      const radius = (0.9 + (index % 6) * 0.39) * (1 - 0.44 * age);
+      const radius = (0.9 + (index % 6) * 0.39) * (1 - 0.44 * age) * (fx.size ?? 1);
       const light = opacity * flicker;
       ctx.strokeStyle = `rgba(255, ${115 + (index % 4) * 22}, 31, ${light * 0.5})`;
       ctx.lineWidth = radius * 2.6;
@@ -1302,6 +1302,13 @@ const EFFECTS = {
       ctx.beginPath();
       ctx.arc(px, py, radius, 0, Math.PI * 2);
       ctx.fill();
+      // `core` : un cœur presque blanc, lisible même sur un fond rouge ou orange
+      if (fx.core) {
+        ctx.fillStyle = `rgba(255, 244, 205, ${light * fx.core})`;
+        ctx.beginPath();
+        ctx.arc(px, py, radius * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   },
 
