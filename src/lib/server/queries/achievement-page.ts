@@ -42,18 +42,25 @@ export const publicUnlockerCount = (achievementId: string) =>
 
 /**
  * D'autres succès du jeu qui ont un guide, voisins de celui-ci : au-delà des soixante premiers,
- * la fiche du jeu ne les montre pas d'emblée.
+ * la fiche du jeu ne les montre pas d'emblée. À demander pour un succès qui a lui-même un guide :
+ * un très gros jeu sans guide serait parcouru en entier pour rien.
  */
-export async function neighbourGuides(achievement: { id: string; gameId: string }) {
+export async function neighbourGuides(achievement: {
+  gameId: string;
+  platformAchievementId: string;
+}) {
+  const { gameId, platformAchievementId: key } = achievement;
   const side = (order: 'asc' | 'desc') =>
     db.achievement.findMany({
       where: {
-        gameId: achievement.gameId,
-        id: order === 'asc' ? { gt: achievement.id } : { lt: achievement.id },
+        gameId,
+        platformAchievementId: order === 'asc' ? { gt: key } : { lt: key },
         hidden: false,
         guides: { some: { status: 'PUBLISHED' } },
       },
-      orderBy: { id: order },
+      // L'ordre de l'index du jeu. Trié par `id`, PostgreSQL suivait parfois la clé primaire et
+      // lisait les succès de tout le site : jusqu'à 6 secondes.
+      orderBy: { platformAchievementId: order },
       select: { id: true, name: true },
       take: 4,
     });

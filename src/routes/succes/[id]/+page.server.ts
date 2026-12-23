@@ -82,12 +82,16 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     return { autoTranslate, translatedHtml: cached ? render(clean(cached, locale), locale) : null };
   };
 
-  const [guides, comments, unlockers, neighbours] = await Promise.all([
+  const [guides, comments, unlockers] = await Promise.all([
     achievementGuides(params.id, locale, viewerId),
     loadComments({ achievementId: params.id }, locals.user, commentLimit(url)),
     publicUnlockerCount(params.id),
-    neighbourGuides(achievement).then((list) => localizeAchievements(list, locale)),
   ]);
+
+  // La chaîne de liens relie les succès qui ont un guide : les autres pages s'en passent.
+  const neighbours = guides.length
+    ? await localizeAchievements(await neighbourGuides(achievement), locale)
+    : [];
 
   mark('achievement_related');
   const unlock = achievement.unlocks?.[0]?.unlockedAt ?? null;
