@@ -61,6 +61,32 @@ export async function submitFeedback(
   }
 }
 
+/**
+ * Un joueur retire un de ses retours, trié ou non. La tâche qui en est née reste au board : le
+ * travail continue, et son journal dit pourquoi le retour n'y est plus.
+ */
+export async function deleteFeedback(userId: string, id: string) {
+  const deleted = await db.$transaction(async (tx) => {
+    const own = await tx.feedback.findFirst({ where: { id, userId }, select: { taskId: true } });
+    if (!own) return false;
+    const { count } = await tx.feedback.deleteMany({ where: { id, userId } });
+    if (!count) return false;
+    if (own.taskId !== null) {
+      await tx.boardEntry.create({
+        data: {
+          taskId: own.taskId,
+          author: 'Retours',
+          kind: 'NOTE',
+          text: 'Le joueur a supprimé son retour.',
+        },
+      });
+    }
+    return true;
+  });
+  if (deleted) boardChanged();
+  return deleted;
+}
+
 /** Les retours que personne n'a encore triés. */
 export const newFeedbackCount = () => db.feedback.count({ where: { status: 'NEW' } });
 

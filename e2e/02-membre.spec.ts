@@ -1095,7 +1095,22 @@ test.describe('membre', () => {
     await expect(backlog.getByRole('button', { name: text })).toBeVisible();
     await page.goto('/retours');
     await expect(page.getByRole('listitem').filter({ hasText: text })).toContainText('Prévu');
-    await expect(page.getByRole('listitem').filter({ hasText: text })).toContainText('Communauté');
+    const mine = page.getByRole('listitem').filter({ hasText: text });
+    await expect(mine).toContainText('Communauté');
+
+    // Son joueur le retire : la tâche reste, et son journal le dit.
+    await ready(page);
+    page.once('dialog', (question) => question.dismiss());
+    await mine.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(mine).toBeVisible();
+    page.once('dialog', (question) => question.accept());
+    await mine.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(page.getByText('Retour supprimé.')).toBeVisible();
+    await expect(mine).toHaveCount(0);
+    await page.goto('/moderation/board');
+    await ready(page);
+    await backlog.getByRole('button', { name: text }).click();
+    await expect(sheet).toContainText('Le joueur a supprimé son retour.');
   });
 
   test('ouvre le centre de notifications et les marque toutes comme lues', async ({ page }) => {

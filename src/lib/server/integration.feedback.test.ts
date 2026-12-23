@@ -3,7 +3,7 @@ import 'dotenv/config';
 import { describe, expect, it } from 'vitest';
 import { resolveIdentity } from './accounts';
 import { db } from './db';
-import { myFeedback, setFeedbackStatus } from './feedback';
+import { deleteFeedback, myFeedback, setFeedbackStatus } from './feedback';
 import { identity, setupIntegration } from './test-helpers';
 
 setupIntegration();
@@ -32,5 +32,43 @@ describe('réponse aux retours', () => {
     await setFeedbackStatus(id, 'PLANNED');
     await setFeedbackStatus(id, 'PLANNED', '   ');
     expect(await myFeedback(userId)).toMatchObject([{ status: 'PLANNED', reply: 'Hors sujet.' }]);
+  });
+});
+
+describe('suppression par le joueur', () => {
+  it('retire le sien, jamais celui d’un autre', async () => {
+    const mine = await feedback();
+    const other = await feedback();
+    expect(await deleteFeedback(mine.userId, other.id)).toBe(false);
+    expect(await deleteFeedback(mine.userId, mine.id)).toBe(true);
+    expect(await deleteFeedback(mine.userId, mine.id)).toBe(false);
+    expect(await myFeedback(mine.userId)).toEqual([]);
+    expect(await myFeedback(other.userId)).toHaveLength(1);
+  });
+
+  it('garde la tâche née du retour, et le note dans son journal', async () => {
+    const { userId, id } = await feedback();
+    const task = await db.boardTask.create({
+      data: { title: 'zz-test retour supprimé', feedback: { connect: { id } } },
+    });
+    try {
+      expect(await deleteFeedback(userId, id)).toBe(true);
+      expect(
+        await db.boardTask.findUnique({
+          where: { id: task.id },
+          select: {
+            status: true,
+            feedback: true,
+            entries: { select: { author: true, text: true } },
+          },
+        }),
+      ).toEqual({
+        status: 'BACKLOG',
+        feedback: [],
+        entries: [{ author: 'Retours', text: 'Le joueur a supprimé son retour.' }],
+      });
+    } finally {
+      await db.boardTask.delete({ where: { id: task.id } });
+    }
   });
 });

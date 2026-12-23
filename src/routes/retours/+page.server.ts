@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { FeedbackArea } from '#prisma';
 import { z } from 'zod';
 import { requireLogin } from '#lib/server/auth';
-import { myFeedback, submitFeedback } from '#lib/server/feedback';
+import { deleteFeedback, myFeedback, submitFeedback } from '#lib/server/feedback';
 import { rateLimit } from '#lib/server/rate-limit';
 import { m } from '#lib/paraglide/messages';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,5 +36,12 @@ export const actions: Actions = {
 
     await submitFeedback(user, parsed.data, request.headers.get('user-agent') ?? undefined);
     return { success: m.feedback_sent() };
+  },
+
+  delete: async ({ request, locals }) => {
+    const user = requireUser(locals);
+    const id = String((await request.formData()).get('id') ?? '');
+    if (!(await deleteFeedback(user.id, id))) return fail(404, { error: m.feedback_not_found() });
+    return { success: m.feedback_deleted() };
   },
 };

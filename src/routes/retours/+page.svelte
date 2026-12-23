@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
-  import { enhance } from '$app/forms';
+  import { enhance, type SubmitFunction } from '$app/forms';
   import SocialNav from '#lib/components/SocialNav.svelte';
   import {
     FEEDBACK_AREAS,
@@ -13,6 +13,11 @@
 
   let { data } = $props();
   const submit = submitWithToast();
+
+  const remove: SubmitFunction = (input) => {
+    if (!confirm(m.feedback_delete_confirm())) return input.cancel();
+    return submit(input);
+  };
 </script>
 
 <svelte:head><title>{m.feedback_title()} — Project Achievers</title></svelte:head>
@@ -69,11 +74,17 @@
       <ul class="card divide-y divide-line">
         {#each data.sent as item (item.id)}
           <li class="space-y-1 p-3">
-            <p class="text-xs text-muted">
-              {feedbackKindLabel(item.kind)} · {feedbackAreaLabel(item.area)} ·
-              {feedbackStatusLabel(item.status)} ·
-              {formatRelative(item.createdAt)}
-            </p>
+            <div class="flex items-start justify-between gap-3 text-xs text-muted">
+              <p>
+                {feedbackKindLabel(item.kind)} · {feedbackAreaLabel(item.area)} ·
+                {feedbackStatusLabel(item.status)} ·
+                {formatRelative(item.createdAt)}
+              </p>
+              <form method="POST" action="?/delete" use:enhance={remove} class="shrink-0">
+                <input type="hidden" name="id" value={item.id} />
+                <button class="hover:text-danger">{m.delete()}</button>
+              </form>
+            </div>
             <p class="whitespace-pre-wrap break-words text-sm">{item.content}</p>
             {#if item.reply}
               <div class="border-l-2 border-accent pl-3 text-sm">
