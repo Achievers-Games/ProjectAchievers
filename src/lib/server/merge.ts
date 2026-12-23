@@ -303,6 +303,11 @@ export async function mergeUsers(
         await tx.unlockReaction.updateMany(owner);
         await tx.guideVote.updateMany(owner);
         await tx.feedback.updateMany(owner);
+        await tx.boardToken.updateMany(owner);
+        await tx.boardTask.updateMany({
+          where: { assigneeId: sourceId },
+          data: { assigneeId: targetId },
+        });
         await tx.guideCheck.updateMany(owner);
         await tx.commentReaction.updateMany(owner);
         await tx.syncRun.updateMany(owner);

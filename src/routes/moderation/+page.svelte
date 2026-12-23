@@ -1,10 +1,4 @@
 <script lang="ts">
-  import {
-    FEEDBACK_STATUSES,
-    feedbackAreaLabel,
-    feedbackKindLabel,
-    feedbackStatusLabel,
-  } from '#lib/feedback';
   import { m } from '#lib/paraglide/messages';
   import { enhance } from '$app/forms';
   import Empty from '#lib/components/Empty.svelte';
@@ -14,13 +8,6 @@
   import { formatDate, formatRelative } from '#lib/labels';
 
   let { data, form } = $props();
-  /** Les retours à traiter restent ouverts ; les autres se rangent sous leur statut, repliés. */
-  const newFeedback = $derived(data.feedback.filter((item) => item.status === 'NEW'));
-  const sortedFeedback = $derived(
-    FEEDBACK_STATUSES.filter((status) => status !== 'NEW')
-      .map((status) => ({ status, items: data.feedback.filter((item) => item.status === status) }))
-      .filter((group) => group.items.length),
-  );
 
   /** La raison d'un échec de connexion, en mots. */
   const AUTH_REASONS: Record<string, () => string> = {
@@ -105,7 +92,13 @@
 </svelte:head>
 
 <div class="mx-auto max-w-3xl space-y-4">
-  <h1>{m.moderation()}</h1>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h1>{m.moderation()}</h1>
+    <!-- Le board n'est pas traduit : voir `#lib/board`. -->
+    <a href="/moderation/board" class="btn {data.newFeedback ? 'btn-primary' : ''}">
+      Board{data.newFeedback ? ` · ${data.newFeedback} à trier` : ''}
+    </a>
+  </div>
 
   <section id="steam-reviews" class="card space-y-3 p-4">
     <h2 class="text-base">{m.steam_review_title()}</h2>
@@ -517,75 +510,6 @@
   {:else}
     <Empty title={m.mod_empty()} />
   {/each}
-
-  <section class="space-y-3 pt-4">
-    <h2>{m.feedback_title()}</h2>
-    {#snippet feedbackItem(item: (typeof data.feedback)[number])}
-      <article class="card space-y-2 p-4">
-        <p class="text-xs text-muted">
-          {feedbackKindLabel(item.kind)} · {feedbackAreaLabel(item.area)} ·
-          <a href="/u/{item.user.handle}" class="underline">{item.user.displayName}</a>
-          · {formatRelative(item.createdAt)}
-        </p>
-        <p class="whitespace-pre-wrap break-words text-sm">{item.content}</p>
-        {#if item.userAgent}<p class="break-all text-xs text-muted">{item.userAgent}</p>{/if}
-        <form method="POST" action="?/feedback" use:enhance>
-          <input type="hidden" name="id" value={item.id} />
-          <select
-            name="status"
-            class="input w-auto"
-            aria-label={m.feedback_status()}
-            value={item.status}
-            onchange={(event) => event.currentTarget.form?.requestSubmit()}
-          >
-            {#each FEEDBACK_STATUSES as status (status)}
-              <option value={status}>{feedbackStatusLabel(status)}</option>
-            {/each}
-          </select>
-        </form>
-        {#if item.reply}
-          <p class="whitespace-pre-wrap break-words border-l-2 border-line pl-3 text-sm text-muted">
-            {item.reply}
-          </p>
-        {/if}
-        {#if item.status !== 'DECLINED'}
-          <details>
-            <summary class="cursor-pointer text-sm text-muted hover:text-ink">
-              {m.feedback_decline()}
-            </summary>
-            <form method="POST" action="?/feedback" use:enhance class="mt-2 space-y-2">
-              <input type="hidden" name="id" value={item.id} />
-              <input type="hidden" name="status" value="DECLINED" />
-              <textarea
-                name="reply"
-                rows="3"
-                required
-                maxlength={1000}
-                aria-label={m.feedback_decline_reason()}
-                placeholder={m.feedback_decline_reason()}
-                class="input h-auto py-2"></textarea>
-              <button class="btn btn-danger">{m.feedback_decline_send()}</button>
-            </form>
-          </details>
-        {/if}
-      </article>
-    {/snippet}
-    {#each newFeedback as item (item.id)}
-      {@render feedbackItem(item)}
-    {:else}
-      <Empty title={sortedFeedback.length ? m.feedback_empty_new() : m.feedback_empty()} />
-    {/each}
-    {#each sortedFeedback as group (group.status)}
-      <details class="group">
-        <summary class="cursor-pointer text-sm font-medium text-muted hover:text-ink">
-          {feedbackStatusLabel(group.status)} ({group.items.length})
-        </summary>
-        <div class="mt-3 space-y-3">
-          {#each group.items as item (item.id)}{@render feedbackItem(item)}{/each}
-        </div>
-      </details>
-    {/each}
-  </section>
 
   <section class="space-y-3 pt-4">
     <h2>{m.mod_groups()}</h2>

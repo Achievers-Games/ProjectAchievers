@@ -28,6 +28,8 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
     steps:
       - name: Choose the published commit
         id: release
@@ -80,3 +82,21 @@ jobs:
           TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
         run: ssh nas "$RELEASE_SHA"
+
+  # Séparé de la mise en ligne : si le board ne répond pas, le site reste en ligne quand même.
+  # Aucun secret : GitHub signe un jeton d'identité pour ce fichier, et le site le vérifie.
+  board:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.deploy.outputs.sha }}
+          fetch-depth: 200
+      - name: Valider les tâches du board mises en ligne
+        run: node scripts/board-publication.mjs

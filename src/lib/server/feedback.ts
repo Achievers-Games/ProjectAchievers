@@ -2,6 +2,7 @@ import type { FeedbackArea, FeedbackKind, FeedbackStatus } from '#prisma';
 import { feedbackAreaLabel } from '#lib/feedback';
 import { logger } from '#lib/logger';
 import { m } from '#lib/paraglide/messages';
+import { boardChanged } from './board-revision';
 import { db } from './db';
 import { escapeHtml, inbox, inboxReady, sendMail } from './email';
 import { env } from './env';
@@ -35,13 +36,14 @@ export async function submitFeedback(
   const created = await db.feedback.create({
     data: { ...input, userId: user.id, userAgent: userAgent?.slice(0, 255) },
   });
+  boardChanged();
   const admins = await db.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } });
   for (const admin of admins) {
     notify(admin.id, 'event', `retour:${created.id}`, (locale) => ({
       title:
         input.kind === 'BUG' ? m.feedback_bug({}, { locale }) : m.feedback_idea({}, { locale }),
       body: `${feedbackAreaLabel(input.area)} · ${user.displayName} : ${input.content.slice(0, 100)}`,
-      url: '/moderation',
+      url: '/moderation/board?vue=retours',
     }));
   }
   if (inboxReady()) {
@@ -49,7 +51,7 @@ export async function submitFeedback(
     const label = input.kind === 'BUG' ? 'Bug' : 'Idée';
     const area = feedbackAreaLabel(input.area);
     const name = user.displayName.replace(/[\r\n]+/g, ' ');
-    const link = `${env().ORIGIN}/moderation`;
+    const link = `${env().ORIGIN}/moderation/board?vue=retours`;
     void sendMail({
       to: inbox()!,
       subject: `[Retour] ${label} · ${area} — ${name}`,
@@ -59,23 +61,8 @@ export async function submitFeedback(
   }
 }
 
-/** La boîte des retours vue par la modération : les nouveaux d'abord. */
-export const recentFeedback = () =>
-  db.feedback.findMany({
-    orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
-    take: 100,
-    select: {
-      id: true,
-      kind: true,
-      area: true,
-      status: true,
-      content: true,
-      reply: true,
-      userAgent: true,
-      createdAt: true,
-      user: { select: { handle: true, displayName: true } },
-    },
-  });
+/** Les retours que personne n'a encore triés. */
+export const newFeedbackCount = () => db.feedback.count({ where: { status: 'NEW' } });
 
 /** Longueur maximale d'une réponse de la modération. */
 export const FEEDBACK_REPLY_MAX = 1000;
@@ -90,6 +77,7 @@ export async function setFeedbackStatus(id: string, status: FeedbackStatus, repl
     where: { id },
     data: { status, ...(text ? { reply: text } : {}) },
   });
+  if (count) boardChanged();
   if (!count || !text) return;
   const { userId } = await db.feedback.findUniqueOrThrow({
     where: { id },

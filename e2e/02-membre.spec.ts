@@ -1073,12 +1073,26 @@ test.describe('membre', () => {
     ).toBeVisible();
     await expect(page.getByText(text)).toBeVisible();
 
+    // Trié depuis le board : le retour devient une tâche, et son joueur le voit prévu.
     await page.goto('/moderation');
+    await page.getByRole('link', { name: /^Board/ }).click();
     await ready(page);
+    const views = page.getByRole('navigation', { name: 'Vues du board' });
+    await views.getByRole('link', { name: /^Retours/ }).click();
     const entry = page.getByRole('article').filter({ hasText: text });
-    const saved = page.waitForResponse((r) => r.url().includes('feedback'));
-    await entry.getByRole('combobox').selectOption('PLANNED');
-    await saved;
+    await entry.getByRole('button', { name: 'Ajouter au board' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Nouvelle tâche' });
+    await expect(dialog).toContainText(text);
+    await dialog.getByLabel('Titre').fill(text);
+    await dialog.getByRole('button', { name: 'Créer la tâche' }).click();
+    const sheet = page.getByRole('dialog', { name: /^Tâche #/ });
+    await sheet.getByLabel('Ajouter une note').fill('Reproduit sur mobile.');
+    await sheet.getByRole('button', { name: 'Ajouter' }).click();
+    await expect(sheet.getByRole('listitem').filter({ hasText: 'Reproduit' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Fermer' }).click();
+    await views.getByRole('link', { name: 'Tâches' }).click();
+    const backlog = page.getByRole('region', { name: 'Backlog' });
+    await expect(backlog.getByRole('button', { name: text })).toBeVisible();
     await page.goto('/retours');
     await expect(page.getByRole('listitem').filter({ hasText: text })).toContainText('Prévu');
     await expect(page.getByRole('listitem').filter({ hasText: text })).toContainText('Communauté');

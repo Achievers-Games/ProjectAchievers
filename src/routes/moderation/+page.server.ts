@@ -22,7 +22,7 @@ import {
   setPartnerOAuth,
 } from '#lib/server/moderation/partners';
 import { pendingEmblems, reviewEmblem } from '#lib/server/moderation/emblems';
-import { recentFeedback, setFeedbackStatus } from '#lib/server/feedback';
+import { newFeedbackCount } from '#lib/server/feedback';
 import { m } from '#lib/paraglide/messages';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ locals, depends, url }) => {
     suggestions,
     crossProgress,
     emblems,
-    feedback,
+    newFeedback,
     reports,
     signups,
     psnToken,
@@ -48,7 +48,7 @@ export const load: PageServerLoad = async ({ locals, depends, url }) => {
     importSuggestions(),
     crossProgressGames(),
     pendingEmblems(),
-    recentFeedback(),
+    newFeedbackCount(),
     openReports(),
     // Le suivi des inscriptions : des chiffres sur tout le site, réservés aux administrateurs.
     admin ? signupStats() : undefined,
@@ -66,12 +66,10 @@ export const load: PageServerLoad = async ({ locals, depends, url }) => {
     signups,
     psnToken,
     partners,
-    feedback,
+    newFeedback,
     reports,
   };
 };
-
-const feedbackStatus = z.enum(['NEW', 'PLANNED', 'DONE', 'DECLINED']);
 
 function requireAdmin(locals: App.Locals) {
   const user = requireModerator(locals);
@@ -212,19 +210,6 @@ export const actions: Actions = {
     const rotated = await rotatePartnerWebhookSecret(id);
     if (!rotated) return fail(400, { error: m.action_failed() });
     return rotated;
-  },
-
-  feedback: async ({ request, locals }) => {
-    requireModerator(locals);
-    const form = await request.formData();
-    const status = feedbackStatus.safeParse(form.get('status'));
-    if (!status.success) return fail(400, { error: m.action_failed() });
-    const reply = form.get('reply');
-    await setFeedbackStatus(
-      String(form.get('id')),
-      status.data,
-      typeof reply === 'string' ? reply : undefined,
-    );
   },
 
   emblem: async ({ request, locals }) => {

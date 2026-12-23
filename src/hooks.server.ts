@@ -91,6 +91,7 @@ function limitFor(request: Request, path: string): number | null {
 /** Écritures qui ne touchent rien de ce que l'accueil et le classement mettent en cache. */
 const PRIVATE_WRITES = [
   '/api/erreur',
+  '/api/board',
   '/api/v1/',
   '/api/push',
   '/api/messages',
