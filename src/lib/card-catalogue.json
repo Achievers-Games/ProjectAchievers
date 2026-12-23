@@ -254,6 +254,15 @@
         "RELIEF": "ghost-of-tsushima",
         "VIVANTE": "ghost-of-tsushima"
       }
+    },
+    {
+      "name": "STAR WARS Jedi: Fallen Order",
+      "steamAppId": "1172380",
+      "version": 1,
+      "editions": {
+        "RELIEF": "jedi-fallen-order",
+        "VIVANTE": "jedi-fallen-order"
+      }
     }
   ]
 }
