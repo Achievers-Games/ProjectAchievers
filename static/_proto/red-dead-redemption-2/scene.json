@@ -1,23 +1,44 @@
 {
   "engine": 2,
   "view": [40, 8, 1292, 604],
-  "period": 8,
+  "period": 16,
   "curves": {
     "aim": [0.4, 2.6, 3.9, 6.4],
     "look": [0.9, 3.1, 4.3, 6.9],
     "shine": [3.0, 3.2, 3.4, 3.9],
+    "aim2": [8.4, 10.6, 11.9, 14.4],
+    "look2": [8.9, 11.1, 12.3, 14.9],
+    "kick": [2.89, 2.92, 2.98, 3.6],
+    "f1": [2.89, 2.891, 2.93, 2.931],
+    "f2": [2.929, 2.93, 2.99, 2.991],
+    "f3": [2.989, 2.99, 3.05, 3.051],
+    "warm": [2.89, 2.895, 2.985, 3.05],
+    "kick_late": [2.95, 2.98, 3.04, 3.66],
+    "jolt": [2.89, 2.9, 2.98, 2.99],
     "bl-eyeL-0-0": [1.7, 1.7009999999999998, 1.739, 1.74],
     "bl-eyeL-0-1": [1.74, 1.7409999999999999, 1.8190000000000002, 1.82],
     "bl-eyeL-0-2": [1.82, 1.821, 1.8890000000000002, 1.8900000000000001],
     "bl-eyeL-1-0": [5.0, 5.001, 5.039, 5.04],
     "bl-eyeL-1-1": [5.04, 5.041, 5.119, 5.12],
     "bl-eyeL-1-2": [5.12, 5.121, 5.189, 5.19],
+    "bl-eyeL-2-0": [9.6, 9.600999999999999, 9.639, 9.639999999999999],
+    "bl-eyeL-2-1": [9.639999999999999, 9.640999999999998, 9.719, 9.719999999999999],
+    "bl-eyeL-2-2": [9.719999999999999, 9.720999999999998, 9.789, 9.79],
+    "bl-eyeL-3-0": [13.2, 13.200999999999999, 13.238999999999999, 13.239999999999998],
+    "bl-eyeL-3-1": [13.239999999999998, 13.240999999999998, 13.318999999999999, 13.319999999999999],
+    "bl-eyeL-3-2": [13.319999999999999, 13.320999999999998, 13.389, 13.389999999999999],
     "bl-eyeR-0-0": [1.7, 1.7009999999999998, 1.739, 1.74],
     "bl-eyeR-0-1": [1.74, 1.7409999999999999, 1.8190000000000002, 1.82],
     "bl-eyeR-0-2": [1.82, 1.821, 1.8890000000000002, 1.8900000000000001],
     "bl-eyeR-1-0": [5.0, 5.001, 5.039, 5.04],
     "bl-eyeR-1-1": [5.04, 5.041, 5.119, 5.12],
-    "bl-eyeR-1-2": [5.12, 5.121, 5.189, 5.19]
+    "bl-eyeR-1-2": [5.12, 5.121, 5.189, 5.19],
+    "bl-eyeR-2-0": [9.6, 9.600999999999999, 9.639, 9.639999999999999],
+    "bl-eyeR-2-1": [9.639999999999999, 9.640999999999998, 9.719, 9.719999999999999],
+    "bl-eyeR-2-2": [9.719999999999999, 9.720999999999998, 9.789, 9.79],
+    "bl-eyeR-3-0": [13.2, 13.200999999999999, 13.238999999999999, 13.239999999999998],
+    "bl-eyeR-3-1": [13.239999999999998, 13.240999999999998, 13.318999999999999, 13.319999999999999],
+    "bl-eyeR-3-2": [13.319999999999999, 13.320999999999998, 13.389, 13.389999999999999]
   },
   "signals": {},
   "background": {
@@ -45,6 +66,11 @@
         {
           "wave": 0.785,
           "angle": 0.004
+        },
+        {
+          "curve": "kick",
+          "dx": 1.5,
+          "angle": -0.003
         }
       ]
     },
@@ -62,6 +88,15 @@
         {
           "curve": "look",
           "angle": 0.042
+        },
+        {
+          "curve": "look2",
+          "angle": 0.042
+        },
+        {
+          "curve": "kick_late",
+          "angle": -0.016,
+          "dy": -2
         }
       ]
     },
@@ -81,6 +116,16 @@
         {
           "wave": 2.1,
           "angle": 0.002
+        },
+        {
+          "curve": "aim2",
+          "angle": 0.066,
+          "sx": 0.025,
+          "sy": 0.025
+        },
+        {
+          "curve": "kick",
+          "angle": -0.062
         }
       ]
     },
@@ -157,6 +202,78 @@
       }
     },
     {
+      "id": "eyeL-2-0",
+      "file": "eyeL-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeL-2-0",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeL-2-1",
+      "file": "eyeL-1.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeL-2-1",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeL-2-2",
+      "file": "eyeL-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeL-2-2",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeL-3-0",
+      "file": "eyeL-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeL-3-0",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeL-3-1",
+      "file": "eyeL-1.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeL-3-1",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeL-3-2",
+      "file": "eyeL-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeL-3-2",
+        "amount": 1
+      }
+    },
+    {
       "id": "eyeR-0-0",
       "file": "eyeR-0.png",
       "parent": "head",
@@ -227,6 +344,138 @@
         "curve": "bl-eyeR-1-2",
         "amount": 1
       }
+    },
+    {
+      "id": "eyeR-2-0",
+      "file": "eyeR-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeR-2-0",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeR-2-1",
+      "file": "eyeR-1.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeR-2-1",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeR-2-2",
+      "file": "eyeR-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeR-2-2",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeR-3-0",
+      "file": "eyeR-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeR-3-0",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeR-3-1",
+      "file": "eyeR-1.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeR-3-1",
+        "amount": 1
+      }
+    },
+    {
+      "id": "eyeR-3-2",
+      "file": "eyeR-0.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "bl-eyeR-3-2",
+        "amount": 1
+      }
+    },
+    {
+      "id": "warm-arm",
+      "file": "warm-arm.png",
+      "parent": "arm",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "warm",
+        "amount": 1
+      }
+    },
+    {
+      "id": "warm-head",
+      "file": "warm-head.png",
+      "parent": "head",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "warm",
+        "amount": 1
+      }
+    },
+    {
+      "id": "flash1",
+      "file": "flash1.png",
+      "parent": "arm",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "f1",
+        "amount": 1
+      }
+    },
+    {
+      "id": "flash2",
+      "file": "flash2.png",
+      "parent": "arm",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "f2",
+        "amount": 1
+      }
+    },
+    {
+      "id": "flash3",
+      "file": "flash3.png",
+      "parent": "arm",
+      "vfx": true,
+      "flicker": {
+        "base": 0,
+        "depth": 0,
+        "curve": "f3",
+        "amount": 1
+      }
     }
   ],
   "effects": [
@@ -262,10 +511,22 @@
       "core": 0.9
     },
     {
+      "type": "glint",
+      "frame": "arm",
+      "from": [690, 222],
+      "to": [600, 252],
+      "window": [3.0, 3.2, 3.4, 3.9],
+      "travel": [3.05, 3.7],
+      "radius": 22,
+      "streak": 0.3,
+      "alpha": 1.0,
+      "color": [255, 250, 235]
+    },
+    {
       "type": "puff",
       "frame": "arm",
-      "at": [566, 268],
-      "starts": [0, 1.3, 2.6, 3.9, 5.2, 6.5],
+      "at": [572, 268],
+      "starts": [0, 1.3, 2.6, 3.9, 5.2, 6.5, 8, 9.3, 10.6, 11.9, 13.2, 14.5],
       "life": 2.2,
       "count": 4,
       "size": 20,
@@ -278,16 +539,26 @@
       "blend": "source-over"
     },
     {
-      "type": "glint",
+      "type": "shards",
       "frame": "arm",
-      "from": [690, 222],
-      "to": [600, 252],
-      "window": [3.0, 3.2, 3.4, 3.9],
-      "travel": [3.05, 3.7],
-      "radius": 22,
-      "streak": 0.3,
-      "alpha": 1.0,
-      "color": [255, 250, 235]
+      "at": [560, 297],
+      "starts": [2.99],
+      "count": 9,
+      "angle": 2.62,
+      "spread": 0.5,
+      "speed": [700, 1100],
+      "life": [0.15, 0.3],
+      "size": 10,
+      "colors": [
+        [168, 18, 14],
+        [168, 18, 14],
+        [252, 242, 214]
+      ],
+      "drag": 2
     }
-  ]
+  ],
+  "shake": {
+    "curve": "jolt",
+    "amount": 2
+  }
 }

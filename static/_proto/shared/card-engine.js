@@ -1792,6 +1792,49 @@ const EFFECTS = {
     }
   },
 
+  /**
+   * Éclats d'encre : aux instants `starts`, `count` petits morceaux plats à bord net (couleurs
+   * `colors`, liseré `ink`) projetés depuis `at` dans la direction `angle` ± `spread`, freinés.
+   */
+  shards(ctx, fx, state) {
+    const { at, angle = Math.PI, spread = 0.7, count = 8, drag = 5 } = fx;
+    const [slow, fast] = fx.speed ?? [260, 620];
+    const [short, long] = fx.life ?? [0.25, 0.5];
+    const colors = fx.colors ?? [
+      [168, 18, 14],
+      [252, 242, 214],
+    ];
+    for (const [k, start] of fx.starts.entries()) {
+      const age = state.t - start;
+      if (age < 0 || age > long) continue;
+      for (let i = 0; i < count; i++) {
+        const id = i + k * 53;
+        const life = short + (long - short) * rand(id, 1);
+        if (age > life) continue;
+        const aim = angle + (rand(id, 2) * 2 - 1) * spread;
+        const speed = slow + (fast - slow) * rand(id, 3);
+        const far = (speed * (1 - Math.exp(-drag * age))) / drag;
+        const size = (fx.size ?? 6) * (0.6 + 0.8 * rand(id, 4)) * (1 - 0.5 * (age / life));
+        ctx.save();
+        ctx.translate(at[0] + Math.cos(aim) * far, at[1] + Math.sin(aim) * far + 40 * age * age);
+        ctx.rotate(rand(id, 5) * 6.28 + age * (rand(id, 6) - 0.5) * 14);
+        ctx.beginPath();
+        for (let v = 0; v < 4; v++) {
+          const a = (v / 4) * 6.28 + rand(id, 7 + v) * 0.9;
+          const rr = size * (0.5 + rand(id, 12 + v) * 0.8) * (v % 2 ? 0.5 : 1.3);
+          ctx[v ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath();
+        ctx.fillStyle = rgba(colors[i % colors.length], 1);
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = rgba(fx.ink ?? [22, 12, 10], 1);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  },
+
   /** Un coup de feu : lumière jetée sur la scène, gerbe dans l'axe, étincelles, puis fumée. */
   muzzle(ctx, fx, state, images) {
     const { at, size = 90, start, angle = 0 } = fx;
@@ -3165,6 +3208,10 @@ function mount(canvas, level, scene, images) {
     const playing = introTime >= 0 && showEffects;
     const shake = playing ? intro.shake(introTime) : 0;
     if (shake) ctx.translate(shake * Math.sin(introTime * 97), shake * Math.cos(introTime * 71));
+    // Une secousse de la carte entière pendant une courbe (un coup de feu) : `scene.shake`.
+    const jolt =
+      showEffects && scene.shake ? (state.curves[scene.shake.curve] ?? 0) * scene.shake.amount : 0;
+    if (jolt) ctx.translate(jolt * Math.sin(state.t * 173), jolt * Math.cos(state.t * 131));
     // Une intro peut déplacer la scène (un personnage qui remonte d'un liquide).
     const lift = playing && intro.offset ? intro.offset(introTime) : 0;
     ctx.save();
