@@ -28,7 +28,7 @@
   import EditChip from '#lib/components/appearance/EditChip.svelte';
   import ArtPanel from '#lib/components/appearance/ArtPanel.svelte';
   import EmblemPanel from '#lib/components/appearance/EmblemPanel.svelte';
-  import { cssArt } from '#lib/art';
+  import { artFallback, cssArt } from '#lib/art';
   import ClanJoin from '#lib/components/clans/ClanJoin.svelte';
   import type { clanDressing } from '#lib/server/clan-appearance';
 
@@ -223,6 +223,7 @@
   <header
     class="profile-banner isolate"
     style:--art={banner ? cssArt(banner.images) : undefined}
+    {@attach artFallback(banner?.images)}
     data-art={banner ? '' : undefined}
     {...zone('banniere')}
   >

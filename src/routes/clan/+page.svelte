@@ -6,7 +6,7 @@
   import Empty from '#lib/components/Empty.svelte';
   import SocialNav from '#lib/components/SocialNav.svelte';
   import { submitWithToast } from '#lib/forms';
-  import { cssArt } from '#lib/art';
+  import { artFallback, cssArt } from '#lib/art';
 
   let { data } = $props();
   const submit = submitWithToast();
@@ -27,6 +27,7 @@
     <header
       class="profile-banner"
       style:--art={data.banner ? cssArt(data.banner.images) : undefined}
+      {@attach artFallback(data.banner?.images)}
       data-art={data.banner ? '' : undefined}
     >
       <Avatar name={clan.name} src={data.emblem} frame={clan.frame} size={88} play="always" />

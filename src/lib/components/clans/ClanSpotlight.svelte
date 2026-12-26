@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import Avatar from '#lib/components/Avatar.svelte';
-  import { cssArt } from '#lib/art';
+  import { artFallback, cssArt } from '#lib/art';
   import { formatNumber } from '#lib/labels';
   import { m } from '#lib/paraglide/messages';
   import { invites } from '#lib/stores/chat';
@@ -23,6 +23,7 @@
   <section
     class="clan-spotlight"
     style:--art={clan.banner ? cssArt(clan.banner) : undefined}
+    {@attach artFallback(clan.banner)}
     aria-labelledby="mon-clan"
     data-testid="my-clan"
   >

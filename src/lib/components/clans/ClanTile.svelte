@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Avatar from '#lib/components/Avatar.svelte';
-  import { cssArt } from '#lib/art';
+  import { artFallback, cssArt } from '#lib/art';
   import { formatNumber } from '#lib/labels';
   import { m } from '#lib/paraglide/messages';
   import type { ClanSummary } from '#lib/server/social';
@@ -27,6 +27,7 @@
     <span
       class="clan-tile-art"
       style:--art={clan.banner ? cssArt(clan.banner) : undefined}
+      {@attach artFallback(clan.banner)}
       aria-hidden="true"
     ></span>
     <span class="clan-tile-rank tabular">#{rank}</span>

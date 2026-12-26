@@ -39,7 +39,7 @@
   import CardInspection from '#lib/components/CardInspection.svelte';
   import PlaytimeBreakdown, { type PlaytimeLine } from '#lib/components/PlaytimeBreakdown.svelte';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
-  import { cssArt } from '#lib/art';
+  import { artFallback, cssArt } from '#lib/art';
   import Empty from '#lib/components/Empty.svelte';
   import Seo from '#lib/components/Seo.svelte';
   import GameCard from '#lib/components/GameCard.svelte';
@@ -144,13 +144,9 @@
   const background = $derived(
     draft.fond ? preview(draft.fond, profile.auto.background, 'background') : profile.background,
   );
-  /** La grande image d'abord, l'en-tête du jeu derrière si elle n'existe pas. */
+  /** La grande image d'abord, les suivantes en secours si elle n'existe pas. */
   const bannerArt = $derived(
-    cardBanner?.game.headerUrl
-      ? cssArt([cardBanner.game.headerUrl])
-      : banner
-        ? cssArt(banner.images)
-        : undefined,
+    cardBanner?.game.headerUrl ? [cardBanner.game.headerUrl] : (banner?.images ?? []),
   );
   const isMe = $derived(data.user?.id === profile.user.id);
   // `?personnaliser` ouvre le mode personnalisation, `?personnaliser=banniere` son panneau.
@@ -369,7 +365,8 @@
 >
   <header
     class="profile-banner isolate"
-    style:--art={bannerArt}
+    style:--art={cssArt(bannerArt)}
+    {@attach artFallback(bannerArt)}
     data-art={cardBanner || banner ? '' : undefined}
     data-card-banner={cardBanner ? '' : undefined}
     {...zone('banniere')}

@@ -2,6 +2,7 @@
   import { m } from '#lib/paraglide/messages';
   import CarouselArrows from './CarouselArrows.svelte';
   import ExternalLink from '@lucide/svelte/icons/external-link';
+  import { artFallback, cssArt } from '#lib/art';
   import { formatPercent } from '#lib/labels';
   import { FRAMES } from '#lib/frames';
   import Avatar from './Avatar.svelte';
@@ -31,9 +32,6 @@
     avatarMotion?: string | null;
     member: boolean;
   } = $props();
-
-  const art = (game: BannerGame | undefined) =>
-    game?.images.map((image) => `url("${encodeURI(image)}")`).join(', ');
 
   let track = $state<HTMLDivElement>();
   const trackId = $props.id();
@@ -158,7 +156,8 @@
       <article
         class="carousel-slide"
         data-slide={slide.id}
-        style:--art={art(slide.game ?? undefined)}
+        style:--art={slide.game ? cssArt(slide.game.images) : undefined}
+        {@attach artFallback(slide.game?.images)}
         role="group"
         aria-roledescription="slide"
         aria-label="{index + 1} / {slides.length}"

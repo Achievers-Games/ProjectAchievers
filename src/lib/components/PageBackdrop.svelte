@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cssArt, SHARP_WIDTH } from '#lib/art';
+  import { cssArt, firstArt, SHARP_WIDTH } from '#lib/art';
 
   /**
    * Une grande image derrière la page. Sur un profil elle reste vive ; ailleurs (`soft`), un
@@ -23,35 +23,25 @@
   } = $props();
 
   /**
-   * Sans grande image, l'en-tête du jeu étiré serait pixelisé : on le floute en ambiance. Le
-   * navigateur le sait en chargeant la première image ; d'ici là, les couches CSS s'en chargent.
+   * L'image retenue : la première qui existe. Sans grande image, l'en-tête du jeu étiré serait
+   * pixelisé : on le floute en ambiance.
    */
-  let blurred = $state<string | null>(null);
+  let found = $state<{ url: string; width: number } | null>(null);
+  const shown = $derived(found && images.includes(found.url) ? found : null);
 
-  $effect(() => {
-    blurred = null;
-    if (fit !== 'band' || !images.length) return;
-    const fallback = images.at(-1) ?? null;
-    const probe = new Image();
-    let alive = true;
-    probe.onload = () => {
-      if (alive && probe.naturalWidth < SHARP_WIDTH) blurred = fallback;
-    };
-    probe.onerror = () => {
-      if (alive) blurred = fallback;
-    };
-    probe.src = images[0];
-    return () => {
-      alive = false;
-    };
-  });
+  // Une image de secours n'est pas faite pour tout l'écran, même à la place d'un fond qui l'était.
+  const blurred = $derived(
+    shown !== null && shown.width < SHARP_WIDTH && (fit === 'band' || shown.url !== images[0]),
+  );
+
+  $effect(() => firstArt(images, (art) => (found = art)));
 </script>
 
 <div
   class="page-backdrop"
   data-soft={soft ? '' : undefined}
   data-fit={blurred ? 'blur' : fit}
-  style:--art={cssArt(blurred ? [blurred] : images)}
+  style:--art={cssArt(shown ? [shown.url] : images)}
   aria-hidden="true"
 >
   {#if motion}
