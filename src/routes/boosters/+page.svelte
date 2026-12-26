@@ -6,6 +6,7 @@
   import CardBannerChoice from '#lib/components/CardBannerChoice.svelte';
   import Empty from '#lib/components/Empty.svelte';
   import { submitWithToast } from '#lib/forms';
+  import { cardLabel } from '#lib/booster-reveal/reveal';
   import { BOOSTER_PRICE, DAILY_MAX, MYTHIQUE_PITY, RATES } from '#lib/boosters';
   import type { EditionKind } from '#prisma';
 
@@ -86,6 +87,7 @@
     kind: EditionKind;
     duplicate: boolean;
     shards: number;
+    artwork?: string | null;
     game: { name: string; headerUrl: string | null } | null;
   },
   index: number,
@@ -99,6 +101,7 @@
     </div>
     <div class="px-3 py-2">
       <p class="truncate text-sm font-medium">{item.game?.name ?? '—'}</p>
+      {#if item.artwork}<p class="truncate text-xs text-muted">{item.artwork}</p>{/if}
       <p class="text-xs text-muted">
         {item.duplicate ? m.boosters_duplicate({ count: item.shards }) : m.boosters_new()}
       </p>
@@ -221,7 +224,7 @@
             </span>
             {#each opening.cards as item, index (index)}
               <span data-edition={item.kind.toLowerCase()} class="history-chip">
-                {item.game?.name ?? '—'} · {editionName[item.kind]()}
+                {cardLabel(item)}
               </span>
             {/each}
           </li>

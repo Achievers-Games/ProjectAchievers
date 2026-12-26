@@ -16,6 +16,8 @@ export interface RevealCard {
   shards: number;
   game: { name: string; headerUrl: string | null } | null;
   assetPath?: string | null;
+  /** La mise à jour d'où vient l'illustration, montrée sous le nom du jeu. */
+  artwork?: string | null;
   clues?: Clues | null;
 }
 
@@ -106,3 +108,7 @@ export const embers = Array.from({ length: 40 }, (_, index) => ({
   duration: 2600 + ((index * 97) % 2200),
   drift: ((index * 71) % 160) - 80,
 }));
+
+/** Le nom complet d'une carte : le jeu, son illustration quand elle est nommée, et sa rareté. */
+export const cardLabel = (card: Pick<RevealCard, 'game' | 'artwork' | 'kind'>) =>
+  [card.game?.name ?? '—', card.artwork, editionName[card.kind]()].filter(Boolean).join(' · ');

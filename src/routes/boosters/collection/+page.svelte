@@ -208,6 +208,7 @@
               </span>
               <span class="caption">
                 <span class="name">{card.game?.name ?? '—'}</span>
+                {#if card.artwork}<span class="date artwork">{card.artwork}</span>{/if}
                 <span class="date">{obtained(card.obtainedAt)}</span>
               </span>
             </span>
@@ -340,6 +341,11 @@
     white-space: nowrap;
     font-size: 0.875rem;
     font-weight: 500;
+  }
+  .artwork {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .date {
     font-size: 0.75rem;

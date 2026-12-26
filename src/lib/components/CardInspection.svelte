@@ -12,6 +12,8 @@
     kind: EditionKind;
     game: { name: string; headerUrl: string | null } | null;
     assetPath?: string | null;
+    /** La mise à jour d'où vient l'illustration. */
+    artwork?: string | null;
   }
   let {
     card,
@@ -144,6 +146,7 @@
           {total}{/if}</span
       >
       <h2>{card.game?.name ?? '—'}</h2>
+      {#if card.artwork}<p class="text-sm text-muted">{card.artwork}</p>{/if}
     </header>
 
     <div

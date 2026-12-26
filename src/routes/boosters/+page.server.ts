@@ -43,10 +43,12 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
       // L'historique montre de petites vignettes : la miniature suffit.
       cards: opening.cards.map((card) => {
         const game = art.get(card.familyKey);
+        const edition = assets.get(card.editionId);
         return {
           ...card,
+          artwork: edition?.artwork ?? null,
           game: game
-            ? { ...game, headerUrl: editionThumb(assets.get(card.editionId), game.headerUrl) }
+            ? { ...game, headerUrl: editionThumb(edition?.assetPath, game.headerUrl) }
             : null,
         };
       }),

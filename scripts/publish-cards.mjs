@@ -108,11 +108,13 @@ async function publish(folder, version) {
 
 let published = 0;
 for (const game of [...games, ...drafts]) {
-  const folders = [...Object.values(game.editions), ...(game.variants ?? []).map((v) => v.folder)];
-  for (const folder of new Set(folders)) {
-    const result = await publish(folder, game.version);
-    if (result === 'publiée') published++;
-    console.log(`${game.name} · ${folder}/${game.version} : ${result}`);
+  // Chaque illustration du jeu a sa propre version.
+  for (const { editions, version } of [game, ...(game.illustrations ?? [])]) {
+    for (const folder of new Set(Object.values(editions))) {
+      const result = await publish(folder, version);
+      if (result === 'publiée') published++;
+      console.log(`${game.name} · ${folder}/${version} : ${result}`);
+    }
   }
 }
 console.log(`${published} dossier(s) publié(s) dans ${target}`);

@@ -17,8 +17,9 @@ export async function withArt(userId: string, cards: BoosterCard[]) {
   ]);
   return cards.map((card) => ({
     ...card,
-    game: withEditionStill(art.get(card.familyKey), assets.get(card.editionId)),
-    assetPath: assets.get(card.editionId) ?? null,
+    game: withEditionStill(art.get(card.familyKey), assets.get(card.editionId)?.assetPath),
+    assetPath: assets.get(card.editionId)?.assetPath ?? null,
+    artwork: assets.get(card.editionId)?.artwork ?? null,
     bannerCompletion: progress.get(card.familyKey) ?? null,
     clues: card.kind === 'RELIEF' ? null : (clues.get(card.familyKey) ?? null),
   }));

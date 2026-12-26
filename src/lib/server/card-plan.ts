@@ -38,9 +38,17 @@ export interface CardPlanRow {
   note: string | null;
   /** L'adresse publiée de chaque carte déjà faite (brouillons compris), pour la voir animée. */
   editions: Partial<Record<EditionKind, string>> | null;
+  /** La mise à jour d'où vient l'illustration de ces cartes. */
+  artwork: string | null;
+  /** Les autres illustrations du jeu, avec leurs cartes. */
+  illustrations: {
+    id: string;
+    artwork: string;
+    editions: Partial<Record<EditionKind, string>>;
+  }[];
 }
 
-type PlanRow = Omit<CardPlanRow, 'editions'> & {
+type PlanRow = Omit<CardPlanRow, 'editions' | 'artwork' | 'illustrations'> & {
   catalogueAppId: string | null;
   draftAppId: string | null;
 };
@@ -60,6 +68,21 @@ function publishedEditions(appId: string | null) {
 function draftEditions(appId: string | null) {
   const entry = appId ? CARD_DRAFTS.find((game) => game.steamAppId === appId) : undefined;
   return entry ? draftCardPaths(entry) : null;
+}
+
+/** Le nom de l'illustration de base et les autres illustrations d'un jeu, brouillon compris. */
+function artworks(catalogueAppId: string | null, draftAppId: string | null) {
+  const entry =
+    CARD_CATALOGUE.find((game) => game.steamAppId === catalogueAppId) ??
+    CARD_DRAFTS.find((game) => game.steamAppId === draftAppId);
+  return {
+    artwork: entry?.artwork ?? null,
+    illustrations: (entry?.illustrations ?? []).map((illustration) => ({
+      id: illustration.id,
+      artwork: illustration.artwork,
+      editions: draftCardPaths(illustration),
+    })),
+  };
 }
 
 const draftAppIds = () => CARD_DRAFTS.map((game) => game.steamAppId);
@@ -180,6 +203,7 @@ export async function cardPlan(view: CardPlanView, search: string, page: number)
     rows: rows.map(({ catalogueAppId, draftAppId, ...row }): CardPlanRow => ({
       ...row,
       editions: publishedEditions(catalogueAppId) ?? draftEditions(draftAppId),
+      ...artworks(catalogueAppId, draftAppId),
     })),
   };
 }

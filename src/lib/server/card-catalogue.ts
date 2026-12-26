@@ -1,11 +1,12 @@
 import { EDITIONS } from '#lib/boosters';
 import {
   CARD_CATALOGUE,
+  draftCardPaths,
   publishedCardPath,
-  publishedVariantPath,
   type CatalogueGame,
 } from '#lib/card-catalogue';
 import { logger } from '#lib/logger';
+import type { EditionKind } from '#prisma';
 import { db } from './db';
 
 const log = logger('Catalogue de cartes');
@@ -31,6 +32,15 @@ export async function syncCardCatalogue(catalogue: readonly CatalogueGame[] = CA
     const familyKey = families.get(entry.steamAppId);
     if (!familyKey) continue;
     listed.push(familyKey);
+    const artwork = entry.artwork ?? null;
+    const others = (entry.illustrations ?? []).flatMap((illustration) =>
+      Object.entries(draftCardPaths(illustration)).map(([kind, assetPath]) => ({
+        kind: kind as EditionKind,
+        variant: illustration.id,
+        artwork: illustration.artwork,
+        assetPath,
+      })),
+    );
     await db.$transaction([
       db.cardFamily.upsert({
         where: { familyKey },
@@ -40,28 +50,25 @@ export async function syncCardCatalogue(catalogue: readonly CatalogueGame[] = CA
       ...EDITIONS.map((kind) =>
         db.gameEdition.upsert({
           where: { familyKey_kind_variant: { familyKey, kind, variant: 'base' } },
-          create: { familyKey, kind, assetPath: publishedCardPath(entry, kind) },
-          update: { assetPath: publishedCardPath(entry, kind) },
+          create: { familyKey, kind, artwork, assetPath: publishedCardPath(entry, kind) },
+          update: { artwork, assetPath: publishedCardPath(entry, kind) },
         }),
       ),
-      ...(entry.variants ?? []).map((variant) =>
+      ...others.map(({ kind, variant, artwork, assetPath }) =>
         db.gameEdition.upsert({
-          where: { familyKey_kind_variant: { familyKey, kind: variant.kind, variant: variant.id } },
-          create: {
-            familyKey,
-            kind: variant.kind,
-            variant: variant.id,
-            assetPath: publishedVariantPath(entry, variant),
-          },
-          update: { assetPath: publishedVariantPath(entry, variant), retired: false },
+          where: { familyKey_kind_variant: { familyKey, kind, variant } },
+          create: { familyKey, kind, variant, artwork, assetPath },
+          update: { artwork, assetPath, retired: false },
         }),
       ),
-      // Une variante qui n'est plus au catalogue sort des boosters ; les éditions de base, jamais.
+      // Une carte dont l'illustration ou la rareté n'est plus au catalogue sort des boosters ; les
+      // éditions de base, jamais.
       db.gameEdition.updateMany({
         where: {
           familyKey,
-          variant: { notIn: ['base', ...(entry.variants ?? []).map((variant) => variant.id)] },
+          variant: { not: 'base' },
           retired: false,
+          NOT: others.map(({ kind, variant }) => ({ kind, variant })),
         },
         data: { retired: true },
       }),

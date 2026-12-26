@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
-  import { editionName, type RevealCard } from '#lib/booster-reveal/reveal';
+  import { cardLabel, type RevealCard } from '#lib/booster-reveal/reveal';
 
   /**
    * Le récapitulatif d'un booster ouvert : les nouvelles cartes rejoignent la collection, les
@@ -34,11 +34,11 @@
           class="collection-mini"
           data-edition={card.kind.toLowerCase()}
           style:--index={index}
-          title="{card.game?.name ?? '—'} · {editionName[card.kind]()}"
+          title={cardLabel(card)}
         >
           {#if card.game?.headerUrl}<img
               src={card.game.headerUrl}
-              alt="{card.game.name} · {editionName[card.kind]()}"
+              alt={cardLabel(card)}
             />{:else}<span>✦</span>{/if}
         </li>
       {/each}

@@ -39,7 +39,7 @@ const MAX_FOLDER_BYTES = 6 * 1024 * 1024;
 const folders = [
   ...new Set([
     ...CARD_CATALOGUE.flatMap(catalogueFolders),
-    ...CARD_DRAFTS.flatMap((game) => Object.values(game.editions)),
+    ...CARD_DRAFTS.flatMap(catalogueFolders),
   ]),
 ];
 const folderOf = (folder: string) => join(process.cwd(), WORKSHOP_DIR, folder);
@@ -62,13 +62,27 @@ describe('le catalogue de cartes', () => {
       expect(Number.isInteger(game.version) && game.version > 0, game.name).toBe(true);
       for (const kind of EDITIONS)
         expect(game.editions[kind], `${game.name} ${kind}`).toMatch(/^[a-z0-9-]+$/);
-      const variants = (game.variants ?? []).map((variant) => `${variant.kind}:${variant.id}`);
-      expect(new Set(variants).size, `${game.name} : variantes uniques`).toBe(variants.length);
-      for (const variant of game.variants ?? []) {
-        expect(variant.id, game.name).toMatch(/^[a-z0-9-]+$/);
-        expect(variant.id, game.name).not.toBe('base');
-        expect(EDITIONS).toContain(variant.kind);
-        expect(variant.folder, game.name).toMatch(/^[a-z0-9-]+$/);
+    }
+  });
+
+  it('nomme chaque illustration d’un jeu qui en a plusieurs', () => {
+    for (const game of [...CARD_CATALOGUE, ...CARD_DRAFTS]) {
+      const illustrations = game.illustrations ?? [];
+      const ids = illustrations.map((illustration) => illustration.id);
+      expect(new Set(ids).size, `${game.name} : identifiants uniques`).toBe(ids.length);
+      expect(ids, game.name).not.toContain('base');
+      if (illustrations.length) expect(game.artwork, `${game.name} : nom de la base`).toBeTruthy();
+      const names = [game, ...illustrations].map((entry) => entry.artwork);
+      expect(new Set(names).size, `${game.name} : noms différents`).toBe(names.length);
+      for (const { id, artwork, version, editions } of illustrations) {
+        expect(id, game.name).toMatch(/^[a-z0-9-]+$/);
+        expect(artwork.trim(), `${game.name} ${id}`).not.toBe('');
+        expect(Number.isInteger(version) && version > 0, `${game.name} ${id}`).toBe(true);
+        expect(Object.keys(editions).length, `${game.name} ${id}`).toBeGreaterThan(0);
+        for (const [kind, folder] of Object.entries(editions)) {
+          expect(EDITIONS).toContain(kind);
+          expect(folder, `${game.name} ${id}`).toMatch(/^[a-z0-9-]+$/);
+        }
       }
     }
   });
@@ -154,7 +168,7 @@ describe('le catalogue de cartes', () => {
   );
 
   // Une matière qui se tord se voit tout de suite : visage étiré, arme molle, aile écrasée.
-  it.each(CARD_DRAFTS.flatMap((game) => [...new Set(Object.values(game.editions))]))(
+  it.each(CARD_DRAFTS.flatMap(catalogueFolders))(
     '%s : ne déforme ni ses pièces rigides ni sa matière',
     (folder) => {
       const scene = JSON.parse(readFileSync(join(folderOf(folder), 'scene.json'), 'utf8'));

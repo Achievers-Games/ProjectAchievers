@@ -304,13 +304,13 @@ export async function cardClues(familyKeys: string[]) {
   return clues;
 }
 
-/** Le dossier de chaque édition, pour charger sa carte animée et son manifeste. */
+/** Le dossier de chaque édition, pour charger sa carte animée, et le nom de son illustration. */
 export async function editionAssets(editionIds: string[]) {
   const rows = await db.gameEdition.findMany({
     where: { id: { in: [...new Set(editionIds)] } },
-    select: { id: true, assetPath: true },
+    select: { id: true, assetPath: true, artwork: true },
   });
-  return new Map(rows.map((row) => [row.id, row.assetPath]));
+  return new Map(rows.map(({ id, ...edition }) => [id, edition]));
 }
 
 /** Une carte de la collection d'un joueur, prête à afficher. */
@@ -319,6 +319,8 @@ export interface CollectionCard {
   editionId: string;
   familyKey: string;
   kind: EditionKind;
+  /** La mise à jour d'où vient l'illustration : elle distingue deux cartes du même jeu. */
+  artwork: string | null;
   assetPath: string;
   /** La miniature des grilles : légère, contrairement à l'image fixe en grand. */
   thumbUrl: string | null;
@@ -420,14 +422,15 @@ export async function collectionPage(
       obtainedAt: Date;
       familyKey: string;
       kind: EditionKind;
+      artwork: string | null;
       assetPath: string;
       ownerCount: number;
       enabled: boolean;
       rank: number;
     }[]
   >`
-    SELECT ue."editionId", ue."obtainedAt", e."familyKey", e.kind, e."assetPath", e."ownerCount",
-      f.enabled, ${RANK} AS rank
+    SELECT ue."editionId", ue."obtainedAt", e."familyKey", e.kind, e.artwork, e."assetPath",
+      e."ownerCount", f.enabled, ${RANK} AS rank
     FROM "UserEdition" ue
     JOIN "GameEdition" e ON e.id = ue."editionId"
     JOIN "CardFamily" f ON f."familyKey" = e."familyKey"
@@ -458,6 +461,7 @@ export async function collectionPage(
     editionId: row.editionId,
     familyKey: row.familyKey,
     kind: row.kind,
+    artwork: row.artwork,
     assetPath: row.assetPath,
     thumbUrl: editionThumb(row.assetPath, art.get(row.familyKey)?.headerUrl ?? null),
     obtainedAt: row.obtainedAt,

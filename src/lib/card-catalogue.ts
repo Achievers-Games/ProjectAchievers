@@ -21,19 +21,28 @@ export interface CatalogueGame {
   version: number;
   /** Le dossier d'atelier de chaque édition, sous `static/_proto/`. */
   editions: Record<EditionKind, string>;
+  /** La mise à jour du jeu d'où vient l'illustration de base (« A Grim Doctrine »), si connue. */
+  artwork?: string;
   /**
-   * Des cartes de plus pour une rareté : une autre illustration, une carte d'événement. Le tirage
-   * choisit d'abord le jeu, puis l'une de ses cartes de cette rareté. Retirer une variante du
-   * catalogue la sort des boosters ; ses propriétaires la gardent.
+   * D'autres illustrations du même jeu. Chacune de leurs cartes compte au tirage comme une carte
+   * de plus de sa rareté. Retirer une illustration du catalogue sort ses cartes des boosters ;
+   * leurs propriétaires les gardent.
    */
-  variants?: readonly CatalogueVariant[];
+  illustrations?: readonly CatalogueIllustration[];
 }
 
-export interface CatalogueVariant {
-  /** Identifiant stable de la variante pour ce jeu et cette rareté (jamais `base`). */
+/**
+ * Une autre illustration du jeu, avec les raretés faites à partir d'elle. Steam change l'image
+ * d'un jeu à chaque grande mise à jour : l'ancienne et la nouvelle donnent des cartes différentes.
+ */
+export interface CatalogueIllustration {
+  /** Identifiant stable pour ce jeu (jamais `base`) : il désigne ses cartes en base. */
   id: string;
-  kind: EditionKind;
-  folder: string;
+  /** Le nom officiel de la mise à jour : saison, extension ou personnage, sans traduction. */
+  artwork: string;
+  /** Sa propre version : la retoucher ne republie pas les autres cartes du jeu. */
+  version: number;
+  editions: Partial<Record<EditionKind, string>>;
 }
 
 export const CARD_CATALOGUE: readonly CatalogueGame[] = data.games as readonly CatalogueGame[];
@@ -47,6 +56,8 @@ export interface DraftGame {
   steamAppId: string;
   version: number;
   editions: Partial<Record<EditionKind, string>>;
+  artwork?: string;
+  illustrations?: readonly CatalogueIllustration[];
 }
 
 export const CARD_DRAFTS: readonly DraftGame[] = data.drafts as readonly DraftGame[];
@@ -58,8 +69,10 @@ export const CARDS_URL = '/cartes';
 export const publishedCardPath = (game: CatalogueGame, kind: EditionKind) =>
   `${CARDS_URL}/${game.editions[kind]}/${game.version}/`;
 
-/** Les adresses publiées d'un brouillon, pour les seules raretés déjà faites. */
-export const draftCardPaths = (game: DraftGame): Partial<Record<EditionKind, string>> =>
+/** Les adresses publiées d'un brouillon ou d'une illustration, pour les raretés déjà faites. */
+export const draftCardPaths = (
+  game: Pick<DraftGame, 'editions' | 'version'>,
+): Partial<Record<EditionKind, string>> =>
   Object.fromEntries(
     Object.entries(game.editions).map(([kind, folder]) => [
       kind,
@@ -67,13 +80,11 @@ export const draftCardPaths = (game: DraftGame): Partial<Record<EditionKind, str
     ]),
   );
 
-/** L'adresse publiée d'une variante : son dossier, à la version du jeu. */
-export const publishedVariantPath = (game: CatalogueGame, variant: CatalogueVariant) =>
-  `${CARDS_URL}/${variant.folder}/${game.version}/`;
-
-/** Tous les dossiers d'atelier d'un jeu : ses trois éditions et ses variantes. */
-export const catalogueFolders = (game: CatalogueGame) => [
-  ...new Set([...Object.values(game.editions), ...(game.variants ?? []).map((v) => v.folder)]),
+/** Tous les dossiers d'atelier d'un jeu : ses éditions et celles de ses autres illustrations. */
+export const catalogueFolders = (game: CatalogueGame | DraftGame) => [
+  ...new Set(
+    [game, ...(game.illustrations ?? [])].flatMap((entry) => Object.values(entry.editions)),
+  ),
 ];
 
 /** L'adresse d'atelier d'une édition, servie en développement seulement. */

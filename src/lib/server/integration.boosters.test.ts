@@ -277,7 +277,7 @@ describe('la collection', () => {
 });
 
 describe('le catalogue de cartes', () => {
-  it('ajoute une variante, puis la retire des boosters sans l’enlever à ses propriétaires', async () => {
+  it('ajoute une illustration, puis la retire des boosters sans l’enlever à ses propriétaires', async () => {
     const appId = `${PREFIX}-${Math.random()}`;
     const familyKey = `${PREFIX}-variante-${Math.random()}`;
     const game = await upsertGame({
@@ -292,24 +292,47 @@ describe('le catalogue de cartes', () => {
       enabled: true,
       version: 3,
       editions: { RELIEF: 'a', VIVANTE: 'a', MYTHIQUE: 'b' },
-      variants: [{ id: 'noel', kind: 'MYTHIQUE' as const, folder: 'b-noel' }],
+      artwork: 'Première saison',
+      illustrations: [
+        {
+          id: 'noel',
+          artwork: 'Fêtes d’hiver',
+          version: 7,
+          editions: { VIVANTE: 'a-noel', MYTHIQUE: 'b-noel' },
+        },
+      ],
     };
     await syncCardCatalogue([entry]);
     const noel = await db.gameEdition.findUniqueOrThrow({
       where: { familyKey_kind_variant: { familyKey, kind: 'MYTHIQUE', variant: 'noel' } },
     });
-    expect(noel).toMatchObject({ assetPath: '/cartes/b-noel/3/', retired: false });
+    expect(noel).toMatchObject({
+      assetPath: '/cartes/b-noel/7/',
+      artwork: 'Fêtes d’hiver',
+      retired: false,
+    });
+    // Une rareté retirée d'une illustration sort seule ; les autres restent dans les boosters.
+    await syncCardCatalogue([
+      {
+        ...entry,
+        illustrations: [{ ...entry.illustrations[0]!, editions: { MYTHIQUE: 'b-noel' } }],
+      },
+    ]);
+    expect(
+      (await db.gameEdition.findMany({ where: { familyKey, retired: true } })).map((e) => e.kind),
+    ).toEqual(['VIVANTE']);
 
-    await syncCardCatalogue([{ ...entry, variants: [] }]);
+    await syncCardCatalogue([{ ...entry, illustrations: [] }]);
     const editions = await db.gameEdition.findMany({
       where: { familyKey },
       orderBy: { variant: 'asc' },
     });
-    expect(editions.map((edition) => [edition.variant, edition.retired])).toEqual([
-      ['base', false],
-      ['base', false],
-      ['base', false],
-      ['noel', true],
+    expect(editions.map((edition) => [edition.variant, edition.artwork, edition.retired])).toEqual([
+      ['base', 'Première saison', false],
+      ['base', 'Première saison', false],
+      ['base', 'Première saison', false],
+      ['noel', 'Fêtes d’hiver', true],
+      ['noel', 'Fêtes d’hiver', true],
     ]);
     // Remise au catalogue, elle revient dans les boosters.
     await syncCardCatalogue([entry]);

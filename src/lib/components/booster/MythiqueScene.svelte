@@ -199,6 +199,7 @@
         {/each}
       </p>
       <p class="game">{card.game?.name ?? ''}</p>
+      {#if card.artwork}<p class="odds">{card.artwork}</p>{/if}
       <p class="odds">{m.booster_mythique_odds({ odds })}</p>
       {#if card.duplicate}
         <p class="odds">{m.boosters_duplicate({ count: card.shards })}</p>

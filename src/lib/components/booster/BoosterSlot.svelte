@@ -6,6 +6,7 @@
   import { dealFromPack } from '#lib/deal-from-pack';
   import { animatedCard, levelFor } from '#lib/animated-card';
   import {
+    cardLabel,
     editionName,
     smallBurst,
     type RevealCard,
@@ -93,9 +94,7 @@
         settling ||
         pending ||
         charging}
-      aria-label={revealed
-        ? `${card.game?.name ?? ''} · ${editionName[card.kind]()}`
-        : m.booster_tap_card()}
+      aria-label={revealed ? cardLabel(card) : m.booster_tap_card()}
     >
       <span class="back" aria-hidden="true"><CardBack edition={card.kind} /></span>
       <span class="front">
@@ -128,6 +127,7 @@
   </span>
   {#if revealed && stage !== 'mythique'}
     <span class="result-status" class:is-duplicate={card.duplicate}>
+      {#if card.artwork}{card.artwork} ·{/if}
       {card.duplicate ? m.boosters_duplicate({ count: card.shards }) : m.boosters_new()}
     </span>
   {/if}

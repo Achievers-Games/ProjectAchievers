@@ -49,24 +49,27 @@
     return { status: image ? ('ready' as const) : ('missing' as const), image, assetPath: null };
   }
 
-  /** Les raretés déjà faites d'un jeu : toutes, ou seulement les premières d'un brouillon. */
-  const madeKinds = (row: CardPlanRow) => EDITIONS.filter((kind) => row.editions?.[kind]);
+  /** Toutes les cartes déjà faites d'un jeu, illustration par illustration. */
+  const madeCards = (row: CardPlanRow) =>
+    [{ artwork: row.artwork, editions: row.editions ?? {} }, ...row.illustrations].flatMap(
+      ({ artwork, editions }) =>
+        EDITIONS.flatMap((kind) => {
+          const assetPath = editions[kind];
+          return assetPath ? [{ kind, artwork, assetPath }] : [];
+        }),
+    );
 
-  /** La carte animée inspectée : les éditions faites du jeu, en commençant par celle cliquée. */
+  /** La carte animée inspectée : les cartes faites du jeu, en commençant par celle cliquée. */
   let inspected = $state<{ row: CardPlanRow; index: number } | null>(null);
   const inspectedCards = $derived(
-    inspected?.row.editions
-      ? madeKinds(inspected.row).map((kind) => {
-          const assetPath = inspected!.row.editions![kind]!;
-          return {
-            kind,
-            assetPath,
-            game: {
-              name: inspected!.row.name,
-              headerUrl: editionStill(assetPath, inspected!.row.heroUrl),
-            },
-          };
-        })
+    inspected
+      ? madeCards(inspected.row).map((card) => ({
+          ...card,
+          game: {
+            name: inspected!.row.name,
+            headerUrl: editionStill(card.assetPath, inspected!.row.heroUrl),
+          },
+        }))
       : [],
   );
 
@@ -77,9 +80,16 @@
     if (zoomed && zoomDialog && !zoomDialog.open) zoomDialog.showModal();
   });
 
+  function inspect(row: CardPlanRow, assetPath: string, kind: EditionKind) {
+    const index = madeCards(row).findIndex(
+      (card) => card.assetPath === assetPath && card.kind === kind,
+    );
+    inspected = { row, index };
+  }
+
   function open(row: CardPlanRow, kind: EditionKind) {
     const shown = tile(row, kind);
-    if (shown.status === 'done') inspected = { row, index: madeKinds(row).indexOf(kind) };
+    if (shown.assetPath) inspect(row, shown.assetPath, kind);
     else if (shown.image)
       zoomed = { src: shown.image, label: `${row.name} — ${editionName[kind]()}` };
   }
@@ -189,6 +199,7 @@
           </span>
           {#if row.note}<span class="text-xs text-muted">· {row.note}</span>{/if}
         </div>
+        {#if row.artwork}<p class="text-xs text-muted">{row.artwork}</p>{/if}
         <div class="grid grid-cols-3 gap-2">
           {#each EDITIONS as kind (kind)}
             {@const shown = tile(row, kind)}
@@ -221,6 +232,32 @@
             </button>
           {/each}
         </div>
+        {#each row.illustrations as illustration (illustration.id)}
+          <p class="text-xs text-muted">{illustration.artwork}</p>
+          <div class="grid grid-cols-3 gap-2" data-testid="card-illustration">
+            {#each EDITIONS as kind (kind)}
+              {@const assetPath = illustration.editions[kind]}
+              {#if assetPath}
+                <button
+                  type="button"
+                  class="tile"
+                  data-edition={kind.toLowerCase()}
+                  data-status="done"
+                  onclick={() => inspect(row, assetPath, kind)}
+                  aria-label={`${m.mod_cards_zoom()} ${row.name}, ${illustration.artwork} — ${editionName[kind]()}`}
+                >
+                  <img src={editionThumb(assetPath, row.heroUrl)} alt="" loading="lazy" />
+                  <span class="label">
+                    <span class="kind">{editionName[kind]()}</span>
+                    <span class="state">{m.mod_cards_card_done()}</span>
+                  </span>
+                </button>
+              {:else}
+                <span></span>
+              {/if}
+            {/each}
+          </div>
+        {/each}
       </li>
     {:else}
       <Empty title={m.mod_cards_empty()} />

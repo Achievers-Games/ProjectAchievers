@@ -626,6 +626,8 @@ model GameEdition {
   kind        EditionKind
   /// Plusieurs cartes d'une même rareté pour un jeu (autre illustration, événement) ; `base` sinon.
   variant     String        @default("base")
+  /// La mise à jour du jeu d'où vient l'illustration (« A Grim Doctrine »), montrée sous son nom.
+  artwork     String?
   /// Dossier des calques et du script de la carte, versionné pour vider les caches.
   assetPath   String
   /// Une variante retirée du catalogue : elle ne sort plus des boosters, ses propriétaires la gardent.

@@ -73,7 +73,8 @@
       "editions": {
         "RELIEF": "overwatch",
         "VIVANTE": "overwatch"
-      }
+      },
+      "artwork": "A Grim Doctrine"
     },
     {
       "name": "Apex Legends",
@@ -82,7 +83,8 @@
       "editions": {
         "RELIEF": "apex-legends",
         "VIVANTE": "apex-legends"
-      }
+      },
+      "artwork": "Cipher"
     },
     {
       "name": "ELDEN RING",
@@ -109,7 +111,8 @@
       "editions": {
         "RELIEF": "warframe",
         "VIVANTE": "warframe"
-      }
+      },
+      "artwork": "Iceblade of Narin"
     },
     {
       "name": "Destiny 2",
@@ -118,7 +121,8 @@
       "editions": {
         "RELIEF": "destiny-2",
         "VIVANTE": "destiny-2"
-      }
+      },
+      "artwork": "Monument of Triumph"
     },
     {
       "name": "ARK: Survival Evolved",
@@ -154,7 +158,8 @@
       "editions": {
         "RELIEF": "black-desert",
         "VIVANTE": "black-desert"
-      }
+      },
+      "artwork": "Agent"
     },
     {
       "name": "Brawlhalla",
@@ -199,7 +204,8 @@
       "editions": {
         "RELIEF": "the-witcher-3",
         "VIVANTE": "the-witcher-3"
-      }
+      },
+      "artwork": "Remastered"
     },
     {
       "name": "Little Nightmares",
@@ -235,7 +241,8 @@
       "editions": {
         "RELIEF": "marvel-rivals",
         "VIVANTE": "marvel-rivals"
-      }
+      },
+      "artwork": "Doomsday"
     },
     {
       "name": "R.E.P.O.",
