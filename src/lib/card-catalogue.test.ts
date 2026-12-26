@@ -168,7 +168,8 @@ describe('le catalogue de cartes', () => {
   );
 
   // Une matière qui se tord se voit tout de suite : visage étiré, arme molle, aile écrasée.
-  it.each(CARD_DRAFTS.flatMap(catalogueFolders))(
+  // Une carte exportée par create-achievers-card n'a pas de scène : son atelier fait ce contrôle.
+  it.each(CARD_DRAFTS.flatMap(catalogueFolders).filter(isDataScene))(
     '%s : ne déforme ni ses pièces rigides ni sa matière',
     (folder) => {
       const scene = JSON.parse(readFileSync(join(folderOf(folder), 'scene.json'), 'utf8'));

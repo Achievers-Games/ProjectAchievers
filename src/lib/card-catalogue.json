@@ -74,7 +74,18 @@
         "RELIEF": "overwatch",
         "VIVANTE": "overwatch"
       },
-      "artwork": "A Grim Doctrine"
+      "artwork": "A Grim Doctrine",
+      "illustrations": [
+        {
+          "id": "haunted-masquerade",
+          "artwork": "Haunted Masquerade",
+          "version": 1,
+          "editions": {
+            "RELIEF": "overwatch-haunted-masquerade",
+            "VIVANTE": "overwatch-haunted-masquerade"
+          }
+        }
+      ]
     },
     {
       "name": "Apex Legends",
@@ -159,7 +170,18 @@
         "RELIEF": "black-desert",
         "VIVANTE": "black-desert"
       },
-      "artwork": "Agent"
+      "artwork": "Agent",
+      "illustrations": [
+        {
+          "id": "edania",
+          "artwork": "Edania",
+          "version": 1,
+          "editions": {
+            "RELIEF": "black-desert-edania",
+            "VIVANTE": "black-desert-edania"
+          }
+        }
+      ]
     },
     {
       "name": "Brawlhalla",
