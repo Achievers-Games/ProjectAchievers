@@ -79,8 +79,7 @@
       src={shown}
       alt=""
       style:width="{size}px"
-      style:height="{size}px"
-      class="shrink-0 rounded-full object-cover"
+      class="aspect-square shrink-0 rounded-full object-cover"
     />
   {:else}
     <span
