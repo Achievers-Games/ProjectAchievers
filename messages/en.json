@@ -1915,7 +1915,7 @@
   "privacy_data_partners": "Your account id on a partner site (Lure), when the same Discord, Steam… sign-in proves it is you.",
   "privacy_data_partner_sharing": "What a partner site receives: if it is linked to your account and your profile is public, your new achievements are sent to it as they come; if you authorised it (“Sign in with Achievers”), it can read your games and achievements even with a private profile. Never your email, messages or friends. You can unlink the account or remove access at any time in your account.",
   "privacy_data_library": "Your library, progress and achievements.",
-  "privacy_data_content": "Your guides, comments, votes and reports.",
+  "privacy_data_content": "Your guides, reviews, comments, votes and reports.",
   "privacy_data_sessions": "Your sessions: date of use and browser.",
   "privacy_not_collected": "What we do not collect",
   "privacy_not_collected_text": "No platform passwords, and no player NPSSO tokens. Xbox tokens are encrypted on the server. The only cookies are those for your session, language, theme and the sign-in or profile merge steps, which are strictly necessary for the service.",
@@ -2784,6 +2784,47 @@
       "match": {
         "c=one": "In {n} game",
         "c=*": "Across {n} games"
+      }
+    }
+  ],
+  "mod_reported_review": "Review reported by {user}",
+  "reviews_title": "Player reviews",
+  "reviews_empty": "No reviews yet.",
+  "review_write": "Write a review",
+  "review_edit": "Edit my review",
+  "review_mine": "Your review:",
+  "review_sign_in": "Sign in to write a review",
+  "review_play_first": "Play this game on a linked account to review it.",
+  "review_rating_label": "Rating out of 20",
+  "review_difficulty_label": "Difficulty of 100%, out of 10 (optional)",
+  "review_content_label": "Your review (optional, Markdown supported)",
+  "review_invalid": "Enter a rating from 0 to 20 and a difficulty from 0 to 10, in half points.",
+  "review_saved": "Review published.",
+  "review_deleted": "Review deleted.",
+  "review_delete": "Delete my review",
+  "review_hidden": "Hidden by moderators",
+  "review_histogram": "Rating distribution",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "Difficulty",
+  "review_difficulty_value": "Difficulty {value}/10",
+  "sort_rating": "Player rating",
+  "difficulty_all": "Any difficulty",
+  "difficulty_easy": "Easy",
+  "difficulty_medium": "Medium",
+  "difficulty_hard": "Hard",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} review",
+        "c=*": "{n} reviews"
       }
     }
   ]

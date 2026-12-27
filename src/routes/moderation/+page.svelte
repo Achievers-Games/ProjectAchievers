@@ -485,7 +485,9 @@
           ? m.mod_reported_guide({ user: report.reporter })
           : report.targetType === 'MESSAGE'
             ? m.mod_reported_message({ user: report.reporter })
-            : m.mod_reported_comment({ user: report.reporter })}
+            : report.targetType === 'REVIEW'
+              ? m.mod_reported_review({ user: report.reporter })
+              : m.mod_reported_comment({ user: report.reporter })}
         · {formatRelative(report.createdAt)}
       </p>
       <p class="text-sm font-medium">{report.reason}</p>

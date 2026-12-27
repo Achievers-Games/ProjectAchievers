@@ -1915,7 +1915,7 @@
   "privacy_data_partners": "El identificador de tu cuenta en un sitio asociado (Lure), cuando el mismo inicio de sesión de Discord, Steam… demuestra que eres tú.",
   "privacy_data_partner_sharing": "Lo que recibe un sitio asociado: si está vinculado a tu cuenta y tu perfil es público, se le envían tus nuevos logros a medida que llegan; si lo autorizaste («Iniciar sesión con Achievers»), puede leer tus juegos y logros aunque tu perfil sea privado. Nunca tu correo, mensajes ni amigos. Puedes desvincular la cuenta o retirar el acceso en cualquier momento desde tu cuenta.",
   "privacy_data_library": "Tu biblioteca, tu progreso y tus logros.",
-  "privacy_data_content": "Tus guías, comentarios, votos y denuncias.",
+  "privacy_data_content": "Tus guías, reseñas, comentarios, votos y denuncias.",
   "privacy_data_sessions": "Tus sesiones: fecha de uso y navegador.",
   "privacy_not_collected": "Lo que no recopilamos",
   "privacy_not_collected_text": "Ninguna contraseña de plataforma ni ningún token NPSSO de jugadores. Los tokens de Xbox se cifran en el servidor. Las únicas cookies son las de sesión, idioma, tema y los pasos de inicio de sesión o fusión de perfiles, estrictamente necesarias para el servicio.",
@@ -2784,6 +2784,47 @@
       "match": {
         "c=one": "En {n} juego",
         "c=*": "En {n} juegos"
+      }
+    }
+  ],
+  "mod_reported_review": "Reseña denunciada por {user}",
+  "reviews_title": "Reseñas de jugadores",
+  "reviews_empty": "Aún no hay reseñas.",
+  "review_write": "Escribir una reseña",
+  "review_edit": "Editar mi reseña",
+  "review_mine": "Tu reseña:",
+  "review_sign_in": "Inicia sesión para escribir una reseña",
+  "review_play_first": "Juega a este juego con una cuenta vinculada para reseñarlo.",
+  "review_rating_label": "Nota sobre 20",
+  "review_difficulty_label": "Dificultad del 100 %, sobre 10 (opcional)",
+  "review_content_label": "Tu reseña (opcional, admite Markdown)",
+  "review_invalid": "Pon una nota de 0 a 20 y una dificultad de 0 a 10, en medios puntos.",
+  "review_saved": "Reseña publicada.",
+  "review_deleted": "Reseña eliminada.",
+  "review_delete": "Eliminar mi reseña",
+  "review_hidden": "Oculta por la moderación",
+  "review_histogram": "Distribución de las notas",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "Dificultad",
+  "review_difficulty_value": "Dificultad {value}/10",
+  "sort_rating": "Nota de los jugadores",
+  "difficulty_all": "Cualquier dificultad",
+  "difficulty_easy": "Fácil",
+  "difficulty_medium": "Media",
+  "difficulty_hard": "Difícil",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} reseña",
+        "c=*": "{n} reseñas"
       }
     }
   ]

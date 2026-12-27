@@ -57,6 +57,16 @@ export const GET: RequestHandler = async ({ locals }) => {
       frames: { select: { frame: true, earnedAt: true } },
       siteUnlocks: { select: { code: true, unlockedAt: true } },
       pinned: { select: { position: true, game: { select: { name: true } } } },
+      reviews: {
+        select: {
+          game: { select: { name: true } },
+          rating: true,
+          difficulty: true,
+          contentMd: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
       guideVotes: { select: { guideId: true, value: true } },
       friendRequests: { select: { addressee: { select: { handle: true } }, accepted: true } },
       friendReceived: { select: { requester: { select: { handle: true } }, accepted: true } },

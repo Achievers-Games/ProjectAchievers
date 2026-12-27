@@ -3,17 +3,19 @@ import { SEASON, seasonState } from '#lib/season';
 import { db } from '../db';
 import { PAGE_SIZE } from './shared';
 import { matchesGameName } from './game-name';
+import { DIFFICULTY_RANGES, reviewStats, type Difficulty } from '../reviews';
 
 interface LibraryFilters {
   q?: string;
   platform?: Platform;
   consoles?: string[];
-  sort: 'nom' | 'recent' | 'progression' | 'succes' | 'rarete';
+  sort: 'nom' | 'recent' | 'progression' | 'succes' | 'rarete' | 'note' | 'difficulte';
   direction?: 'asc' | 'desc';
   page: number;
   // « non-possedes » ne passe jamais par ici : ces jeux ne sont pas dans la bibliothèque.
   status?: 'termines' | 'restants' | 'saison' | 'caches' | 'non-possedes';
   tier?: number;
+  difficulty?: Difficulty;
   showAdult?: boolean;
 }
 
@@ -49,13 +51,20 @@ export async function libraryPage(
             ? ongoing
               ? Prisma.sql`shown ${direction},`
               : Prisma.sql`copies ${direction}, advancement ${direction},`
-            : Prisma.empty;
+            : filters.sort === 'note'
+              ? Prisma.sql`review_rank ${direction} NULLS LAST,`
+              : filters.sort === 'difficulte'
+                ? Prisma.sql`review_difficulty ${direction} NULLS LAST,`
+                : Prisma.empty;
+  const reviewed =
+    filters.sort === 'note' || filters.sort === 'difficulte' || Boolean(filters.difficulty);
+  const [easiest, hardest] = filters.difficulty ? DIFFICULTY_RANGES[filters.difficulty] : [0, 0];
   const ordering = Prisma.sql`${order} name COLLATE "fr-x-icu" ${nameDirection}, family`;
   const name = filters.q ? matchesGameName(Prisma.sql`g.name`, filters.q) : Prisma.sql`true`;
   const [result] = await db.$queryRaw<
     { total: bigint; entries: { family: string; seasonEligible: boolean }[] }[]
   >`
-    WITH ${seasonGames} versions AS (
+    WITH ${seasonGames} ${reviewed ? Prisma.sql`reviews AS (${reviewStats()}),` : Prisma.empty} versions AS (
       SELECT g.id, g.name, g.slug, g."totalAchievements", COALESCE(g.tier, 1) AS tier,
         ug.completion, ug."lastUnlockedAt", COALESCE(g."familyKey", g.id) AS family,
         COALESCE(g.console, g.platform::text) AS edition,
@@ -86,10 +95,13 @@ export async function libraryPage(
         COALESCE(CASE WHEN s.copies > 0 THEN n.completion END, best.completion) AS shown,
         CASE WHEN s.earned > 0 THEN s.earned * 10 + s.copies + COALESCE(n.completion, 0) / 100.0
           ELSE best.completion / 100.0 END AS advancement
+        ${reviewed ? Prisma.sql`, r.rank AS review_rank, r.difficulty AS review_difficulty` : Prisma.empty}
       FROM versions best JOIN summaries s ON s.family = best.family
       LEFT JOIN next_versions n ON n.family = best.family
+      ${reviewed ? Prisma.sql`LEFT JOIN reviews r ON r.family = best.family` : Prisma.empty}
       WHERE best.position = 1 AND s.matching_platform AND s.matching_name
         ${filters.tier ? Prisma.sql`AND COALESCE(NULLIF(s.earned, 0), best.tier) = ${filters.tier}` : Prisma.empty}
+        ${filters.difficulty ? Prisma.sql`AND r.difficulty >= ${easiest} AND r.difficulty < ${hardest}` : Prisma.empty}
         ${filters.status === 'termines' ? Prisma.sql`AND s.earned > 0` : Prisma.empty}
         ${filters.status === 'restants' ? Prisma.sql`AND ((s.copies > 0 AND n.completion IS NOT NULL) OR (best.completion < 100 AND best."totalAchievements" > 0))` : Prisma.empty}
         ${filters.status === 'saison' ? Prisma.sql`AND s."seasonEligible"` : Prisma.empty}

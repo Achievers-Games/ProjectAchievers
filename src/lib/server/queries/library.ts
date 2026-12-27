@@ -5,6 +5,7 @@ import { groupLibrary, type LibraryCard } from '../library';
 import { libraryPage } from './library-page';
 import { PAGE_SIZE, cardSelect, tierProgress, visibleGames } from './shared';
 import { matchesGameName } from './game-name';
+import { ratedGames, type Difficulty } from '../reviews';
 
 /**
  * - `termines` : au moins une version à 100 %, la carte est obtenue ;
@@ -50,7 +51,7 @@ interface GameFilters {
   platform?: Platform;
   /** Des consoles précises de la plateforme : PS4, ou One et Series pour Xbox. */
   consoles?: string[];
-  sort: 'nom' | 'recent' | 'progression' | 'succes' | 'rarete';
+  sort: 'nom' | 'recent' | 'progression' | 'succes' | 'rarete' | 'note' | 'difficulte';
   direction?: 'asc' | 'desc';
   page: number;
   ownerId?: string;
@@ -58,6 +59,8 @@ interface GameFilters {
   status?: GameStatus;
   /** Rareté du jeu : la carte qu'il donne, obtenue ou non. */
   tier?: number;
+  /** Difficulté moyenne donnée par les avis ; un jeu sans avis n'en a pas. */
+  difficulty?: Difficulty;
   showAdult?: boolean;
 }
 
@@ -118,6 +121,7 @@ export async function listGames(
     where.id = { in: matches.map(({ id }) => id) };
   }
   if (filters.platform) where.platform = filters.platform;
+  const byReview = filters.sort === 'note' || filters.sort === 'difficulte';
   const and: Prisma.GameWhereInput[] = shopping ? await notOwned(filters.ownerId as string) : [];
   // Un jeu pas encore classé compte comme Bronze, comme sur sa carte.
   if (filters.tier)
@@ -125,6 +129,15 @@ export async function listGames(
   if (filters.consoles) {
     and.push({ OR: filters.consoles.map((name) => ({ console: { contains: name } })) });
   }
+  const rated =
+    byReview || filters.difficulty
+      ? await ratedGames({
+          sort: filters.sort === 'difficulte' ? 'difficulte' : 'note',
+          direction: filters.direction ?? 'desc',
+          difficulty: filters.difficulty,
+        })
+      : [];
+  if (filters.difficulty) and.push({ id: { in: rated } });
   if (and.length) where.AND = and;
 
   // L'identifiant départage les égalités : sans lui, un jeu pourrait passer d'une page à l'autre.
@@ -136,16 +149,17 @@ export async function listGames(
         ? { updatedAt: direction }
         : filters.sort === 'rarete'
           ? { tier: { sort: direction, nulls: 'last' } }
-          : { name: filters.direction ?? 'asc' },
+          : { name: (!byReview && filters.direction) || 'asc' },
     { id: 'asc' },
   ];
 
-  const [games, total] = await Promise.all([
+  const page: Awaited<ReturnType<typeof reviewPage>> = byReview
+    ? await reviewPage(where, orderBy, rated, filters.page)
+    : { where, take: PAGE_SIZE, skip: (filters.page - 1) * PAGE_SIZE };
+  const [found, total] = await Promise.all([
     db.game.findMany({
-      where,
+      ...page,
       orderBy,
-      take: PAGE_SIZE,
-      skip: (filters.page - 1) * PAGE_SIZE,
       select: {
         id: true,
         name: true,
@@ -161,6 +175,10 @@ export async function listGames(
     }),
     db.game.count({ where }),
   ]);
+  const rank = new Map(rated.map((id, index) => [id, index]));
+  const games = byReview
+    ? found.sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) || 0)
+    : found;
   const items = await withProgress(games, viewerId);
   return {
     games: items.map(({ platformGameId, ...game }) => ({
@@ -175,6 +193,36 @@ export async function listGames(
     })),
     total,
   };
+}
+
+/**
+ * Une page du catalogue rangé par avis : les jeux notés dans leur ordre, puis tous les autres.
+ * Les jeux notés sont peu nombreux, leurs identifiants tiennent en mémoire.
+ */
+async function reviewPage(
+  where: Prisma.GameWhereInput,
+  orderBy: Prisma.GameOrderByWithRelationInput[],
+  rated: string[],
+  page: number,
+): Promise<{ where: Prisma.GameWhereInput; take?: number; skip?: number }> {
+  const matching = await db.game.findMany({
+    where: { AND: [where, { id: { in: rated } }] },
+    select: { id: true },
+  });
+  const kept = new Set(matching.map(({ id }) => id));
+  const start = (page - 1) * PAGE_SIZE;
+  const ids = rated.filter((id) => kept.has(id)).slice(start, start + PAGE_SIZE);
+  if (ids.length < PAGE_SIZE) {
+    const others = await db.game.findMany({
+      where: { AND: [where, { id: { notIn: rated } }] },
+      orderBy,
+      take: PAGE_SIZE - ids.length,
+      skip: Math.max(0, start - kept.size),
+      select: { id: true },
+    });
+    ids.push(...others.map(({ id }) => id));
+  }
+  return { where: { id: { in: ids } } };
 }
 
 async function withProgress<T extends { id: string }>(games: T[], viewerId: string | null) {

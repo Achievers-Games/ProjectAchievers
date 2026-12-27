@@ -26,6 +26,8 @@ import { SEASON, seasonState } from '#lib/season';
 import { ACHIEVEMENT_POINTS, gameScore, nextStep, rarityClassOf } from '#lib/score';
 import { getLocale } from '#lib/paraglide/runtime';
 import { guideEdition, guideSteps } from '#lib/server/guide-editions';
+import { gameReviews, reviewActions } from '#lib/server/reviews';
+import { reviewLimit } from '#lib/reviews';
 import { lureGameFor } from '#lib/server/lure-games';
 import { excludedSteamUnlocks } from '#lib/server/steam-integrity';
 import { addSteamProof, type ProofFailure } from '#lib/server/steam-proof';
@@ -105,6 +107,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     player,
     steamReview,
     neighbours,
+    reviews,
   ] = await Promise.all([
     locals.user ? gameProgress(locals.user.id, game.id) : null,
     locals.user ? gameUnlocks(locals.user.id, game.id) : [],
@@ -122,6 +125,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     ofHandle ? gamePlayer({ viewerId: viewerId ?? null, gameId: game.id, handle: ofHandle }) : null,
     viewerId && game.platform === 'STEAM' ? latestSteamReview(viewerId, game.id) : null,
     neighbourGames(game, locals.user?.showAdult),
+    timing.time('game_reviews', () => gameReviews(game, locals.user, reviewLimit(url))),
   ]);
   const completionTime = times.get(game.id) ?? null;
 
@@ -384,6 +388,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
     lure,
     completionTime,
     neighbours,
+    reviews,
     versions: others.map((other) => ({
       slug: other.slug,
       name: other.name,
@@ -404,6 +409,8 @@ const PROOF_ERRORS: Record<ProofFailure, () => string> = {
 };
 
 export const actions: Actions = {
+  ...reviewActions,
+
   /** Une preuve jointe à la revue Steam du joueur : capture de sa progression ailleurs, et un mot. */
   steamProof: async ({ request, params, locals }) => {
     if (!locals.user) return fail(401, { error: m.login_required() });

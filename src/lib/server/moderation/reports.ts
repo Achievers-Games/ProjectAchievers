@@ -14,7 +14,8 @@ export async function openReports() {
   const guideIds = reports.filter((r) => r.targetType === 'GUIDE').map((r) => r.targetId);
   const commentIds = reports.filter((r) => r.targetType === 'COMMENT').map((r) => r.targetId);
   const messageIds = reports.filter((r) => r.targetType === 'MESSAGE').map((r) => r.targetId);
-  const [guides, comments, messages] = await Promise.all([
+  const reviewIds = reports.filter((r) => r.targetType === 'REVIEW').map((r) => r.targetId);
+  const [guides, comments, messages, reviews] = await Promise.all([
     db.guide.findMany({
       where: { id: { in: guideIds } },
       select: {
@@ -42,6 +43,10 @@ export async function openReports() {
     db.message.findMany({
       where: { id: { in: messageIds } },
       select: { id: true, content: true },
+    }),
+    db.gameReview.findMany({
+      where: { id: { in: reviewIds } },
+      select: { id: true, contentMd: true, game: { select: { slug: true } } },
     }),
   ]);
   // Le lien mène au succès, ou à la page du guide complet du jeu.
@@ -71,6 +76,9 @@ export async function openReports() {
       return [t.id, { contentMd: t.contentMd, href }] as const;
     }),
     ...messages.map((t) => [t.id, { contentMd: t.content, href: null }] as const),
+    ...reviews.map(
+      (t) => [t.id, { contentMd: t.contentMd ?? '', href: `/jeux/${t.game.slug}#avis` }] as const,
+    ),
   ]);
   return reports.map((report) => ({
     id: report.id,
@@ -93,6 +101,11 @@ export async function resolveReport(id: string, hide: boolean) {
         await tx.message.deleteMany({ where: { id: report.targetId } });
       } else if (report.targetType === 'GUIDE') {
         await tx.guide.updateMany({ where: { id: report.targetId }, data: { status: 'HIDDEN' } });
+      } else if (report.targetType === 'REVIEW') {
+        await tx.gameReview.updateMany({
+          where: { id: report.targetId },
+          data: { status: 'HIDDEN' },
+        });
       } else {
         await tx.comment.updateMany({
           where: { id: report.targetId },

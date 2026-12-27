@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Platform } from '#prisma';
 import { m } from '#lib/paraglide/messages';
 import { db } from './db';
+import { reviewsOfGames } from './reviews';
 import { listGames, PAGE_SIZE, type GameStatus } from './queries';
 
 /** Les consoles se filtrent à part : chacune donne son propre exemplaire. */
@@ -37,7 +38,11 @@ const query = z.object({
     .optional()
     .catch(undefined),
   // Sans tri choisi, les jeux à finir se rangent par avancée, les autres par nom.
-  tri: z.enum(['nom', 'recent', 'progression', 'succes', 'rarete']).optional().catch(undefined),
+  tri: z
+    .enum(['nom', 'recent', 'progression', 'succes', 'rarete', 'note', 'difficulte'])
+    .optional()
+    .catch(undefined),
+  difficulte: z.enum(['facile', 'moyen', 'difficile']).optional().catch(undefined),
   ordre: z.enum(['asc', 'desc']).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
   vue: z.enum(['grille', 'liste']).catch('grille'),
@@ -126,14 +131,17 @@ export async function gamesFromUrl(
       ownerId,
       status,
       tier: TIER_FILTERS.indexOf(params.niveau ?? '') + 1 || undefined,
+      difficulty: params.difficulte,
       showAdult: user?.showAdult,
     },
     user?.id ?? null,
     recordTiming,
   );
 
+  const reviews = await reviewsOfGames(games.map((game) => game.id));
+
   return {
-    games,
+    games: games.map((game) => ({ ...game, review: reviews.get(game.id) ?? null })),
     total,
     params: {
       ...params,

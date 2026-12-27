@@ -181,6 +181,7 @@ enum ReportTarget {
   GUIDE
   COMMENT
   MESSAGE
+  REVIEW
 }
 
 // ── Comptes ────────────────────────────────────────────────────────────
@@ -244,6 +245,7 @@ model User {
   steamDecisions  SteamReviewDecision[]
   guides          Guide[]
   guideVotes      GuideVote[]
+  reviews         GameReview[]
   guideChecks     GuideCheck[]
   comments        Comment[]              @relation("CommentAuthor")
   profileComments Comment[]              @relation("ProfileComments")
@@ -835,6 +837,7 @@ model Game {
   players           UserGame[]
   dismissedBy       DismissedSuggestion[]
   guides            Guide[]
+  reviews           GameReview[]
 
   @@unique([platform, platformGameId])
   @@index([name])
@@ -1199,18 +1202,45 @@ model UnlockReaction {
 }
 
 /// Traductions automatiques, supprimées avec le texte d'origine.
+/// L'avis d'un joueur sur un jeu, un seul par joueur et par version ; l'enregistrement n'en garde
+/// qu'un pour toutes les versions d'une même famille.
+model GameReview {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameId     String
+  game       Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  /// Sur 20, au demi-point.
+  rating     Float
+  /// Sur 10, au demi-point : la difficulté d'aller au bout.
+  difficulty Float?
+  contentMd  String?
+  locale     String?
+  status     ContentStatus @default(PUBLISHED)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  translations ContentTranslation[]
+
+  @@unique([userId, gameId])
+  @@index([gameId])
+}
+
 model ContentTranslation {
-  id        String   @id @default(cuid())
+  id        String      @id @default(cuid())
   guideId   String?
-  guide     Guide?   @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  guide     Guide?      @relation(fields: [guideId], references: [id], onDelete: Cascade)
   commentId String?
-  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  comment   Comment?    @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reviewId  String?
+  review    GameReview? @relation(fields: [reviewId], references: [id], onDelete: Cascade)
   locale    String
   contentMd String
-  createdAt DateTime @default(now())
+  createdAt DateTime    @default(now())
 
   @@unique([guideId, locale])
   @@unique([commentId, locale])
+  @@unique([reviewId, locale])
 }
 
 model CommentReaction {

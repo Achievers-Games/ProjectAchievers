@@ -20,6 +20,7 @@ const PER_USER_TABLES = [
   ['UserGame', 'gameId'],
   ['UserAchievement', 'achievementId'],
   ['GuideVote', 'guideId'],
+  ['GameReview', 'gameId'],
   ['CommentReaction', 'commentId'],
   ['ClanRequest', 'clanId'],
 ] as const;
@@ -302,6 +303,7 @@ export async function mergeUsers(
         await tx.liveReaction.updateMany(owner);
         await tx.unlockReaction.updateMany(owner);
         await tx.guideVote.updateMany(owner);
+        await tx.gameReview.updateMany(owner);
         await tx.feedback.updateMany(owner);
         await tx.boardToken.updateMany(owner);
         await tx.boardTask.updateMany({

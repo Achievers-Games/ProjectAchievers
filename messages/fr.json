@@ -1915,7 +1915,7 @@
   "privacy_data_partners": "L’identifiant de ton compte sur un site partenaire (Lure), quand une même connexion Discord, Steam… prouve qu’il s’agit de toi.",
   "privacy_data_partner_sharing": "Ce qu’un site partenaire reçoit : s’il est relié à ton compte et que ton profil est public, tes nouveaux succès lui sont envoyés au fil de l’eau ; si tu l’as autorisé (« Se connecter avec Achievers »), il peut lire tes jeux et tes succès même avec un profil privé. Jamais ton e-mail, tes messages ni tes amis. Tu peux délier le compte ou retirer l’accès à tout moment dans ton compte.",
   "privacy_data_library": "Ta bibliothèque, ta progression et tes succès.",
-  "privacy_data_content": "Tes guides, commentaires, votes et signalements.",
+  "privacy_data_content": "Tes guides, avis, commentaires, votes et signalements.",
   "privacy_data_sessions": "Tes sessions : date d'utilisation et navigateur.",
   "privacy_not_collected": "Ce que nous ne collectons pas",
   "privacy_not_collected_text": "Aucun mot de passe de plateforme, et aucun jeton NPSSO de joueur. Les jetons Xbox sont chiffrés sur le serveur. Les seuls cookies sont ceux de la session, de la langue, du thème et des étapes de connexion ou de fusion de profils, strictement nécessaires au service.",
@@ -2784,6 +2784,47 @@
       "match": {
         "c=one": "Dans {n} jeu",
         "c=*": "Dans {n} jeux"
+      }
+    }
+  ],
+  "mod_reported_review": "Avis signalé par {user}",
+  "reviews_title": "Avis des joueurs",
+  "reviews_empty": "Aucun avis pour l’instant.",
+  "review_write": "Donner mon avis",
+  "review_edit": "Modifier mon avis",
+  "review_mine": "Ton avis :",
+  "review_sign_in": "Connecte-toi pour donner ton avis",
+  "review_play_first": "Joue à ce jeu avec un compte lié pour donner ton avis.",
+  "review_rating_label": "Note sur 20",
+  "review_difficulty_label": "Difficulté du 100 %, sur 10 (facultatif)",
+  "review_content_label": "Ton avis (facultatif, Markdown accepté)",
+  "review_invalid": "Mets une note de 0 à 20 et une difficulté de 0 à 10, au demi-point près.",
+  "review_saved": "Avis publié.",
+  "review_deleted": "Avis supprimé.",
+  "review_delete": "Supprimer mon avis",
+  "review_hidden": "Masqué par la modération",
+  "review_histogram": "Répartition des notes",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "Difficulté",
+  "review_difficulty_value": "Difficulté {value}/10",
+  "sort_rating": "Note des joueurs",
+  "difficulty_all": "Toutes les difficultés",
+  "difficulty_easy": "Facile",
+  "difficulty_medium": "Moyen",
+  "difficulty_hard": "Difficile",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} avis",
+        "c=*": "{n} avis"
       }
     }
   ]

@@ -15,7 +15,9 @@
   import TierLegend from '#lib/components/TierLegend.svelte';
   import { PLATFORM_LABELS, tierLabel, tierRule } from '#lib/labels';
   import { TIERS, TIER_SLUGS } from '#lib/collection';
-  import type { GameListItem } from '#lib/server/queries';
+  import type { PageData } from './$types';
+
+  type GameListItem = PageData['games'][number];
 
   let { data } = $props();
 
@@ -157,7 +159,7 @@
 
   /** Chaque groupe de filtres est indépendant : changer l'un garde les autres. */
   const filtered = $derived(
-    ['q', 'plateforme', 'filtre', 'niveau', 'tri', 'ordre'].some((key) =>
+    ['q', 'plateforme', 'filtre', 'niveau', 'difficulte', 'tri', 'ordre'].some((key) =>
       page.url.searchParams.has(key),
     ),
   );
@@ -297,12 +299,23 @@
       {/each}
     </div>
 
-    <div class="ml-auto flex items-center gap-2">
+    <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
       {#if filtered}
         <a href={clearHref} data-sveltekit-reset="false" class="text-sm text-muted hover:text-ink">
           {m.games_clear()}
         </a>
       {/if}
+      <select
+        class="input w-auto"
+        aria-label={m.review_difficulty()}
+        value={data.params.difficulte ?? ''}
+        onchange={(event) => apply({ difficulte: event.currentTarget.value || null })}
+      >
+        <option value="">{m.difficulty_all()}</option>
+        <option value="facile">{m.difficulty_easy()}</option>
+        <option value="moyen">{m.difficulty_medium()}</option>
+        <option value="difficile">{m.difficulty_hard()}</option>
+      </select>
       <select
         class="input w-auto"
         aria-label={m.games_sort()}
@@ -313,6 +326,8 @@
         <option value="succes">{m.sort_achievements()}</option>
         <option value="recent">{m.sort_recent()}</option>
         <option value="rarete">{m.sort_tier()}</option>
+        <option value="note">{m.sort_rating()}</option>
+        <option value="difficulte">{m.review_difficulty()}</option>
         {#if data.params.mine}<option value="progression">{m.sort_progress()}</option>{/if}
       </select>
       <a
@@ -350,7 +365,7 @@
             >{m.link_account()}</a
           >{/snippet}
       </Empty>
-    {:else if data.user && !data.player && !data.params.q && !data.params.plateforme && !data.params.filtre && !data.params.niveau}
+    {:else if data.user && !data.player && !data.params.q && !data.params.plateforme && !data.params.filtre && !data.params.niveau && !data.params.difficulte}
       <Empty title={m.games_empty_title()}>
         {m.games_empty_text()}
         {#snippet action()}<a href="/compte" class="btn btn-primary">{m.link_account()}</a
@@ -376,6 +391,7 @@
           copies: game.copies,
           next: game.next,
           seasonEligible: game.seasonEligible,
+          review: game.review,
           href: data.player
             ? `/jeux/${game.slug}?joueur=${encodeURIComponent(data.player.handle)}`
             : undefined,

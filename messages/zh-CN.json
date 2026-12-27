@@ -1879,7 +1879,7 @@
   "privacy_data_partners": "你在合作站点（Lure）上的账号标识，前提是相同的 Discord、Steam……登录证明那是你。",
   "privacy_data_partner_sharing": "合作站点会收到什么：如果它与你的账号关联且你的资料公开，你的新成就会陆续发送给它；如果你授权了它（“使用 Achievers 登录”），即使资料私密，它也能读取你的游戏和成就。绝不会提供你的邮箱、消息或好友。你可以随时在账号中解除关联或撤销访问。",
   "privacy_data_library": "你的游戏库、进度和成就。",
-  "privacy_data_content": "你的攻略、评论、投票和举报。",
+  "privacy_data_content": "你的攻略、评价、评论、投票和举报。",
   "privacy_data_sessions": "你的会话：使用日期和浏览器。",
   "privacy_not_collected": "我们不收集的内容",
   "privacy_not_collected_text": "不收集任何平台密码，也不收集玩家的 NPSSO 令牌。Xbox 令牌在服务器上加密保存。Cookie 仅用于会话、语言、主题以及登录或合并个人资料的步骤，均为服务所必需。",
@@ -2670,6 +2670,46 @@
       "match": {
         "c=one": "来自 {n} 款游戏",
         "c=*": "来自 {n} 款游戏"
+      }
+    }
+  ],
+  "mod_reported_review": "被 {user} 举报的评价",
+  "reviews_title": "玩家评价",
+  "reviews_empty": "暂无评价。",
+  "review_write": "撰写评价",
+  "review_edit": "编辑我的评价",
+  "review_mine": "你的评价：",
+  "review_sign_in": "登录后撰写评价",
+  "review_play_first": "使用已关联的账号游玩此游戏后即可评价。",
+  "review_rating_label": "评分（满分 20）",
+  "review_difficulty_label": "100% 完成难度，满分 10（可选）",
+  "review_content_label": "你的评价（可选，支持 Markdown）",
+  "review_invalid": "请输入 0 到 20 的评分和 0 到 10 的难度，以 0.5 为单位。",
+  "review_saved": "评价已发布。",
+  "review_deleted": "评价已删除。",
+  "review_delete": "删除我的评价",
+  "review_hidden": "已被管理员隐藏",
+  "review_histogram": "评分分布",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "难度",
+  "review_difficulty_value": "难度 {value}/10",
+  "sort_rating": "玩家评分",
+  "difficulty_all": "所有难度",
+  "difficulty_easy": "简单",
+  "difficulty_medium": "中等",
+  "difficulty_hard": "困难",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=*": "{n} 条评价"
       }
     }
   ]

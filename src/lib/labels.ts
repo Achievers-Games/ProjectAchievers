@@ -144,6 +144,9 @@ export const syncErrorText = (code: string | null | undefined) =>
   code ? (SYNC_ERRORS[code] ?? m.sync_failed_retry)() : null;
 
 export const formatNumber = (value: number) => numberFormat().format(value);
+/** Une note ou une moyenne d'avis : un chiffre après la virgule au plus. */
+export const formatScore = (value: number) =>
+  new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value);
 export const formatDate = (value: Date | string) => dateFormat().format(new Date(value));
 /** Le jour et l'heure à la seconde, pour dater un déblocage. */
 export const formatDateTime = (value: Date | string) => dateTimeFormat().format(new Date(value));

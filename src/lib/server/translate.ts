@@ -38,7 +38,7 @@ export const translationQuota = (
     ? { key: `joueur:${event.locals.user.id}`, perHour: 30 }
     : { key: `adresse:${clientAddress(event)}`, perHour: 5 };
 
-type TranslationTarget = { guideId: string } | { commentId: string };
+type TranslationTarget = { guideId: string } | { commentId: string } | { reviewId: string };
 
 export const canTranslate = () => Boolean(env().CLOUDFLARE_ACCOUNT_ID && env().CLOUDFLARE_AI_TOKEN);
 
@@ -119,7 +119,7 @@ export async function translateContent(
   const cached = await db.contentTranslation.findFirst({ where: { ...target, locale } });
   if (cached) return cached.contentMd;
   // Le même texte déjà en cours de traduction : attendre ce résultat plutôt que payer deux fois.
-  const key = `${'guideId' in target ? `guide:${target.guideId}` : `commentaire:${target.commentId}`}:${locale}`;
+  const key = `${Object.entries(target).join()}:${locale}`;
   const ongoing = inFlight.get(key);
   if (ongoing) return ongoing;
 

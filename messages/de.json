@@ -1915,7 +1915,7 @@
   "privacy_data_partners": "Die Kennung deines Kontos auf einer Partnerseite (Lure), wenn dieselbe Anmeldung über Discord, Steam… beweist, dass du es bist.",
   "privacy_data_partner_sharing": "Was eine Partnerseite erhält: Ist sie mit deinem Konto verknüpft und dein Profil öffentlich, werden ihr deine neuen Erfolge laufend gesendet; hast du sie autorisiert („Mit Achievers anmelden“), kann sie deine Spiele und Erfolge auch bei privatem Profil lesen. Niemals deine E-Mail, Nachrichten oder Freunde. Du kannst die Verknüpfung oder den Zugriff jederzeit in deinem Konto entfernen.",
   "privacy_data_library": "Deine Bibliothek, dein Fortschritt und deine Erfolge.",
-  "privacy_data_content": "Deine Guides, Kommentare, Stimmen und Meldungen.",
+  "privacy_data_content": "Deine Guides, Bewertungen, Kommentare, Stimmen und Meldungen.",
   "privacy_data_sessions": "Deine Sitzungen: Nutzungsdatum und Browser.",
   "privacy_not_collected": "Was wir nicht erfassen",
   "privacy_not_collected_text": "Keine Plattform-Passwörter und keine NPSSO-Token von Spielern. Xbox-Token werden auf dem Server verschlüsselt. Es gibt nur Cookies für Sitzung, Sprache, Design sowie die Schritte der Anmeldung oder Profilzusammenführung, die für den Dienst unbedingt erforderlich sind.",
@@ -2752,6 +2752,47 @@
       "match": {
         "c=one": "In {n} Spiel",
         "c=*": "In {n} Spielen"
+      }
+    }
+  ],
+  "mod_reported_review": "Bewertung gemeldet von {user}",
+  "reviews_title": "Spielerbewertungen",
+  "reviews_empty": "Noch keine Bewertungen.",
+  "review_write": "Bewertung schreiben",
+  "review_edit": "Meine Bewertung bearbeiten",
+  "review_mine": "Deine Bewertung:",
+  "review_sign_in": "Melde dich an, um zu bewerten",
+  "review_play_first": "Spiele dieses Spiel mit einem verknüpften Konto, um es zu bewerten.",
+  "review_rating_label": "Note von 0 bis 20",
+  "review_difficulty_label": "Schwierigkeit der 100 %, von 0 bis 10 (optional)",
+  "review_content_label": "Deine Bewertung (optional, Markdown möglich)",
+  "review_invalid": "Gib eine Note von 0 bis 20 und eine Schwierigkeit von 0 bis 10 in halben Punkten an.",
+  "review_saved": "Bewertung veröffentlicht.",
+  "review_deleted": "Bewertung gelöscht.",
+  "review_delete": "Meine Bewertung löschen",
+  "review_hidden": "Von der Moderation ausgeblendet",
+  "review_histogram": "Verteilung der Noten",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "Schwierigkeit",
+  "review_difficulty_value": "Schwierigkeit {value}/10",
+  "sort_rating": "Spielernote",
+  "difficulty_all": "Alle Schwierigkeiten",
+  "difficulty_easy": "Leicht",
+  "difficulty_medium": "Mittel",
+  "difficulty_hard": "Schwer",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} Bewertung",
+        "c=*": "{n} Bewertungen"
       }
     }
   ]

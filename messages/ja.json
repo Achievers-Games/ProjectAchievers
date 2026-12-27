@@ -1879,7 +1879,7 @@
   "privacy_data_partners": "パートナーサイト（Lure）のアカウント識別子。同じ Discord、Steam などのログインが本人であることを証明した場合に保存されます。",
   "privacy_data_partner_sharing": "パートナーサイトが受け取るもの：アカウントと連携していてプロフィールが公開の場合、新しい実績が随時送信されます。あなたが許可した場合（「Achievers でログイン」）、プロフィールが非公開でもゲームと実績を読み取れます。メール、メッセージ、フレンドは決して渡されません。連携の解除やアクセスの取り消しはアカウントからいつでもできます。",
   "privacy_data_library": "ライブラリ、進行状況、実績。",
-  "privacy_data_content": "ガイド、コメント、投票、報告。",
+  "privacy_data_content": "ガイド、レビュー、コメント、投票、報告。",
   "privacy_data_sessions": "セッション：利用日時とブラウザ。",
   "privacy_not_collected": "収集しないもの",
   "privacy_not_collected_text": "プラットフォームのパスワードやプレイヤーの NPSSO トークンは収集しません。Xbox トークンはサーバー上で暗号化されます。Cookie はセッション、言語、テーマ、ログインやプロフィール統合の手順にのみ使用し、サービスに不可欠なものです。",
@@ -2670,6 +2670,46 @@
       "match": {
         "c=one": "{n} 本のゲーム",
         "c=*": "{n} 本のゲーム"
+      }
+    }
+  ],
+  "mod_reported_review": "{user} が報告したレビュー",
+  "reviews_title": "プレイヤーレビュー",
+  "reviews_empty": "レビューはまだありません。",
+  "review_write": "レビューを書く",
+  "review_edit": "レビューを編集",
+  "review_mine": "あなたのレビュー：",
+  "review_sign_in": "ログインしてレビューを書く",
+  "review_play_first": "連携済みアカウントでこのゲームをプレイするとレビューできます。",
+  "review_rating_label": "評価（20点満点）",
+  "review_difficulty_label": "100%達成の難易度（10点満点、任意）",
+  "review_content_label": "レビュー本文（任意、Markdown対応）",
+  "review_invalid": "評価は0〜20、難易度は0〜10の0.5点刻みで入力してください。",
+  "review_saved": "レビューを公開しました。",
+  "review_deleted": "レビューを削除しました。",
+  "review_delete": "レビューを削除",
+  "review_hidden": "モデレーターにより非表示",
+  "review_histogram": "評価の分布",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "難易度",
+  "review_difficulty_value": "難易度 {value}/10",
+  "sort_rating": "プレイヤー評価",
+  "difficulty_all": "すべての難易度",
+  "difficulty_easy": "簡単",
+  "difficulty_medium": "普通",
+  "difficulty_hard": "難しい",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=*": "レビュー {n} 件"
       }
     }
   ]

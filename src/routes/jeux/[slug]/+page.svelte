@@ -8,6 +8,7 @@
   import Check from '@lucide/svelte/icons/check';
   import Eye from '@lucide/svelte/icons/eye';
   import EyeOff from '@lucide/svelte/icons/eye-off';
+  import Star from '@lucide/svelte/icons/star';
   import Flame from '@lucide/svelte/icons/flame';
   import Lock from '@lucide/svelte/icons/lock';
   import Minus from '@lucide/svelte/icons/minus';
@@ -29,6 +30,7 @@
   import LureCard from '#lib/components/LureCard.svelte';
   import MoreLinks from '#lib/components/MoreLinks.svelte';
   import Seo from '#lib/components/Seo.svelte';
+  import GameReviews from './GameReviews.svelte';
   import GameGuides from './GameGuides.svelte';
   import SteamProofForm from './SteamProofForm.svelte';
   import {
@@ -37,6 +39,7 @@
     formatNumber,
     formatPercent,
     formatRarity,
+    formatScore,
   } from '#lib/labels';
   import { getLocale } from '#lib/paraglide/runtime';
   import { isComplete, sameEdition } from '#lib/collection';
@@ -196,6 +199,17 @@
     '@type': 'VideoGame',
     name: data.game.name,
     ...(data.game.headerUrl ? { image: data.game.headerUrl } : {}),
+    ...(data.reviews.summary
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Math.round(data.reviews.summary.rating * 10) / 10,
+            ratingCount: data.reviews.summary.count,
+            bestRating: 20,
+            worstRating: 0,
+          },
+        }
+      : {}),
   }}
   breadcrumbs={[
     { name: m.nav_games(), path: '/jeux' },
@@ -322,6 +336,20 @@
         })}
         · {m.count_players({ count: data.players })}
       </p>
+      {#if data.reviews.summary}
+        <p class="tabular flex items-center gap-1.5 text-sm">
+          <Star size={14} class="shrink-0 text-gold" aria-hidden="true" />
+          <a href="#avis" class="hover:underline">
+            {m.review_out_of({ value: formatScore(data.reviews.summary.rating), max: 20 })}
+            · {m.count_reviews({ count: data.reviews.summary.count })}
+            {#if data.reviews.summary.difficulty !== null}
+              · {m.review_difficulty_value({
+                value: formatScore(data.reviews.summary.difficulty),
+              })}
+            {/if}
+          </a>
+        </p>
+      {/if}
       {#if data.completionTime}
         <p class="text-sm text-muted" data-testid="game-time">
           {m.game_completion_time({
@@ -631,6 +659,8 @@
   {#if !noAchievements || data.guides.length}
     <GameGuides slug={data.game.slug} guides={data.guides} />
   {/if}
+
+  <GameReviews reviews={data.reviews} signedIn={Boolean(data.user)} {hours} />
 
   {#if noAchievements}
     <div class="card space-y-1 p-3 text-sm" data-testid="no-achievements">

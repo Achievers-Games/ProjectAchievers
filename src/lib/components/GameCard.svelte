@@ -2,13 +2,14 @@
   import { m } from '#lib/paraglide/messages';
   import type { Platform } from '#prisma';
   import Flame from '@lucide/svelte/icons/flame';
+  import Star from '@lucide/svelte/icons/star';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
   import CardFx from './CardFx.svelte';
   import CompleteBadge from './CompleteBadge.svelte';
   import Progress from './Progress.svelte';
   import { tilt } from '#lib/actions/tilt';
   import { pauseEffects } from '#lib/actions/pause-effects';
-  import { editionLabel, formatPercent } from '#lib/labels';
+  import { editionLabel, formatNumber, formatPercent, formatScore } from '#lib/labels';
   import { HOLO_TIER, isComplete, stepOf, type CardProgress, type NextCopy } from '#lib/collection';
 
   interface Props {
@@ -35,6 +36,8 @@
     href?: string;
     /** Un jeu pas encore possédé : la carte qu'il donnera, montrée comme un objectif. */
     rarity?: number;
+    /** La moyenne des avis de joueurs, quand le jeu en a. */
+    review?: { rating: number; difficulty: number | null; count: number } | null;
   }
 
   let {
@@ -50,6 +53,7 @@
     live = false,
     href,
     rarity = 0,
+    review = null,
   }: Props = $props();
   const list = $derived(layout === 'liste');
   const complete = $derived(isComplete(progress));
@@ -181,6 +185,20 @@
     {:else}
       <p class="text-xs text-muted">
         {editionLabel(game)} · {m.count_achievements({ count: game.totalAchievements })}
+      </p>
+    {/if}
+    {#if review}
+      <p
+        class="tabular flex items-center gap-1 truncate text-xs text-muted"
+        data-testid="card-review"
+      >
+        <Star size={12} class="shrink-0 text-gold" aria-hidden="true" />
+        {m.review_out_of({ value: formatScore(review.rating), max: 20 })} ({formatNumber(
+          review.count,
+        )})
+        {#if review.difficulty !== null}
+          · {m.review_difficulty_value({ value: formatScore(review.difficulty) })}
+        {/if}
       </p>
     {/if}
   </div>

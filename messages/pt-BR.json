@@ -1915,7 +1915,7 @@
   "privacy_data_partners": "O identificador da sua conta em um site parceiro (Lure), quando o mesmo login do Discord, Steam… prova que é você.",
   "privacy_data_partner_sharing": "O que um site parceiro recebe: se ele estiver vinculado à sua conta e seu perfil for público, suas novas conquistas são enviadas a ele conforme chegam; se você o autorizou (“Entrar com Achievers”), ele pode ler seus jogos e conquistas mesmo com perfil privado. Nunca seu e-mail, mensagens ou amigos. Você pode desvincular a conta ou remover o acesso a qualquer momento na sua conta.",
   "privacy_data_library": "Sua biblioteca, seu progresso e suas conquistas.",
-  "privacy_data_content": "Seus guias, comentários, votos e denúncias.",
+  "privacy_data_content": "Seus guias, avaliações, comentários, votos e denúncias.",
   "privacy_data_sessions": "Suas sessões: data de uso e navegador.",
   "privacy_not_collected": "O que não coletamos",
   "privacy_not_collected_text": "Nenhuma senha de plataforma e nenhum token NPSSO de jogadores. Os tokens do Xbox são criptografados no servidor. Os únicos cookies são os de sessão, idioma, tema e das etapas de login ou mesclagem de perfis, estritamente necessários ao serviço.",
@@ -2784,6 +2784,47 @@
       "match": {
         "c=one": "Em {n} jogo",
         "c=*": "Em {n} jogos"
+      }
+    }
+  ],
+  "mod_reported_review": "Avaliação denunciada por {user}",
+  "reviews_title": "Avaliações dos jogadores",
+  "reviews_empty": "Nenhuma avaliação ainda.",
+  "review_write": "Escrever uma avaliação",
+  "review_edit": "Editar minha avaliação",
+  "review_mine": "Sua avaliação:",
+  "review_sign_in": "Entre para escrever uma avaliação",
+  "review_play_first": "Jogue este jogo com uma conta vinculada para avaliá-lo.",
+  "review_rating_label": "Nota de 0 a 20",
+  "review_difficulty_label": "Dificuldade do 100%, de 0 a 10 (opcional)",
+  "review_content_label": "Sua avaliação (opcional, aceita Markdown)",
+  "review_invalid": "Dê uma nota de 0 a 20 e uma dificuldade de 0 a 10, em meios pontos.",
+  "review_saved": "Avaliação publicada.",
+  "review_deleted": "Avaliação excluída.",
+  "review_delete": "Excluir minha avaliação",
+  "review_hidden": "Oculta pela moderação",
+  "review_histogram": "Distribuição das notas",
+  "review_out_of": "{value}/{max}",
+  "review_difficulty": "Dificuldade",
+  "review_difficulty_value": "Dificuldade {value}/10",
+  "sort_rating": "Nota dos jogadores",
+  "difficulty_all": "Qualquer dificuldade",
+  "difficulty_easy": "Fácil",
+  "difficulty_medium": "Média",
+  "difficulty_hard": "Difícil",
+  "count_reviews": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} avaliação",
+        "c=*": "{n} avaliações"
       }
     }
   ]
