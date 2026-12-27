@@ -1,6 +1,7 @@
 <script lang="ts">
   import { subscribeJson } from '#lib/sse';
   import { deserialize, enhance } from '$app/forms';
+  import { revealChildren } from '#lib/actions/reveal';
   import { submitWithToast } from '#lib/forms';
   import { m } from '#lib/paraglide/messages';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
@@ -359,6 +360,7 @@
 
 <div
   class="profile-page space-y-8"
+  use:revealChildren
   data-backdrop={background ? '' : undefined}
   data-editing={isMe && editing ? '' : undefined}
   data-spot={isMe && editing ? spot : undefined}

@@ -2,7 +2,7 @@
   import { m } from '#lib/paraglide/messages';
   import '../app.css';
   import { onMount } from 'svelte';
-  import { afterNavigate, invalidate, onNavigate } from '$app/navigation';
+  import { afterNavigate, beforeNavigate, invalidate, onNavigate } from '$app/navigation';
   import { navigating, page } from '$app/state';
   import Compass from '@lucide/svelte/icons/compass';
   import Flame from '@lucide/svelte/icons/flame';
@@ -18,6 +18,7 @@
   import ChatDock from '#lib/components/ChatDock.svelte';
   import CommandPalette from '#lib/components/CommandPalette.svelte';
   import NotificationBell from '#lib/components/NotificationBell.svelte';
+  import PageSkeleton, { previewOf, type PagePreview } from '#lib/components/PageSkeleton.svelte';
   import PushPrompt from '#lib/components/PushPrompt.svelte';
   import SteamPrivacyPrompt from '#lib/components/SteamPrivacyPrompt.svelte';
   import SteamReviewPrompt from '#lib/components/SteamReviewPrompt.svelte';
@@ -122,9 +123,11 @@
   /** Communauté regroupe ces pages : l'entrée reste allumée sur chacune. */
   const COMMUNITY = ['/communaute', '/messages', '/amis', '/clan', '/retours'];
 
+  /** L'entrée du menu s'allume dès le clic, sans attendre la page. */
+  const currentPath = $derived(navigating.to?.url.pathname ?? page.url.pathname);
   const isActive = (href: string, exact: boolean) => {
-    if (href === '/communaute') return COMMUNITY.some((path) => page.url.pathname.startsWith(path));
-    return exact ? page.url.pathname === href : page.url.pathname.startsWith(href);
+    if (href === '/communaute') return COMMUNITY.some((path) => currentPath.startsWith(path));
+    return exact ? currentPath === href : currentPath.startsWith(href);
   };
 
   onMount(() => {
@@ -185,11 +188,40 @@
     };
   });
 
+  /**
+   * Au clic, le cadre de la page demandée remplace l'ancienne sans attendre le serveur. Une page
+   * prête en moins de 100 ms, souvent grâce au survol, s'affiche directement : rien ne clignote.
+   */
+  const SKELETON_DELAY = 100;
+  let preview = $state.raw<PagePreview | null>(null);
+  let previewTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Ce qui a été cliqué : `navigating` ne le dit pas. */
+  let clicked: EventTarget | null = null;
+  beforeNavigate((navigation) => {
+    clicked = navigation.type === 'link' ? navigation.event.target : null;
+  });
+  $effect(() => {
+    const { from, to } = navigating;
+    const route = to?.route.id;
+    // Un filtre, un tri ou une autre discussion change la page en place : elle reste affichée.
+    if (!route || from?.url.pathname === to.url.pathname) return;
+    if (route.startsWith('/messages') && from?.route.id?.startsWith('/messages')) return;
+    const next = previewOf(route, clicked);
+    previewTimer = setTimeout(() => (preview = next), SKELETON_DELAY);
+    return () => {
+      clearTimeout(previewTimer);
+      preview = null;
+    };
+  });
+
   onNavigate((navigation) => {
+    clearTimeout(previewTimer);
     // Le retour arrière n'attend pas : une transition en cours pourrait le bloquer.
     if (!document.startViewTransition || navigation.type === 'popstate') return;
     return new Promise((resolve) => {
       const transition = document.startViewTransition(async () => {
+        // L'image de départ est prise : le cadre cède la place à la page.
+        preview = null;
         resolve();
         await navigation.complete.catch(() => {});
       });
@@ -315,9 +347,14 @@
   </div>
 </header>
 
-<main id="contenu" class="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">
+<main
+  id="contenu"
+  aria-busy={preview ? true : undefined}
+  class="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12"
+>
   {@render children()}
 </main>
+{#if preview}<PageSkeleton page={preview} />{/if}
 
 <footer class="mx-auto flex max-w-6xl flex-wrap gap-4 px-4 pb-20 text-xs text-muted md:pb-8">
   <a href="/" class="inline-flex rounded hover:text-ink" aria-label="Achievers"

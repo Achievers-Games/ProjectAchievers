@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { revealChildren } from '#lib/actions/reveal';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
   import { m } from '#lib/paraglide/messages';
   import Seo from '#lib/components/Seo.svelte';
@@ -85,7 +86,7 @@
 {/if}
 
 {#if data.member && data.user}
-  <div class="space-y-8">
+  <div class="space-y-8" use:revealChildren>
     <h1>{m.home_hello({ name: data.user.displayName })}</h1>
 
     <SteamReviewBanner reviews={data.steamReviews} />
@@ -183,7 +184,7 @@
     {/if}
   </div>
 {:else}
-  <div class="space-y-10">
+  <div class="space-y-10" use:revealChildren>
     <HomeCarousel tagline={data.tagline} banners={data.banners} member={false} />
 
     <section class="max-w-2xl space-y-4">

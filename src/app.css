@@ -2459,3 +2459,50 @@ html[data-edit-background] {
     display: none;
   }
 }
+
+/* Fluidité : le cadre d'une page qui charge, les blocs qui se dévoilent, les nombres qui défilent. */
+.page-skeleton {
+  animation: page-skeleton-in 120ms ease-out;
+}
+.page-skeleton-title {
+  @apply text-2xl font-bold tracking-tight;
+}
+.bone {
+  @apply rounded-md;
+  background-color: rgb(var(--ink) / 0.07);
+}
+@keyframes page-skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+[data-reveal] {
+  transition:
+    opacity 500ms ease-out,
+    translate 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-reveal='pending'] {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: none;
+}
+@media print {
+  [data-reveal='pending'] {
+    opacity: 1;
+    translate: none;
+  }
+}
+.count-up {
+  display: inline-grid;
+}
+/* Superposés par la grille, sans `position` : les nombres au texte en dégradé disparaîtraient. */
+.count-up > span,
+.count-up::after {
+  grid-area: 1 / 1;
+}
+.count-up[data-rolling] > span {
+  visibility: hidden;
+}
+.count-up[data-rolling]::after {
+  content: attr(data-rolling) / '';
+}

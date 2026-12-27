@@ -1,7 +1,8 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
-  import { formatNumber, tierLabel } from '#lib/labels';
+  import { tierLabel } from '#lib/labels';
   import type { ScoreBreakdown as Breakdown } from '#lib/score';
+  import CountUp from './CountUp.svelte';
   import ScoreBreakdown from './ScoreBreakdown.svelte';
 
   let {
@@ -57,7 +58,7 @@
         {/if}
       </dt>
       <dd class="stat-value tabular mt-1 whitespace-nowrap" data-tier={stat.tier}>
-        {formatNumber(stat.value)}
+        <CountUp value={stat.value} />
       </dd>
     </div>
   {/each}

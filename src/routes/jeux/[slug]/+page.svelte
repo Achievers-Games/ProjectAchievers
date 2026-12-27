@@ -21,6 +21,7 @@
   import Progress from '#lib/components/Progress.svelte';
   import PointsChip from '#lib/components/PointsChip.svelte';
   import { rarityClassOf } from '#lib/score';
+  import { revealChildren } from '#lib/actions/reveal';
   import { tilt } from '#lib/actions/tilt';
   import { steamLink, steamStore } from '#lib/actions/steam-link';
   import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -228,7 +229,7 @@
   />
 {/if}
 
-<div class="space-y-6">
+<div class="space-y-6" use:revealChildren>
   <header class="flex flex-col gap-4 sm:flex-row">
     {#if data.game.headerUrl}
       <div
