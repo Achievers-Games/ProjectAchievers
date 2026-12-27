@@ -15,7 +15,11 @@
   }
 
   /** Les derniers guides de jeu : les officiels, et ceux que la communauté a jugés utiles. */
-  let { official, community }: { official: HomeGuide[]; community: HomeGuide[] } = $props();
+  let {
+    official,
+    community,
+    compact = false,
+  }: { official: HomeGuide[]; community: HomeGuide[]; compact?: boolean } = $props();
   /** Le texte autour du pseudo, qui devient un lien vers le profil : l'ordre change selon la langue. */
   const [byBefore, byAfter] = $derived(m.home_guides_by({ name: '{name}' }).split('{name}'));
 </script>
@@ -86,8 +90,20 @@
   <h2 id="derniers-guides" class="flex items-center gap-2">
     <BookOpen size={18} aria-hidden="true" />{m.home_guides()}
   </h2>
-  <div class="grid gap-4 md:grid-cols-2">
-    {@render column(m.home_guides_official(), official, m.home_guides_official_empty(), false)}
-    {@render column(m.home_guides_community(), community, m.home_guides_community_empty(), true)}
+  <div class={['grid gap-6', !compact && 'md:grid-cols-2']}>
+    {@render column(
+      m.home_guides_official(),
+      compact ? official.slice(0, community.length ? 3 : 4) : official,
+      m.home_guides_official_empty(),
+      false,
+    )}
+    {#if !compact || community.length}
+      {@render column(
+        m.home_guides_community(),
+        compact ? community.slice(0, 2) : community,
+        m.home_guides_community_empty(),
+        true,
+      )}
+    {/if}
   </div>
 </section>

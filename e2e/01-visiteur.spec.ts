@@ -29,6 +29,7 @@ test.describe('visiteur', () => {
       'true',
     );
 
+    await track.scrollIntoViewIfNeeded();
     const box = (await track.boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(box.x + box.width * 0.75, y);

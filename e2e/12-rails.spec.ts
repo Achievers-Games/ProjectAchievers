@@ -66,6 +66,15 @@ async function inspectRail(page: Page, shell: Locator) {
   }
   const next = shell.getByRole('button', { name: 'Suivant', exact: true });
   const previous = shell.getByRole('button', { name: 'Précédent', exact: true });
+  // Sous 640px on fait glisser la rangée au doigt : pas de flèche, et toute la largeur pour les cartes.
+  if (page.viewportSize()!.width < 640) {
+    await expect(next).toBeHidden();
+    await expect(previous).toBeHidden();
+    await rail.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: 'instant' }));
+    await expect.poll(() => rail.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+    await rail.evaluate((node) => node.scrollTo({ left: 0, behavior: 'instant' }));
+    return;
+  }
   await next.scrollIntoViewIfNeeded();
   await expect(previous).toBeDisabled();
   await expect(next).toBeEnabled();
@@ -74,7 +83,9 @@ async function inspectRail(page: Page, shell: Locator) {
   expect((await rail.locator(':scope > li').first().boundingBox())!.width).toBeLessThanOrEqual(
     track.width + 1,
   );
-  expect(box.x).toBeGreaterThanOrEqual(track.x + track.width - 1);
+  // Les flèches sont à hauteur du titre, à droite : elles ne couvrent jamais une carte.
+  expect(box.y + box.height).toBeLessThanOrEqual(track.y + 1);
+  expect(box.x + box.width).toBeLessThanOrEqual(track.x + track.width + 1);
   await next.focus();
   await page.keyboard.press('Enter');
   await expect.poll(() => rail.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
@@ -111,17 +122,27 @@ for (const width of [390, 1440]) {
     await login(page);
     await ready(page);
     await closePops(page);
-    await expect(page.locator('section[aria-labelledby="amis-jouent"] .scroll-rail')).toHaveCount(
-      1,
-    );
-    await expect(page.locator('section[aria-labelledby="amis-succes"] .scroll-rail')).toHaveCount(
-      1,
-    );
     await expect(page.locator('section[aria-labelledby="direct"] .live-rail > li')).toHaveCount(12);
-    const rails = page.locator('.scroll-rail');
-    expect(await rails.count()).toBeGreaterThanOrEqual(4);
-    for (const shell of await rails.all()) await inspectRail(page, shell);
-    const ids = await rails.locator('ul').evaluateAll((nodes) => nodes.map((node) => node.id));
+    // Chaque groupe montre une rangée à la fois : on les ouvre toutes, une par une.
+    const seen: string[] = [];
+    for (const group of ['mes-jeux', 'mes-amis']) {
+      const section = page.locator(`section.home-tabs[aria-labelledby="${group}"]`);
+      const tabs = await section.getByRole('tab').all();
+      expect(tabs.length).toBeGreaterThanOrEqual(2);
+      for (const tab of tabs) {
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        const shell = section.locator('.scroll-rail');
+        await expect(shell).toHaveCount(1);
+        seen.push((await shell.locator('ul').getAttribute('aria-labelledby'))!);
+        await inspectRail(page, shell);
+      }
+    }
+    expect(seen).toEqual(expect.arrayContaining(['amis-jouent', 'amis-succes']));
+    await inspectRail(page, page.locator('section[aria-labelledby="direct"] .scroll-rail'));
+    const ids = await page
+      .locator('.scroll-rail ul')
+      .evaluateAll((nodes) => nodes.map((node) => node.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,

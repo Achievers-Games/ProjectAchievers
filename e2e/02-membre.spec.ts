@@ -6,7 +6,7 @@ test.describe('membre', () => {
   test('voit son tableau de bord', async ({ page }) => {
     await login(page);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Bonjour');
-    await expect(page.getByText('Presque terminés')).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Presque terminés' })).toBeVisible();
   });
 
   test('ne voit que ses jeux, et voit une carte arriver en direct', async ({ page }) => {
@@ -38,6 +38,8 @@ test.describe('membre', () => {
       .first()
       .getAttribute('data-tier');
     expect(Number(tier)).toBeGreaterThan(1);
+    await ready(page);
+    await page.getByRole('tab', { name: 'Derniers succès' }).click();
     await expect(
       page.locator('section[aria-labelledby="derniers"] a.game-card', { hasText: 'Hades' }).first(),
     ).toHaveAttribute('data-tier', tier!);

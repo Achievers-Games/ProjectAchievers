@@ -12,19 +12,21 @@
   import FriendsPlaying from '#lib/components/FriendsPlaying.svelte';
   import GameRail from '#lib/components/GameRail.svelte';
   import HomeCarousel from '#lib/components/HomeCarousel.svelte';
+  import HomeStats from '#lib/components/HomeStats.svelte';
+  import HomeTabs from '#lib/components/HomeTabs.svelte';
   import HomeGuides from '#lib/components/HomeGuides.svelte';
   import LiveCards from '#lib/components/LiveCards.svelte';
   import MissingPlatforms from '#lib/components/MissingPlatforms.svelte';
   import Podium from '#lib/components/Podium.svelte';
   import ProfitableRail from '#lib/components/ProfitableRail.svelte';
   import ProviderIcon from '#lib/components/ProviderIcon.svelte';
-  import StatGrid from '#lib/components/StatGrid.svelte';
   import SteamReviewBanner from '#lib/components/SteamReviewBanner.svelte';
   import SuggestionRail from '#lib/components/SuggestionRail.svelte';
   import UnlockDiscussion from '#lib/components/UnlockDiscussion.svelte';
 
   let { data } = $props();
   type Member = NonNullable<typeof data.member>;
+  type Feed = NonNullable<Awaited<Member['feed']>>;
   /**
    * La suite de la page arrive après le carrousel. L'ancienne reste affichée pendant qu'une
    * synchronisation la relit : un bloc `await` la ferait disparaître à chaque fois.
@@ -45,6 +47,25 @@
       current = false;
     };
   });
+  /** Les rangées de jeux du joueur, de la plus utile à la simple mémoire ; les vides s'effacent. */
+  const gameTabs = $derived(
+    [
+      rails?.suggested?.finish.length
+        ? { id: 'finir', label: m.home_finish(), panel: finishing }
+        : feed?.almost.length && { id: 'presque', label: m.home_almost(), panel: almost },
+      rails?.suggested?.start.length && {
+        id: 'commencer',
+        label: m.home_start(),
+        panel: starting,
+      },
+      rails?.profitable.length && {
+        id: 'rentables',
+        label: m.home_profitable(),
+        panel: profitable,
+      },
+      feed?.recent.length && { id: 'derniers', label: m.home_recent(), panel: recent },
+    ].filter((tab) => typeof tab === 'object'),
+  );
   /**
    * Tiré une fois par visite : une synchronisation recharge les données de la page, et le fond
    * ne doit pas changer sous les yeux du joueur.
@@ -86,10 +107,41 @@
 {/if}
 
 {#if data.member && data.user}
-  <div class="space-y-8" use:revealChildren>
-    <h1>{m.home_hello({ name: data.user.displayName })}</h1>
+  <div class="home-airy" use:revealChildren>
+    <header class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      <h1 class="home-hello">{m.home_hello({ name: data.user.displayName })}</h1>
+      {#if feed}
+        <HomeStats
+          games={feed.stats.games}
+          unlocked={feed.stats.unlocked}
+          cards={feed.stats.tiers.reduce((sum, count) => sum + count, 0)}
+          points={feed.stats.points}
+        />
+      {:else}
+        <div class="h-32 sm:h-15" aria-hidden="true"></div>
+      {/if}
+    </header>
 
     <SteamReviewBanner reviews={data.steamReviews} />
+
+    {#if data.member.accounts === 0}
+      <Empty title={m.home_no_account()}>
+        {m.home_no_account_text()}
+        {#snippet action()}<a href="/compte" class="btn btn-primary">{m.link_account()}</a
+          >{/snippet}
+      </Empty>
+    {/if}
+
+    {#if feed && rails}
+      <HomeTabs id="mes-jeux" title={m.games_mine()} tabs={gameTabs} />
+    {:else}
+      <div class="min-h-96 space-y-5" aria-hidden="true">
+        <div class="bone h-9 w-56"></div>
+        <div class="grid gap-5 sm:grid-cols-3">
+          {#each { length: 3 }, index (index)}<div class="bone h-64"></div>{/each}
+        </div>
+      </div>
+    {/if}
 
     <HomeCarousel
       tagline={data.tagline}
@@ -99,23 +151,26 @@
       member
     />
 
-    {#if data.member.accounts === 0}
-      <Empty title={m.home_no_account()}>
-        {m.home_no_account_text()}
-        {#snippet action()}<a href="/compte" class="btn btn-primary">{m.link_account()}</a
-          >{/snippet}
-      </Empty>
-    {:else}
-      <MissingPlatforms platforms={data.member.unlinked} />
+    {#if feed}
+      <HomeTabs
+        id="mes-amis"
+        title={m.nav_friends()}
+        tabs={[
+          { id: 'succes', label: m.stat_achievements(), panel: friendUnlocks },
+          { id: 'jeux', label: m.stat_games(), panel: friendGames },
+        ]}
+      />
+      <LiveCards initial={feed.cards} signedIn />
     {/if}
 
-    {#if feed}
-      <div class="home-panel"><LiveCards initial={feed.cards} signedIn /></div>
-      <FriendsPlaying items={feed.friends} />
-      <FriendUnlocks items={feed.unlocks} open={openUnlock} />
-    {:else}
-      <div class="home-panel min-h-72" aria-hidden="true"></div>
-    {/if}
+    <div class="grid gap-x-12 gap-y-16 lg:grid-cols-2">
+      <Podium collectors={data.podium} />
+      {#if feed}
+        <HomeGuides official={feed.guides.official} community={feed.guides.community} compact />
+      {/if}
+    </div>
+
+    {#if data.member.accounts}<MissingPlatforms platforms={data.member.unlinked} />{/if}
 
     {#if data.thread}
       <dialog
@@ -132,97 +187,83 @@
         {/key}
       </dialog>
     {/if}
-
-    {#if rails?.suggested?.finish.length}
-      <SuggestionRail id="a-finir" title={m.home_finish()} items={rails.suggested.finish} />
-    {:else if rails && feed?.almost.length}
-      <section class="home-panel" aria-labelledby="presque">
-        <h2 id="presque">{m.home_almost()}</h2>
-        <GameRail labelledby="presque" items={feed.almost} key={(row) => row.game.id}>
-          {#snippet item(row)}
-            <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
-          {/snippet}
-        </GameRail>
-      </section>
-    {/if}
-
-    {#if rails?.suggested?.start.length}
-      <SuggestionRail id="a-commencer" title={m.home_start()} items={rails.suggested.start} />
-    {/if}
-
-    {#if rails?.profitable.length}
-      <ProfitableRail items={rails.profitable} />
-    {/if}
-
-    {#if feed?.recent.length}
-      <section class="home-panel" aria-labelledby="derniers">
-        <h2 id="derniers">{m.home_recent()}</h2>
-        <GameRail labelledby="derniers" items={feed.recent} key={(row) => row.game.id}>
-          {#snippet item(row)}
-            <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
-          {/snippet}
-        </GameRail>
-      </section>
-    {/if}
-
-    {#if feed}
-      <div class="home-panel">
-        <HomeGuides official={feed.guides.official} community={feed.guides.community} />
-      </div>
-    {/if}
-
-    <div class="home-panel"><Podium collectors={data.podium} /></div>
-
-    {#if feed}
-      <StatGrid
-        games={feed.stats.games}
-        unlocked={feed.stats.unlocked}
-        tiers={feed.stats.tiers}
-        points={feed.stats.points}
-        breakdown={feed.stats.breakdown}
-      />
-    {/if}
   </div>
 {:else}
-  <div class="space-y-10" use:revealChildren>
-    <HomeCarousel tagline={data.tagline} banners={data.banners} member={false} />
-
-    <section class="max-w-2xl space-y-4">
-      <h1 class="hero-title">{m.hero_title()}</h1>
-      <p class="text-muted">
+  <div class="home-airy" use:revealChildren>
+    <section class="mx-auto max-w-3xl space-y-6 pt-10 text-center sm:pt-16">
+      <h1 class="hero-title sm:text-6xl!">{m.hero_title()}</h1>
+      <p class="text-lg text-muted">
         {m.hero_text()}
       </p>
-      <div class="flex flex-wrap items-center gap-3">
-        <a href="/connexion" class="btn btn-primary">{m.hero_start()}</a>
-        <a href="/jeux" class="btn">{m.hero_browse()}</a>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="/connexion" class="btn btn-primary h-12 px-6 text-base">{m.hero_start()}</a>
+        <a href="/jeux" class="btn h-12 px-6 text-base">{m.hero_browse()}</a>
       </div>
-      <div class="flex gap-4 pt-2 text-muted">
-        <ProviderIcon provider="STEAM" size={20} />
-        <ProviderIcon provider="PSN" size={20} />
-        <ProviderIcon provider="XBOX" size={20} />
-        <ProviderIcon provider="DISCORD" size={20} />
+      <div class="flex justify-center gap-5 pt-2 text-muted">
+        <ProviderIcon provider="STEAM" size={22} />
+        <ProviderIcon provider="PSN" size={22} />
+        <ProviderIcon provider="XBOX" size={22} />
+        <ProviderIcon provider="DISCORD" size={22} />
       </div>
     </section>
 
-    <div class="home-panel"><LiveCards initial={data.cards} /></div>
+    <LiveCards initial={data.cards} />
 
-    <div class="home-panel"><Podium collectors={data.podium} /></div>
-
-    {#if data.guides}
-      <div class="home-panel">
-        <HomeGuides official={data.guides.official} community={data.guides.community} />
-      </div>
-    {/if}
+    <HomeCarousel tagline={data.tagline} banners={data.banners} member={false} />
 
     {#if data.popular?.length}
-      <section class="home-panel">
+      <section class="space-y-5">
         <h2>{m.home_explore()}</h2>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {#each data.popular as game (game.id)}
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {#each data.popular.slice(0, 4) as game (game.id)}
             <GameCard {game} />
           {/each}
         </div>
       </section>
     {/if}
+
+    <div class="grid gap-x-12 gap-y-16 lg:grid-cols-2">
+      <Podium collectors={data.podium} />
+      {#if data.guides}
+        <HomeGuides official={data.guides.official} community={data.guides.community} compact />
+      {/if}
+    </div>
   </div>
 {/if}
+
+{#snippet finishing()}
+  {#if rails?.suggested?.finish.length}
+    <SuggestionRail id="a-finir" title={m.home_finish()} items={rails.suggested.finish} />
+  {/if}
+{/snippet}
+{#snippet almost()}
+  {#if feed}{@render rail('presque', m.home_almost(), feed.almost)}{/if}
+{/snippet}
+{#snippet starting()}
+  {#if rails?.suggested}
+    <SuggestionRail id="a-commencer" title={m.home_start()} items={rails.suggested.start} />
+  {/if}
+{/snippet}
+{#snippet profitable()}
+  {#if rails}<ProfitableRail items={rails.profitable} />{/if}
+{/snippet}
+{#snippet recent()}
+  {#if feed}{@render rail('derniers', m.home_recent(), feed.recent)}{/if}
+{/snippet}
+{#snippet friendUnlocks()}
+  {#if feed}<FriendUnlocks items={feed.unlocks} open={openUnlock} />{/if}
+{/snippet}
+{#snippet friendGames()}
+  {#if feed}<FriendsPlaying items={feed.friends} />{/if}
+{/snippet}
+
+{#snippet rail(id: string, title: string, items: Feed['recent'] | Feed['almost'])}
+  <section class="home-panel" aria-labelledby={id}>
+    <h2 {id}>{title}</h2>
+    <GameRail labelledby={id} {items} key={(row) => row.game.id}>
+      {#snippet item(row)}
+        <GameCard game={row.game} progress={row} tier={row.game.tier ?? 1} />
+      {/snippet}
+    </GameRail>
+  </section>
+{/snippet}

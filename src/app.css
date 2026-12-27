@@ -1507,13 +1507,24 @@
   }
 }
 
-/* Une scène : un projecteur doré au-dessus du premier, un sol sous les marches. */
+/* Une scène : une lueur derrière chaque marche, un sol dessous. */
 .podium {
-  @apply relative grid grid-cols-3 items-end gap-2 px-1 pt-6;
+  @apply relative isolate grid grid-cols-3 items-end gap-2 px-1 pt-6;
+}
+/* Chaque lueur s'éteint avant le bord de sa propre zone (`closest-side`) : rien ne la coupe, et
+   le rectangle du podium ne se devine jamais. */
+.podium::before {
+  content: '';
+  @apply pointer-events-none absolute;
+  inset: -4rem -1rem 0;
+  z-index: -1;
   background:
-    radial-gradient(18rem 12rem at 50% 0%, rgb(247 196 72 / 0.18), transparent 70%),
-    radial-gradient(14rem 10rem at 15% 30%, rgb(217 232 251 / 0.08), transparent 70%),
-    radial-gradient(14rem 10rem at 85% 30%, rgb(205 127 50 / 0.1), transparent 70%);
+    radial-gradient(closest-side, rgb(247 196 72 / 0.2), rgb(247 196 72 / 0.07) 55%, transparent)
+      50% 0 / 64% 100% no-repeat,
+    radial-gradient(closest-side, rgb(217 232 251 / 0.11), rgb(217 232 251 / 0.04) 55%, transparent)
+      0 100% / 52% 88% no-repeat,
+    radial-gradient(closest-side, rgb(205 127 50 / 0.15), rgb(205 127 50 / 0.05) 55%, transparent)
+      100% 100% / 52% 88% no-repeat;
 }
 .podium::after {
   content: '';
@@ -2505,4 +2516,68 @@ html[data-edit-background] {
 }
 .count-up[data-rolling]::after {
   content: attr(data-rolling) / '';
+}
+
+/* Accueil : peu de blocs, sans cadre autour, séparés par de l'espace plutôt que par des bordures. */
+.home-airy {
+  @apply space-y-14 pt-2 sm:space-y-20 sm:pt-6;
+}
+.home-hello {
+  @apply text-3xl font-extrabold sm:text-5xl;
+}
+.home-airy > section > h2,
+.home-airy > section > div > h2,
+.home-airy > .grid > section > h2,
+.home-airy > .grid > section > div > h2,
+.home-title {
+  @apply text-2xl font-bold tracking-tight sm:text-3xl;
+}
+.home-tabs {
+  @apply space-y-6;
+}
+.home-tablist {
+  @apply -mx-1 flex max-w-full gap-1 overflow-x-auto px-1;
+  scrollbar-width: none;
+}
+.home-tablist > button {
+  @apply shrink-0 rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-ink;
+}
+.home-tablist > button[aria-selected='true'] {
+  @apply bg-raised text-ink;
+}
+/* Dans un onglet, la rangée perd son cadre et son titre, déjà donnés par l'onglet. */
+.home-row .home-panel {
+  @apply border-0 bg-transparent p-0;
+  box-shadow: none;
+}
+.home-row .home-panel h2 {
+  @apply sr-only;
+}
+.home-row .game-rail > li {
+  @apply sm:w-[21rem];
+}
+.home-row {
+  animation: page-skeleton-in 250ms ease-out;
+}
+.home-airy .carousel-slide {
+  @apply sm:min-h-72 sm:py-10;
+}
+/* Les flèches montent à hauteur du titre : les cartes s'alignent sur lui et prennent toute la place.
+   Au doigt, on fait glisser la rangée : elles n'ont rien à y faire. */
+.home-airy .scroll-rail[data-overflow='true'] {
+  padding-inline: 0;
+}
+.home-airy .scroll-rail .carousel-arrow {
+  @apply bottom-full left-auto right-0 top-auto mb-6 hidden size-9 translate-y-0 bg-raised text-ink sm:grid;
+}
+.home-airy .scroll-rail .carousel-arrow:first-of-type {
+  @apply right-11;
+}
+.home-airy > section:has(> .scroll-rail) {
+  @apply space-y-6;
+}
+@media (width >= 64rem) {
+  .home-row .game-rail > li {
+    width: calc((100% - 1.5rem) / 3);
+  }
 }
