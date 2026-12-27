@@ -22,7 +22,7 @@
 </script>
 
 {#if current}
-  <section class="home-tabs" aria-labelledby={id}>
+  <section class="home-frame home-tabs" aria-labelledby={id}>
     <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
       <h2 {id} class="home-title">{title}</h2>
       {#if tabs.length > 1}

@@ -135,7 +135,7 @@
     {#if feed && rails}
       <HomeTabs id="mes-jeux" title={m.games_mine()} tabs={gameTabs} />
     {:else}
-      <div class="min-h-96 space-y-5" aria-hidden="true">
+      <div class="home-frame min-h-96 space-y-5" aria-hidden="true">
         <div class="bone h-9 w-56"></div>
         <div class="grid gap-5 sm:grid-cols-3">
           {#each { length: 3 }, index (index)}<div class="bone h-64"></div>{/each}
@@ -160,13 +160,15 @@
           { id: 'jeux', label: m.stat_games(), panel: friendGames },
         ]}
       />
-      <LiveCards initial={feed.cards} signedIn />
+      <div class="home-frame"><LiveCards initial={feed.cards} signedIn /></div>
     {/if}
 
-    <div class="grid gap-x-12 gap-y-16 lg:grid-cols-2">
-      <Podium collectors={data.podium} />
+    <div class="grid gap-x-6 gap-y-10 lg:grid-cols-2">
+      <div class="home-frame"><Podium collectors={data.podium} /></div>
       {#if feed}
-        <HomeGuides official={feed.guides.official} community={feed.guides.community} compact />
+        <div class="home-frame">
+          <HomeGuides official={feed.guides.official} community={feed.guides.community} compact />
+        </div>
       {/if}
     </div>
 
@@ -207,12 +209,12 @@
       </div>
     </section>
 
-    <LiveCards initial={data.cards} />
+    <div class="home-frame"><LiveCards initial={data.cards} /></div>
 
     <HomeCarousel tagline={data.tagline} banners={data.banners} member={false} />
 
     {#if data.popular?.length}
-      <section class="space-y-5">
+      <section class="home-frame space-y-5">
         <h2>{m.home_explore()}</h2>
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {#each data.popular.slice(0, 4) as game (game.id)}
@@ -222,10 +224,12 @@
       </section>
     {/if}
 
-    <div class="grid gap-x-12 gap-y-16 lg:grid-cols-2">
-      <Podium collectors={data.podium} />
+    <div class="grid gap-x-6 gap-y-10 lg:grid-cols-2">
+      <div class="home-frame"><Podium collectors={data.podium} /></div>
       {#if data.guides}
-        <HomeGuides official={data.guides.official} community={data.guides.community} compact />
+        <div class="home-frame">
+          <HomeGuides official={data.guides.official} community={data.guides.community} compact />
+        </div>
       {/if}
     </div>
   </div>

@@ -2518,17 +2518,27 @@ html[data-edit-background] {
   content: attr(data-rolling) / '';
 }
 
-/* Accueil : peu de blocs, sans cadre autour, séparés par de l'espace plutôt que par des bordures. */
+/* Accueil : peu de blocs, de l'espace entre eux, et un cadre discret autour de chaque catégorie. */
 .home-airy {
-  @apply space-y-14 pt-2 sm:space-y-20 sm:pt-6;
+  @apply space-y-10 pt-2 sm:space-y-14 sm:pt-6;
+}
+/* Plus léger que `.home-panel` : les cartes à l'intérieur ont déjà leur propre bordure. */
+.home-frame {
+  --frame-pad: 1rem;
+  @apply min-w-0 rounded-2xl border border-line/70 bg-surface/60;
+  padding: var(--frame-pad);
+}
+@media (width >= 40rem) {
+  .home-frame {
+    --frame-pad: 1.75rem;
+  }
 }
 .home-hello {
   @apply text-3xl font-extrabold sm:text-5xl;
 }
-.home-airy > section > h2,
-.home-airy > section > div > h2,
-.home-airy > .grid > section > h2,
-.home-airy > .grid > section > div > h2,
+.home-frame > h2,
+.home-frame > section > h2,
+.home-frame > section > div > h2,
 .home-title {
   @apply text-2xl font-bold tracking-tight sm:text-3xl;
 }
@@ -2573,8 +2583,18 @@ html[data-edit-background] {
 .home-airy .scroll-rail .carousel-arrow:first-of-type {
   @apply right-11;
 }
-.home-airy > section:has(> .scroll-rail) {
+.home-frame > section:has(> .scroll-rail) {
   @apply space-y-6;
+}
+/* Un rail coupe tout ce qui dépasse, halo des cartes compris : sa zone déborde dans la marge du
+   cadre, sans déplacer les cartes. */
+.home-frame .scroll-rail {
+  display: flow-root;
+}
+.home-frame .live-rail {
+  margin: -1.25rem calc(-1 * var(--frame-pad));
+  padding: 1.25rem var(--frame-pad);
+  scroll-padding-inline: var(--frame-pad);
 }
 @media (width >= 64rem) {
   .home-row .game-rail > li {
