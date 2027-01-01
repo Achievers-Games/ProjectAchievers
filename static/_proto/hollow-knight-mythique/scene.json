@@ -28,6 +28,7 @@
     {
       "id": "body",
       "file": "body.png",
+      "origin": [528, 416],
       "parent": "knight",
       "pivot": [621, 658],
       "motion": [
@@ -46,6 +47,7 @@
     {
       "id": "nail",
       "file": "nail.png",
+      "origin": [128, 416],
       "parent": "upper",
       "pivot": [466, 452],
       "motion": [{ "curve": "lift", "angle": 0.17 }]
@@ -77,6 +79,7 @@
     {
       "id": "head",
       "file": "head.png",
+      "origin": [496, 16],
       "parent": "upper",
       "pivot": [680, 399],
       "motion": [
@@ -84,7 +87,7 @@
         { "curve": "follow", "angle": 0.033 }
       ]
     },
-    { "id": "platform", "file": "platform.png", "parallax": [10, 7] },
+    { "id": "platform", "file": "platform.png", "origin": [400, 592], "parallax": [10, 7] },
     {
       "id": "flower-mid",
       "file": "flowers.png",

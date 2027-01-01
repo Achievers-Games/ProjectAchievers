@@ -17,14 +17,16 @@
     {
       "id": "shaft",
       "file": "shaft.png",
+      "origin": [160, 320],
       "parent": "monk-group",
       "pivot": [1355, 405],
       "motion": [{ "curve": "guard", "dy": -3, "angle": -0.024 }]
     },
-    { "id": "monk", "file": "monk.png", "parent": "monk-group" },
+    { "id": "monk", "file": "monk.png", "origin": [960, 304], "parent": "monk-group" },
     {
       "id": "monk-robe",
       "file": "monk-robe.png",
+      "origin": [1488, 560],
       "parent": "monk-group",
       "pivot": [1564, 619],
       "motion": [
@@ -35,6 +37,7 @@
     {
       "id": "monk-head",
       "file": "monk-head.png",
+      "origin": [1216, 304],
       "parent": "monk-group",
       "pivot": [1300, 387],
       "motion": [{ "curve": "guard", "dy": 3, "angle": 0.057 }]
@@ -42,6 +45,7 @@
     {
       "id": "sleeve",
       "file": "sleeve.png",
+      "origin": [960, 448],
       "parent": "monk-group",
       "pivot": [1175, 473],
       "motion": [
@@ -49,7 +53,7 @@
         { "wave": 2, "angle": 0.012 }
       ]
     },
-    { "id": "monk-grips", "file": "monk-grips.png", "parent": "shaft" },
+    { "id": "monk-grips", "file": "monk-grips.png", "origin": [1088, 320], "parent": "shaft" },
     {
       "id": "wolf-group",
       "pivot": [725, 380],
@@ -59,6 +63,7 @@
     {
       "id": "wolf-bent-leg",
       "file": "wolf-bent-leg.png",
+      "origin": [576, 416],
       "parent": "wolf-group",
       "pivot": [658, 448],
       "motion": [{ "curve": "leap", "dy": -2, "angle": 0.076 }]
@@ -66,14 +71,16 @@
     {
       "id": "wolf-extended-leg",
       "file": "wolf-extended-leg.png",
+      "origin": [736, 400],
       "parent": "wolf-group",
       "pivot": [806, 430],
       "motion": [{ "curve": "leap", "angle": -0.051 }]
     },
-    { "id": "wolf", "file": "wolf.png", "parent": "wolf-group" },
+    { "id": "wolf", "file": "wolf.png", "origin": [352, 48], "parent": "wolf-group" },
     {
       "id": "wolf-head",
       "file": "wolf-head.png",
+      "origin": [656, 48],
       "parent": "wolf-group",
       "pivot": [728, 153],
       "motion": [{ "curve": "leap", "angle": -0.053 }]
@@ -81,6 +88,7 @@
     {
       "id": "flap",
       "file": "flap.png",
+      "origin": [800, 320],
       "parent": "wolf-group",
       "pivot": [818, 353],
       "motion": [
@@ -91,6 +99,7 @@
     {
       "id": "wolf-axe",
       "file": "wolf-axe.png",
+      "origin": [256, 176],
       "parent": "wolf-group",
       "pivot": [649, 244],
       "motion": [{ "curve": "guard", "angle": -0.062 }]
@@ -98,6 +107,7 @@
     {
       "id": "wolf-katana",
       "file": "wolf-katana.png",
+      "origin": [752, 160],
       "parent": "wolf-group",
       "pivot": [792, 204],
       "motion": [{ "curve": "leap", "angle": -0.046 }]

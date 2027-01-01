@@ -26,7 +26,7 @@
       "name": "Hollow Knight",
       "steamAppId": "367520",
       "enabled": true,
-      "version": 2,
+      "version": 3,
       "editions": {
         "RELIEF": "hollow-knight-mythique",
         "VIVANTE": "hollow-knight-mythique",
@@ -37,7 +37,7 @@
       "name": "Sekiro: Shadows Die Twice",
       "steamAppId": "814380",
       "enabled": true,
-      "version": 1,
+      "version": 2,
       "editions": {
         "RELIEF": "sekiro",
         "VIVANTE": "sekiro",

@@ -15,6 +15,7 @@
     {
       "id": "body",
       "file": "body.png",
+      "origin": [800, 144],
       "parent": "figure",
       "pivot": [0, 617],
       "motion": [{ "wave": 1.48, "shape": "breath", "sy": 0.021 }]
@@ -25,9 +26,9 @@
       "pivot": [0, 327],
       "motion": [{ "curve": "lift", "sy": -0.044 }]
     },
-    { "id": "arm-left", "file": "arm-left.png", "parent": "arms" },
-    { "id": "arm-right", "file": "arm-right.png", "parent": "arms" },
-    { "id": "head", "file": "head.png", "parent": "body" },
+    { "id": "arm-left", "file": "arm-left.png", "origin": [688, 304], "parent": "arms" },
+    { "id": "arm-right", "file": "arm-right.png", "origin": [1024, 288], "parent": "arms" },
+    { "id": "head", "file": "head.png", "origin": [912, 208], "parent": "body" },
     {
       "id": "topknot",
       "file": "topknot.png",
@@ -56,7 +57,7 @@
         "wave": { "amp": 6, "speed": 3.1, "freq": -0.054 }
       }
     },
-    { "id": "foreground", "file": "foreground.png", "parallax": [32, 5] }
+    { "id": "foreground", "file": "foreground.png", "origin": [0, 432], "parallax": [32, 5] }
   ],
   "effects": [
     {
