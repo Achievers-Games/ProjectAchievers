@@ -4,6 +4,8 @@
 (() => {
 // Allegee : calques recadres, textures 1920, copies telephone dans tel/.
 const TEL = Math.min(screen.width, screen.height) <= 600 ? 'tel/' : '';
+// Regard de la Relief en largeur (relief.py) ; le site envoie 0,6 au plus, la galerie 1.
+const REGARD = 1.2;
 const DOSSIER = new URL('.', document.currentScript.src), VUE = [191, 0, 1326, 620], images = new Map();
 // une image par fichier, gardee pour les montages suivants
 const image = f => { if (!images.has(f)) images.set(f, (async () => { const i = new Image(); i.src = new URL(TEL + f, DOSSIER); await i.decode(); return i })().catch(x => { images.delete(f); throw new Error('Image introuvable ' + f) })); return images.get(f) };
@@ -183,9 +185,9 @@ const charge=(async()=>{try{if(!gl)throw Error('WebGL absent');const sh=(t,x)=>{
  const I=await Promise.all(L.map(l=>Promise.all([img(l.f),l.n&&C[l.n].h?img('poids-'+l.n+'.png'):null,l.n&&C[l.n].m?img('meche-'+l.n+'.png'):null])));L.forEach((l,i)=>{l.t=tex(I[i][0],true);if(I[i][1])l.w=tex(I[i][1],false);if(I[i][2])l.e=tex(I[i][2],false)});await FXL.charge(img,tex);pret=true;$('msg').remove()}catch(x){arret();throw x}})();
 const tour=t=>{if(!vivant)return;if(niveau<3&&dehors&&fait&&!sale()){requestAnimationFrame(tour);return}if(canvas.closest('[data-card-suspended]')||document.hidden){av=t;requestAnimationFrame(tour);return}if(niveau>2&&dehors&&grille&&fait&&!sale()&&!carte0.hasAttribute('data-tilting')&&t-av<1000/24-2){requestAnimationFrame(tour);return}const dt=Math.min((t-av)/1000,.1);av=t;if(!fige){T+=immobile?0:dt;const q=1-Math.exp(-dt*4);for(const [n] of TY)vif[n]+=(((anime||n==='profondeur')&&on[n]?1:0)-vif[n])*q;forcec+=(force-forcec)*q;let v=c;if(dehors)v=vu;else if(t-t0>2500)v=calme?[0,0]:[.6*Math.sin(t/3800),.35*Math.sin(t/5100)];const k=dehors?1:1-Math.exp(-dt*4.5);m=m.map((x,i)=>x+(v[i]-x)*k);const e1=immobile&&fait?[...m,forcec,...Object.values(vif)].map(x=>x.toFixed(4)).join()+canvas.clientWidth+'x'+canvas.clientHeight+(devicePixelRatio||1):'';if(!e1||e1!==etatDessin)dessine();etatDessin=e1}fait=pret;requestAnimationFrame(tour)};
 const sale=()=>{const s=canvas.clientWidth+'x'+canvas.clientHeight+(dehors?vu:'');const d=s!==etatVu;etatVu=s;return d};let etatVu='',etatDessin='',fait=false,vivant=true,vu=[0,0];
-const surVue=x=>{vu=[x.detail.x,x.detail.y]},surSouris=x=>{const r=carte0.getBoundingClientRect();c=[(x.clientX-r.left)/r.width*2-1,(x.clientY-r.top)/r.height*2-1];t0=performance.now()},rejoue=()=>{T=0};
+const porte=(x,y)=>[niveau<3?x*REGARD:x,y],surVue=x=>{vu=porte(x.detail.x/.6,x.detail.y/.6)},surSouris=x=>{const r=carte0.getBoundingClientRect();c=porte((x.clientX-r.left)/r.width*2-1,(x.clientY-r.top)/r.height*2-1);t0=performance.now()},rejoue=()=>{T=0};
 const arret=()=>{vivant=false;carte0.removeEventListener('achievers:card-motion',surVue);for(const n of['pointermove','pointerdown'])carte0.removeEventListener(n,surSouris);canvas.removeEventListener('achievers:card-replay',rejoue);gl&&gl.getExtension('WEBGL_lose_context')?.loseContext()};
-if(dehors){vu=[+carte0.style.getPropertyValue('--look-x')||0,+carte0.style.getPropertyValue('--look-y')||0];carte0.addEventListener('achievers:card-motion',surVue)}else for(const n of['pointermove','pointerdown'])carte0.addEventListener(n,surSouris);canvas.addEventListener('achievers:card-replay',rejoue);
+if(dehors){vu=porte((+carte0.style.getPropertyValue('--look-x')||0)/.6,(+carte0.style.getPropertyValue('--look-y')||0)/.6);carte0.addEventListener('achievers:card-motion',surVue)}else for(const n of['pointermove','pointerdown'])carte0.addEventListener(n,surSouris);canvas.addEventListener('achievers:card-replay',rejoue);
 const poignee={fx:FXL,etapes:()=>TY.filter(x=>x[0].startsWith('fx')),pret:()=>pret,fixer:(x,y,f,fo)=>{etatDessin='';fige=x===null?null:f||{};if(fige){m=[x,y];forcec=fo||1;for(const [n] of TY)vif[n]=1;dessine()}}}
 if(niveau<3){anime=false;for(const [n] of TY)vif[n]=n==='profondeur'?1:0}if(essai)canvas.carte=poignee;await charge;requestAnimationFrame(tour);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return arret;
 } };
