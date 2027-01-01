@@ -3,6 +3,7 @@ import {
   exchangeNpssoForAccessCode,
   exchangeRefreshTokenForAuthTokens,
   getProfileFromUserName,
+  makeUniversalSearch,
   type AuthorizationPayload,
 } from 'psn-api';
 import { psnNpsso } from '../psn-npsso';
@@ -107,6 +108,46 @@ export async function findPsnProfile(onlineId: string, fresh = false): Promise<P
     if (error instanceof Error && /not found|2105356/i.test(error.message)) return null;
     throw error;
   }
+}
+
+export interface PsnSuggestion {
+  onlineId: string;
+  avatarUrl: string | null;
+}
+
+const searches = new Map<string, { found: PsnSuggestion[]; at: number }>();
+
+/** Le pseudo exact, puis ceux qui commencent par la saisie, puis ceux qui la contiennent. */
+function rank(onlineId: string, term: string) {
+  const name = onlineId.toLowerCase();
+  if (name === term) return 0;
+  if (name.startsWith(term)) return 1;
+  return name.includes(term) ? 2 : 3;
+}
+
+/**
+ * Les comptes proposés pendant la saisie, reclassés : l'ordre de Sony est approximatif, et un
+ * pseudo qui commence par la saisie peut y sortir dixième.
+ */
+export async function searchPsnProfiles(term: string): Promise<PsnSuggestion[]> {
+  const key = term.toLowerCase();
+  const cached = searches.get(key);
+  if (cached && Date.now() - cached.at < PROFILE_TTL) return cached.found;
+  const { domainResponses } = await makeUniversalSearch(
+    await psnAuthorization(),
+    term,
+    'SocialAllAccounts',
+  );
+  const found = (domainResponses?.[0]?.results ?? [])
+    .map(({ socialMetadata: { onlineId, avatarUrl } }) => ({
+      onlineId,
+      // Sony sert encore certains avatars en http, que le navigateur bloquerait.
+      avatarUrl: avatarUrl?.replace(/^http:/, 'https:') || null,
+    }))
+    .sort((a, b) => rank(a.onlineId, key) - rank(b.onlineId, key));
+  searches.set(key, { found, at: Date.now() });
+  if (searches.size > MAX_PROFILES) searches.delete(searches.keys().next().value as string);
+  return found;
 }
 
 export { newBioCode as newPsnCode, bioContainsCode } from '../bio-proof';

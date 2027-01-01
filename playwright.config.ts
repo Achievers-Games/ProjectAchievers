@@ -30,6 +30,7 @@ export default defineConfig({
       DATABASE_URL: database.href,
       VAPID_PUBLIC_KEY: 'cle-de-test',
       RETRO_API_KEY: 'cle-de-test',
+      PSN_SERVICE_NPSSO: 'cle-de-test',
       ORIGIN: baseURL,
       DEV_LOGIN: '1',
       // Le .env local porte le vrai SMTP : sans cette ligne, chaque test du formulaire de retour

@@ -3,6 +3,7 @@
   import { enhance } from '$app/forms';
   import type { Provider, SyncStatus } from '#prisma';
   import ProviderIcon from '#lib/components/ProviderIcon.svelte';
+  import PsnPicker from './PsnPicker.svelte';
   import Progress from '#lib/components/Progress.svelte';
   import { formatRelative, PROVIDER_LABELS, syncErrorText } from '#lib/labels';
   import { latestSyncError, syncState } from '#lib/stores/sync';
@@ -237,14 +238,7 @@
             </div>
           {:else}
             <form method="POST" action="?/psnStart" use:enhance={submit} class="flex gap-2">
-              <input
-                name="onlineId"
-                required
-                aria-label={m.psn_id()}
-                placeholder={m.psn_id_placeholder()}
-                autocomplete="off"
-                class="input max-w-xs"
-              />
+              <PsnPicker />
               <button class="btn">{m.link()}</button>
             </form>
           {/if}
