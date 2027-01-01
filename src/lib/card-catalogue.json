@@ -827,6 +827,17 @@
         "RELIEF": "grounded-2",
         "VIVANTE": "grounded-2"
       }
+    },
+    {
+      "name": "Warhammer: Vermintide 2",
+      "steamAppId": "552500",
+      "enabled": true,
+      "version": 1,
+      "fitted": true,
+      "editions": {
+        "RELIEF": "vermintide-2",
+        "VIVANTE": "vermintide-2"
+      }
     }
   ]
 }
