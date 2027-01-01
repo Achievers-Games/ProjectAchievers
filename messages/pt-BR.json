@@ -2552,10 +2552,12 @@
   "edition_vivante": "Vivante",
   "edition_mythique": "Mythique",
   "booster_dialog": "Abrindo um pacote",
+  "booster_hold_open": "Segure para abrir",
+  "booster_open_at_once": "Abrir de uma vez",
+  "booster_open_all": "Abrir tudo",
+  "booster_tap_next": "Toque na tela para continuar",
   "booster_sound_on": "Ativar o som",
   "booster_sound_off": "Silenciar",
-  "booster_tap_open": "Toque no pacote para abri-lo",
-  "booster_drag_open": "Puxe a aba do canto superior direito para baixo ou toque no pacote para abri-lo.",
   "booster_inspect": "Inspecionar {name}",
   "booster_replay": "Repetir animação",
   "booster_show_back": "Ver verso",
@@ -2563,58 +2565,7 @@
   "booster_previous": "Carta anterior",
   "booster_next": "Próxima carta",
   "booster_reveal_again": "Rever revelação",
-  "booster_tap_card": "Toque em uma carta para virá-la",
-  "booster_reveal_all": "Virar todas",
-  "booster_reveal_commons": "Revelar as Relief",
   "booster_close": "Fechar",
-  "booster_recap_new": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} carta nova",
-        "c=*": "{n} cartas novas"
-      }
-    }
-  ],
-  "booster_recap_duplicates": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} repetida",
-        "c=*": "{n} repetidas"
-      }
-    }
-  ],
-  "booster_recap_recycled": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "+{n} fragmento reciclado",
-        "c=*": "+{n} fragmentos reciclados"
-      }
-    }
-  ],
   "booster_open_next": "Abrir o próximo",
   "booster_open_next_shards": "Abrir o próximo ({price} fragmentos)",
   "collection_link": "Ver minha coleção",
@@ -2632,10 +2583,6 @@
   "collection_more": "Mostrar mais",
   "collection_owned_by": "possuída por {share} dos colecionadores",
   "collection_obtained": "Obtida em {date}",
-  "booster_mythique_title": "Mythique!",
-  "booster_mythique_odds": "{odds} de chance por carta",
-  "booster_continue": "Continuar",
-  "booster_tap_flip": "Toque na carta para virá-la",
   "booster_clue_genre": "Gênero: {genre}",
   "booster_clue_achievements": "{count} conquistas para desbloquear",
   "booster_clue_time": "{hours} h de mediana para os 100 %",

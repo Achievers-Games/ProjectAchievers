@@ -67,7 +67,14 @@ for (const scene of [baseScene, mythicScene].filter(Boolean)) {
 
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
-  const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+  const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1100, height: 900 } });
+  // La fenêtre d'ouverture de saison recouvrirait les cartes.
+  await page.addInitScript(() => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      return /season|saison/.test(key) ? 'seen' : get.call(this, key);
+    };
+  });
   await page.goto(`${origin}/dev/cartes-animees`, { waitUntil: 'networkidle' });
   const card = (edition) =>
     page.getByRole('button', { name: `Inspecter ${title} — ${edition}`, exact: true });
@@ -162,56 +169,38 @@ try {
   await page
     .getByRole('button', { name: `${title} : Relief, Vivante et Mythique`, exact: true })
     .click();
-  await page.locator('button.pack').press('Enter');
   await page.evaluate(() => {
-    window.cardCameraFrames = [];
     window.cardIntroRevealed = false;
     document.addEventListener('card-intro-reveal', () => (window.cardIntroRevealed = true), true);
-    const watch = new MutationObserver(() => {
-      const lens = document.querySelector('.mythique[data-phase="focus"] .lens');
-      if (lens) window.cardCameraFrames.push(lens.style.transformOrigin);
-    });
-    watch.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['style', 'data-phase'],
-    });
   });
-  await page.getByRole('button', { name: 'Tout retourner' }).waitFor();
-  await page.locator('button.card[data-edition="mythique"]').click();
-  await page.locator('.mythique .lens canvas[data-ready]').waitFor();
-  await page.locator('.mythique[data-phase="burst"]').waitFor({ timeout: 30_000 });
-  if (reveal.intro) {
-    // L'intro remplace le travelling : la carte annonce elle-même son dévoilement. Sans GPU, un
-    // rendu WebGL peut être trop lent : le titre arrive alors par le filet de sécurité du booster.
-    await page.waitForFunction(
-      () => window.cardIntroRevealed || document.querySelector('.mythique-text:not([inert])'),
-      null,
-      { timeout: 30_000 },
-    );
-    const announced = await page.evaluate(() => window.cardIntroRevealed);
-    console.log(
-      `${title} · trois éditions, repli fixe et intro de révélation vérifiés` +
-        (announced ? '' : ' (titre par le filet de sécurité : rendu trop lent sans GPU)'),
-    );
-  } else {
-    const cameraFrames = await page.evaluate(() => window.cardCameraFrames);
-    let cursor = 0;
-    for (const {
-      to: { x, y },
-    } of reveal.shots) {
-      const match = cameraFrames.findIndex((origin, index) => {
-        const [left, top] = origin.split(' ').map(Number.parseFloat);
-        return index >= cursor && Math.abs(left - x * 100) < 0.1 && Math.abs(top - y * 100) < 0.1;
-      });
-      assert.ok(match >= cursor, `Plan de caméra absent (${x}, ${y})`);
-      cursor = match + 1;
-    }
-    console.log(
-      `${title} · trois éditions, repli fixe et travelling gauche → droite → centre vérifiés`,
-    );
+  const mythique = page.locator('.scene[data-kind="mythique"]');
+  const ready = () => page.locator('.scene.shown');
+  await page.getByRole('button', { name: 'Maintiens pour ouvrir' }).focus();
+  await page.keyboard.down(' ');
+  await page.locator('dialog.booster-dialog[data-stage="rising"]').waitFor();
+  await page.keyboard.up(' ');
+  // Les quatre premières cartes se passent d'un clic, jusqu'à la Mythique.
+  const end = Date.now() + 90_000;
+  while (!(await mythique.count())) {
+    assert.ok(Date.now() < end, 'La Mythique n’arrive pas');
+    if (await ready().count()) await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
   }
+  // Son image ne se montre pas avant que le dos éclate.
+  assert.ok(await mythique.locator('.back').count(), 'Le dos cache la Mythique');
+  assert.equal(
+    await mythique.locator('.framed-card').isVisible(),
+    false,
+    'Mythique montrée trop tôt',
+  );
+  await mythique.locator('canvas[data-ready]').waitFor({ state: 'attached', timeout: 30_000 });
+  await page.locator('.scene.shown[data-kind="mythique"]').waitFor({ timeout: 60_000 });
+  // Sans GPU, un rendu WebGL peut être trop lent : la carte arrive alors par le filet de sécurité.
+  const announced = await page.evaluate(() => window.cardIntroRevealed);
+  console.log(
+    `${title} · trois éditions, repli fixe et révélation vérifiés` +
+      (reveal.intro && !announced ? ' (par le filet de sécurité : rendu trop lent sans GPU)' : ''),
+  );
 } finally {
   await browser.close();
 }

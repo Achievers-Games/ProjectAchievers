@@ -2588,10 +2588,12 @@
   "edition_vivante": "Vivante",
   "edition_mythique": "Mythique",
   "booster_dialog": "Открытие бустера",
+  "booster_hold_open": "Удерживай, чтобы открыть",
+  "booster_open_at_once": "Открыть сразу",
+  "booster_open_all": "Открыть всё",
+  "booster_tap_next": "Коснись экрана, чтобы продолжить",
   "booster_sound_on": "Включить звук",
   "booster_sound_off": "Выключить звук",
-  "booster_tap_open": "Нажмите на бустер, чтобы открыть его",
-  "booster_drag_open": "Потяните верхний правый язычок вниз или нажмите на бустер, чтобы открыть его.",
   "booster_inspect": "Осмотреть {name}",
   "booster_replay": "Повторить анимацию",
   "booster_show_back": "Показать оборот",
@@ -2599,61 +2601,7 @@
   "booster_previous": "Предыдущая карта",
   "booster_next": "Следующая карта",
   "booster_reveal_again": "Повторить раскрытие",
-  "booster_tap_card": "Нажмите на карту, чтобы перевернуть её",
-  "booster_reveal_all": "Перевернуть все",
-  "booster_reveal_commons": "Открыть карты Relief",
   "booster_close": "Закрыть",
-  "booster_recap_new": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} новая карта",
-        "c=few": "{n} новые карты",
-        "c=*": "{n} новых карт"
-      }
-    }
-  ],
-  "booster_recap_duplicates": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} дубликат",
-        "c=few": "{n} дубликата",
-        "c=*": "{n} дубликатов"
-      }
-    }
-  ],
-  "booster_recap_recycled": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "+{n} осколок",
-        "c=few": "+{n} осколка",
-        "c=*": "+{n} осколков"
-      }
-    }
-  ],
   "booster_open_next": "Открыть следующий",
   "booster_open_next_shards": "Открыть следующий ({price} осколков)",
   "collection_link": "Моя коллекция",
@@ -2671,10 +2619,6 @@
   "collection_more": "Показать ещё",
   "collection_owned_by": "есть у {share} коллекционеров",
   "collection_obtained": "Получена {date}",
-  "booster_mythique_title": "Mythique!",
-  "booster_mythique_odds": "Шанс {odds} на карту",
-  "booster_continue": "Продолжить",
-  "booster_tap_flip": "Нажмите на карту, чтобы перевернуть её",
   "booster_clue_genre": "Жанр: {genre}",
   "booster_clue_achievements": "Достижений: {count}",
   "booster_clue_time": "Медиана до 100 %: {hours} ч",

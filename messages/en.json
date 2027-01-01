@@ -2552,10 +2552,12 @@
   "edition_vivante": "Vivante",
   "edition_mythique": "Mythique",
   "booster_dialog": "Opening a booster",
+  "booster_hold_open": "Hold to open",
+  "booster_open_at_once": "Open at once",
+  "booster_open_all": "Open everything",
+  "booster_tap_next": "Tap the screen to continue",
   "booster_sound_on": "Turn sound on",
   "booster_sound_off": "Mute sound",
-  "booster_tap_open": "Tap the booster to open it",
-  "booster_drag_open": "Pull the top-right tab downward, or tap the booster to open it.",
   "booster_inspect": "Inspect {name}",
   "booster_replay": "Replay animation",
   "booster_show_back": "Show back",
@@ -2563,58 +2565,7 @@
   "booster_previous": "Previous card",
   "booster_next": "Next card",
   "booster_reveal_again": "Replay reveal",
-  "booster_tap_card": "Tap a card to flip it",
-  "booster_reveal_all": "Flip all",
-  "booster_reveal_commons": "Reveal the Relief cards",
   "booster_close": "Close",
-  "booster_recap_new": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} new card",
-        "c=*": "{n} new cards"
-      }
-    }
-  ],
-  "booster_recap_duplicates": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} duplicate",
-        "c=*": "{n} duplicates"
-      }
-    }
-  ],
-  "booster_recap_recycled": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "+{n} shard recycled",
-        "c=*": "+{n} shards recycled"
-      }
-    }
-  ],
   "booster_open_next": "Open the next one",
   "booster_open_next_shards": "Open the next one ({price} shards)",
   "collection_link": "View my collection",
@@ -2632,10 +2583,6 @@
   "collection_more": "Show more",
   "collection_owned_by": "owned by {share} of collectors",
   "collection_obtained": "Obtained on {date}",
-  "booster_mythique_title": "Mythique!",
-  "booster_mythique_odds": "{odds} chance per card",
-  "booster_continue": "Continue",
-  "booster_tap_flip": "Tap the card to flip it",
   "booster_clue_genre": "Genre: {genre}",
   "booster_clue_achievements": "{count} achievements to unlock",
   "booster_clue_time": "{hours} h median to 100 %",

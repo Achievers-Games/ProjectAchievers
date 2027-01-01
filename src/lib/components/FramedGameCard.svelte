@@ -2,6 +2,7 @@
   import '@fontsource/sofia-sans-extra-condensed/latin-900.css';
   import '@fontsource/sofia-sans-extra-condensed/latin-ext-900.css';
   import '@fontsource/sofia-sans-extra-condensed/cyrillic-900.css';
+  import type { Snippet } from 'svelte';
   import type { EditionKind, Platform } from '#prisma';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
   import Flame from '@lucide/svelte/icons/flame';
@@ -36,7 +37,8 @@
       totalAchievements: number;
     };
     theme: CardFrameTheme;
-    href: string;
+    /** Sans lien, la carte ne fait que se montrer : l'ouverture d'un booster. */
+    href?: string;
     progress?: CardProgress | null;
     versions?: { platform: Platform; console?: string | null; slug: string; completion: number }[];
     tier?: number;
@@ -49,6 +51,10 @@
     cover?: EditionCover | null;
     /** Le niveau du cadre : celui de la carte gagnée, Relief tant qu'on n'en a pas. */
     kind?: EditionKind;
+    /** L'effet du cadre : au survol, tout seul, ou aucun. */
+    effect?: 'hover' | 'auto' | 'none';
+    /** Posé sur l'image à la place de celle d'un booster : elle reste alors en couleur. */
+    media?: Snippet;
   }
   let {
     game,
@@ -64,6 +70,8 @@
     review = null,
     cover = null,
     kind = cover?.kind ?? 'RELIEF',
+    effect = 'hover',
+    media,
   }: Props = $props();
 
   const complete = $derived(isComplete(progress));
@@ -101,7 +109,8 @@
   });
 </script>
 
-<a
+<svelte:element
+  this={href ? 'a' : 'div'}
   {href}
   class="framed-card"
   data-testid="framed-card"
@@ -120,7 +129,9 @@
   use:cardTilt
 >
   <span class="tilt">
-    <FrameFx {theme} {kind} />
+    {#if effect !== 'none'}
+      {#key effect}<FrameFx {theme} {kind} auto={effect === 'auto'} />{/key}
+    {/if}
     <span class="body">
       <span class="art" use:watchImage use:stage={cover ? (active) => (onStage = active) : null}>
         {#if image && !imageFailed}
@@ -128,8 +139,12 @@
         {:else}
           <span class="empty"><Gamepad2 size={28} aria-hidden="true" /></span>
         {/if}
-        {#if cover && onStage}<AnimatedCover {cover} />{/if}
-        <ColorFill percent={colorShare({ ...game, progress })} />
+        {#if media}
+          {@render media()}
+        {:else}
+          {#if cover && onStage}<AnimatedCover {cover} />{/if}
+          <ColorFill percent={colorShare({ ...game, progress })} />
+        {/if}
       </span>
       <span class="shine"></span>
       {#if kind !== 'RELIEF'}<span class="sheen-sweep"></span>{/if}
@@ -174,7 +189,7 @@
     </span>
     <ThemedCardFrame {theme} {kind} />
   </span>
-</a>
+</svelte:element>
 
 <style>
   .framed-card {

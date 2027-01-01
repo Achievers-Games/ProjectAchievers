@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import { m } from '#lib/paraglide/messages';
   import BoosterReveal from '#lib/components/BoosterReveal.svelte';
+  import { frameThemeOfCard } from '#lib/card-theme';
   import { DUPLICATE_SHARDS } from '#lib/boosters';
   import type { BoosterKind, EditionKind } from '#prisma';
 
@@ -63,6 +64,19 @@
           headerUrl: `${assetPath}full.jpg`,
         },
         assetPath,
+        frame: {
+          theme: frameThemeOfCard(assetPath),
+          slug: '',
+          platform: 'STEAM' as const,
+          console: null,
+          totalAchievements: 40,
+          tier: 4,
+          progress: {
+            completion: index % 2 ? 100 : 55,
+            unlockedCount: index % 2 ? 40 : 22,
+            platinum: false,
+          },
+        },
         clues: kind === 'RELIEF' ? null : prototype.clues,
       };
     }),
@@ -109,7 +123,7 @@
       {#if prototype.mythiqueAssetPath}
         <button
           type="button"
-          class="btn"
+          class="btn max-w-full whitespace-normal"
           onclick={() =>
             (shown = {
               id: ++count,

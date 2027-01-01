@@ -93,6 +93,10 @@ function loadScript(assetPath: string) {
   return script;
 }
 
+/** Charge le code d'une carte à l'avance : sa révélation n'attend plus que ses images. */
+export const preloadCard = (assetPath: string) =>
+  Promise.all([loadManifest(assetPath), loadScript(assetPath)]).catch(() => {});
+
 export const soundUrl = (assetPath: string, sound: string) => inFolder(assetPath, sound);
 
 /**

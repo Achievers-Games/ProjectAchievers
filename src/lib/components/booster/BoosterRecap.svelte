@@ -1,248 +1,231 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
-  import { cardLabel, type RevealCard } from '#lib/booster-reveal/reveal';
+  import { cardLabel, editionName, type RevealCard } from '#lib/booster-reveal/reveal';
+  import RevealedCard from './RevealedCard.svelte';
 
   /**
-   * Le récapitulatif d'un booster ouvert : les nouvelles cartes rejoignent la collection, les
-   * doublons fondent en éclats. Il propose le booster suivant, la collection, ou de fermer.
+   * Le récapitulatif d'un booster : ses cartes dans leurs cadres, la plus belle en grand et animée.
+   * Il propose le booster suivant, la collection, ou de fermer.
    */
   let {
     cards,
+    light,
+    reduced,
+    suspended,
     next = null,
     collectionHref = null,
     onclose,
+    oninspect,
+    onburst,
   }: {
+    /** De la plus rare à la plus commune. */
     cards: RevealCard[];
+    light: boolean;
+    reduced: boolean;
+    /** Une carte est ouverte en grand : celle du dessous se met en pause. */
+    suspended: boolean;
     next?: { label: string; open: () => void } | null;
     collectionHref?: string | null;
     onclose: () => void;
+    oninspect: (index: number) => void;
+    /** La gerbe qui entoure la meilleure carte une fois posée. */
+    onburst: (box: DOMRect) => void;
   } = $props();
-  let openingNext = $state(false);
+  let opening = $state(false);
+  let settled = $state(false);
 
-  const gained = $derived(cards.reduce((sum, card) => sum + card.shards, 0));
-  const fresh = $derived(cards.filter((card) => !card.duplicate).length);
-  const duplicates = $derived(cards.filter((card) => card.duplicate));
+  const best = $derived(cards[0]?.kind ?? 'RELIEF');
+  const star = $derived(best !== 'RELIEF');
+  let first = $state<HTMLElement>();
+  let main = $state<HTMLElement>();
+
+  $effect(() => {
+    main?.focus({ preventScroll: true });
+    const timer = setTimeout(() => {
+      settled = true;
+      if (star && first) onburst(first.getBoundingClientRect());
+    }, 500);
+    return () => clearTimeout(timer);
+  });
 </script>
 
-<!-- Les nouvelles cartes rejoignent la collection ; les doublons fondent en éclats. -->
-<section class="collection-recap" aria-live="polite">
-  <div class="collection-tray">
-    <h3 class="recap-label">{m.booster_recap_new({ count: fresh })}</h3>
-    <ul class="collection-miniatures">
-      {#each cards.filter((card) => !card.duplicate) as card, index (index)}
-        <li
-          class="collection-mini"
-          data-edition={card.kind.toLowerCase()}
-          style:--index={index}
-          title={cardLabel(card)}
+<section class="recap" data-kind={best.toLowerCase()} data-testid="booster-recap">
+  <ul class:star>
+    {#each cards as card, index (index)}
+      {@const top = star && index === 0}
+      <li class:top data-kind={card.kind.toLowerCase()} style:--index={index}>
+        <button
+          type="button"
+          aria-label={m.booster_inspect({ name: cardLabel(card) })}
+          onclick={() => oninspect(index)}
         >
-          {#if card.game?.headerUrl}<img
-              src={card.game.headerUrl}
-              alt={cardLabel(card)}
-            />{:else}<span>✦</span>{/if}
-        </li>
-      {/each}
-      {#if fresh === 0}<li class="empty-collection">—</li>{/if}
-    </ul>
-  </div>
-  {#if duplicates.length}
-    <div class="collection-tray duplicates">
-      <h3 class="recap-label">
-        {m.booster_recap_duplicates({ count: duplicates.length })}
-      </h3>
-      <ul class="collection-miniatures">
-        {#each duplicates as card, index (index)}
-          <li
-            class="collection-mini is-duplicate"
-            style:--index={fresh + index}
-            title="{card.game?.name ?? '—'} · {m.boosters_duplicate({
-              count: card.shards,
-            })}"
-          >
-            {#if card.game?.headerUrl}<img
-                src={card.game.headerUrl}
-                alt="{card.game.name} · {m.boosters_duplicate({ count: card.shards })}"
-              />{:else}<span>✦</span>{/if}
-            <span class="mini-gain" aria-hidden="true">+{card.shards}</span>
-          </li>
-        {/each}
-      </ul>
-      <p class="shard-total">
-        <span aria-hidden="true">◆</span>{m.booster_recap_recycled({ count: gained })}
-      </p>
-    </div>
-  {/if}
-</section>
-<div class="recap-actions">
-  {#if next}
-    <button
-      type="button"
-      class="btn btn-primary"
-      disabled={openingNext}
-      onclick={() => {
-        openingNext = true;
-        next.open();
-      }}>{next.label}</button
+          {#if top}
+            <span class="framed" bind:this={first} data-card-suspended={suspended ? '' : undefined}>
+              <RevealedCard {card} {light} animated={!reduced} effect={settled ? 'auto' : 'none'} />
+            </span>
+          {:else}
+            <span class="framed"><RevealedCard {card} /></span>
+          {/if}
+        </button>
+        <p>
+          <b>{editionName[card.kind]()}</b>
+          <span>
+            {card.duplicate ? m.boosters_duplicate({ count: card.shards }) : m.boosters_new()}
+          </span>
+        </p>
+      </li>
+    {/each}
+  </ul>
+  <div class="actions">
+    {#if next}
+      <button
+        bind:this={main}
+        type="button"
+        class="btn btn-primary"
+        disabled={opening}
+        onclick={() => {
+          opening = true;
+          next.open();
+        }}>{next.label}</button
+      >
+    {/if}
+    {#if collectionHref}
+      <a href={collectionHref} class="btn" onclick={onclose}>{m.collection_link()}</a>
+    {/if}
+    <button type="button" class="btn" class:btn-primary={!next} onclick={onclose}
+      >{m.booster_close()}</button
     >
-  {/if}
-  {#if collectionHref}
-    <a href={collectionHref} class="btn" onclick={onclose}>{m.collection_link()}</a>
-  {/if}
-  <button type="button" class="btn" class:btn-primary={!next} onclick={onclose}
-    >{m.booster_close()}</button
-  >
-</div>
+  </div>
+</section>
 
 <style>
-  /* Le récapitulatif : les nouvelles cartes d'un côté, les doublons recyclés de l'autre. */
-  .collection-recap {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 1rem 1.75rem;
-    width: min(680px, 100%);
-    padding: 1rem 1.5rem;
-    border: 1px solid #7ddbe638;
-    border-radius: 1rem;
-    background: linear-gradient(120deg, #0c1f2ee0, #0c131de0);
-    box-shadow:
-      inset 0 1px #c9f7ff18,
-      0 12px 30px #0005;
-    animation: rise-in 600ms ease both;
+  [data-kind='relief'] {
+    --c: var(--relief);
   }
-  .collection-tray {
+  [data-kind='vivante'] {
+    --c: var(--vivante);
+  }
+  [data-kind='mythique'] {
+    --c: var(--mythique);
+  }
+  .recap {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: clamp(18px, 4vh, 40px);
+    align-items: center;
+    justify-content: safe center;
+    overflow: auto;
+    padding: 76px clamp(16px, 4vw, 60px) 40px;
+    background: radial-gradient(
+      90% 70% at 50% 34%,
+      color-mix(in srgb, var(--c) 26%, #0b0916),
+      #07060f 72%
+    );
   }
-  .collection-tray.duplicates {
-    padding-left: 1.75rem;
-    border-left: 1px solid #7ddbe626;
-  }
-  .recap-label {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    color: #c9f2f7;
-  }
-  .duplicates .recap-label {
-    color: #9db3bc;
-  }
-  .collection-miniatures {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(20px, 3.2vw, 44px) clamp(18px, 2.6vw, 36px);
+    width: min(960px, 100%);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .collection-mini {
-    --edition: var(--relief);
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 56px;
-    aspect-ratio: 920 / 600;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--edition) 75%, white);
-    border-radius: 4px;
-    animation: collect 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--index) * 130ms);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--edition) 40%, transparent);
+  li {
+    grid-column: span 2;
+    min-width: 0;
+    animation: land 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--index) * 90ms);
   }
-  .collection-mini[data-edition='vivante'] {
-    --edition: var(--vivante);
+  li:nth-child(4) {
+    grid-column: 2 / span 2;
   }
-  .collection-mini[data-edition='mythique'] {
-    --edition: var(--mythique);
-  }
-  .collection-mini img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* Un doublon reste visible, éteint : on voit ce qui a été recyclé et ce que ça a rapporté. */
-  .collection-mini.is-duplicate {
-    border-color: #5d7480;
-    box-shadow: none;
-  }
-  .collection-mini.is-duplicate img {
-    filter: grayscale(1) brightness(0.55);
-  }
-  .mini-gain {
-    position: absolute;
-    inset: auto 2px 2px auto;
-    padding: 0 4px;
-    border-radius: 3px;
-    background: #061017d9;
-    color: #70e8e7;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-  .shard-total {
-    display: flex;
+  /* Une carte rare prend toute la gauche, les quatre autres se rangent à côté. */
+  ul.star {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    color: #e8d8ab;
-    font-size: 0.9rem;
-    font-weight: 700;
+    width: min(1180px, 100%);
   }
-  .shard-total > span {
-    color: #70e8e7;
-    text-shadow: 0 0 14px #32d9ff;
+  .star li,
+  .star li:nth-child(4) {
+    grid-column: auto;
   }
-  .empty-collection {
-    color: #66828e;
+  .star li.top {
+    grid-row: 1 / span 2;
+    grid-column: 1;
   }
-  .recap-actions {
+  li button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 3%/4.6%;
+    background: none;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  li button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 6px;
+  }
+  .framed {
+    display: block;
+  }
+  p {
+    margin: 10px 0 0;
+    color: #c9c6e4;
+    font-size: 15px;
+    text-align: center;
+  }
+  b {
+    color: var(--c);
+  }
+  p span::before {
+    content: '· ';
+  }
+  .actions {
     display: flex;
     flex-wrap: wrap;
+    gap: 10px;
     justify-content: center;
-    gap: 0.6rem;
   }
-  @media (max-width: 640px) {
-    .collection-recap {
-      padding: 0.8rem;
-      gap: 0.8rem;
-    }
-    .collection-mini {
-      width: 42px;
-    }
-    .collection-tray.duplicates {
-      padding: 0.8rem 0 0;
-      border-left: 0;
-      border-top: 1px solid #7ddbe626;
-    }
-  }
-  @keyframes collect {
+  @keyframes land {
     from {
       opacity: 0;
-      transform: translateY(-55px) scale(1.5) rotate(-8deg);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1) rotate(0);
+      transform: translateY(70px) rotate(3deg) scale(0.86);
     }
   }
-  @keyframes rise-in {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
+  @media (max-width: 700px) {
+    .recap {
+      gap: 16px;
+      justify-content: flex-start;
+      padding: 70px 16px 20px;
+    }
+    ul,
+    ul.star {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 14px;
+    }
+    li,
+    li:nth-child(4) {
+      grid-column: auto;
+    }
+    li:first-child,
+    .star li.top {
+      grid-row: auto;
+      grid-column: 1 / -1;
+    }
+    p {
+      margin-top: 6px;
+      font-size: 13px;
     }
   }
-
-  :global(.booster-dialog.reduced) .collection-recap,
-  :global(.booster-dialog.reduced) .recap-actions,
-  :global(.booster-dialog.reduced) :is(.collection-recap, .recap-actions) *,
-  :global(.booster-dialog.reduced) :is(.collection-recap, .recap-actions) *::before,
-  :global(.booster-dialog.reduced) :is(.collection-recap, .recap-actions) *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  @media (prefers-reduced-motion: reduce) {
+    li {
+      animation: none;
+    }
   }
 </style>

@@ -2552,10 +2552,12 @@
   "edition_vivante": "Vivante",
   "edition_mythique": "Mythique",
   "booster_dialog": "Ouverture d'un booster",
+  "booster_hold_open": "Maintiens pour ouvrir",
+  "booster_open_at_once": "Ouvrir d’un coup",
+  "booster_open_all": "Tout ouvrir",
+  "booster_tap_next": "Touche l’écran pour la suite",
   "booster_sound_on": "Activer le son",
   "booster_sound_off": "Couper le son",
-  "booster_tap_open": "Touche le booster pour l’ouvrir",
-  "booster_drag_open": "Tire la languette du coin droit vers le bas, ou touche le booster pour l’ouvrir.",
   "booster_inspect": "Inspecter {name}",
   "booster_replay": "Rejouer l’animation",
   "booster_show_back": "Voir le dos",
@@ -2563,58 +2565,7 @@
   "booster_previous": "Carte précédente",
   "booster_next": "Carte suivante",
   "booster_reveal_again": "Revoir la révélation",
-  "booster_tap_card": "Touche une carte pour la retourner",
-  "booster_reveal_all": "Tout retourner",
-  "booster_reveal_commons": "Révéler les Relief",
   "booster_close": "Fermer",
-  "booster_recap_new": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} nouvelle carte",
-        "c=*": "{n} nouvelles cartes"
-      }
-    }
-  ],
-  "booster_recap_duplicates": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} doublon",
-        "c=*": "{n} doublons"
-      }
-    }
-  ],
-  "booster_recap_recycled": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "+{n} éclat recyclé",
-        "c=*": "+{n} éclats recyclés"
-      }
-    }
-  ],
   "booster_open_next": "Ouvrir le suivant",
   "booster_open_next_shards": "Ouvrir le suivant ({price} éclats)",
   "collection_link": "Voir ma collection",
@@ -2632,10 +2583,6 @@
   "collection_more": "Afficher plus",
   "collection_owned_by": "possédée par {share} des collectionneurs",
   "collection_obtained": "Obtenue le {date}",
-  "booster_mythique_title": "Mythique !",
-  "booster_mythique_odds": "{odds} de chance par carte",
-  "booster_continue": "Continuer",
-  "booster_tap_flip": "Touche la carte pour la retourner",
   "booster_clue_genre": "Genre : {genre}",
   "booster_clue_achievements": "{count} succès à débloquer",
   "booster_clue_time": "{hours} h en médiane pour le 100 %",

@@ -2522,10 +2522,12 @@
   "edition_vivante": "Vivante",
   "edition_mythique": "Mythique",
   "booster_dialog": "Booster wird geöffnet",
+  "booster_hold_open": "Zum Öffnen gedrückt halten",
+  "booster_open_at_once": "Sofort öffnen",
+  "booster_open_all": "Alles öffnen",
+  "booster_tap_next": "Tippe auf den Bildschirm, um fortzufahren",
   "booster_sound_on": "Ton einschalten",
   "booster_sound_off": "Ton ausschalten",
-  "booster_tap_open": "Tippe auf den Booster, um ihn zu öffnen",
-  "booster_drag_open": "Ziehe die Lasche oben rechts nach unten oder tippe auf den Booster, um ihn zu öffnen.",
   "booster_inspect": "{name} ansehen",
   "booster_replay": "Animation erneut abspielen",
   "booster_show_back": "Rückseite zeigen",
@@ -2533,56 +2535,7 @@
   "booster_previous": "Vorherige Karte",
   "booster_next": "Nächste Karte",
   "booster_reveal_again": "Enthüllung erneut ansehen",
-  "booster_tap_card": "Tippe auf eine Karte, um sie umzudrehen",
-  "booster_reveal_all": "Alle umdrehen",
-  "booster_reveal_commons": "Relief-Karten aufdecken",
   "booster_close": "Schließen",
-  "booster_recap_new": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=one": "{n} neue Karte",
-        "c=*": "{n} neue Karten"
-      }
-    }
-  ],
-  "booster_recap_duplicates": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=*": "{n} Doppelte"
-      }
-    }
-  ],
-  "booster_recap_recycled": [
-    {
-      "declarations": [
-        "input count",
-        "local c = count: plural",
-        "local n = count: number"
-      ],
-      "selectors": [
-        "c"
-      ],
-      "match": {
-        "c=*": "+{n} Splitter recycelt"
-      }
-    }
-  ],
   "booster_open_next": "Nächsten öffnen",
   "booster_open_next_shards": "Nächsten öffnen ({price} Splitter)",
   "collection_link": "Meine Sammlung ansehen",
@@ -2600,10 +2553,6 @@
   "collection_more": "Mehr anzeigen",
   "collection_owned_by": "im Besitz von {share} der Sammler",
   "collection_obtained": "Erhalten am {date}",
-  "booster_mythique_title": "Mythique!",
-  "booster_mythique_odds": "{odds} Chance pro Karte",
-  "booster_continue": "Weiter",
-  "booster_tap_flip": "Tippe auf die Karte, um sie umzudrehen",
   "booster_clue_genre": "Genre: {genre}",
   "booster_clue_achievements": "{count} Erfolge freizuschalten",
   "booster_clue_time": "{hours} Std. im Median bis 100 %",
