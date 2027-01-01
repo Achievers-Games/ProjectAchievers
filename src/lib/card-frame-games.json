@@ -1,5 +1,10 @@
 {
-  "underworld": { "1145360": "Hades", "1145350": "Hades II" },
+  "underworld": {
+    "1145360": "Hades",
+    "1145350": "Hades II",
+    "356190": "Middle-earth: Shadow of War",
+    "782330": "DOOM Eternal"
+  },
   "forest": {
     "261570": "Ori and the Blind Forest",
     "387290": "Ori and the Blind Forest: Definitive Edition",
@@ -7,12 +12,15 @@
     "346110": "ARK: Survival Evolved",
     "582010": "Monster Hunter: World",
     "1426210": "It Takes Two",
-    "3527290": "PEAK"
+    "3527290": "PEAK",
+    "1151640": "Horizon Zero Dawn",
+    "2246340": "Monster Hunter Wilds"
   },
   "maple": {
     "814380": "Sekiro: Shadows Die Twice",
     "2215430": "Ghost of Tsushima",
-    "2358720": "Black Myth: Wukong"
+    "2358720": "Black Myth: Wukong",
+    "4115450": "Phantom Blade Zero"
   },
   "laboratory": {
     "400": "Portal",
@@ -20,13 +28,18 @@
     "70": "Half-Life",
     "220": "Half-Life 2",
     "524220": "NieR:Automata",
-    "1462040": "Final Fantasy VII Remake"
+    "1462040": "Final Fantasy VII Remake",
+    "431960": "Wallpaper Engine"
   },
   "neon": {
     "271590": "Grand Theft Auto V",
     "1091500": "Cyberpunk 2077",
     "2357570": "Overwatch",
-    "2767030": "Marvel Rivals"
+    "2767030": "Marvel Rivals",
+    "1817070": "Marvel's Spider-Man Remastered",
+    "1332010": "Stray",
+    "1422450": "Deadlock",
+    "252950": "Rocket League"
   },
   "kingdom": {
     "72850": "The Elder Scrolls V: Skyrim",
@@ -37,32 +50,59 @@
     "367520": "Hollow Knight",
     "646570": "Slay the Spire",
     "2868840": "Slay the Spire 2",
-    "1203620": "Enshrouded"
+    "1203620": "Enshrouded",
+    "1903340": "Clair Obscur: Expedition 33",
+    "374320": "DARK SOULS III",
+    "1593500": "God of War",
+    "444090": "Paladins",
+    "1030300": "Hollow Knight: Silksong"
   },
   "shadow": {
     "424840": "Little Nightmares",
     "1794680": "Vampire Survivors",
-    "3241660": "R.E.P.O."
+    "3241660": "R.E.P.O.",
+    "242760": "The Forest",
+    "239140": "Dying Light",
+    "381210": "Dead by Daylight",
+    "2881650": "Content Warning",
+    "1966720": "Lethal Company",
+    "2064870": "Deceit 2"
   },
   "tactical": {
     "730": "Counter-Strike 2",
     "311210": "Call of Duty: Black Ops III",
     "359550": "Tom Clancy's Rainbow Six Siege",
     "1172470": "Apex Legends",
-    "2183900": "Warhammer 40,000: Space Marine 2"
+    "2183900": "Warhammer 40,000: Space Marine 2",
+    "1938090": "Call of Duty: Modern Warfare II",
+    "2000950": "Call of Duty: Modern Warfare",
+    "1237970": "Titanfall 2"
   },
-  "abyss": { "264710": "Subnautica" },
+  "abyss": {
+    "264710": "Subnautica",
+    "1172620": "Sea of Thieves",
+    "409710": "BioShock Remastered"
+  },
   "cosmos": {
     "230410": "Warframe",
     "1085660": "Destiny 2",
     "1172380": "STAR WARS Jedi: Fallen Order",
-    "2074920": "The First Descendant"
+    "2074920": "The First Descendant",
+    "361420": "ASTRONEER"
   },
-  "arcade": { "291550": "Brawlhalla" },
+  "arcade": {
+    "291550": "Brawlhalla",
+    "420530": "OneShot",
+    "391540": "Undertale",
+    "1818750": "MultiVersus",
+    "3419430": "Bongo Cat"
+  },
   "frontier": {
     "49520": "Borderlands 2",
     "203160": "Tomb Raider",
     "548430": "Deep Rock Galactic",
-    "1174180": "Red Dead Redemption 2"
+    "1174180": "Red Dead Redemption 2",
+    "50130": "Mafia II",
+    "377160": "Fallout 4"
   }
 }
