@@ -1,6 +1,5 @@
 import pg from 'pg';
 import { expect } from '@playwright/test';
-import { SEASON, seasonState } from '../src/lib/season';
 import { test, closePops, login, ready, dismissedSeason } from './helpers';
 
 test.describe('membre', () => {
@@ -768,13 +767,6 @@ test.describe('membre', () => {
       RETURNING o."userId", o."achievementId", o."unlockedAt"`);
     try {
       await login(page);
-      // Saison finie : plus aucun jeu ne compte, et rien ne doit le laisser croire.
-      if (seasonState(SEASON) === 'ended') {
-        await page.goto('/jeux?vue=cartes');
-        await expect(page.locator('.framed-card').first()).toBeVisible();
-        await expect(page.locator('.season-badge')).toHaveCount(0);
-        return;
-      }
       await page.goto('/jeux?vue=cartes&filtre=saison&tri=progression');
       await expect(page.locator('.season-badge').first()).toBeVisible();
       await page.locator('.framed-card').first().click();

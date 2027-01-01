@@ -88,7 +88,9 @@ test.describe('langue gardée par les liens', () => {
     await expect(nav.getByRole('link', { name: 'Games' })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
 
-    await page.locator('a.game-card[href="/en/jeux/hades"]').first().click();
+    await page.getByRole('link', { name: 'Cards', exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/jeux\?vue=cartes$/);
+    await page.locator('a.framed-card[href="/en/jeux/hades"]').first().click();
     await expect(page).toHaveURL(/\/en\/jeux\/hades$/);
     const unprefixed = page.locator('a[href^="/"]:not([href^="/en"])');
     await expect(unprefixed).toHaveCount(0);
