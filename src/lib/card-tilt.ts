@@ -1,3 +1,9 @@
+/** Au doigt : posé ce temps sans bouger de plus de `SLOP` px, il incline la carte. Avant, la page défile. */
+const HOLD_MS = 180;
+const SLOP = 10;
+/** Tenu au-delà, ou déplacé : relâcher le doigt n'ouvre pas la carte. Un appui un peu lent l'ouvre. */
+const LONG_MS = 450;
+
 /** One stable pointer plane and one time-based smoothing pass for frame, light and artwork. */
 export function cardTilt(node: HTMLElement, enabled = true) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,6 +15,10 @@ export function cardTilt(node: HTMLElement, enabled = true) {
   let targetX = 0;
   let targetY = 0;
   let targetHover = 0;
+  let holding: ReturnType<typeof setTimeout> | undefined;
+  let held = false;
+  let moved = false;
+  let down = { x: 0, y: 0, time: 0 };
   node.dataset.cardMotion = '';
 
   function paint() {
@@ -69,39 +79,95 @@ export function cardTilt(node: HTMLElement, enabled = true) {
       stop();
       return;
     }
+    aim(event.clientX, event.clientY);
+  }
+  function aim(clientX: number, clientY: number) {
     const rect = node.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     // Saturate smoothly at the edges instead of amplifying small pointer changes.
     const axis = (position: number, start: number, length: number) =>
       Math.sin((Math.max(-1, Math.min(1, ((position - start) / length) * 2 - 1)) * Math.PI) / 2);
-    targetX = axis(event.clientX, rect.left, rect.width);
-    targetY = axis(event.clientY, rect.top, rect.height);
+    targetX = axis(clientX, rect.left, rect.width);
+    targetY = axis(clientY, rect.top, rect.height);
     targetHover = 1;
     node.dataset.tilting = '';
     schedule();
   }
 
+  function drop() {
+    clearTimeout(holding);
+    if (held) rest();
+    held = false;
+  }
+  function touchStart(event: TouchEvent) {
+    drop();
+    const [touch] = event.touches;
+    if (!enabled || media.matches || !touch || event.touches.length > 1) return;
+    down = { x: touch.clientX, y: touch.clientY, time: event.timeStamp };
+    moved = false;
+    holding = setTimeout(() => {
+      held = true;
+      aim(down.x, down.y);
+    }, HOLD_MS);
+  }
+  function touchMove(event: TouchEvent) {
+    const touch = event.touches[0]!;
+    if (Math.hypot(touch.clientX - down.x, touch.clientY - down.y) > SLOP) {
+      moved = true;
+      if (!held) clearTimeout(holding);
+    }
+    if (!held) return;
+    // Le défilement a déjà commencé : la page garde le geste.
+    if (!event.cancelable) return drop();
+    event.preventDefault();
+    aim(touch.clientX, touch.clientY);
+  }
+  function touchEnd(event: TouchEvent) {
+    if (held && event.cancelable && (moved || event.timeStamp - down.time > LONG_MS))
+      event.preventDefault();
+    drop();
+  }
+  /** L'appui long incline la carte : ni menu de lien, ni menu d'image. À la souris, le menu reste. */
+  function menu(event: MouseEvent) {
+    if (held) event.preventDefault();
+  }
+
   const motionChanged = () => {
-    if (media.matches) stop();
+    if (!media.matches) return;
+    drop();
+    stop();
   };
   paint();
   node.addEventListener('pointermove', move);
   node.addEventListener('pointerleave', rest);
   node.addEventListener('pointercancel', rest);
   node.addEventListener('focusout', rest);
+  node.addEventListener('touchstart', touchStart, { passive: true });
+  node.addEventListener('touchmove', touchMove, { passive: false });
+  node.addEventListener('touchend', touchEnd);
+  node.addEventListener('touchcancel', drop);
+  node.addEventListener('contextmenu', menu);
   media.addEventListener('change', motionChanged);
   return {
     update(value: boolean) {
       enabled = value;
-      if (!enabled) stop();
+      if (enabled) return;
+      drop();
+      stop();
     },
     destroy() {
+      drop();
       stop();
       delete node.dataset.cardMotion;
       node.removeEventListener('pointermove', move);
       node.removeEventListener('pointerleave', rest);
       node.removeEventListener('pointercancel', rest);
       node.removeEventListener('focusout', rest);
+      node.removeEventListener('touchstart', touchStart);
+      node.removeEventListener('touchmove', touchMove);
+      node.removeEventListener('touchend', touchEnd);
+      node.removeEventListener('touchcancel', drop);
+      node.removeEventListener('contextmenu', menu);
       media.removeEventListener('change', motionChanged);
     },
   };

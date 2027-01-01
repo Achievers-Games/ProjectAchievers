@@ -31,6 +31,8 @@ Un cadre vaut pour une catégorie de jeux, jamais pour un seul. Chacun existe en
 
 Format voulu par l’utilisateur (janvier 2027) : la carte et la boîte dépliée montrent la même zone, depuis la même image, pour ne pas multiplier les versions. C’est une zone de 1188 × 620 dans la library hero de Steam (1920 × 620), cadrée une seule fois par illustration : `VUE` dans `cards.js`, `full.jpg` à cette taille, `fitted` dans `card-catalogue.json`. Boîte fermée, on voit la droite de la zone (tranche, puis face). Une illustration peut être en miroir : `cards.js` retourne son canvas (`--flip`) et la souris, et `full.jpg` est déjà retournée. Mesures : `card-art.ts`.
 
+Relief au doigt (demande de l’utilisateur, janvier 2027) : doigt posé 180 ms sans bouger de plus de 10 px, la carte s’incline et le suit ; avant, la page défile. `card-tilt.ts` s’en charge partout (cartes, boîte ouverte, boosters) : ne pas ajouter de `touch-action` sur une carte, le défilement s’arrêterait dessus.
+
 ## Étagère de la page Jeux
 
 Chaque tri range les boîtes par étages, avec une étiquette sur la planche (demande de l’utilisateur, janvier 2027) : lettres pour le nom, paliers pour le reste. Les paliers sont des listes en tête de `shelf-floors.ts` ; ils doivent mesurer ce que mesure le tri de `library-page.ts`, sinon un étage revient deux fois. Les lettres de moins de huit jeux partagent leur étage (`SMALL_FLOOR`). « Trouve un jeu à finir » (`GameDraw.svelte`, `drawGame`) tire au sort dans toute la bibliothèque selon les filtres, et évite les jeux dont un succès n’a été obtenu par personne au monde.
