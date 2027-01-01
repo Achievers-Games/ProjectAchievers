@@ -27,7 +27,7 @@ Avant de créer ou de retoucher une carte, lire intégralement `static/_proto/WO
 
 ## Cadres des cartes
 
-Un cadre vaut pour une catégorie de jeux, jamais pour un seul. Le rangement est automatique (`card-theme.ts`, étiquettes Steam) ; un jeu mal rangé se corrige dans `card-frame-games.json`. Dessins : `card-frame-designs.ts` ; effets au survol : `frame-fx.ts` ; page d’essai : `/dev/cadres-cartes`. Ne pas animer de `filter` dans un cadre : la page tombait de 60 à 40 images par seconde.
+Un cadre vaut pour une catégorie de jeux, jamais pour un seul. Chacun existe en trois niveaux, Relief, Vivante et Mythique : celui de la carte gagnée en booster, Relief tant que le joueur n’en a pas. La crête et le pendentif ne sortent qu’au survol ; les niveaux se règlent dans `ThemedCardFrame.svelte` et `LEVELS` (`frame-fx.ts`). Le rangement est automatique (`card-theme.ts`, étiquettes Steam) ; un jeu mal rangé se corrige dans `card-frame-games.json`. Dessins : `card-frame-designs.ts` ; effets au survol : `frame-fx.ts` ; page d’essai : `/dev/cadres-cartes`. Ne pas animer de `filter` dans un cadre : la page tombait de 60 à 40 images par seconde.
 
 ## Cadres d’avatar
 

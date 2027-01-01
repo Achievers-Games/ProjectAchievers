@@ -119,6 +119,27 @@ test.describe('étagère des jeux', () => {
     await expect(effect).toHaveJSProperty('width', 0);
   });
 
+  test('ne montre la crête du cadre qu’au survol, et jamais sur une carte Relief', async ({
+    page,
+  }) => {
+    await page.goto('/dev/cadres-cartes');
+    await ready(page);
+    const cards = page.locator('[data-sample="underworld"] a.framed-card');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(0).locator('.ornament')).toHaveCount(0);
+    await expect(cards.nth(1).locator('.ornament')).toHaveCount(1);
+    // La Mythique a aussi son pendentif.
+    await expect(cards.nth(2).locator('.ornament')).toHaveCount(2);
+    for (const card of [cards.nth(1), cards.nth(2)]) {
+      const piece = card.locator('.crest .piece').last();
+      await expect(piece).toHaveCSS('opacity', '0');
+      await card.hover();
+      await expect(piece).toHaveCSS('opacity', '1');
+      await page.mouse.move(2, 2);
+      await expect(piece).toHaveCSS('opacity', '0');
+    }
+  });
+
   test('passe des boîtes aux cartes et revient', async ({ page }) => {
     await page.goto('/jeux');
     await ready(page);

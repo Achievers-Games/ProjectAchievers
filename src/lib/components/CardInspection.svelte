@@ -3,7 +3,7 @@
   import { m } from '#lib/paraglide/messages';
   import { animatedCard, levelFor, loadManifest, type EditionManifest } from '#lib/animated-card';
   import { cardTilt } from '#lib/card-tilt';
-  import { FRAME_BODIES } from '#lib/card-frame-designs';
+  import { FRAME_DESIGNS } from '#lib/card-frame-designs';
   import CardBack from './CardBack.svelte';
   import FrameFx from './FrameFx.svelte';
   import ThemedCardFrame from './ThemedCardFrame.svelte';
@@ -158,11 +158,11 @@
       use:cardTilt
       data-fx-host
       data-edition={edition}
-      style:--body-light={frameTheme ? FRAME_BODIES[frameTheme][0] : undefined}
-      style:--body-dark={frameTheme ? FRAME_BODIES[frameTheme][1] : undefined}
+      style:--body-light={frameTheme ? FRAME_DESIGNS[frameTheme].body[0] : undefined}
+      style:--body-dark={frameTheme ? FRAME_DESIGNS[frameTheme].body[1] : undefined}
     >
       <div class="inspection-tilt">
-        {#if frameTheme}{#key frameTheme}<FrameFx theme={frameTheme} />{/key}{/if}
+        {#if frameTheme}{#key frameTheme}<FrameFx theme={frameTheme} kind={card.kind} />{/key}{/if}
         <div class="inspection-flipper" class:show-back={showBack}>
           <div
             class="inspection-front"

@@ -178,7 +178,7 @@
         </span>
         {#if phase === 'burst' && revealFrame && !introPending}
           <span class="hero-themed-frame"
-            ><FrameFx theme={revealFrame} auto /><ThemedCardFrame
+            ><FrameFx theme={revealFrame} kind="MYTHIQUE" auto /><ThemedCardFrame
               theme={revealFrame}
               kind="MYTHIQUE"
               reveal

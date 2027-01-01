@@ -1,6 +1,6 @@
 <script lang="ts">
   import { FRAME_THEMES } from '#lib/card-frame';
-  import { FRAME_SAMPLES } from '#lib/card-frame-samples';
+  import { FRAME_KINDS, FRAME_SAMPLES } from '#lib/card-frame-samples';
   import FramedGameCard from '#lib/components/FramedGameCard.svelte';
 </script>
 
@@ -15,9 +15,10 @@
     <section class="space-y-10" data-sample={theme}>
       <h2 class="text-base">{FRAME_SAMPLES[theme].label}</h2>
       <div class="grid gap-14 sm:grid-cols-2 lg:grid-cols-3">
-        {#each FRAME_SAMPLES[theme].games as [id, name, completion] (id)}
+        {#each FRAME_SAMPLES[theme].games as [id, name, completion], index (id)}
           <FramedGameCard
             {theme}
+            kind={FRAME_KINDS[index]}
             href="/jeux"
             tier={4}
             target={4}

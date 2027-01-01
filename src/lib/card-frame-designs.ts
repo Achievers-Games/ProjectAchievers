@@ -29,9 +29,6 @@ export interface FrameDesign {
   crest: Shape[];
   pendant: Shape[];
 }
-/** Les cadres `forest` et `underworld` ont leur propre composant. */
-export type DrawnTheme = Exclude<CardFrameTheme, 'forest' | 'underworld'>;
-
 const disc = (r: number, x = 0, y = 0) =>
   `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`;
@@ -43,9 +40,180 @@ const star = (points: number, outer: number, inner: number) =>
   }).join('L')}Z`;
 const MAPLE =
   'M0 24L-2 9L-15 14L-12 6L-25 1L-18-4L-22-14L-11-11L-7-16L0-28L7-16L11-11L22-14L18-4L25 1L12 6L15 14L2 9Z';
+const LEAF = 'M0 0Q7-14 34-5Q24 12 0 0ZM1 0Q14 1 28-4';
 const BLADE = 'M0-62L6-50V18H-6V-50Z';
 
-export const FRAME_DESIGNS: Record<DrawnTheme, FrameDesign> = {
+export const FRAME_DESIGNS: Record<CardFrameTheme, FrameDesign> = {
+  underworld: {
+    metal: ['#ffce90', '#9a5535', '#391c1b'],
+    base: ['#4d2428', '#0b0a0f'],
+    accent: ['#ffe1a1', '#f9743e', '#911e29'],
+    body: ['#43202a', '#120a10'],
+    outline: 'cut',
+    corner: [
+      {
+        d: 'M-16 64L-16 19L19-16L85-16L62 5L36 11L11 36L5 62Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 2.6,
+      },
+      { d: 'M-8 46V21L21-8H60L43 1H25L1 25V43Z', stroke: 'metal', width: 1.7 },
+      {
+        d: 'M-12 50L4 32L-1 23L26 8L22 0L54-10M26 8L41 9L52 1',
+        stroke: 'accent',
+        width: 2.8,
+        motion: 'glow',
+      },
+      { d: 'M6 21L21 6L34 8L28 21L16 28Z', fill: 'accent', stroke: 'metal', width: 1.2 },
+    ],
+    side: [
+      {
+        d: 'M0-55L14-29L25 0L14 29L0 55L-14 29L-25 0L-14-29Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 2.4,
+      },
+      { d: 'M0-38L8-17L-5-3L8 11L0 37', stroke: 'accent', width: 3, motion: 'glow' },
+    ],
+    crest: [
+      {
+        d: 'M-141-2L-105-29L-55-29L-29-48L-13-43L0-67L13-43L29-48L55-29L105-29L141-2L87-4L56 6L29 3L0 34L-29 3L-56 6L-87-4Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 3.1,
+      },
+      {
+        d: 'M-119-9h20v-9h20v9h-9v-4h-6v9h31L-30-26M119-9H99v-9H79v9h9v-4h6v9H63L30-26',
+        stroke: 'metal',
+        width: 1.9,
+      },
+      {
+        d: 'M0-49L17-26L15-5L0 12L-15-5L-17-26Z',
+        fill: 'accent',
+        stroke: 'light',
+        width: 1.6,
+        motion: 'glow',
+      },
+      { d: 'M0-44V7M-14-25L0-17L14-25', stroke: 'light', width: 1 },
+    ],
+    pendant: [
+      {
+        d: 'M-96-6L-54-8L-30 2L0-4L30 2L54-8L96-6L58 8L26 12L0 44L-26 12L-58 8Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 2.4,
+      },
+      {
+        d: 'M0 2L9 14L0 32L-9 14Z',
+        fill: 'accent',
+        stroke: 'light',
+        width: 1.3,
+        motion: 'glow',
+      },
+    ],
+  },
+  forest: {
+    metal: ['#ffe9bd', '#b98246', '#5f4526'],
+    base: ['#33696a', '#0e262e'],
+    accent: ['#ecffdf', '#85dace', '#326b67'],
+    body: ['#25434a', '#0b181e'],
+    outline: 'round',
+    corner: [
+      {
+        d: 'M-10 56V9Q-10-10 9-10H62L39-2Q12 4 5 32Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 2,
+      },
+      {
+        d: 'M-16 40Q-11 3 34-16Q32 3 14 13Q4 30-16 40Z',
+        fill: 'accent',
+        stroke: 'metal',
+        width: 1.5,
+        motion: 'glow',
+      },
+      { d: 'M-11 34Q4 8 28-10M2 15L0 4M12 7L22 6', stroke: 'light', width: 1 },
+      { d: LEAF, fill: 'base', stroke: 'metal', width: 1.3, at: 'translate(44-6) rotate(14)' },
+      {
+        d: LEAF,
+        fill: 'base',
+        stroke: 'metal',
+        width: 1.3,
+        at: 'translate(-6 44) rotate(76) scale(1-1)',
+      },
+    ],
+    side: [
+      {
+        d: 'M0-35L9-11L20 0L9 11L0 35L-9 11L-20 0L-9-11Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 1.9,
+      },
+      { d: LEAF, fill: 'base', stroke: 'metal', width: 1.3, at: 'translate(0-30) rotate(-90)' },
+      { d: LEAF, fill: 'base', stroke: 'metal', width: 1.3, at: 'translate(0 30) rotate(90)' },
+      {
+        d: 'M0-14L9 0L0 14L-9 0Z',
+        fill: 'accent',
+        stroke: 'light',
+        width: 1.1,
+        motion: 'glow',
+      },
+    ],
+    crest: [
+      {
+        d: 'M11-4C44-5 73-25 101-35S143-44 164-56M-11-4C-44-5-73-25-101-35S-143-44-164-56',
+        stroke: 'metal',
+        width: 2.8,
+      },
+      ...(
+        [
+          [19, -6, -76, 0.84],
+          [30, -8, 22, 0.7],
+          [48, -16, -64, 1.1],
+          [66, -19, 20, 0.82],
+          [85, -27, -48, 0.93],
+          [107, -32, 5, 0.77],
+          [125, -37, -27, 0.96],
+        ] as const
+      ).flatMap(([x, y, angle, scale]) =>
+        [1, -1].map((side): Shape => ({
+          d: LEAF,
+          fill: 'base',
+          stroke: 'metal',
+          width: 1.3,
+          at: `translate(${side * (9 + x)} ${y - 6}) scale(${side * scale} ${scale}) rotate(${angle})`,
+        })),
+      ),
+      {
+        d: 'M0-40L20-18L19 3L0 27L-19 3L-20-18Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 2.6,
+      },
+      {
+        d: 'M0-32L13-14L12 1L0 17L-12 1L-13-14Z',
+        fill: 'accent',
+        stroke: 'light',
+        width: 1.2,
+        motion: 'glow',
+      },
+    ],
+    pendant: [
+      {
+        d: 'M-80 0Q-29-2-17 11L0 32L17 11Q29-2 80 0L41-8H-41Z',
+        fill: 'base',
+        stroke: 'metal',
+        width: 2,
+      },
+      {
+        d: 'M0-5L10 9L0 22L-10 9Z',
+        fill: 'accent',
+        stroke: 'light',
+        width: 1.2,
+        motion: 'glow',
+      },
+    ],
+  },
   maple: {
     metal: ['#ffe0a6', '#b9743c', '#5a2a1c'],
     base: ['#8d1f2b', '#2c0d14'],
@@ -686,13 +854,4 @@ export const FRAME_DESIGNS: Record<DrawnTheme, FrameDesign> = {
       { d: 'M0-1L7 7L0 15L-7 7Z', fill: 'accent', motion: 'glow' },
     ],
   },
-};
-
-/** Le fond de la carte derrière le titre, pour tous les cadres. */
-export const FRAME_BODIES: Record<CardFrameTheme, [string, string]> = {
-  underworld: ['#43202a', '#120a10'],
-  forest: ['#25434a', '#0b181e'],
-  ...(Object.fromEntries(
-    Object.entries(FRAME_DESIGNS).map(([theme, design]) => [theme, design.body]),
-  ) as Record<DrawnTheme, [string, string]>),
 };

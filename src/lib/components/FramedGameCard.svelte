@@ -2,7 +2,7 @@
   import '@fontsource/sofia-sans-extra-condensed/latin-900.css';
   import '@fontsource/sofia-sans-extra-condensed/latin-ext-900.css';
   import '@fontsource/sofia-sans-extra-condensed/cyrillic-900.css';
-  import type { Platform } from '#prisma';
+  import type { EditionKind, Platform } from '#prisma';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
   import Flame from '@lucide/svelte/icons/flame';
   import Star from '@lucide/svelte/icons/star';
@@ -10,7 +10,7 @@
   import { stage } from '#lib/actions/stage';
   import { editionThumb } from '#lib/animated-card';
   import type { CardFrameTheme } from '#lib/card-frame';
-  import { FRAME_BODIES } from '#lib/card-frame-designs';
+  import { FRAME_DESIGNS } from '#lib/card-frame-designs';
   import { cardTilt } from '#lib/card-tilt';
   import { isComplete, stepOf, type CardProgress, type NextCopy } from '#lib/collection';
   import { colorShare, type EditionCover } from '#lib/game-box';
@@ -47,6 +47,8 @@
     seasonEligible?: boolean;
     review?: { rating: number; difficulty: number | null; count: number } | null;
     cover?: EditionCover | null;
+    /** Le niveau du cadre : celui de la carte gagnée, Relief tant qu'on n'en a pas. */
+    kind?: EditionKind;
   }
   let {
     game,
@@ -61,6 +63,7 @@
     seasonEligible = false,
     review = null,
     cover = null,
+    kind = cover?.kind ?? 'RELIEF',
   }: Props = $props();
 
   const complete = $derived(isComplete(progress));
@@ -69,8 +72,6 @@
   /** Un jeu sans succès : ni niveau à viser, ni progression. */
   const statless = $derived(game.totalAchievements === 0);
   const goal = $derived(complete || statless ? 0 : target || tier);
-  /** Le cadre grandit avec le jeu : complet à 100 %, ou avec une image Mythique. */
-  const kind = $derived(complete || cover?.kind === 'MYTHIQUE' ? 'MYTHIQUE' : 'VIVANTE');
   const image = $derived(cover ? editionThumb(cover.assetPath, game.headerUrl) : game.headerUrl);
   let imageFailed = $state(false);
   let onStage = $state(false);
@@ -106,17 +107,20 @@
   data-testid="framed-card"
   data-fx-host
   data-theme={theme}
+  data-kind={kind.toLowerCase()}
   data-complete={complete || undefined}
   data-tier={complete ? level : undefined}
   data-step={step || undefined}
   data-next={next?.copies}
   data-copies={complete && copies > 1 ? copies : undefined}
-  style:--body-light={FRAME_BODIES[theme][0]}
-  style:--body-dark={FRAME_BODIES[theme][1]}
+  style:--body-light={FRAME_DESIGNS[theme].body[0]}
+  style:--accent-light={FRAME_DESIGNS[theme].accent[0]}
+  style:--accent-vivid={FRAME_DESIGNS[theme].accent[1]}
+  style:--body-dark={FRAME_DESIGNS[theme].body[1]}
   use:cardTilt
 >
   <span class="tilt">
-    <FrameFx {theme} />
+    <FrameFx {theme} {kind} />
     <span class="body">
       <span class="art" use:watchImage use:stage={cover ? (active) => (onStage = active) : null}>
         {#if image && !imageFailed}
@@ -128,6 +132,7 @@
         <ColorFill percent={colorShare({ ...game, progress })} />
       </span>
       <span class="shine"></span>
+      {#if kind !== 'RELIEF'}<span class="foil"></span>{/if}
       {#if seasonEligible}
         <span class="season season-badge" title={m.season_badge_help()}>
           <Flame size={11} aria-hidden="true" />
@@ -167,7 +172,7 @@
         </span>
       </span>
     </span>
-    <ThemedCardFrame {theme} {kind} rest />
+    <ThemedCardFrame {theme} {kind} />
   </span>
 </a>
 
@@ -241,6 +246,55 @@
     );
     mix-blend-mode: soft-light;
   }
+  /* Un reflet passe sur la carte au survol ; sur une Mythique il est irisé et revient. */
+  .foil {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background-image: linear-gradient(
+      108deg,
+      transparent 40%,
+      rgb(255 255 255 / 0.26) 50%,
+      transparent 60%
+    );
+    background-size: 300% 100%;
+  }
+  [data-kind='mythique'] .foil {
+    background-image: linear-gradient(
+      108deg,
+      transparent 32%,
+      rgb(255 90 170 / 0.34) 41%,
+      rgb(255 220 110 / 0.34) 46%,
+      rgb(255 255 255 / 0.5) 50%,
+      rgb(100 240 255 / 0.34) 54%,
+      rgb(150 110 255 / 0.34) 59%,
+      transparent 68%
+    );
+  }
+  .framed-card:global([data-fx-on]) .foil {
+    opacity: 0.8;
+    animation: sweep 900ms ease-in-out 160ms both;
+  }
+  .framed-card[data-kind='mythique']:global([data-fx-on]) .foil {
+    opacity: 0.5;
+    animation: sweep 2.6s ease-in-out 200ms infinite both;
+  }
+  /* Le fond glisse, pas l'élément : un calque déplacé dans la carte inclinée y laissait un trait. */
+  @keyframes sweep {
+    from {
+      background-position: 100% 0;
+    }
+    60%,
+    to {
+      background-position: 0 0;
+    }
+  }
+  [data-kind='mythique'] h3 {
+    color: transparent;
+    background: linear-gradient(180deg, #fff 30%, var(--accent-light) 55%, var(--accent-vivid));
+    background-clip: text;
+    text-shadow: none;
+  }
   .season {
     position: absolute;
     top: 7%;
@@ -303,6 +357,9 @@
   @media (prefers-reduced-motion: reduce) {
     .tilt {
       transform: none;
+    }
+    .foil {
+      display: none;
     }
   }
 </style>

@@ -1,5 +1,7 @@
 import type { Action } from 'svelte/action';
+import type { EditionKind } from '#prisma';
 import type { CardFrameTheme } from './card-frame';
+import { FRAME_DESIGNS } from './card-frame-designs';
 
 /**
  * Les effets des cadres : flammes, feuilles, bulles, fumée… Deux toiles entourent la carte, l'une
@@ -12,7 +14,12 @@ const W = 920;
 const H = 600;
 export const FX_MARGIN_X = 150;
 export const FX_MARGIN_Y = 170;
-const MAX_PARTICLES = 260;
+/** Ce que chaque niveau de carte donne à l'effet : sa force, le nombre et la taille des particules. */
+const LEVELS: Record<EditionKind, { power: number; rate: number; size: number; max: number }> = {
+  RELIEF: { power: 0.42, rate: 0.22, size: 0.7, max: 70 },
+  VIVANTE: { power: 0.85, rate: 0.75, size: 0.92, max: 200 },
+  MYTHIQUE: { power: 1, rate: 1.35, size: 1.16, max: 340 },
+};
 
 type Layer = 'back' | 'front';
 interface Particle {
@@ -350,6 +357,65 @@ function aura({ back, power, time }: Scene, color: string, strength: number) {
   back.globalAlpha = Math.min(1, power * strength * (0.85 + 0.15 * Math.sin(time * 2.6)));
   back.drawImage(halo, -FX_MARGIN_X, -FX_MARGIN_Y, W + 2 * FX_MARGIN_X, H + 2 * FX_MARGIN_Y);
   back.globalAlpha = 1;
+}
+
+const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(' ');
+/** Le privilège des Mythiques : une onde de choc, une gerbe d'étincelles, puis des rayons qui tournent. */
+function finale(s: Scene, theme: CardFrameTheme, since: number) {
+  const [core, vivid] = FRAME_DESIGNS[theme].accent.map(rgb) as [string, string, string];
+  const { back, front } = s;
+  back.save();
+  back.globalCompositeOperation = 'lighter';
+  back.translate(W / 2, H / 2);
+  back.scale(W / 2 + FX_MARGIN_X, H / 2 + FX_MARGIN_Y);
+  const light = back.createRadialGradient(0, 0, 0.5, 0, 0, 1);
+  light.addColorStop(0, `rgb(${vivid} / 0.95)`);
+  light.addColorStop(1, `rgb(${vivid} / 0)`);
+  back.fillStyle = light;
+  back.globalAlpha = s.power * 0.6;
+  back.beginPath();
+  for (let i = 0; i < 18; i++) {
+    const angle = (i / 18) * TAU + s.time * (i % 2 ? 0.16 : 0.24);
+    const wide = 0.045 + 0.035 * Math.sin(s.time * 1.7 + i * 2.1);
+    back.moveTo(0, 0);
+    back.lineTo(Math.cos(angle - wide) * 1.1, Math.sin(angle - wide) * 1.1);
+    back.lineTo(Math.cos(angle + wide) * 1.1, Math.sin(angle + wide) * 1.1);
+  }
+  back.fill();
+  back.restore();
+  comet(front, s.time * 0.33 + 0.25, 0.3, vivid, 26, s.power * 0.9);
+  comet(front, s.time * 0.33 + 0.75, 0.3, vivid, 26, s.power * 0.9);
+
+  for (const delay of [0, 0.16]) {
+    const progress = (since - delay) / 0.7;
+    if (progress <= 0 || progress >= 1) continue;
+    const away = 125 * (1 - Math.pow(1 - progress, 3));
+    front.globalCompositeOperation = 'lighter';
+    for (const [width, color, alpha] of [
+      [34, vivid, 0.32],
+      [7, core, 0.9],
+    ] as const) {
+      front.globalAlpha = alpha * Math.pow(1 - progress, 1.5);
+      front.strokeStyle = `rgb(${color})`;
+      front.lineWidth = width * (1 - progress * 0.6);
+      front.beginPath();
+      front.roundRect(-away, -away, W + 2 * away, H + 2 * away, 20 + away);
+      front.stroke();
+    }
+    front.globalAlpha = 1;
+  }
+  if (since - s.dt < 0.3 && since >= 0.3) {
+    burst(s, { x: W / 2, y: -30, nx: 0, ny: -1 }, 34, core, vivid);
+    for (const [x, nx] of [
+      [0, -1],
+      [W, 1],
+    ] as const)
+      for (const [y, ny] of [
+        [0, -1],
+        [H, 1],
+      ] as const)
+        burst(s, { x, y, nx, ny }, 12, core, vivid);
+  }
 }
 
 const EFFECTS: Record<CardFrameTheme, Effect> = {
@@ -845,6 +911,7 @@ const EFFECTS: Record<CardFrameTheme, Effect> = {
 
 export interface FrameFxParams {
   theme: CardFrameTheme;
+  kind: EditionKind;
   /** La révélation d'un booster : l'effet part tout seul, sans survol. */
   auto?: boolean;
 }
@@ -863,12 +930,15 @@ export const frameFx: Action<HTMLElement, FrameFxParams> = (node, initial) => {
   let on = false;
   let power = 0;
   let time = 0;
+  /** Depuis quand la carte est survolée, en secondes. */
+  let since = 0;
   let last = 0;
   let frame = 0;
   let scene: Scene | undefined;
 
   const emit: Scene['emit'] = (layer, seed) => {
-    if (particles.back.length + particles.front.length >= MAX_PARTICLES) return;
+    const level = LEVELS[params.kind];
+    if (particles.back.length + particles.front.length >= level.max) return;
     particles[layer].push({
       vx: 0,
       vy: 0,
@@ -882,6 +952,7 @@ export const frameFx: Action<HTMLElement, FrameFxParams> = (node, initial) => {
       additive: true,
       seed: Math.random(),
       ...seed,
+      size: seed.size * level.size,
     });
   };
 
@@ -915,8 +986,9 @@ export const frameFx: Action<HTMLElement, FrameFxParams> = (node, initial) => {
       back,
       front,
       emit,
-      every: (rate) => Math.random() < rate * made.dt * (on ? 1 : 0),
-      times: (rate) => (on ? Math.floor(rate * made.dt + Math.random()) : 0),
+      every: (rate) => on && Math.random() < rate * LEVELS[params.kind].rate * made.dt,
+      times: (rate) =>
+        on ? Math.floor(rate * LEVELS[params.kind].rate * made.dt + Math.random()) : 0,
     };
     return made;
   }
@@ -958,11 +1030,15 @@ export const frameFx: Action<HTMLElement, FrameFxParams> = (node, initial) => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     time += dt;
+    since += dt;
     power += ((on ? 1 : 0) - power) * (1 - Math.exp(-dt * (on ? 5 : 7)));
-    Object.assign(scene, { time, dt, power });
+    Object.assign(scene, { time, dt, power: power * LEVELS[params.kind].power });
     wipe(scene.back);
     wipe(scene.front);
-    if (on || power > 0.01) EFFECTS[params.theme](scene);
+    if (on || power > 0.01) {
+      EFFECTS[params.theme](scene);
+      if (params.kind === 'MYTHIQUE') finale(scene, params.theme, since);
+    }
     paint(scene.back, particles.back, dt);
     paint(scene.front, particles.front, dt);
     if (on || power > 0.01 || particles.back.length || particles.front.length) {
@@ -981,6 +1057,7 @@ export const frameFx: Action<HTMLElement, FrameFxParams> = (node, initial) => {
   function start() {
     if (on || calm.matches) return;
     on = true;
+    since = 0;
     host.dataset.fxOn = '';
     scene ??= prepare();
     if (!scene) {
