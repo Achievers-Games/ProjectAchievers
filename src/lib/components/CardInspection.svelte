@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cardPosition } from '#lib/card-catalogue';
   import { onMount, type Snippet } from 'svelte';
   import { m } from '#lib/paraglide/messages';
   import { animatedCard, levelFor, loadManifest, type EditionManifest } from '#lib/animated-card';
@@ -176,6 +177,7 @@
                     src={card.game.headerUrl}
                     alt=""
                     draggable="false"
+                    style:object-position="{cardPosition(card.game.headerUrl)}% 50%"
                   />{:else}<span class="empty-art">✦</span>{/if}
                 {#if card.assetPath}<canvas
                     bind:this={canvas}
@@ -434,9 +436,9 @@
   }
   .inspection-plane {
     /* La hauteur compte aussi : titre, statut et boutons restent visibles sans défiler. */
-    width: min(1040px, 86vw, calc((100dvh - 19rem) * 920 / 466));
+    width: min(880px, 86vw, calc((100dvh - 19rem) * 920 / 583));
     min-width: min(320px, 90vw);
-    aspect-ratio: 920 / 466;
+    aspect-ratio: 920 / 583;
     position: relative;
     perspective: 1500px;
     /* Chaque édition a son métal : acier pour Relief, cyan pour Vivante, or pour Mythique. */
@@ -464,7 +466,7 @@
   }
   .inspection-plane.has-frame {
     margin-block: clamp(15px, 3vw, 33px) clamp(8px, 1.6vw, 19px);
-    width: min(1000px, 83vw, calc((100dvh - 22rem) * 920 / 466));
+    width: min(845px, 83vw, calc((100dvh - 22rem) * 920 / 583));
     min-width: min(320px, 83vw);
   }
   .inspection-plane.has-frame[data-edition='mythique'] {
@@ -572,10 +574,10 @@
   }
   .inspection-art {
     position: absolute;
-    top: 3%;
+    top: 2.4%;
     left: 2.2%;
     right: 2.2%;
-    aspect-ratio: 1920 / 620;
+    aspect-ratio: 460 / 215;
     container-type: size;
     overflow: hidden;
     border: 1px solid #81aabb;
@@ -590,18 +592,13 @@
     width: 100%;
     height: 100%;
     display: block;
-    /* Une carte d'avant ce format est plus haute : on en garde surtout le haut, où sont les visages. */
     object-fit: cover;
-    object-position: 50% 20%;
   }
   .inspection-art canvas {
-    inset: auto;
-    left: 50%;
-    top: 20%;
-    width: max(100cqw, 100cqh * var(--card-ratio));
-    height: max(100cqh, 100cqw / var(--card-ratio));
+    inset: 0 auto auto var(--card-x);
+    width: calc(100cqh * var(--card-ratio));
     max-width: none;
-    transform: translate(-50%, -20%);
+    transform: translateX(calc(-1 * var(--card-x)));
     opacity: 0;
     transition: opacity 300ms ease;
   }
@@ -627,14 +624,14 @@
   }
   .inspection-etch {
     position: absolute;
-    inset: 66.6% 9% auto;
+    inset: 74.9% 9% auto;
     height: 1px;
     background: linear-gradient(90deg, transparent, #98d6de, transparent);
   }
   .fantasy-divider,
   .divider-crystal {
     position: absolute;
-    top: 66.9%;
+    top: 75.2%;
     overflow: visible;
     pointer-events: none;
     transform: translateY(-50%);
@@ -656,7 +653,7 @@
   .underworld-divider,
   .underworld-coal {
     position: absolute;
-    top: 66.9%;
+    top: 75.2%;
     pointer-events: none;
     overflow: visible;
     transform: translateY(-50%);
@@ -716,7 +713,7 @@
   @media (max-width: 640px) {
     .underworld-divider,
     .underworld-coal {
-      top: 66.1%;
+      top: 74.5%;
     }
     .underworld-divider {
       height: 3%;
@@ -729,7 +726,7 @@
     }
     .fantasy-divider,
     .divider-crystal {
-      top: 66.1%;
+      top: 74.5%;
     }
     .fantasy-divider {
       height: 2.5%;

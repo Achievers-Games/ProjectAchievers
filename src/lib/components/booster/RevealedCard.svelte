@@ -70,13 +70,13 @@
   canvas {
     --scale: 1;
     position: absolute;
-    left: 50%;
-    top: 20%;
-    width: calc(max(100cqw, 100cqh * var(--card-ratio)) * var(--scale));
-    height: calc(max(100cqh, 100cqw / var(--card-ratio)) * var(--scale));
+    top: 0;
+    left: var(--card-x);
+    width: calc(100cqh * var(--card-ratio) * var(--scale));
+    height: calc(100% * var(--scale));
     max-width: none;
-    transform: translate(-50%, -20%) scale(calc(1 / var(--scale)));
-    transform-origin: 50% 20%;
+    transform: translateX(calc(-1 * var(--card-x))) scale(calc(1 / var(--scale)));
+    transform-origin: var(--card-x) 0;
     opacity: 0;
   }
   canvas:global([data-ready]) {

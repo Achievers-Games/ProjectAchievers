@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { cardPosition } from '#lib/card-catalogue';
   import { onMount, tick } from 'svelte';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -359,7 +360,11 @@
             disabled={saving}
             onclick={() => pick(cover)}
           >
-            <img src={editionThumb(cover.assetPath, null)} alt="" />
+            <img
+              src={editionThumb(cover.assetPath, null)}
+              alt=""
+              style:object-position="{cardPosition(cover.assetPath)}% 50%"
+            />
           </button>
         {/each}
       </div>
@@ -758,7 +763,7 @@
   .images button {
     flex: 0 1 84px;
     min-width: 0;
-    aspect-ratio: 1920 / 620;
+    aspect-ratio: 460 / 215;
     overflow: hidden;
     border-radius: 5px;
     outline: 2px solid transparent;

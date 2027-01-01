@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cardPosition } from '#lib/card-catalogue';
   import { page } from '$app/state';
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
@@ -213,7 +214,12 @@
               aria-label={`${m.mod_cards_zoom()} ${row.name} — ${editionName[kind]()}`}
             >
               {#if shown.image}
-                <img src={shown.image} alt="" loading="lazy" />
+                <img
+                  src={shown.image}
+                  alt=""
+                  loading="lazy"
+                  style:object-position="{cardPosition(shown.image)}% 50%"
+                />
               {/if}
               <span class="label">
                 <span class="kind">{editionName[kind]()}</span>
@@ -246,7 +252,12 @@
                   onclick={() => inspect(row, assetPath, kind)}
                   aria-label={`${m.mod_cards_zoom()} ${row.name}, ${illustration.artwork} — ${editionName[kind]()}`}
                 >
-                  <img src={editionThumb(assetPath, row.heroUrl)} alt="" loading="lazy" />
+                  <img
+                    src={editionThumb(assetPath, row.heroUrl)}
+                    alt=""
+                    loading="lazy"
+                    style:object-position="{cardPosition(assetPath)}% 50%"
+                  />
                   <span class="label">
                     <span class="kind">{editionName[kind]()}</span>
                     <span class="state">{m.mod_cards_card_done()}</span>
@@ -308,7 +319,7 @@
   .tile {
     position: relative;
     display: block;
-    aspect-ratio: 1920 / 620;
+    aspect-ratio: 460 / 215;
     overflow: hidden;
     border-radius: 0.5rem;
     border: 1px solid color-mix(in srgb, var(--edition) 45%, transparent);

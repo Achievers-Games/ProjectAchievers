@@ -186,16 +186,16 @@
   svg {
     position: absolute;
     left: -7.609%;
-    top: -19.313%;
+    top: -15.437%;
     width: 115.218%;
-    height: 138.627%;
+    height: 130.875%;
     max-width: none;
     transform: translateZ(8px);
     backface-visibility: hidden;
     overflow: visible;
   }
   .outer {
-    transform: translate(460px, 233px) scale(1.032, 1.065) translate(-460px, -233px);
+    transform: translate(460px, 291.5px) scale(1.032, 1.0515) translate(-460px, -291.5px);
   }
   .lit {
     opacity: 0.85;

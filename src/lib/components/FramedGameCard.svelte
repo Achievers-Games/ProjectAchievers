@@ -10,6 +10,7 @@
   import { m } from '#lib/paraglide/messages';
   import { stage } from '#lib/actions/stage';
   import { editionThumb } from '#lib/animated-card';
+  import { cardPosition } from '#lib/card-catalogue';
   import type { CardFrameTheme } from '#lib/card-frame';
   import { FRAME_DESIGNS } from '#lib/card-frame-designs';
   import { cardTilt } from '#lib/card-tilt';
@@ -135,14 +136,23 @@
     <span class="body">
       <span class="art" use:watchImage use:stage={cover ? (active) => (onStage = active) : null}>
         {#if image && !imageFailed}
-          <img src={image} alt="" loading="lazy" draggable="false" />
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            draggable="false"
+            style:object-position="{cardPosition(image)}% 50%"
+          />
         {:else}
           <span class="empty"><Gamepad2 size={28} aria-hidden="true" /></span>
         {/if}
         {#if media}
           {@render media()}
         {:else}
-          {#if cover && onStage}<AnimatedCover {cover} />{/if}
+          {#if cover && onStage}<AnimatedCover
+              {cover}
+              position={cardPosition(cover.assetPath)}
+            />{/if}
           <ColorFill percent={colorShare({ ...game, progress })} />
         {/if}
       </span>
@@ -195,7 +205,7 @@
   .framed-card {
     position: relative;
     display: block;
-    aspect-ratio: 920 / 466;
+    aspect-ratio: 920 / 583;
     perspective: 1100px;
     color: #f7f3ff;
     isolation: isolate;
@@ -221,31 +231,29 @@
     inset: 0;
     display: block;
     overflow: hidden;
-    border-radius: 3%/5.9%;
+    border-radius: 3%/4.7%;
     background: radial-gradient(ellipse at 50% 30%, var(--body-light), var(--body-dark) 82%);
     box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.8);
     container-type: inline-size;
   }
   .art {
     position: absolute;
-    top: 2.8%;
+    top: 2.5%;
     left: 1.6%;
     right: 1.6%;
-    aspect-ratio: 1920 / 620;
+    aspect-ratio: 460 / 215;
     container-type: size;
     display: block;
     overflow: hidden;
     /* Le gris du haut ne se mélange qu'à l'image. */
     isolation: isolate;
-    border-radius: 1.6%/5%;
+    border-radius: 1.6%/3.6%;
     background: #07060f;
   }
   .art img {
     width: 100%;
     height: 100%;
-    /* Une carte d'avant ce format est plus haute : on en garde surtout le haut, où sont les visages. */
     object-fit: cover;
-    object-position: 50% 20%;
   }
   .empty {
     display: grid;
@@ -317,12 +325,12 @@
   }
   .season {
     position: absolute;
-    top: 9%;
+    top: 7%;
     left: 5%;
   }
   .plate {
     position: absolute;
-    inset: 65.3% 9% 4.5%;
+    inset: 74.5% 9% 3.5%;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -364,7 +372,7 @@
   }
   .review {
     position: absolute;
-    bottom: 39.5%;
+    bottom: 30%;
     left: 4%;
     display: inline-flex;
     align-items: center;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cardPosition } from '#lib/card-catalogue';
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
   import { enhance } from '$app/forms';
@@ -200,6 +201,7 @@
               <span class="art">
                 {#if card.thumbUrl}<img
                     src={card.thumbUrl}
+                    style:object-position="{cardPosition(card.thumbUrl)}% 50%"
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -302,7 +304,7 @@
   .art {
     position: relative;
     display: block;
-    aspect-ratio: 1920 / 620;
+    aspect-ratio: 460 / 215;
     background: color-mix(in srgb, var(--edition) 20%, black);
   }
   .art img {

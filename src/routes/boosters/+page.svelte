@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { cardPosition } from '#lib/card-catalogue';
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
   import { enhance } from '$app/forms';
@@ -95,7 +96,12 @@
   <li class="booster-card" data-edition={item.kind.toLowerCase()} style="--delay: {index * 0.45}s">
     <div class="art">
       {#if item.game?.headerUrl}
-        <img src={item.game.headerUrl} alt="" loading="lazy" />
+        <img
+          src={item.game.headerUrl}
+          alt=""
+          loading="lazy"
+          style:object-position="{cardPosition(item.game.headerUrl)}% 50%"
+        />
       {/if}
       <span class="badge">{editionName[item.kind]()}</span>
     </div>
@@ -254,7 +260,7 @@
   }
   .art {
     position: relative;
-    aspect-ratio: 1920 / 620;
+    aspect-ratio: 460 / 215;
     background: color-mix(in srgb, var(--edition) 20%, black);
   }
   .art img {

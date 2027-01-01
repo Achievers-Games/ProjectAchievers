@@ -1,8 +1,7 @@
 import type { EditionKind, Platform } from '#prisma';
 import { editionStill, editionThumb } from './animated-card';
 import { gameArt } from './art';
-import { cardRatio, HEADER_RATIO, HERO_RATIO } from './card-catalogue';
-import artData from './game-box-art.json';
+import { ART_FOCUS as ART, cardRatio, HEADER_RATIO, HERO_RATIO } from './card-catalogue';
 
 /** La marque imprimée sur le bandeau de la boîte : sa couleur et son logo viennent d'elle. */
 export type BoxBrand =
@@ -72,15 +71,6 @@ export const LOGO_SIZES: Record<string, [width: number, height: number]> = {
   ps5: [24, 5.6],
   psvita: [24, 4.4],
 };
-
-interface BoxArt {
-  /** Où regarder dans la grande image, en % de sa largeur. */
-  focus: number;
-  /** `blanc` : un logo sombre, illisible sur l'illustration ; `texte` : pas de logo utilisable. */
-  logo?: string;
-}
-/** Par jeu Steam, et par dossier pour les images des boosters. */
-const ART: Record<string, BoxArt | undefined> = artData;
 
 const STEAM_APP = /\/apps\/(\d+)\//;
 
