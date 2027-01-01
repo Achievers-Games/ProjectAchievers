@@ -132,7 +132,7 @@
         <ColorFill percent={colorShare({ ...game, progress })} />
       </span>
       <span class="shine"></span>
-      {#if kind !== 'RELIEF'}<span class="foil"></span>{/if}
+      {#if kind !== 'RELIEF'}<span class="sheen-sweep"></span>{/if}
       {#if seasonEligible}
         <span class="season season-badge" title={m.season_badge_help()}>
           <Flame size={11} aria-hidden="true" />
@@ -247,9 +247,11 @@
     mix-blend-mode: soft-light;
   }
   /* Un reflet passe sur la carte au survol ; sur une Mythique il est irisé et revient. */
-  .foil {
+  .sheen-sweep {
     position: absolute;
     inset: 0;
+    pointer-events: none;
+    mix-blend-mode: color-dodge;
     opacity: 0;
     background-image: linear-gradient(
       108deg,
@@ -259,7 +261,7 @@
     );
     background-size: 300% 100%;
   }
-  [data-kind='mythique'] .foil {
+  [data-kind='mythique'] .sheen-sweep {
     background-image: linear-gradient(
       108deg,
       transparent 32%,
@@ -271,11 +273,11 @@
       transparent 68%
     );
   }
-  .framed-card:global([data-fx-on]) .foil {
+  .framed-card:global([data-fx-on]) .sheen-sweep {
     opacity: 0.8;
     animation: sweep 900ms ease-in-out 160ms both;
   }
-  .framed-card[data-kind='mythique']:global([data-fx-on]) .foil {
+  .framed-card[data-kind='mythique']:global([data-fx-on]) .sheen-sweep {
     opacity: 0.5;
     animation: sweep 2.6s ease-in-out 200ms infinite both;
   }
@@ -358,7 +360,7 @@
     .tilt {
       transform: none;
     }
-    .foil {
+    .sheen-sweep {
       display: none;
     }
   }
