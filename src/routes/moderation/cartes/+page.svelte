@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cardPosition } from '#lib/card-catalogue';
+  import { cardPosition } from '#lib/card-art';
   import { page } from '$app/state';
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
@@ -319,7 +319,7 @@
   .tile {
     position: relative;
     display: block;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 274 / 143;
     overflow: hidden;
     border-radius: 0.5rem;
     border: 1px solid color-mix(in srgb, var(--edition) 45%, transparent);

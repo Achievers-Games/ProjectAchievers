@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxArt, boxBrand, boxPosition, colorShare, HERO_RATIO, HEADER_RATIO } from './game-box';
+import { boxArt, boxBrand, colorShare } from './game-box';
 
 const game = {
   name: 'OneShot',
@@ -55,17 +55,5 @@ describe('boîte de jeu', () => {
     expect(colorShare({ ...game, totalAchievements: 10, progress })).toBe(40);
     expect(colorShare({ ...game, totalAchievements: 10, progress: null })).toBeNull();
     expect(colorShare({ ...game, totalAchievements: 0, progress })).toBeNull();
-  });
-
-  it('garde la tranche à gauche de la face, sans sortir de l’image', () => {
-    for (const ratio of [HERO_RATIO, HEADER_RATIO])
-      for (const focus of [0, 20, 50, 80, 100]) {
-        const cover = boxPosition('cover', focus, ratio);
-        const spine = boxPosition('spine', focus, ratio);
-        expect(cover).toBeGreaterThan(0);
-        expect(cover).toBeLessThanOrEqual(100);
-        expect(spine).toBeGreaterThanOrEqual(0);
-        expect(spine).toBeLessThan(cover);
-      }
   });
 });

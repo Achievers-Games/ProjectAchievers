@@ -1,11 +1,11 @@
 import type { Action } from 'svelte/action';
 
 /**
- * Le repère d'une carte : la forme d'une boîte de jeu dépliée (270 × 171 mm), avec le nom sous
- * l'illustration. Les styles reprennent ces nombres : les changer ensemble.
+ * Le repère d'une carte : la forme d'une boîte de jeu dépliée (283 × 171 mm), et montre la même
+ * illustration. Les styles reprennent ces nombres : les changer ensemble.
  */
 export const CARD_WIDTH = 920;
-export const CARD_HEIGHT = 583;
+export const CARD_HEIGHT = 556;
 
 /**
  * Les cadres des cartes. Un cadre vaut pour une catégorie de jeux, jamais pour un seul : les noms

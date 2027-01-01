@@ -1,7 +1,7 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion';
   import { animatedCard, levelFor } from '#lib/animated-card';
-  import { cardRatio } from '#lib/card-catalogue';
+  import { cardRatio } from '#lib/card-art';
   import type { EditionCover } from '#lib/game-box';
 
   /**
@@ -49,6 +49,7 @@
     width: 100%;
     height: 100%;
     max-width: none;
+    transform: scaleX(var(--flip, 1));
     opacity: 0;
     transition: opacity 0.25s;
   }

@@ -1,7 +1,7 @@
 import type { CardFrameTheme } from './card-frame';
 
 /**
- * Les dessins des cadres par catégorie, dans le repère de la carte (920 × 583). Un coin se dessine en
+ * Les dessins des cadres par catégorie, dans le repère de la carte (920 × 556). Un coin se dessine en
  * haut à gauche et se répète en miroir ; un côté se dessine à gauche ; la crête est centrée en haut et
  * le pendentif en bas, chacun autour de son point d'ancrage.
  */

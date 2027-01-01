@@ -61,8 +61,8 @@
       "name": "Grand Theft Auto V",
       "steamAppId": "271590",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "grand-theft-auto-v",
         "VIVANTE": "grand-theft-auto-v"
@@ -82,8 +82,8 @@
         {
           "id": "haunted-masquerade",
           "artwork": "Haunted Masquerade",
-          "version": 4,
-          "wide": true,
+          "version": 5,
+          "fitted": true,
           "editions": {
             "RELIEF": "overwatch-haunted-masquerade",
             "VIVANTE": "overwatch-haunted-masquerade"
@@ -105,8 +105,8 @@
         {
           "id": "amped",
           "artwork": "Amped",
-          "version": 3,
-          "wide": true,
+          "version": 4,
+          "fitted": true,
           "editions": {
             "RELIEF": "apex-legends-amped",
             "VIVANTE": "apex-legends-amped"
@@ -118,8 +118,8 @@
       "name": "ELDEN RING",
       "steamAppId": "1245620",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "elden-ring",
         "VIVANTE": "elden-ring"
@@ -148,8 +148,8 @@
         {
           "id": "vallis-undermind",
           "artwork": "The Vallis Undermind",
-          "version": 3,
-          "wide": true,
+          "version": 4,
+          "fitted": true,
           "editions": {
             "RELIEF": "warframe-vallis-undermind",
             "VIVANTE": "warframe-vallis-undermind"
@@ -171,8 +171,8 @@
       "name": "ARK: Survival Evolved",
       "steamAppId": "346110",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "ark-survival-evolved",
         "VIVANTE": "ark-survival-evolved"
@@ -182,8 +182,8 @@
       "name": "Tom Clancy's Rainbow Six Siege",
       "steamAppId": "359550",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "rainbow-six-siege",
         "VIVANTE": "rainbow-six-siege"
@@ -193,8 +193,8 @@
       "name": "Baldur's Gate 3",
       "steamAppId": "1086940",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "baldurs-gate-3",
         "VIVANTE": "baldurs-gate-3"
@@ -214,8 +214,8 @@
         {
           "id": "edania",
           "artwork": "Edania",
-          "version": 4,
-          "wide": true,
+          "version": 5,
+          "fitted": true,
           "editions": {
             "RELIEF": "black-desert-edania",
             "VIVANTE": "black-desert-edania"
@@ -227,8 +227,8 @@
       "name": "Brawlhalla",
       "steamAppId": "291550",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "brawlhalla",
         "VIVANTE": "brawlhalla"
@@ -238,8 +238,8 @@
       "name": "Counter-Strike 2",
       "steamAppId": "730",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "counter-strike-2",
         "VIVANTE": "counter-strike-2"
@@ -249,8 +249,8 @@
       "name": "Red Dead Redemption 2",
       "steamAppId": "1174180",
       "enabled": true,
-      "version": 8,
-      "wide": true,
+      "version": 9,
+      "fitted": true,
       "editions": {
         "RELIEF": "red-dead-redemption-2",
         "VIVANTE": "red-dead-redemption-2"
@@ -260,8 +260,8 @@
       "name": "The Elder Scrolls V: Skyrim",
       "steamAppId": "72850",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "skyrim",
         "VIVANTE": "skyrim"
@@ -281,8 +281,8 @@
         {
           "id": "wild-hunt",
           "artwork": "Wild Hunt",
-          "version": 3,
-          "wide": true,
+          "version": 4,
+          "fitted": true,
           "editions": {
             "RELIEF": "the-witcher-3-wild-hunt",
             "VIVANTE": "the-witcher-3-wild-hunt"
@@ -294,8 +294,8 @@
       "name": "Little Nightmares",
       "steamAppId": "424840",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "little-nightmares",
         "VIVANTE": "little-nightmares"
@@ -305,8 +305,8 @@
       "name": "Subnautica",
       "steamAppId": "264710",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "subnautica",
         "VIVANTE": "subnautica"
@@ -316,8 +316,8 @@
       "name": "Cyberpunk 2077",
       "steamAppId": "1091500",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "cyberpunk-2077",
         "VIVANTE": "cyberpunk-2077"
@@ -337,8 +337,8 @@
         {
           "id": "heart-of-the-dragon",
           "artwork": "Heart of the Dragon",
-          "version": 3,
-          "wide": true,
+          "version": 4,
+          "fitted": true,
           "editions": {
             "RELIEF": "marvel-rivals-heart-of-the-dragon",
             "VIVANTE": "marvel-rivals-heart-of-the-dragon"
@@ -350,8 +350,8 @@
       "name": "R.E.P.O.",
       "steamAppId": "3241660",
       "enabled": true,
-      "version": 6,
-      "wide": true,
+      "version": 7,
+      "fitted": true,
       "editions": {
         "RELIEF": "repo",
         "VIVANTE": "repo"
@@ -361,8 +361,8 @@
       "name": "Ghost of Tsushima",
       "steamAppId": "2215430",
       "enabled": true,
-      "version": 4,
-      "wide": true,
+      "version": 5,
+      "fitted": true,
       "editions": {
         "RELIEF": "ghost-of-tsushima",
         "VIVANTE": "ghost-of-tsushima"
@@ -381,8 +381,8 @@
       "name": "OneShot",
       "steamAppId": "420530",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "oneshot",
         "VIVANTE": "oneshot"
@@ -392,8 +392,8 @@
       "name": "Undertale",
       "steamAppId": "391540",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "undertale",
         "VIVANTE": "undertale"
@@ -403,8 +403,8 @@
       "name": "The Forest",
       "steamAppId": "242760",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "the-forest",
         "VIVANTE": "the-forest"
@@ -414,8 +414,8 @@
       "name": "Dying Light",
       "steamAppId": "239140",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "dying-light",
         "VIVANTE": "dying-light"
@@ -425,8 +425,8 @@
       "name": "Dead by Daylight",
       "steamAppId": "381210",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "dead-by-daylight",
         "VIVANTE": "dead-by-daylight"
@@ -436,8 +436,8 @@
       "name": "Marvel's Spider-Man Remastered",
       "steamAppId": "1817070",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "marvels-spider-man",
         "VIVANTE": "marvels-spider-man"
@@ -447,8 +447,8 @@
       "name": "Stray",
       "steamAppId": "1332010",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "stray",
         "VIVANTE": "stray"
@@ -458,8 +458,8 @@
       "name": "Clair Obscur: Expedition 33",
       "steamAppId": "1903340",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "expedition-33",
         "VIVANTE": "expedition-33"
@@ -469,8 +469,8 @@
       "name": "Call of Duty: Modern Warfare II",
       "steamAppId": "1938090",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "modern-warfare-2",
         "VIVANTE": "modern-warfare-2"
@@ -480,8 +480,8 @@
       "name": "Call of Duty: Black Ops III",
       "steamAppId": "311210",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "black-ops-3",
         "VIVANTE": "black-ops-3"
@@ -491,8 +491,8 @@
       "name": "Sea of Thieves",
       "steamAppId": "1172620",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "sea-of-thieves",
         "VIVANTE": "sea-of-thieves"
@@ -502,8 +502,8 @@
       "name": "Mafia II",
       "steamAppId": "50130",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "mafia-2",
         "VIVANTE": "mafia-2"
@@ -513,8 +513,8 @@
       "name": "DARK SOULS III",
       "steamAppId": "374320",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "dark-souls-3",
         "VIVANTE": "dark-souls-3"
@@ -524,8 +524,8 @@
       "name": "MultiVersus",
       "steamAppId": "1818750",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "multiversus",
         "VIVANTE": "multiversus"
@@ -535,8 +535,8 @@
       "name": "Content Warning",
       "steamAppId": "2881650",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "content-warning",
         "VIVANTE": "content-warning"
@@ -546,8 +546,8 @@
       "name": "Lethal Company",
       "steamAppId": "1966720",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "lethal-company",
         "VIVANTE": "lethal-company"
@@ -557,8 +557,8 @@
       "name": "Monster Hunter: World",
       "steamAppId": "582010",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "monster-hunter-world",
         "VIVANTE": "monster-hunter-world"
@@ -568,8 +568,8 @@
       "name": "God of War",
       "steamAppId": "1593500",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "god-of-war",
         "VIVANTE": "god-of-war"
@@ -579,8 +579,8 @@
       "name": "Hollow Knight: Silksong",
       "steamAppId": "1030300",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "silksong",
         "VIVANTE": "silksong"
@@ -590,8 +590,8 @@
       "name": "Wallpaper Engine",
       "steamAppId": "431960",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "wallpaper-engine",
         "VIVANTE": "wallpaper-engine"
@@ -601,8 +601,8 @@
       "name": "Deep Rock Galactic",
       "steamAppId": "548430",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "deep-rock-galactic",
         "VIVANTE": "deep-rock-galactic"
@@ -612,8 +612,8 @@
       "name": "Middle-earth: Shadow of War",
       "steamAppId": "356190",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "shadow-of-war",
         "VIVANTE": "shadow-of-war"
@@ -623,8 +623,8 @@
       "name": "The First Descendant",
       "steamAppId": "2074920",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "the-first-descendant",
         "VIVANTE": "the-first-descendant"
@@ -634,8 +634,8 @@
       "name": "Deadlock",
       "steamAppId": "1422450",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "deadlock",
         "VIVANTE": "deadlock"
@@ -645,8 +645,8 @@
       "name": "Paladins",
       "steamAppId": "444090",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "paladins",
         "VIVANTE": "paladins"
@@ -656,8 +656,8 @@
       "name": "ASTRONEER",
       "steamAppId": "361420",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "astroneer",
         "VIVANTE": "astroneer"
@@ -667,8 +667,8 @@
       "name": "Phantom Blade Zero",
       "steamAppId": "4115450",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "phantom-blade-zero",
         "VIVANTE": "phantom-blade-zero"
@@ -678,8 +678,8 @@
       "name": "Titanfall 2",
       "steamAppId": "1237970",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "titanfall-2",
         "VIVANTE": "titanfall-2"
@@ -689,8 +689,8 @@
       "name": "FINAL FANTASY VII REMAKE INTERGRADE",
       "steamAppId": "1462040",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "final-fantasy-7-remake",
         "VIVANTE": "final-fantasy-7-remake"
@@ -700,8 +700,8 @@
       "name": "Horizon Zero Dawn",
       "steamAppId": "1151640",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "horizon-zero-dawn",
         "VIVANTE": "horizon-zero-dawn"
@@ -711,8 +711,8 @@
       "name": "Rocket League",
       "steamAppId": "252950",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "rocket-league",
         "VIVANTE": "rocket-league"
@@ -722,8 +722,8 @@
       "name": "Deceit 2",
       "steamAppId": "2064870",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "deceit-2",
         "VIVANTE": "deceit-2"
@@ -733,8 +733,8 @@
       "name": "Ori and the Blind Forest",
       "steamAppId": "261570",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "ori-blind-forest",
         "VIVANTE": "ori-blind-forest"
@@ -744,8 +744,8 @@
       "name": "DOOM Eternal",
       "steamAppId": "782330",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "doom-eternal",
         "VIVANTE": "doom-eternal"
@@ -755,8 +755,8 @@
       "name": "Monster Hunter Wilds",
       "steamAppId": "2246340",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "monster-hunter-wilds",
         "VIVANTE": "monster-hunter-wilds"
@@ -766,8 +766,8 @@
       "name": "BioShock Remastered",
       "steamAppId": "409710",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "bioshock-remastered",
         "VIVANTE": "bioshock-remastered"
@@ -777,8 +777,8 @@
       "name": "Fallout 4",
       "steamAppId": "377160",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "fallout-4",
         "VIVANTE": "fallout-4"
@@ -788,8 +788,8 @@
       "name": "Bongo Cat",
       "steamAppId": "3419430",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "bongo-cat",
         "VIVANTE": "bongo-cat"
@@ -799,8 +799,8 @@
       "name": "Call of Duty: Modern Warfare",
       "steamAppId": "2000950",
       "enabled": true,
-      "version": 3,
-      "wide": true,
+      "version": 4,
+      "fitted": true,
       "editions": {
         "RELIEF": "modern-warfare",
         "VIVANTE": "modern-warfare"

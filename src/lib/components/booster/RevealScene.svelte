@@ -228,13 +228,13 @@
     top: 44%;
     left: 50%;
     z-index: 2;
-    width: min(840px, 88vw, calc(63vh * 920 / 583));
+    width: min(840px, 88vw, calc(63vh * 920 / 556));
     perspective: 1500px;
     translate: -50% -50%;
   }
   .pivot {
     position: relative;
-    aspect-ratio: 920 / 583;
+    aspect-ratio: 920 / 556;
     will-change: transform;
   }
   .hidden,
@@ -244,7 +244,7 @@
   .back {
     position: absolute;
     inset: 0;
-    border-radius: 3%/4.7%;
+    border-radius: 3%/5%;
     box-shadow:
       0 0 0 2px var(--c),
       0 0 60px 4px var(--c);

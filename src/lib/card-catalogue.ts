@@ -8,7 +8,6 @@
  * une adresse n'est jamais réécrite, donc Cloudflare la garde en cache pour toujours. Retoucher
  * une carte, c'est publier la version suivante (`scripts/publish-cards.mjs`).
  */
-import artData from './game-box-art.json';
 import type { EditionKind } from '#prisma';
 import data from './card-catalogue.json';
 
@@ -24,8 +23,8 @@ export interface CatalogueGame {
   editions: Record<EditionKind, string>;
   /** La mise à jour du jeu d'où vient l'illustration de base (« A Grim Doctrine »), si connue. */
   artwork?: string;
-  /** L'illustration montre tout le bandeau Steam (1920 × 620) ; sinon, l'ancien format (460 × 215). */
-  wide?: boolean;
+  /** L'image a le format de la zone montrée (1188 × 620) ; sinon, l'ancien format (460 × 215). */
+  fitted?: boolean;
   /**
    * D'autres illustrations du même jeu. Chacune de leurs cartes compte au tirage comme une carte
    * de plus de sa rareté. Retirer une illustration du catalogue sort ses cartes des boosters ;
@@ -45,7 +44,7 @@ export interface CatalogueIllustration {
   artwork: string;
   /** Sa propre version : la retoucher ne republie pas les autres cartes du jeu. */
   version: number;
-  wide?: boolean;
+  fitted?: boolean;
   editions: Partial<Record<EditionKind, string>>;
 }
 
@@ -63,7 +62,7 @@ export interface DraftGame {
   version: number;
   editions: Partial<Record<EditionKind, string>>;
   artwork?: string;
-  wide?: boolean;
+  fitted?: boolean;
   illustrations?: readonly CatalogueIllustration[];
 }
 
@@ -74,34 +73,6 @@ export const DRAWABLE_GAMES: readonly (CatalogueGame | DraftGame)[] = [
   ...CARD_CATALOGUE,
   ...CARD_DRAFTS.filter((game) => game.enabled),
 ];
-
-/** Le format d'un bandeau Steam, celui des cartes, et celui des cartes dessinées avant lui. */
-export const HERO_RATIO = 1920 / 620;
-export const HEADER_RATIO = 460 / 215;
-const WIDE = new Set(
-  [...CARD_CATALOGUE, ...CARD_DRAFTS]
-    .flatMap((game) => [game, ...(game.illustrations ?? [])])
-    .filter((entry) => entry.wide)
-    .flatMap((entry) => Object.values(entry.editions)),
-);
-/** Le format de l'illustration d'une carte (`/cartes/<dossier>/…` ou `/_proto/<dossier>/`). */
-export const cardRatio = (assetPath: string) =>
-  WIDE.has(assetPath.split('/')[2] ?? '') ? HERO_RATIO : HEADER_RATIO;
-
-/** Où regarder dans chaque illustration, en % de sa largeur : par jeu Steam, et par dossier. */
-export const ART_FOCUS: Record<string, { focus: number; logo?: string } | undefined> = artData;
-/**
- * Le cadrage d'une illustration dans une carte (`object-position` horizontal, en %) : la carte garde
- * toute la hauteur de l'image, et la centre sur son sujet. Un visuel Steam reste centré.
- */
-export function cardPosition(path: string | null | undefined) {
-  const ratio = cardRatio(path ?? '');
-  const room = ratio - HEADER_RATIO;
-  const focus = ART_FOCUS[path?.split('/')[2] ?? '']?.focus;
-  if (!room || focus === undefined) return 50;
-  const start = (focus / 100) * ratio - HEADER_RATIO / 2;
-  return Math.round((Math.min(room, Math.max(0, start)) / room) * 1000) / 10;
-}
 
 /** Le préfixe public des cartes publiées. */
 export const CARDS_URL = '/cartes';

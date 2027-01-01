@@ -1,6 +1,7 @@
 import type { Action } from 'svelte/action';
 import type { CardFrameTheme } from '#lib/card-frame';
-import { CARDS_URL, cardPosition, cardRatio } from '#lib/card-catalogue';
+import { cardPosition, cardRatio } from '#lib/card-art';
+import { CARDS_URL } from '#lib/card-catalogue';
 import { frameThemeOfCard } from '#lib/card-theme';
 import { reportClientError } from '#lib/report';
 import type { EditionKind } from '#prisma';
@@ -128,6 +129,8 @@ export const levelFor = (kind: EditionKind) => (kind === 'RELIEF' ? 2 : 3);
 /**
  * Monte la carte animée sur un canvas, et l'arrête au démontage. Tant qu'elle charge, ou si elle
  * manque, l'image fixe placée dessous reste visible : le canvas ne s'affiche qu'une fois prêt.
+ * Une carte en miroir pose `--flip: -1` sur son canvas et inverse elle-même la souris : le style du
+ * canvas doit en tenir compte. Son image fixe est déjà retournée.
  */
 export const animatedCard: Action<
   HTMLCanvasElement,

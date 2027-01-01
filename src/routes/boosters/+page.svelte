@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cardPosition } from '#lib/card-catalogue';
+  import { cardPosition } from '#lib/card-art';
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
   import { enhance } from '$app/forms';
@@ -260,7 +260,7 @@
   }
   .art {
     position: relative;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 274 / 143;
     background: color-mix(in srgb, var(--edition) 20%, black);
   }
   .art img {

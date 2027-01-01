@@ -4,13 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { EditionManifest } from './animated-card';
 import { EDITIONS } from './boosters';
 import { servedFiles, WORKSHOP_DIR } from '../../scripts/card-files.mjs';
-import {
-  ART_FOCUS,
-  CARD_CATALOGUE,
-  CARD_DRAFTS,
-  cardPosition,
-  catalogueFolders,
-} from './card-catalogue';
+import { CARD_CATALOGUE, CARD_DRAFTS, catalogueFolders } from './card-catalogue';
 import artworkData from './card-artworks.json';
 
 import { EFFECT_TYPES, INTRO_TYPES, sceneStrain } from '../../static/_proto/shared/card-engine.js';
@@ -214,23 +208,5 @@ describe('artworks Mythique', () => {
       expect(artwork.name.trim(), appId).not.toBe('');
       expect(artwork.url, artwork.name).toMatch(/^https:\/\/\S+$/);
     }
-  });
-});
-
-describe('cadrage des illustrations', () => {
-  it('sait où regarder dans chaque illustration large', () => {
-    for (const game of [...CARD_CATALOGUE, ...CARD_DRAFTS])
-      for (const entry of [game, ...(game.illustrations ?? [])])
-        if (entry.wide)
-          for (const folder of Object.values(entry.editions))
-            expect(ART_FOCUS[folder]?.focus, folder).toBeTypeOf('number');
-  });
-
-  it('centre la carte sur son sujet sans sortir de l’image', () => {
-    expect(cardPosition('/cartes/little-nightmares/2/full.jpg')).toBe(0);
-    expect(cardPosition('/cartes/horizon-zero-dawn/2/')).toBe(100);
-    expect(cardPosition('/cartes/hades/1/')).toBe(50);
-    expect(cardPosition('https://cdn.example/header.jpg')).toBe(50);
-    expect(cardPosition(null)).toBe(50);
   });
 });

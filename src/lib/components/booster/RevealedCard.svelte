@@ -75,7 +75,8 @@
     width: calc(100cqh * var(--card-ratio) * var(--scale));
     height: calc(100% * var(--scale));
     max-width: none;
-    transform: translateX(calc(-1 * var(--card-x))) scale(calc(1 / var(--scale)));
+    transform: translateX(calc(-1 * var(--card-x))) scaleX(var(--flip, 1))
+      scale(calc(1 / var(--scale)));
     transform-origin: var(--card-x) 0;
     opacity: 0;
   }

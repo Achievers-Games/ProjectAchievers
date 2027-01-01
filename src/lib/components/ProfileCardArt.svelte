@@ -43,7 +43,7 @@
     left: 0;
     width: 100%;
     aspect-ratio: var(--card-ratio);
-    transform: translateY(-50%);
+    transform: translateY(-50%) scaleX(var(--flip, 1));
     opacity: 0;
     transition: opacity 250ms ease;
   }

@@ -29,7 +29,7 @@ Avant de créer ou de retoucher une carte, lire intégralement `static/_proto/WO
 
 Un cadre vaut pour une catégorie de jeux, jamais pour un seul. Chacun existe en trois niveaux, Relief, Vivante et Mythique : celui de la carte gagnée en booster, Relief tant que le joueur n’en a pas. La crête et le pendentif ne sortent qu’au survol ; les niveaux se règlent dans `ThemedCardFrame.svelte` et `LEVELS` (`frame-fx.ts`). Le rangement est automatique (`card-theme.ts`, étiquettes Steam) ; un jeu mal rangé se corrige dans `card-frame-games.json`. Dessins : `card-frame-designs.ts` ; effets au survol : `frame-fx.ts` ; page d’essai : `/dev/cadres-cartes`. Ne pas animer de `filter` dans un cadre : la page tombait de 60 à 40 images par seconde.
 
-Format voulu par l’utilisateur (janvier 2027) : la carte a la forme d’une boîte de jeu dépliée, 920 × 583 (`CARD_HEIGHT`). Son illustration contient toute la library hero de Steam, 1920 × 620 (`wide` dans `card-catalogue.json`), et la carte en montre toute la hauteur, centrée sur le sujet : `focus` du dossier dans `game-box-art.json`, qui sert aussi aux boîtes.
+Format voulu par l’utilisateur (janvier 2027) : la carte et la boîte dépliée montrent la même zone, depuis la même image, pour ne pas multiplier les versions. C’est une zone de 1188 × 620 dans la library hero de Steam (1920 × 620), cadrée une seule fois par illustration : `VUE` dans `cards.js`, `full.jpg` à cette taille, `fitted` dans `card-catalogue.json`. Boîte fermée, on voit la droite de la zone (tranche, puis face). Une illustration peut être en miroir : `cards.js` retourne son canvas (`--flip`) et la souris, et `full.jpg` est déjà retournée. Mesures : `card-art.ts`.
 
 ## Ouverture des boosters
 

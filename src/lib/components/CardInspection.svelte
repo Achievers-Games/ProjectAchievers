@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cardPosition } from '#lib/card-catalogue';
+  import { cardPosition } from '#lib/card-art';
   import { onMount, type Snippet } from 'svelte';
   import { m } from '#lib/paraglide/messages';
   import { animatedCard, levelFor, loadManifest, type EditionManifest } from '#lib/animated-card';
@@ -436,9 +436,9 @@
   }
   .inspection-plane {
     /* La hauteur compte aussi : titre, statut et boutons restent visibles sans défiler. */
-    width: min(880px, 86vw, calc((100dvh - 19rem) * 920 / 583));
+    width: min(880px, 86vw, calc((100dvh - 19rem) * 920 / 556));
     min-width: min(320px, 90vw);
-    aspect-ratio: 920 / 583;
+    aspect-ratio: 920 / 556;
     position: relative;
     perspective: 1500px;
     /* Chaque édition a son métal : acier pour Relief, cyan pour Vivante, or pour Mythique. */
@@ -466,7 +466,7 @@
   }
   .inspection-plane.has-frame {
     margin-block: clamp(15px, 3vw, 33px) clamp(8px, 1.6vw, 19px);
-    width: min(845px, 83vw, calc((100dvh - 22rem) * 920 / 583));
+    width: min(845px, 83vw, calc((100dvh - 22rem) * 920 / 556));
     min-width: min(320px, 83vw);
   }
   .inspection-plane.has-frame[data-edition='mythique'] {
@@ -577,7 +577,7 @@
     top: 2.4%;
     left: 2.2%;
     right: 2.2%;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 274 / 143;
     container-type: size;
     overflow: hidden;
     border: 1px solid #81aabb;
@@ -598,7 +598,7 @@
     inset: 0 auto auto var(--card-x);
     width: calc(100cqh * var(--card-ratio));
     max-width: none;
-    transform: translateX(calc(-1 * var(--card-x)));
+    transform: translateX(calc(-1 * var(--card-x))) scaleX(var(--flip, 1));
     opacity: 0;
     transition: opacity 300ms ease;
   }

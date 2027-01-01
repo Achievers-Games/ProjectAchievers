@@ -6,7 +6,7 @@
 const TEL = Math.min(screen.width, screen.height) <= 600 ? 'tel/' : '';
 // Regard de la Relief en largeur (relief.py) ; le site envoie 0,6 au plus, la galerie 1.
 const REGARD = 1.09;
-const DOSSIER = new URL('.', document.currentScript.src), VUE = [0, 0, 1920, 620], images = new Map();
+const DOSSIER = new URL('.', document.currentScript.src), VUE = [651, 0, 1188, 620], images = new Map();
 // une image par fichier, gardee pour les montages suivants
 const image = f => { if (!images.has(f)) images.set(f, (async () => { const i = new Image(); i.src = new URL(TEL + f, DOSSIER); await i.decode(); return i })().catch(x => { images.delete(f); throw new Error('Image introuvable ' + f) })); return images.get(f) };
 (window.AchieversCards ??= {})['expedition-33'] = { async mount(canvas, niveau = 3) {

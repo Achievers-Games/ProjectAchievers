@@ -1,7 +1,7 @@
 import type { EditionKind, Platform } from '#prisma';
 import { editionStill, editionThumb } from './animated-card';
 import { gameArt } from './art';
-import { ART_FOCUS as ART, cardRatio, HEADER_RATIO, HERO_RATIO } from './card-catalogue';
+import { ART, cardFocus, cardRatio, HERO_RATIO } from './card-art';
 
 /** La marque imprimée sur le bandeau de la boîte : sa couleur et son logo viennent d'elle. */
 export type BoxBrand =
@@ -80,48 +80,17 @@ export function boxArt(game: BoxGame) {
   const id = STEAM_APP.exec(game.heroUrl ?? '')?.[1] ?? STEAM_APP.exec(game.headerUrl ?? '')?.[1];
   const known = id ? ART[id] : undefined;
   const classic = game.headerUrl ? gameArt(game.headerUrl) : [];
-  // `/cartes/<dossier>/<version>/` : le dossier dit quelle illustration regarder.
-  const folder = cover?.assetPath.split('/')[2] ?? '';
   return {
     hero: cover
       ? editionStill(cover.assetPath, null)
       : (game.heroUrl ?? (classic.length > 1 ? classic[0] : null) ?? null),
     header: cover ? editionThumb(cover.assetPath, game.headerUrl) : game.headerUrl,
     heroRatio: cover ? cardRatio(cover.assetPath) : HERO_RATIO,
-    focus: (cover ? ART[folder] : known)?.focus ?? 50,
+    focus: cover ? cardFocus(cover.assetPath) : (known?.focus ?? 50),
     logo:
       id && known?.logo !== 'texte'
         ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/logo.png`
         : null,
     whiteLogo: known?.logo === 'blanc',
   };
-}
-
-// La jaquette d'une boîte, en millimètres : la face, la tranche, et la hauteur de l'illustration.
-export const COVER_WIDTH = 130;
-export const SPINE_WIDTH = 14;
-export const ART_HEIGHT = 143;
-/** La jaquette dépliée : dos, tranche et face. */
-export const JACKET_WIDTH = 261;
-
-export { HEADER_RATIO, HERO_RATIO };
-
-/**
- * Le cadrage d'une image (`object-position`, en %) pour que la face montre `focus` au centre et que
- * la tranche montre ce qui la borde à gauche : fermée, la boîte porte une seule illustration.
- */
-export function boxPosition(side: 'cover' | 'spine' | 'jacket', focus: number, ratio: number) {
-  const width = ART_HEIGHT * ratio;
-  if (side === 'jacket') {
-    const start = (focus / 100) * width - JACKET_WIDTH / 2;
-    const room = width - JACKET_WIDTH;
-    return Math.round((Math.min(room, Math.max(0, start)) / room) * 1000) / 10;
-  }
-  const coverStart = Math.min(
-    width - COVER_WIDTH,
-    Math.max(SPINE_WIDTH, (focus / 100) * width - COVER_WIDTH / 2),
-  );
-  const start = side === 'cover' ? coverStart : coverStart - SPINE_WIDTH;
-  const size = side === 'cover' ? COVER_WIDTH : SPINE_WIDTH;
-  return Math.round((start / (width - size)) * 1000) / 10;
 }

@@ -10,7 +10,7 @@
   import { m } from '#lib/paraglide/messages';
   import { stage } from '#lib/actions/stage';
   import { editionThumb } from '#lib/animated-card';
-  import { cardPosition } from '#lib/card-catalogue';
+  import { cardPosition } from '#lib/card-art';
   import type { CardFrameTheme } from '#lib/card-frame';
   import { FRAME_DESIGNS } from '#lib/card-frame-designs';
   import { cardTilt } from '#lib/card-tilt';
@@ -205,7 +205,7 @@
   .framed-card {
     position: relative;
     display: block;
-    aspect-ratio: 920 / 583;
+    aspect-ratio: 920 / 556;
     perspective: 1100px;
     color: #f7f3ff;
     isolation: isolate;
@@ -231,7 +231,7 @@
     inset: 0;
     display: block;
     overflow: hidden;
-    border-radius: 3%/4.7%;
+    border-radius: 3%/5%;
     background: radial-gradient(ellipse at 50% 30%, var(--body-light), var(--body-dark) 82%);
     box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.8);
     container-type: inline-size;
@@ -241,19 +241,26 @@
     top: 2.5%;
     left: 1.6%;
     right: 1.6%;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 274 / 143;
     container-type: size;
     display: block;
     overflow: hidden;
     /* Le gris du haut ne se mélange qu'à l'image. */
     isolation: isolate;
-    border-radius: 1.6%/3.6%;
+    border-radius: 1.6%/3%;
     background: #07060f;
   }
   .art img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  /* Le nom commence sur le bas de l'image, comme le logo sur la face d'une boîte. */
+  .art::after {
+    content: '';
+    position: absolute;
+    inset: 62% 0 0;
+    background: linear-gradient(transparent, rgb(7 6 15 / 0.82));
   }
   .empty {
     display: grid;
@@ -330,14 +337,15 @@
   }
   .plate {
     position: absolute;
-    inset: 74.5% 9% 3.5%;
+    inset: 70% 9% 4.5%;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 1.1cqw;
     text-align: center;
   }
   h3 {
+    flex: none;
     overflow: hidden;
     font:
       900 clamp(15px, 6.3cqw, 26px) / 1.05 'Sofia Sans Extra Condensed',
@@ -372,7 +380,7 @@
   }
   .review {
     position: absolute;
-    bottom: 30%;
+    bottom: 35%;
     left: 4%;
     display: inline-flex;
     align-items: center;

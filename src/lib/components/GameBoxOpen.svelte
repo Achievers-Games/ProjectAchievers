@@ -16,7 +16,7 @@
 </script>
 
 <script lang="ts">
-  import { cardPosition } from '#lib/card-catalogue';
+  import { cardPosition } from '#lib/card-art';
   import { onMount, tick } from 'svelte';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -114,8 +114,8 @@
   function measure() {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     unit = narrow()
-      ? Math.min((width - 24) / 274, (Math.max(height * 0.44, 270) - 40) / 171)
-      : Math.min((height - 90) / 171, (width - 170) / 276, 4.2);
+      ? Math.min((width - 24) / 287, (Math.max(height * 0.44, 270) - 40) / 171)
+      : Math.min((height - 90) / 171, (width - 170) / 289, 4.2);
   }
 
   /** La pose exacte de la boîte sur l'étagère, vue depuis le centre de l'écran. */
@@ -412,7 +412,7 @@
         <div class="wall top"></div>
         <div class="wall bottom"></div>
         <div class="wall right"></div>
-        <div class="back-spine"><GameBoxSide {game} side="spine" {complete} /></div>
+        <div class="back-spine"><GameBoxSide {game} side="spine" detailed {complete} /></div>
         <div class="lid" bind:this={lid}>
           <GameBoxSide {game} side="cover" detailed />
           <div class="inside">
@@ -589,8 +589,8 @@
   .outside {
     position: absolute;
     top: 0;
-    left: calc(-135 * var(--u));
-    width: calc(270 * var(--u));
+    left: calc(-141.5 * var(--u));
+    width: calc(283 * var(--u));
     height: 100%;
     transform: translateZ(calc(-8 * var(--u))) rotateY(180deg);
     transform-style: preserve-3d;
@@ -763,7 +763,7 @@
   .images button {
     flex: 0 1 84px;
     min-width: 0;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 274 / 143;
     overflow: hidden;
     border-radius: 5px;
     outline: 2px solid transparent;

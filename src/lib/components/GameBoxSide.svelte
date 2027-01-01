@@ -2,13 +2,12 @@
   import '@fontsource/sofia-sans-extra-condensed/latin-900.css';
   import '@fontsource/sofia-sans-extra-condensed/latin-ext-900.css';
   import '@fontsource/sofia-sans-extra-condensed/cyrillic-900.css';
+  import { boxPosition, HEADER_RATIO } from '#lib/card-art';
   import {
     boxArt,
     boxBrand,
-    boxPosition,
     BRAND_LOGOS,
     colorShare,
-    HEADER_RATIO,
     LOGO_SIZES,
     type BoxGame,
   } from '#lib/game-box';
