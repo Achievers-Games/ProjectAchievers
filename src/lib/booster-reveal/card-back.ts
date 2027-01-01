@@ -1,3 +1,5 @@
+import { CARD_HEIGHT } from '#lib/card-frame';
+
 /** Les fêlures du dos, partant du centre, en trois vagues. Toujours les mêmes, calculées une fois. */
 export const CRACKS = (() => {
   let seed = 11;
@@ -5,13 +7,13 @@ export const CRACKS = (() => {
   return Array.from({ length: 18 }, (_, index) => {
     let angle = (index / 18) * Math.PI * 2 + random() * 0.3;
     let x = 460;
-    let y = 300;
-    let path = 'M460 300';
+    let y = CARD_HEIGHT / 2;
+    let path = `M460 ${y}`;
     for (let step = 0; step < 6; step++) {
       angle += (random() - 0.5) * 1.1;
       const length = 34 + random() * 62;
       x = Math.max(8, Math.min(912, x + Math.cos(angle) * length * 1.3));
-      y = Math.max(8, Math.min(592, y + Math.sin(angle) * length));
+      y = Math.max(8, Math.min(CARD_HEIGHT - 8, y + Math.sin(angle) * length));
       path += `L${x.toFixed(0)} ${y.toFixed(0)}`;
     }
     return { path, wave: index % 3 };

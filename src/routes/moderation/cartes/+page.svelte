@@ -308,7 +308,7 @@
   .tile {
     position: relative;
     display: block;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 1920 / 620;
     overflow: hidden;
     border-radius: 0.5rem;
     border: 1px solid color-mix(in srgb, var(--edition) 45%, transparent);

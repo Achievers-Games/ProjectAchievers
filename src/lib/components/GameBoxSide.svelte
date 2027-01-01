@@ -40,7 +40,7 @@
   /** Le bord gauche d'un en-tête ne porte presque jamais le logo, qui serait coupé sur la tranche. */
   const headerPosition = $derived(
     game.cover
-      ? position(HEADER_RATIO, art.focus)
+      ? position(art.heroRatio, art.focus)
       : side === 'spine'
         ? '0% 50%'
         : position(HEADER_RATIO, 50),

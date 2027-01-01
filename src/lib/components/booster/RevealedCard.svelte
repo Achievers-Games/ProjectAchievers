@@ -68,11 +68,15 @@
     width: 100%;
   }
   canvas {
+    --scale: 1;
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    left: 50%;
+    top: 20%;
+    width: calc(max(100cqw, 100cqh * var(--card-ratio)) * var(--scale));
+    height: calc(max(100cqh, 100cqw / var(--card-ratio)) * var(--scale));
     max-width: none;
+    transform: translate(-50%, -20%) scale(calc(1 / var(--scale)));
+    transform-origin: 50% 20%;
     opacity: 0;
   }
   canvas:global([data-ready]) {
@@ -84,9 +88,6 @@
   /* Les cartes règlent leur finesse sur leur taille : plus petites puis agrandies, elles coûtent
      presque moitié moins, sans que ça se voie sur un petit écran. */
   canvas.light {
-    width: 75%;
-    height: 75%;
-    transform: scale(1.33334);
-    transform-origin: 0 0;
+    --scale: 0.75;
   }
 </style>

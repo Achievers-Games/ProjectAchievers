@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createBackdrop } from '#lib/booster-reveal/backdrop';
   import { CRACKS, shatter } from '#lib/booster-reveal/card-back';
+  import { CARD_HEIGHT, CARD_WIDTH } from '#lib/card-frame';
   import { backImage, editionName, RANK, type RevealCard } from '#lib/booster-reveal/reveal';
   import { m } from '#lib/paraglide/messages';
   import RevealedCard from './RevealedCard.svelte';
@@ -118,7 +119,7 @@
         <div class="back">
           <b class="aura"></b>
           <img src={backImage(card.kind)} alt="" />
-          <svg viewBox="0 0 920 600" aria-hidden="true">
+          <svg viewBox="0 0 {CARD_WIDTH} {CARD_HEIGHT}" aria-hidden="true">
             {#each CRACKS as { path, wave }, index (index)}
               <path class="glow" class:open={wave < cracks} pathLength="1" d={path} />
               <path class:open={wave < cracks} pathLength="1" d={path} />
@@ -227,13 +228,13 @@
     top: 44%;
     left: 50%;
     z-index: 2;
-    width: min(840px, 88vw, calc(63vh * 920 / 600));
+    width: min(960px, 88vw, calc(63vh * 920 / 466));
     perspective: 1500px;
     translate: -50% -50%;
   }
   .pivot {
     position: relative;
-    aspect-ratio: 920 / 600;
+    aspect-ratio: 920 / 466;
     will-change: transform;
   }
   .hidden,
@@ -243,7 +244,7 @@
   .back {
     position: absolute;
     inset: 0;
-    border-radius: 3%/4.6%;
+    border-radius: 3%/5.9%;
     box-shadow:
       0 0 0 2px var(--c),
       0 0 60px 4px var(--c);

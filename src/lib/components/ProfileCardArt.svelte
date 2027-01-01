@@ -42,7 +42,7 @@
     top: 50%;
     left: 0;
     width: 100%;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: var(--card-ratio);
     transform: translateY(-50%);
     opacity: 0;
     transition: opacity 250ms ease;

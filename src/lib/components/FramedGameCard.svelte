@@ -195,7 +195,7 @@
   .framed-card {
     position: relative;
     display: block;
-    aspect-ratio: 920 / 600;
+    aspect-ratio: 920 / 466;
     perspective: 1100px;
     color: #f7f3ff;
     isolation: isolate;
@@ -221,28 +221,31 @@
     inset: 0;
     display: block;
     overflow: hidden;
-    border-radius: 3%/4.6%;
+    border-radius: 3%/5.9%;
     background: radial-gradient(ellipse at 50% 30%, var(--body-light), var(--body-dark) 82%);
     box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.8);
     container-type: inline-size;
   }
   .art {
     position: absolute;
-    top: 2.2%;
+    top: 2.8%;
     left: 1.6%;
     right: 1.6%;
-    height: 70%;
+    aspect-ratio: 1920 / 620;
+    container-type: size;
     display: block;
     overflow: hidden;
     /* Le gris du haut ne se mélange qu'à l'image. */
     isolation: isolate;
-    border-radius: 1.6%/3.6%;
+    border-radius: 1.6%/5%;
     background: #07060f;
   }
   .art img {
     width: 100%;
     height: 100%;
+    /* Une carte d'avant ce format est plus haute : on en garde surtout le haut, où sont les visages. */
     object-fit: cover;
+    object-position: 50% 20%;
   }
   .empty {
     display: grid;
@@ -314,12 +317,12 @@
   }
   .season {
     position: absolute;
-    top: 7%;
+    top: 9%;
     left: 5%;
   }
   .plate {
     position: absolute;
-    inset: 73% 9% 3.5%;
+    inset: 65.3% 9% 4.5%;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -361,7 +364,7 @@
   }
   .review {
     position: absolute;
-    bottom: 31%;
+    bottom: 39.5%;
     left: 4%;
     display: inline-flex;
     align-items: center;

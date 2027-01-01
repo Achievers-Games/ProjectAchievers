@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { unfoldOnReveal, type CardFrameTheme } from '#lib/card-frame';
+  import { CARD_HEIGHT as H, unfoldOnReveal, type CardFrameTheme } from '#lib/card-frame';
   import { FRAME_DESIGNS, type Shape } from '#lib/card-frame-designs';
   import type { EditionKind } from '#prisma';
 
@@ -33,28 +33,31 @@
   const id = $props.id();
   const OUTLINES = {
     round: [
-      'M460 4H24Q4 4 4 24V576Q4 596 24 596H460',
-      'M460 4H896Q916 4 916 24V576Q916 596 896 596H460',
+      `M460 4H24Q4 4 4 24V${H - 24}Q4 ${H - 4} 24 ${H - 4}H460`,
+      `M460 4H896Q916 4 916 24V${H - 24}Q916 ${H - 4} 896 ${H - 4}H460`,
     ],
-    cut: ['M460 4H30L4 30V570L30 596H460', 'M460 4H890L916 30V570L890 596H460'],
-    square: ['M460 4H4V596H460', 'M460 4H916V596H460'],
+    cut: [
+      `M460 4H30L4 30V${H - 30}L30 ${H - 4}H460`,
+      `M460 4H890L916 30V${H - 30}L890 ${H - 4}H460`,
+    ],
+    square: [`M460 4H4V${H - 4}H460`, `M460 4H916V${H - 4}H460`],
     pixel: [
-      'M460 4H36V12H20V20H12V36H4V564H12V580H20V588H36V596H460',
-      'M460 4H884V12H900V20H908V36H916V564H908V580H900V588H884V596H460',
+      `M460 4H36V12H20V20H12V36H4V${H - 36}H12V${H - 20}H20V${H - 12}H36V${H - 4}H460`,
+      `M460 4H884V12H900V20H908V36H916V${H - 36}H908V${H - 20}H900V${H - 12}H884V${H - 4}H460`,
     ],
   };
   const corners = [
     'translate(8 8)',
     'translate(912 8) scale(-1 1)',
-    'translate(8 592) scale(1 -1)',
-    'translate(912 592) scale(-1 -1)',
+    `translate(8 ${H - 8}) scale(1 -1)`,
+    `translate(912 ${H - 8}) scale(-1 -1)`,
   ];
-  const sides = ['translate(4 300)', 'translate(916 300) scale(-1 1)'];
+  const sides = [`translate(4 ${H / 2})`, `translate(916 ${H / 2}) scale(-1 1)`];
   const flanks = [
     'translate(228 4) rotate(90)',
     'translate(692 4) scale(-1 1) rotate(90)',
-    'translate(228 596) scale(1 -1) rotate(90)',
-    'translate(692 596) scale(-1 -1) rotate(90)',
+    `translate(228 ${H - 4}) scale(1 -1) rotate(90)`,
+    `translate(692 ${H - 4}) scale(-1 -1) rotate(90)`,
   ];
   const paint = (name: Shape['fill']) =>
     !name || name === 'none'
@@ -91,7 +94,7 @@
   aria-hidden="true"
 >
   <svg
-    viewBox="-70 -90 1060 780"
+    viewBox="-70 -90 1060 {H + 180}"
     preserveAspectRatio={reveal ? 'none' : 'xMidYMid meet'}
     style:--accent-light={design.accent[0]}
   >
@@ -138,7 +141,7 @@
     </g>
 
     {#if mythique}
-      <g transform="translate(460 598) scale(1.15)">
+      <g transform="translate(460 {H - 2}) scale(1.15)">
         <g class="ornament pendant">{@render shapes(design.pendant)}</g>
       </g>
       {#each flanks as transform (transform)}
@@ -183,16 +186,16 @@
   svg {
     position: absolute;
     left: -7.609%;
-    top: -15%;
+    top: -19.313%;
     width: 115.218%;
-    height: 130%;
+    height: 138.627%;
     max-width: none;
     transform: translateZ(8px);
     backface-visibility: hidden;
     overflow: visible;
   }
   .outer {
-    transform: translate(460px, 300px) scale(1.032, 1.05) translate(-460px, -300px);
+    transform: translate(460px, 233px) scale(1.032, 1.065) translate(-460px, -233px);
   }
   .lit {
     opacity: 0.85;

@@ -48,7 +48,7 @@ export const editionName: Record<EditionKind, () => string> = {
   MYTHIQUE: () => m.edition_mythique(),
 };
 
-export const backImage = (kind: EditionKind) => `/cards/backs/${kind.toLowerCase()}-portrait.webp`;
+export const backImage = (kind: EditionKind) => `/cards/backs/${kind.toLowerCase()}.webp`;
 
 /** La meilleure édition du booster : le logo monte jusqu'à son rang, 100, 200 ou 300 %. */
 export const bestEdition = (cards: readonly { kind: EditionKind }[]) =>

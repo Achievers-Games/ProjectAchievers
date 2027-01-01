@@ -24,6 +24,7 @@
   import { m } from '#lib/paraglide/messages';
   import { isComplete } from '#lib/collection';
   import { editionThumb } from '#lib/animated-card';
+  import { cardTilt } from '#lib/card-tilt';
   import { boxArt, boxBrand, colorShare } from '#lib/game-box';
   import { postAction } from '#lib/forms';
   import {
@@ -389,7 +390,8 @@
   <div class="backdrop" aria-hidden="true">
     {#if picture}<img src={picture} alt="" style:object-position="{focus} 50%" />{/if}
   </div>
-  <div class="scene">
+  <!-- Les calques de la jaquette suivent la souris ; sans hôte, rien ne leur parvient sous les reflets. -->
+  <div class="scene" use:cardTilt>
     {#key game.id}
       <div class="box" bind:this={box} data-brand={boxBrand(game)} style:--u="{unit}px">
         <div class="tray">
@@ -756,7 +758,7 @@
   .images button {
     flex: 0 1 84px;
     min-width: 0;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 1920 / 620;
     overflow: hidden;
     border-radius: 5px;
     outline: 2px solid transparent;

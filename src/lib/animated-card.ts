@@ -1,6 +1,6 @@
 import type { Action } from 'svelte/action';
 import type { CardFrameTheme } from '#lib/card-frame';
-import { CARDS_URL } from '#lib/card-catalogue';
+import { CARDS_URL, cardRatio } from '#lib/card-catalogue';
 import { frameThemeOfCard } from '#lib/card-theme';
 import { reportClientError } from '#lib/report';
 import type { EditionKind } from '#prisma';
@@ -140,6 +140,7 @@ export const animatedCard: Action<
   let stop: (() => void) | undefined;
   let cancelled = false;
   const context = `carte ${params.assetPath}`;
+  if (params.assetPath) canvas.style.setProperty('--card-ratio', `${cardRatio(params.assetPath)}`);
   void (async () => {
     if (!params.assetPath) return;
     const manifest = await loadManifest(params.assetPath);

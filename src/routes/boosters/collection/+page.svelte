@@ -302,7 +302,7 @@
   .art {
     position: relative;
     display: block;
-    aspect-ratio: 460 / 215;
+    aspect-ratio: 1920 / 620;
     background: color-mix(in srgb, var(--edition) 20%, black);
   }
   .art img {

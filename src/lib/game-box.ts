@@ -1,6 +1,7 @@
 import type { EditionKind, Platform } from '#prisma';
 import { editionStill, editionThumb } from './animated-card';
 import { gameArt } from './art';
+import { cardRatio, HEADER_RATIO, HERO_RATIO } from './card-catalogue';
 import artData from './game-box-art.json';
 
 /** La marque imprimée sur le bandeau de la boîte : sa couleur et son logo viennent d'elle. */
@@ -96,7 +97,7 @@ export function boxArt(game: BoxGame) {
       ? editionStill(cover.assetPath, null)
       : (game.heroUrl ?? (classic.length > 1 ? classic[0] : null) ?? null),
     header: cover ? editionThumb(cover.assetPath, game.headerUrl) : game.headerUrl,
-    heroRatio: cover ? HEADER_RATIO : HERO_RATIO,
+    heroRatio: cover ? cardRatio(cover.assetPath) : HERO_RATIO,
     focus: (cover ? ART[folder] : known)?.focus ?? 50,
     logo:
       id && known?.logo !== 'texte'
@@ -112,8 +113,8 @@ export const SPINE_WIDTH = 14;
 export const ART_HEIGHT = 143;
 /** La jaquette dépliée : dos, tranche et face. */
 export const JACKET_WIDTH = 261;
-export const HERO_RATIO = 1920 / 620;
-export const HEADER_RATIO = 460 / 215;
+
+export { HEADER_RATIO, HERO_RATIO };
 
 /**
  * Le cadrage d'une image (`object-position`, en %) pour que la face montre `focus` au centre et que

@@ -1,6 +1,6 @@
 import type { Action } from 'svelte/action';
 import type { EditionKind } from '#prisma';
-import type { CardFrameTheme } from './card-frame';
+import { CARD_HEIGHT, CARD_WIDTH, type CardFrameTheme } from './card-frame';
 import { FRAME_DESIGNS } from './card-frame-designs';
 
 /**
@@ -9,9 +9,9 @@ import { FRAME_DESIGNS } from './card-frame-designs';
  * une fois la dernière particule éteinte.
  */
 
-// Le repère des effets : la carte fait 920 × 600, et les toiles débordent de ces marges.
-const W = 920;
-const H = 600;
+// Le repère des effets : la carte, et les toiles qui débordent de ces marges.
+const W = CARD_WIDTH;
+const H = CARD_HEIGHT;
 export const FX_MARGIN_X = 150;
 export const FX_MARGIN_Y = 170;
 /** Ce que chaque niveau de carte donne à l'effet : sa force, le nombre et la taille des particules. */

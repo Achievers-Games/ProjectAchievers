@@ -1,6 +1,7 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion';
   import { animatedCard, levelFor } from '#lib/animated-card';
+  import { cardRatio } from '#lib/card-catalogue';
   import type { EditionCover } from '#lib/game-box';
 
   /**
@@ -11,7 +12,12 @@
 </script>
 
 {#if !prefersReducedMotion.current}
-  <span class="frame" data-card-quality="grid" style:--position={position / 100}>
+  <span
+    class="frame"
+    data-card-quality="grid"
+    style:--position={position / 100}
+    style:--ratio={cardRatio(cover.assetPath)}
+  >
     <span class="plane">
       {#key `${cover.assetPath}${cover.kind}`}
         <canvas use:animatedCard={{ assetPath: cover.assetPath, level: levelFor(cover.kind) }}
@@ -30,10 +36,10 @@
     container-type: size;
   }
   .plane {
-    --width: max(100cqw, 100cqh * 460 / 215);
-    --height: max(100cqh, 100cqw * 215 / 460);
+    --width: max(100cqw, 100cqh * var(--ratio));
+    --height: max(100cqh, 100cqw / var(--ratio));
     position: absolute;
-    top: calc((100cqh - var(--height)) / 2);
+    top: calc((100cqh - var(--height)) * 0.2);
     left: calc((100cqw - var(--width)) * var(--position));
     width: var(--width);
     height: var(--height);
