@@ -15,7 +15,21 @@ if (!slug?.match(/^[a-z0-9]+(-[a-z0-9]+)*$/) || !steamAppId?.match(/^\d+$/)) {
   process.exit(1);
 }
 
-const hero = `https://cdn.cloudflare.steamstatic.com/steam/apps/${steamAppId}/library_hero.jpg`;
+// L'image actuelle, selon la boutique : l'adresse classique garde souvent une ancienne illustration.
+const query = {
+  ids: [{ appid: Number(steamAppId) }],
+  context: { language: 'english', country_code: 'US' },
+  data_request: { include_assets: true },
+};
+const store = await fetch(
+  `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(query))}`,
+);
+const assets = store.ok ? (await store.json()).response?.store_items?.[0]?.assets : null;
+if (!assets?.asset_url_format || !assets.library_hero) {
+  console.error(`La boutique Steam ne donne pas de library hero pour ${steamAppId}.`);
+  process.exit(1);
+}
+const hero = `https://shared.akamai.steamstatic.com/store_item_assets/${assets.asset_url_format.replace('${FILENAME}', assets.library_hero)}`;
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const loader = (id) => `(() => {
   const folder = new URL('.', document.currentScript.src);
