@@ -14,6 +14,7 @@ interface LibraryRow {
     console?: string | null;
     coverUrl: string | null;
     headerUrl: string | null;
+    heroUrl?: string | null;
     totalAchievements: number;
     familyKey: string | null;
     tier?: number | null;
@@ -25,8 +26,11 @@ export interface LibraryCard {
   name: string;
   slug: string;
   platform: Platform;
+  console: string | null;
   coverUrl: string | null;
   headerUrl: string | null;
+  /** La grande image sans logo : elle habille la boîte sur l'étagère. */
+  heroUrl: string | null;
   totalAchievements: number;
   progress: { unlockedCount: number; completion: number; platinum: boolean };
   lastUnlockedAt: Date | null;
@@ -69,8 +73,10 @@ export function groupLibrary(rows: LibraryRow[]): LibraryCard[] {
       name: best.game.name,
       slug: best.game.slug,
       platform: best.game.platform,
+      console: best.game.console ?? null,
       coverUrl: best.game.coverUrl,
       headerUrl: best.game.headerUrl,
+      heroUrl: best.game.heroUrl ?? null,
       totalAchievements: best.game.totalAchievements,
       progress: {
         unlockedCount: best.unlockedCount,

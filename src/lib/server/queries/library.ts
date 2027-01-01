@@ -168,6 +168,7 @@ export async function listGames(
         console: true,
         coverUrl: true,
         headerUrl: true,
+        heroUrl: true,
         totalAchievements: true,
         tier: true,
         platformGameId: true,

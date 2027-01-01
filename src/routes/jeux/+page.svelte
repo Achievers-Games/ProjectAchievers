@@ -9,10 +9,12 @@
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+  import Library from '@lucide/svelte/icons/library';
   import List from '@lucide/svelte/icons/list';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
   import Empty from '#lib/components/Empty.svelte';
   import GameCard from '#lib/components/GameCard.svelte';
+  import GameShelf from '#lib/components/GameShelf.svelte';
   import TierLegend from '#lib/components/TierLegend.svelte';
   import { PLATFORM_LABELS, tierLabel, tierRule } from '#lib/labels';
   import { TIERS, TIER_SLUGS } from '#lib/collection';
@@ -188,6 +190,19 @@
     XONE: 'XBOX',
   };
 
+  const views = [
+    { value: 'etagere', label: m.view_shelf(), icon: Library },
+    { value: 'grille', label: m.view_grid(), icon: LayoutGrid },
+    { value: 'liste', label: m.view_list(), icon: List },
+  ];
+  /** Un jeu à acheter porte un lien vers sa boutique : il reste en grille. */
+  const shelf = $derived(data.params.vue === 'etagere' && data.params.filtre !== 'non-possedes');
+
+  const hrefOf = (game: { slug: string }) =>
+    data.player
+      ? `/jeux/${game.slug}?joueur=${encodeURIComponent(data.player.handle)}`
+      : `/jeux/${game.slug}`;
+
   /** La plateforme filtrée n'a rien à montrer parce que le joueur ne l'a pas liée. */
   const toLink = $derived(
     !data.player && !data.params.q
@@ -344,15 +359,23 @@
             aria-hidden="true"
           />{/if}
       </a>
-      <a
-        href={hrefWith({ vue: data.params.vue === 'grille' ? 'liste' : null })}
-        rel="nofollow"
-        data-sveltekit-reset="false"
-        class="btn w-9 px-0"
-        aria-label={data.params.vue === 'grille' ? m.view_list() : m.view_grid()}
-      >
-        {#if data.params.vue === 'grille'}<List size={16} />{:else}<LayoutGrid size={16} />{/if}
-      </a>
+      <div class="flex rounded border border-line" role="group" aria-label={m.games_layout()}>
+        {#each views as view (view.value)}
+          <a
+            href={hrefWith({ vue: view.value === 'etagere' ? null : view.value })}
+            rel="nofollow"
+            data-sveltekit-reset="false"
+            aria-current={data.params.vue === view.value ? 'true' : undefined}
+            class="grid h-9 w-9 place-items-center transition-colors hover:text-ink"
+            class:bg-raised={data.params.vue === view.value}
+            class:text-muted={data.params.vue !== view.value}
+            aria-label={view.label}
+            title={view.label}
+          >
+            <view.icon size={16} aria-hidden="true" />
+          </a>
+        {/each}
+      </div>
     </div>
   </div>
 
@@ -375,6 +398,8 @@
     {:else}
       <Empty title={m.games_none_title()}>{m.games_none_text()}</Empty>
     {/if}
+  {:else if shelf}
+    <GameShelf {games} {hrefOf} />
   {:else}
     <div
       class={data.params.vue === 'liste'
@@ -385,7 +410,7 @@
         {@const card = {
           game,
           progress: game.progress,
-          layout: data.params.vue,
+          layout: data.params.vue === 'liste' ? ('liste' as const) : ('grille' as const),
           versions: game.versions,
           tier: game.tier,
           target: game.target,
@@ -393,9 +418,7 @@
           next: game.next,
           seasonEligible: game.seasonEligible,
           review: game.review,
-          href: data.player
-            ? `/jeux/${game.slug}?joueur=${encodeURIComponent(data.player.handle)}`
-            : undefined,
+          href: hrefOf(game),
         }}
         {#if data.params.filtre === 'non-possedes'}
           <!-- Un jeu à acheter : la carte qu'il donnera, et la boutique juste dessous. -->

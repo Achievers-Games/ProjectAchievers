@@ -66,6 +66,7 @@ export const cardSelect = {
       console: true,
       coverUrl: true,
       headerUrl: true,
+      heroUrl: true,
       totalAchievements: true,
       familyKey: true,
       tier: true,

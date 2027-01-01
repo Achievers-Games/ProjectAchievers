@@ -45,7 +45,7 @@ const query = z.object({
   difficulte: z.enum(['facile', 'moyen', 'difficile']).optional().catch(undefined),
   ordre: z.enum(['asc', 'desc']).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
-  vue: z.enum(['grille', 'liste']).catch('grille'),
+  vue: z.enum(['etagere', 'grille', 'liste']).catch('etagere'),
   // « platine » était l'ancien nom du niveau : les liens déjà partagés restent valables.
   filtre: z
     .preprocess(

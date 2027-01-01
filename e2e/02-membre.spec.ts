@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { expect } from '@playwright/test';
+import { SEASON, seasonState } from '../src/lib/season';
 import { test, closePops, login, ready, dismissedSeason } from './helpers';
 
 test.describe('membre', () => {
@@ -338,7 +339,7 @@ test.describe('membre', () => {
 
   test('montre l’avancement vers l’exemplaire suivant', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?q=astro');
+    await page.goto('/jeux?vue=grille&q=astro');
     const card = page.locator('main a[data-tier][data-next="2"]');
     await expect(card).toBeVisible();
     await expect(card.getByText('×2 : Steam 40 %')).toBeVisible();
@@ -347,7 +348,7 @@ test.describe('membre', () => {
 
   test('marque les paliers de progression', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?tri=progression');
+    await page.goto('/jeux?vue=grille&tri=progression');
     await expect(page.locator('main a[data-step]').first()).toBeVisible();
     await expect(page.locator('main a[data-tier] .step-badge')).toHaveCount(0);
   });
@@ -767,7 +768,14 @@ test.describe('membre', () => {
       RETURNING o."userId", o."achievementId", o."unlockedAt"`);
     try {
       await login(page);
-      await page.goto('/jeux?filtre=saison&tri=progression');
+      // Saison finie : plus aucun jeu ne compte, et rien ne doit le laisser croire.
+      if (seasonState(SEASON) === 'ended') {
+        await page.goto('/jeux?vue=grille');
+        await expect(page.locator('.game-card').first()).toBeVisible();
+        await expect(page.locator('.season-badge')).toHaveCount(0);
+        return;
+      }
+      await page.goto('/jeux?vue=grille&filtre=saison&tri=progression');
       await expect(page.locator('.season-badge').first()).toBeVisible();
       await page.locator('.game-card').first().click();
       await expect(page.getByText('Ce jeu compte pour la saison.')).toBeVisible();
