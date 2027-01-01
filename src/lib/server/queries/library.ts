@@ -62,6 +62,8 @@ interface GameFilters {
   /** Difficulté moyenne donnée par les avis ; un jeu sans avis n'en a pas. */
   difficulty?: Difficulty;
   showAdult?: boolean;
+  /** Tirer des jeux jamais finis au lieu de lire une page (`drawGame`). */
+  draw?: boolean;
 }
 
 /** Bibliothèque d'un joueur : les versions d'un même jeu forment une seule carte. */
@@ -106,6 +108,7 @@ async function listLibrary(
               family: entry.family,
               seasonEligible: entry.seasonEligible,
               store: null,
+              updatedAt: null,
             },
           ]
         : [];
@@ -181,6 +184,7 @@ export async function listGames(
         totalAchievements: true,
         tier: true,
         platformGameId: true,
+        updatedAt: true,
       },
     }),
     db.game.count({ where }),
@@ -204,6 +208,33 @@ export async function listGames(
     })),
     total,
   };
+}
+
+/**
+ * Un jeu de la bibliothèque à finir, au hasard parmi ceux que gardent les filtres. Le site ne sait
+ * pas qu'un succès est devenu impossible : un succès que personne au monde n'a, dans un jeu dont les
+ * autres ont un taux, en est le meilleur signe. Ces jeux, et `except` (celui qui vient de sortir),
+ * ne sortent que s'il n'y a rien d'autre.
+ */
+export async function drawGame(
+  filters: Omit<GameFilters, 'sort' | 'page' | 'draw'> & { ownerId: string },
+  except?: string,
+) {
+  const { games } = await listGames(
+    { ...filters, sort: 'nom', page: 1, draw: true },
+    filters.ownerId,
+  );
+  const stuck = await db.$queryRaw<{ gameId: string }[]>`
+    SELECT a."gameId"
+    FROM "Achievement" a
+    LEFT JOIN "UserAchievement" ua ON ua."achievementId" = a.id AND ua."userId" = ${filters.ownerId}
+    WHERE a."gameId" = ANY(${games.map((game) => game.id)}::text[])
+    GROUP BY a."gameId"
+    HAVING max(a."globalRarity") > 0
+      AND bool_or(a."globalRarity" <= 0 AND ua."achievementId" IS NULL)`;
+  const avoided = new Set(stuck.map(({ gameId }) => gameId));
+  const others = games.filter((game) => game.id !== except);
+  return others.find((game) => !avoided.has(game.id)) ?? others[0] ?? games[0] ?? null;
 }
 
 /**

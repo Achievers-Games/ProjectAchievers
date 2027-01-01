@@ -41,6 +41,68 @@ test.describe('étagère des jeux', () => {
     await expect(shelf(page).locator('a:focus')).toHaveCount(1);
   });
 
+  test('range les jeux par étages selon le tri, sans répéter une étiquette', async ({ page }) => {
+    await login(page);
+    await page.goto('/jeux');
+    const floors = shelf(page).locator('[data-floor]');
+    await expect(
+      floors.filter({ has: page.getByRole('heading', { name: 'H', exact: true }) }),
+    ).toContainText('Hades');
+    await page.goto('/jeux?tri=progression');
+    await expect(floors.first()).toHaveAttribute('data-floor', '100 %');
+    await expect(floors.first()).toContainText('Hades');
+    for (const sort of ['nom', 'progression', 'recent', 'succes', 'rarete', 'note', 'difficulte'])
+      for (const order of ['asc', 'desc']) {
+        await page.goto(`/jeux?tri=${sort}&ordre=${order}`);
+        const labels = await floors.evaluateAll((all) =>
+          all.map((floor) => floor.getAttribute('data-floor')),
+        );
+        expect(labels.length).toBeGreaterThan(0);
+        expect(new Set(labels).size, `${sort} ${order}`).toBe(labels.length);
+      }
+  });
+
+  test('tire un jeu à finir, en propose un autre et range tout', async ({ page }) => {
+    await page.goto('/jeux');
+    await expect(page.getByRole('button', { name: 'Trouve un jeu à finir' })).toHaveCount(0);
+    await login(page);
+    await page.goto('/jeux');
+    await ready(page);
+    await closePops(page);
+    await page.getByRole('button', { name: 'Trouve un jeu à finir' }).click();
+    const open = page.locator('dialog.open');
+    await expect(open.getByRole('link', { name: 'Voir la fiche' })).toBeVisible({
+      timeout: 12_000,
+    });
+    const first = await open.getAttribute('aria-label');
+    expect(first).not.toBe('Hades');
+    await expect
+      .poll(async () => {
+        const again = open.getByRole('button', { name: 'Un autre !' });
+        if (await again.isVisible()) await again.click();
+        return open.count();
+      })
+      .toBe(0);
+    await expect(open).toBeVisible({ timeout: 12_000 });
+    expect(await open.getAttribute('aria-label')).not.toBe(first);
+    await expect
+      .poll(async () => {
+        await page.keyboard.press('Escape');
+        return page.locator('dialog[open]').count();
+      })
+      .toBe(0);
+  });
+
+  test('dit quand les filtres ne laissent rien à finir', async ({ page }) => {
+    await login(page);
+    await page.goto('/jeux?q=hades');
+    await ready(page);
+    await closePops(page);
+    await page.getByRole('button', { name: 'Trouve un jeu à finir' }).click();
+    await expect(page.getByText('Rien à finir avec ces filtres.')).toBeVisible();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  });
+
   test('mène à la fiche depuis la boîte ouverte au clavier', async ({ page }) => {
     await page.goto('/jeux?q=hades');
     await ready(page);

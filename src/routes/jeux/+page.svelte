@@ -8,11 +8,13 @@
   import { onDestroy, untrack } from 'svelte';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
+  import Dices from '@lucide/svelte/icons/dices';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
   import Library from '@lucide/svelte/icons/library';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
   import Empty from '#lib/components/Empty.svelte';
   import FramedGameCard from '#lib/components/FramedGameCard.svelte';
+  import GameDraw from '#lib/components/GameDraw.svelte';
   import GameShelf from '#lib/components/GameShelf.svelte';
   import TierLegend from '#lib/components/TierLegend.svelte';
   import { PLATFORM_LABELS, tierLabel, tierRule } from '#lib/labels';
@@ -211,6 +213,23 @@
   /** Un jeu à acheter porte un lien vers sa boutique : il reste en carte. */
   const shelf = $derived(data.params.vue === 'boites' && data.params.filtre !== 'non-possedes');
 
+  /** Sa propre bibliothèque, sauf les vues où il n'y a rien à finir. */
+  const canDraw = $derived(
+    Boolean(data.user) &&
+      !data.player &&
+      games.length > 0 &&
+      !['termines', 'caches', 'non-possedes'].includes(data.params.filtre ?? ''),
+  );
+  let drawing = $state(false);
+  let drawProblem = $state<'none' | 'failed' | undefined>();
+
+  /** Le tirage garde les filtres de la page et porte sur toute la bibliothèque, pas sur sa suite. */
+  async function drawGame(except?: string) {
+    const response = await fetch(`/api/jeux/hasard${hrefWith({ sauf: except ?? null }).slice(5)}`);
+    if (!response.ok) throw new Error(`Réponse ${response.status}`);
+    return (await response.json()) as GameListItem | null;
+  }
+
   const hrefOf = (game: { slug: string }) =>
     data.player
       ? `/jeux/${game.slug}?joueur=${encodeURIComponent(data.player.handle)}`
@@ -253,9 +272,29 @@
 />
 
 <div class="space-y-5">
-  <div class="flex items-baseline justify-between gap-4">
-    <h1>{heading}</h1>
-    <p class="tabular text-sm text-muted">{m.count_games({ count: data.total })}</p>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <div class="flex items-baseline gap-4">
+      <h1>{heading}</h1>
+      <p class="tabular text-sm text-muted">{m.count_games({ count: data.total })}</p>
+    </div>
+    {#if canDraw}
+      <div class="flex flex-wrap items-center gap-3 sm:flex-row-reverse">
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick={() => {
+            drawProblem = undefined;
+            drawing = true;
+          }}
+        >
+          <Dices size={18} aria-hidden="true" />
+          {m.draw_button()}
+        </button>
+        <p class="text-sm text-muted" role="status">
+          {#if drawProblem === 'none'}{m.draw_none()}{:else if drawProblem}{m.action_failed()}{/if}
+        </p>
+      </div>
+    {/if}
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
@@ -491,6 +530,19 @@
     </nav>
   {/if}
 </div>
+
+{#if drawing}
+  <GameDraw
+    pool={games}
+    draw={drawGame}
+    {hrefOf}
+    onpick={(id, cover) => (picked[id] = cover)}
+    onclose={(problem) => {
+      drawing = false;
+      drawProblem = problem;
+    }}
+  />
+{/if}
 
 <style>
   .tier-filter:hover,

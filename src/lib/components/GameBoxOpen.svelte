@@ -20,6 +20,7 @@
   import { onMount, tick } from 'svelte';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import Dices from '@lucide/svelte/icons/dices';
   import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import X from '@lucide/svelte/icons/x';
   import { m } from '#lib/paraglide/messages';
@@ -50,6 +51,7 @@
     onclose,
     onmove,
     onpick,
+    onagain,
   }: {
     games: ShelfGame[];
     start: number;
@@ -59,6 +61,8 @@
     onclose: (slug: string) => void;
     onmove: (index: number) => void;
     onpick: (gameId: string, cover: EditionCover) => void;
+    /** Tirée au sort, la boîte propose d'en tirer une autre, une fois rangée. */
+    onagain?: () => void;
   } = $props();
 
   // L'étagère suit `index` par `onmove` : `start` ne sert qu'à l'ouverture.
@@ -202,7 +206,7 @@
     await play(box, [{ transform: spread() }, { transform: FRONT }], duration, SWING);
   }
 
-  async function close() {
+  async function close(done = onclose) {
     if (busy) return;
     busy = true;
     await fold();
@@ -218,7 +222,7 @@
       ],
       620,
     );
-    onclose(game.slug);
+    done(game.slug);
   }
 
   async function move(step: 1 | -1) {
@@ -372,7 +376,7 @@
     {#if failed}<p class="failure" role="alert">{m.action_failed()}</p>{/if}
     <div class="actions">
       <a href={hrefOf(game)}>{m.box_open_game()}</a>
-      <button type="button" onclick={close}>{m.box_put_away()}</button>
+      <button type="button" onclick={() => close()}>{m.box_put_away()}</button>
     </div>
   </div>
 {/snippet}
@@ -385,6 +389,7 @@
   class:shown
   class:open
   class:turned
+  class:drawn={onagain}
   oncancel={(event) => {
     event.preventDefault();
     void close();
@@ -451,11 +456,17 @@
       <ChevronRight size={20} aria-hidden="true" />
     </button>
   {/if}
+  {#if onagain}
+    <button type="button" class="round again" onclick={() => close(onagain)}>
+      <Dices size={18} aria-hidden="true" />
+      {m.draw_again()}
+    </button>
+  {/if}
   <button type="button" class="round flip" aria-pressed={turned} onclick={flip}>
     <RotateCw size={18} aria-hidden="true" />
     {turned ? m.box_flip_back() : m.box_flip()}
   </button>
-  <button type="button" class="round close" aria-label={m.box_put_away()} onclick={close}>
+  <button type="button" class="round close" aria-label={m.box_put_away()} onclick={() => close()}>
     <X size={20} aria-hidden="true" />
   </button>
 </dialog>
@@ -922,6 +933,23 @@
     font-size: 14px;
     font-weight: 600;
   }
+  .again {
+    top: 20px;
+    left: 20px;
+    grid-auto-flow: column;
+    gap: 8px;
+    width: auto;
+    padding: 0 18px;
+    border-color: transparent;
+    border-radius: 22px;
+    background: #623ee2;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .again:hover {
+    background: #5231c9;
+  }
   .previous {
     top: calc(50% - 22px);
     left: 20px;
@@ -987,6 +1015,19 @@
     .flip {
       top: 12px;
       right: 66px;
+    }
+    .again {
+      top: 12px;
+      left: 12px;
+    }
+  }
+  /* Trois boutons ne tiennent pas en haut d'un petit téléphone : celui-ci ne garde que son icône. */
+  @media (max-width: 480px) {
+    .drawn .flip {
+      gap: 0;
+      width: 44px;
+      padding: 0;
+      font-size: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {

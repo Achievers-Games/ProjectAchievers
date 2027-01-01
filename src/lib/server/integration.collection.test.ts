@@ -6,6 +6,7 @@ import {
   bestCards,
   cardFeed,
   collectors,
+  drawGame,
   listGames,
   profileCards,
   userCards,
@@ -313,6 +314,46 @@ describe('filtres par niveau', () => {
       `${PREFIX} prismatique loin`,
       `${PREFIX} presque`,
     ]);
+  });
+
+  it('tire un jeu à finir, en évitant les finis, les infaisables et celui qui vient de sortir', async () => {
+    const { ownerId } = await library();
+    const draw = (except?: string, filters = {}) => drawGame({ ownerId, ...filters }, except);
+    const add = async (name: string, rarities: number[]) => {
+      const game = await db.game.create({
+        data: {
+          platform: 'STEAM',
+          platformGameId: `${PREFIX}-${Math.random()}`,
+          name: `${PREFIX} ${name}`,
+          slug: `${PREFIX}-${Math.random().toString(36).slice(2)}`,
+          totalAchievements: rarities.length,
+          achievements: {
+            create: rarities.map((globalRarity, index) => ({
+              platformAchievementId: String(index),
+              name: String(index),
+              globalRarity,
+            })),
+          },
+        },
+      });
+      await db.userGame.create({ data: { userId: ownerId, gameId: game.id, totalCount: 2 } });
+      return game;
+    };
+    await add('infaisable', [40, 0]);
+    // Aucun taux connu : rien ne dit que le jeu est infaisable.
+    await add('sans taux', [0, 0]);
+
+    const names = new Set<string>();
+    for (let index = 0; index < 40; index++) names.add((await draw())!.name);
+    expect([...names].sort()).toEqual(
+      ['debut', 'presque', 'sans taux'].map((name) => `${PREFIX} ${name}`),
+    );
+
+    const first = (await draw())!;
+    for (let index = 0; index < 5; index++) expect((await draw(first.id))!.id).not.toBe(first.id);
+    // Seul jeu possible, il sort quand même.
+    expect((await draw(undefined, { q: 'infaisable' }))?.name).toBe(`${PREFIX} infaisable`);
+    expect(await draw(undefined, { q: 'platine' })).toBeNull();
   });
 
   it('met les exemplaires multiples devant une carte rare seule', async () => {

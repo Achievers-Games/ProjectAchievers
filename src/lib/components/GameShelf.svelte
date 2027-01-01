@@ -2,12 +2,12 @@
   import { tick } from 'svelte';
   import { formatNumber, formatPercent, editionLabel } from '#lib/labels';
   import type { EditionCover } from '#lib/game-box';
-  import { isComplete } from '#lib/collection';
+  import { floorLabel, shelfFloors, type Floor } from '#lib/shelf-floors';
   import GameBoxOpen, { type ShelfGame } from './GameBoxOpen.svelte';
-  import GameBoxSide from './GameBoxSide.svelte';
+  import ShelfBox from './ShelfBox.svelte';
 
   /**
-   * Les jeux rangés par la tranche. Survolée (ou touchée une fois), une boîte sort du rang et montre
+   * Les jeux rangés par la tranche, avec un étage par palier du tri. Survolée (ou touchée une fois), une boîte sort du rang et montre
    * sa couverture ; un clic l'ouvre. Chaque boîte reste un vrai lien vers sa fiche, pour les robots,
    * les nouveaux onglets et les visiteurs sans JavaScript.
    */
@@ -16,12 +16,16 @@
     hrefOf,
     onpick,
   }: {
-    games: ShelfGame[];
+    games: (ShelfGame & { floor: Floor })[];
     hrefOf: (game: ShelfGame) => string;
     onpick: (gameId: string, cover: EditionCover) => void;
   } = $props();
 
-  let list = $state<HTMLUListElement>();
+  /** Le plus petit téléphone en range au moins autant : assez d'étiquettes pour chaque rangée. */
+  const MIN_PER_ROW = 11;
+  const floors = $derived(shelfFloors(games));
+
+  let list = $state<HTMLElement>();
   let out = $state<string | null>(null);
   let opened = $state<number | null>(null);
   /** Décalage d'une boîte du bord, pour que sa couverture reste dans le meuble. */
@@ -83,8 +87,8 @@
 </script>
 
 <!-- Les gestes ne font que sortir une boîte ; au clavier, le lien prend le focus et l'ouvre. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<ul
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div
   bind:this={list}
   class="shelf"
   data-testid="game-shelf"
@@ -96,43 +100,53 @@
   {onfocusin}
   onfocusout={() => opened === null && pull(null)}
 >
-  {#each games as game, index (game.id)}
-    {@const isOut = out === game.slug}
-    {@const progress = game.progress}
-    <li
-      class="slot"
-      class:out={isOut}
-      class:taken={opened !== null && games[opened]?.slug === game.slug}
-      data-box={game.slug}
-      style:--shift={isOut ? `${shift}px` : undefined}
-      style:--order={index % 36}
-    >
-      <a href={hrefOf(game)} data-sveltekit-preload-data="false" draggable="false">
-        <span class="sr-only">
-          {game.name}, {editionLabel(game)}{#if progress}, {formatPercent(progress.completion)}{/if}
-        </span>
-      </a>
-      <span class="box">
-        <GameBoxSide {game} side="spine" detailed={isOut} complete={isComplete(progress)} />
-        {#if isOut}
-          <span class="front"
-            ><GameBoxSide {game} side="cover" detailed live={opened === null} /></span
+  {#each floors as { floor, start, shared, games: row } (start)}
+    {@const label = floorLabel(floor)}
+    <section class="floor" class:shared data-floor={label}>
+      <!-- L'étiquette revient à chaque rangée ; celles qui dépassent de l'étage sont coupées. -->
+      <div class="tags" class:letter={floor.by === 'nom'}>
+        <h2>{label}</h2>
+        {#each { length: Math.ceil(row.length / MIN_PER_ROW) - 1 }, line (line)}
+          <span aria-hidden="true" style:--rank={line + 1}>{label}</span>
+        {/each}
+      </div>
+      <ul>
+        {#each row as game, index (game.id)}
+          {@const isOut = out === game.slug}
+          {@const taken = opened !== null && games[opened]?.slug === game.slug}
+          {@const progress = game.progress}
+          <li
+            class="slot"
+            class:out={isOut}
+            class:taken
+            data-box={game.slug}
+            style:--shift={isOut ? `${shift}px` : undefined}
+            style:--order={(start + index) % 36}
           >
-        {/if}
-      </span>
-      {#if isOut}
-        <span class="label" aria-hidden="true">
-          <b>{game.name}</b>
-          {#if progress && game.totalAchievements}
-            <span class="tabular">
-              {formatNumber(progress.unlockedCount)} / {formatNumber(game.totalAchievements)}
-            </span>
-          {/if}
-        </span>
-      {/if}
-    </li>
+            <a href={hrefOf(game)} data-sveltekit-preload-data="false" draggable="false">
+              <span class="sr-only">
+                {game.name}, {editionLabel(game)}{#if progress}, {formatPercent(
+                    progress.completion,
+                  )}{/if}
+              </span>
+            </a>
+            <ShelfBox {game} out={isOut} {taken} live={opened === null} />
+            {#if isOut}
+              <span class="label" aria-hidden="true">
+                <b>{game.name}</b>
+                {#if progress && game.totalAchievements}
+                  <span class="tabular">
+                    {formatNumber(progress.unlockedCount)} / {formatNumber(game.totalAchievements)}
+                  </span>
+                {/if}
+              </span>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
   {/each}
-</ul>
+</div>
 
 {#if opened !== null && games[opened]}
   <GameBoxOpen
@@ -155,9 +169,7 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
-    margin: 0;
     padding: 0 10px;
-    list-style: none;
     border: 12px solid rgb(var(--raised));
     border-bottom-width: 0;
     border-radius: var(--radius-lg);
@@ -176,6 +188,71 @@
       linear-gradient(rgb(0 0 0 / 0.5), transparent 14%) 0 0 / 100% var(--row),
       rgb(var(--surface));
     box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+  }
+  .floor {
+    position: relative;
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .floor ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Les lettres de quelques jeux se suivent sur le même étage, chacune dans son casier. */
+  .shared {
+    flex: none;
+    min-width: 66px;
+    margin-right: 10px;
+    padding-right: 20px;
+  }
+  .shared::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 var(--plank) auto;
+    width: 8px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, rgb(var(--line)), rgb(var(--ink)) 14%),
+      rgb(var(--raised))
+    );
+    box-shadow: 4px 0 10px rgb(0 0 0 / 0.45);
+  }
+  .tags {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .tags > * {
+    position: absolute;
+    left: 0;
+    top: calc(var(--row) * (var(--rank, 0) + 1) - var(--plank) + 6px);
+    min-width: 30px;
+    height: 23px;
+    padding: 0 10px;
+    border-radius: 3px;
+    background: #f1eff9;
+    color: #1a162c;
+    font: 600 13px/23px var(--font-sans);
+    letter-spacing: 0;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+  .tags.letter > * {
+    padding: 0 8px;
+    font:
+      900 21px/23px 'Sofia Sans Extra Condensed',
+      var(--font-sans);
+  }
+  /* L'étage continue : la même étiquette, en retrait. */
+  .tags > span {
+    background: rgb(var(--raised));
+    color: rgb(var(--muted));
+    box-shadow: inset 0 0 0 1px rgb(var(--line));
   }
   .slot {
     position: relative;
@@ -206,46 +283,8 @@
   .out a:focus-visible {
     outline: 0;
   }
-  .box {
-    --turn: 0deg;
-    position: absolute;
-    top: 0;
-    left: 50%;
-    display: block;
-    width: calc(14 * var(--u));
-    height: 100%;
-    margin-left: calc(-7 * var(--u));
-    pointer-events: none;
-    transform-style: preserve-3d;
-    transform: perspective(1200px)
-      translate3d(calc(-67.5 * var(--u) * sin(var(--turn)) + var(--shift, 0px)), 0, 0)
-      rotateY(calc(-1 * var(--turn)));
-    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1);
-  }
-  .out .box {
-    --turn: 61deg;
-    transform: perspective(1200px)
-      translate3d(
-        calc(-67.5 * var(--u) * sin(var(--turn)) + var(--shift, 0px)),
-        calc(-6 * var(--u)),
-        90px
-      )
-      rotateY(calc(-1 * var(--turn)));
-    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .taken .box,
   .taken .label {
     visibility: hidden;
-  }
-  .front {
-    position: absolute;
-    top: 0;
-    left: 100%;
-    width: calc(135 * var(--u));
-    height: 100%;
-    transform-origin: 0 50%;
-    transform: rotateY(90deg);
-    transform-style: preserve-3d;
   }
   .label {
     position: absolute;
@@ -284,10 +323,6 @@
   @media (prefers-reduced-motion: reduce) {
     .slot {
       animation: none;
-    }
-    .box,
-    .out .box {
-      transition: none;
     }
   }
 </style>

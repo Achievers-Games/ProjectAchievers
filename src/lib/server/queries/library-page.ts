@@ -17,7 +17,12 @@ interface LibraryFilters {
   tier?: number;
   difficulty?: Difficulty;
   showAdult?: boolean;
+  /** Au lieu d'une page, quelques jeux jamais finis, tirés au hasard. */
+  draw?: boolean;
 }
+
+/** De quoi écarter du tirage un jeu infaisable ou celui qui vient de sortir. */
+const DRAWN = 12;
 
 /** Paginer les familles avant de charger leurs images et leurs versions. */
 export async function libraryPage(
@@ -59,7 +64,9 @@ export async function libraryPage(
   const reviewed =
     filters.sort === 'note' || filters.sort === 'difficulte' || Boolean(filters.difficulty);
   const [easiest, hardest] = filters.difficulty ? DIFFICULTY_RANGES[filters.difficulty] : [0, 0];
-  const ordering = Prisma.sql`${order} name COLLATE "fr-x-icu" ${nameDirection}, family`;
+  const ordering = filters.draw
+    ? Prisma.sql`random()`
+    : Prisma.sql`${order} name COLLATE "fr-x-icu" ${nameDirection}, family`;
   const name = filters.q ? matchesGameName(Prisma.sql`g.name`, filters.q) : Prisma.sql`true`;
   const [result] = await db.$queryRaw<
     { total: bigint; entries: { family: string; seasonEligible: boolean }[] }[]
@@ -105,10 +112,11 @@ export async function libraryPage(
         ${filters.status === 'termines' ? Prisma.sql`AND s.earned > 0` : Prisma.empty}
         ${filters.status === 'restants' ? Prisma.sql`AND ((s.copies > 0 AND n.completion IS NOT NULL) OR (best.completion < 100 AND best."totalAchievements" > 0))` : Prisma.empty}
         ${filters.status === 'saison' ? Prisma.sql`AND s."seasonEligible"` : Prisma.empty}
+        ${filters.draw ? Prisma.sql`AND s.copies = 0 AND best.completion < 100 AND best."totalAchievements" > 0` : Prisma.empty}
     ), page AS (
       SELECT family, "seasonEligible", row_number() OVER (ORDER BY ${ordering}) AS position
-      FROM cards ORDER BY ${ordering}
-      LIMIT ${PAGE_SIZE} OFFSET ${(filters.page - 1) * PAGE_SIZE}
+      FROM cards ORDER BY ${filters.draw ? Prisma.sql`position` : ordering}
+      LIMIT ${filters.draw ? DRAWN : PAGE_SIZE} OFFSET ${filters.draw ? 0 : (filters.page - 1) * PAGE_SIZE}
     )
     SELECT (SELECT count(*) FROM cards) AS total,
       COALESCE(jsonb_agg(jsonb_build_object('family', family, 'seasonEligible', "seasonEligible") ORDER BY position), '[]'::jsonb) AS entries

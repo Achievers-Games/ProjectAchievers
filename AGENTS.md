@@ -31,6 +31,10 @@ Un cadre vaut pour une catégorie de jeux, jamais pour un seul. Chacun existe en
 
 Format voulu par l’utilisateur (janvier 2027) : la carte et la boîte dépliée montrent la même zone, depuis la même image, pour ne pas multiplier les versions. C’est une zone de 1188 × 620 dans la library hero de Steam (1920 × 620), cadrée une seule fois par illustration : `VUE` dans `cards.js`, `full.jpg` à cette taille, `fitted` dans `card-catalogue.json`. Boîte fermée, on voit la droite de la zone (tranche, puis face). Une illustration peut être en miroir : `cards.js` retourne son canvas (`--flip`) et la souris, et `full.jpg` est déjà retournée. Mesures : `card-art.ts`.
 
+## Étagère de la page Jeux
+
+Chaque tri range les boîtes par étages, avec une étiquette sur la planche (demande de l’utilisateur, janvier 2027) : lettres pour le nom, paliers pour le reste. Les paliers sont des listes en tête de `shelf-floors.ts` ; ils doivent mesurer ce que mesure le tri de `library-page.ts`, sinon un étage revient deux fois. Les lettres de moins de huit jeux partagent leur étage (`SMALL_FLOOR`). « Trouve un jeu à finir » (`GameDraw.svelte`, `drawGame`) tire au sort dans toute la bibliothèque selon les filtres, et évite les jeux dont un succès n’a été obtenu par personne au monde.
+
 ## Ouverture des boosters
 
 Direction retenue par l’utilisateur (janvier 2027) : on maintient le logo, qui se remplit jusqu’à 100 % (Relief), 200 % (Vivante) ou 300 % (Mythique), puis cinq lumières identiques donnent les cartes une à une. Règles à garder : la carte reste toujours entière dans son cadre, jamais zoomée en plein écran ; l’image d’une Vivante ou d’une Mythique ne se montre pas avant que son dos éclate, même en noir et blanc ; pas de fausse Vivante avant une Mythique ; 300 % reste affiché environ 1,7 s avec un seul son ; le dos a la taille exacte de la carte. `BoosterReveal.svelte` mène la scène, `src/lib/booster-reveal/` porte le fond, les étincelles et les sons ; page d’essai : `/dev/boosters`. Sur téléphone, rien ne doit animer `filter` ou `box-shadow`, et le fond s’arrête dès qu’un décor le recouvre.
