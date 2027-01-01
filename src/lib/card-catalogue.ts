@@ -48,12 +48,14 @@ export interface CatalogueIllustration {
 export const CARD_CATALOGUE: readonly CatalogueGame[] = data.games as readonly CatalogueGame[];
 
 /**
- * Un jeu en cours : ses premières raretés sont publiées pour être vérifiées en modération. Il ne
- * passe ni en base ni dans les boosters. Il rejoint `games` une fois ses trois raretés prêtes.
+ * Un jeu en cours : ses premières raretés sont publiées pour être vérifiées en modération. Il
+ * rejoint `games` une fois ses trois raretés prêtes.
  */
 export interface DraftGame {
   name: string;
   steamAppId: string;
+  /** Ses cartes sont validées : elles sortent des boosters sans attendre les raretés qui manquent. */
+  enabled?: boolean;
   version: number;
   editions: Partial<Record<EditionKind, string>>;
   artwork?: string;
@@ -61,6 +63,12 @@ export interface DraftGame {
 }
 
 export const CARD_DRAFTS: readonly DraftGame[] = data.drafts as readonly DraftGame[];
+
+/** Les jeux recopiés en base : le catalogue, et les jeux en cours dont les cartes sont validées. */
+export const DRAWABLE_GAMES: readonly (CatalogueGame | DraftGame)[] = [
+  ...CARD_CATALOGUE,
+  ...CARD_DRAFTS.filter((game) => game.enabled),
+];
 
 /** Le préfixe public des cartes publiées. */
 export const CARDS_URL = '/cartes';

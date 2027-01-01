@@ -1,9 +1,8 @@
-import { EDITIONS } from '#lib/boosters';
 import {
-  CARD_CATALOGUE,
+  DRAWABLE_GAMES,
   draftCardPaths,
-  publishedCardPath,
   type CatalogueGame,
+  type DraftGame,
 } from '#lib/card-catalogue';
 import { logger } from '#lib/logger';
 import type { EditionKind } from '#prisma';
@@ -17,7 +16,9 @@ const log = logger('Catalogue de cartes');
  * personne n'a encore importé attend : sa famille n'existe pas tant que le jeu n'est pas en base.
  * Renvoie le nombre de jeux recopiés.
  */
-export async function syncCardCatalogue(catalogue: readonly CatalogueGame[] = CARD_CATALOGUE) {
+export async function syncCardCatalogue(
+  catalogue: readonly (CatalogueGame | DraftGame)[] = DRAWABLE_GAMES,
+) {
   const games = await db.game.findMany({
     where: {
       platform: 'STEAM',
@@ -33,6 +34,11 @@ export async function syncCardCatalogue(catalogue: readonly CatalogueGame[] = CA
     if (!familyKey) continue;
     listed.push(familyKey);
     const artwork = entry.artwork ?? null;
+    const enabled = entry.enabled ?? false;
+    const base = Object.entries(draftCardPaths(entry)).map(([kind, assetPath]) => ({
+      kind: kind as EditionKind,
+      assetPath,
+    }));
     const others = (entry.illustrations ?? []).flatMap((illustration) =>
       Object.entries(draftCardPaths(illustration)).map(([kind, assetPath]) => ({
         kind: kind as EditionKind,
@@ -44,14 +50,14 @@ export async function syncCardCatalogue(catalogue: readonly CatalogueGame[] = CA
     await db.$transaction([
       db.cardFamily.upsert({
         where: { familyKey },
-        create: { familyKey, enabled: entry.enabled },
-        update: { enabled: entry.enabled },
+        create: { familyKey, enabled },
+        update: { enabled },
       }),
-      ...EDITIONS.map((kind) =>
+      ...base.map(({ kind, assetPath }) =>
         db.gameEdition.upsert({
           where: { familyKey_kind_variant: { familyKey, kind, variant: 'base' } },
-          create: { familyKey, kind, artwork, assetPath: publishedCardPath(entry, kind) },
-          update: { artwork, assetPath: publishedCardPath(entry, kind) },
+          create: { familyKey, kind, artwork, assetPath },
+          update: { artwork, assetPath },
         }),
       ),
       ...others.map(({ kind, variant, artwork, assetPath }) =>

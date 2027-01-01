@@ -9,6 +9,7 @@ import {
   collectionPage,
   collectionSummary,
   decodeCursor,
+  editionPool,
   openBooster,
 } from './boosters';
 import { profileCardBanner, resolveCardBanner } from './card-banner';
@@ -339,6 +340,30 @@ describe('le catalogue de cartes', () => {
     expect((await db.gameEdition.findUniqueOrThrow({ where: { id: noel.id } })).retired).toBe(
       false,
     );
+  });
+
+  it('fait sortir un jeu sans Mythique quand ses cartes sont validées', async () => {
+    const appId = `${PREFIX}-${Math.random()}`;
+    const familyKey = `${PREFIX}-famille-${Math.random()}`;
+    const game = await upsertGame({
+      platform: 'STEAM',
+      platformGameId: appId,
+      name: `${PREFIX} jeu`,
+    });
+    await db.game.update({ where: { id: game.id }, data: { familyKey, familyLocked: true } });
+    await syncCardCatalogue([
+      {
+        name: 'Jeu',
+        steamAppId: appId,
+        enabled: true,
+        version: 1,
+        editions: { RELIEF: 'a', VIVANTE: 'a' },
+      },
+    ]);
+    const pool = await editionPool(db);
+    const drawn = (kind: 'RELIEF' | 'VIVANTE' | 'MYTHIQUE') =>
+      pool[kind].filter((entry) => entry.familyKey === familyKey).length;
+    expect([drawn('RELIEF'), drawn('VIVANTE'), drawn('MYTHIQUE')]).toEqual([1, 1, 0]);
   });
 
   it('crée la famille et ses trois éditions, les met à jour, et retire un jeu disparu', async () => {
