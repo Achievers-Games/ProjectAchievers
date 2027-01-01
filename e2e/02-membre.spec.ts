@@ -746,8 +746,8 @@ test.describe('membre', () => {
   });
 
   test('repère les jeux qui comptent pour la saison', async ({ page }) => {
-    // Les succès de la seed datent de quelques jours avant son lancement : passé le début de la
-    // saison de quelques semaines, plus aucun n'est antérieur. On en recule un, le temps du test.
+    // Le site de test a une saison en cours, commencée il y a deux semaines (`e2e/vite.config.ts`).
+    // Les succès de la seed sont plus récents : on en recule un d'un mois, le temps du test.
     const database = new URL(process.env.DATABASE_URL!);
     database.pathname = '/achievers_test';
     const client = new pg.Client({ connectionString: database.href });
@@ -762,7 +762,7 @@ test.describe('membre', () => {
           AND ug.completion > 0 AND ug.completion < 100 AND NOT ug.hidden
         ORDER BY ua."unlockedAt" LIMIT 1
       )
-      UPDATE "UserAchievement" ua SET "unlockedAt" = '2026-11-01T00:00:00Z'
+      UPDATE "UserAchievement" ua SET "unlockedAt" = now() - interval '30 days'
       FROM oldest o WHERE ua."userId" = o."userId" AND ua."achievementId" = o."achievementId"
       RETURNING o."userId", o."achievementId", o."unlockedAt"`);
     try {
