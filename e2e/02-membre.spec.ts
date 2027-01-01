@@ -338,7 +338,7 @@ test.describe('membre', () => {
 
   test('montre l’avancement vers l’exemplaire suivant', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?vue=cartes&q=astro');
+    await page.goto('/jeux?q=astro');
     const card = page.locator('main a[data-tier][data-next="2"]');
     await expect(card).toBeVisible();
     await expect(card.getByText('×2 : Steam 40 %')).toBeVisible();
@@ -347,7 +347,7 @@ test.describe('membre', () => {
 
   test('marque les paliers de progression', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?vue=cartes&tri=progression');
+    await page.goto('/jeux?tri=progression');
     await expect(page.locator('main a[data-step]').first()).toBeVisible();
     await expect(page.locator('main a[data-tier] .step-badge')).toHaveCount(0);
   });
@@ -767,9 +767,9 @@ test.describe('membre', () => {
       RETURNING o."userId", o."achievementId", o."unlockedAt"`);
     try {
       await login(page);
-      await page.goto('/jeux?vue=cartes&filtre=saison&tri=progression');
+      await page.goto('/jeux?filtre=saison&tri=progression');
       await expect(page.locator('.season-badge').first()).toBeVisible();
-      await page.locator('.framed-card').first().click();
+      await page.locator('.game-card').first().click();
       await expect(page.getByText('Ce jeu compte pour la saison.')).toBeVisible();
     } finally {
       for (const row of moved.rows)

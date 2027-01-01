@@ -5,7 +5,7 @@ import type { EditionKind, User } from '#prisma';
 import { db } from './db';
 import { setCardsOpeningForTests } from './cards-launch';
 import { chooseCover } from './game-covers';
-import { gamesFromUrl } from './game-list';
+import { shelfFromUrl } from './game-list';
 import { upsertGame } from './sync/store';
 import { PREFIX, setupIntegration } from './test-helpers';
 
@@ -36,7 +36,7 @@ async function collector(completion: number, kinds: EditionKind[]) {
 
 const list = async (viewer: User | null, search = '') =>
   (
-    await gamesFromUrl(
+    await shelfFromUrl(
       new URL(`http://localhost/jeux${search}`),
       viewer && { ...viewer, sessionId: 'test' },
     )

@@ -9,7 +9,6 @@ test.describe('mobile', () => {
     for (const path of [
       '/',
       '/jeux',
-      '/jeux?vue=cartes',
       '/communaute',
       '/jeux/hades',
       '/u/lea',
@@ -23,14 +22,24 @@ test.describe('mobile', () => {
     ]) {
       await page.goto(path);
       await expect(page.getByRole('navigation', { name: 'Navigation mobile' })).toBeVisible();
-      if (path.includes('cartes'))
-        await expect(page.locator('.framed-card canvas').first()).toBeAttached();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
       expect(overflow, `débordement horizontal sur ${path}`).toBe(false);
     }
   });
+});
+
+test('les effets des cartes encadrées ne débordent pas sur téléphone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await login(page);
+  await page.goto('/moderation/jeux?vue=cartes');
+  await expect(page.locator('.framed-card canvas').first()).toBeAttached();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
 });
 
 test.describe('relief au doigt', () => {
@@ -63,7 +72,8 @@ test.describe('relief au doigt', () => {
   test('maintenu, il incline la carte ; glissé, il fait défiler ; posé, il ouvre', async ({
     page,
   }) => {
-    await page.goto('/jeux?vue=cartes');
+    await login(page);
+    await page.goto('/moderation/jeux?vue=cartes');
     await ready(page);
     await closePops(page);
     const card = page.locator('[data-card-motion]').first();
@@ -81,7 +91,7 @@ test.describe('relief au doigt', () => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
     await send('touchEnd');
     await expect.poll(() => look(page)).toBe(0);
-    await expect(page).toHaveURL(/\/jeux\?vue=cartes/);
+    await expect(page).toHaveURL(/\/moderation\/jeux\?vue=cartes/);
 
     await send('touchStart', ...right);
     await slide(right, [right[0], right[1] - 150]);

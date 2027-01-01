@@ -8,18 +8,14 @@
   import { onDestroy, untrack } from 'svelte';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
-  import Dices from '@lucide/svelte/icons/dices';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
-  import Library from '@lucide/svelte/icons/library';
+  import List from '@lucide/svelte/icons/list';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
   import Empty from '#lib/components/Empty.svelte';
-  import FramedGameCard from '#lib/components/FramedGameCard.svelte';
-  import GameDraw from '#lib/components/GameDraw.svelte';
-  import GameShelf from '#lib/components/GameShelf.svelte';
+  import GameCard from '#lib/components/GameCard.svelte';
   import TierLegend from '#lib/components/TierLegend.svelte';
   import { PLATFORM_LABELS, tierLabel, tierRule } from '#lib/labels';
   import { TIERS, TIER_SLUGS } from '#lib/collection';
-  import type { EditionCover } from '#lib/game-box';
   import type { PageData } from './$types';
 
   type GameListItem = PageData['games'][number];
@@ -35,8 +31,6 @@
   });
 
   let extra = $state<GameListItem[]>([]);
-  /** Les images changées depuis l'ouverture de la page : les suites déjà chargées les ignorent. */
-  let picked = $state<Record<string, EditionCover>>({});
   let loadedPages = $state(0);
   let loadedFor = $state<string | null>(null);
   let loading = $state(false);
@@ -45,12 +39,7 @@
 
   /** Un jeu peut changer de rang entre deux pages : il ne doit pas apparaître deux fois. */
   const games = $derived([
-    ...new Map(
-      [...data.games, ...extra].map((game) => [
-        game.id,
-        picked[game.id] ? { ...game, cover: picked[game.id]! } : game,
-      ]),
-    ).values(),
+    ...new Map([...data.games, ...extra].map((game) => [game.id, game])).values(),
   ]);
   const nextPage = $derived(data.params.page + 1 + loadedPages);
   const hasMore = $derived(nextPage <= data.pages);
@@ -103,19 +92,12 @@
   /** Au retour depuis une fiche, la liste revient telle qu'elle était. */
   snapshot<{
     extra: GameListItem[];
-    picked: Record<string, EditionCover>;
     loadedPages: number;
     loadedFor: string | null;
   }>({
-    capture: () => ({
-      extra: $state.snapshot(extra),
-      picked: $state.snapshot(picked),
-      loadedPages,
-      loadedFor,
-    }),
+    capture: () => ({ extra: $state.snapshot(extra), loadedPages, loadedFor }),
     restore: (saved) => {
       extra = saved.extra;
-      picked = saved.picked ?? {};
       loadedPages = saved.loadedPages;
       loadedFor = saved.loadedFor;
     },
@@ -206,35 +188,6 @@
     XONE: 'XBOX',
   };
 
-  const views = [
-    { value: 'boites', label: m.view_boxes(), icon: Library },
-    { value: 'cartes', label: m.view_cards(), icon: LayoutGrid },
-  ];
-  /** Un jeu à acheter porte un lien vers sa boutique : il reste en carte. */
-  const shelf = $derived(data.params.vue === 'boites' && data.params.filtre !== 'non-possedes');
-
-  /** Sa propre bibliothèque, sauf les vues où il n'y a rien à finir. */
-  const canDraw = $derived(
-    Boolean(data.user) &&
-      !data.player &&
-      games.length > 0 &&
-      !['termines', 'caches', 'non-possedes'].includes(data.params.filtre ?? ''),
-  );
-  let drawing = $state(false);
-  let drawProblem = $state<'none' | 'failed' | undefined>();
-
-  /** Le tirage garde les filtres de la page et porte sur toute la bibliothèque, pas sur sa suite. */
-  async function drawGame(except?: string) {
-    const response = await fetch(`/api/jeux/hasard${hrefWith({ sauf: except ?? null }).slice(5)}`);
-    if (!response.ok) throw new Error(`Réponse ${response.status}`);
-    return (await response.json()) as GameListItem | null;
-  }
-
-  const hrefOf = (game: { slug: string }) =>
-    data.player
-      ? `/jeux/${game.slug}?joueur=${encodeURIComponent(data.player.handle)}`
-      : `/jeux/${game.slug}`;
-
   /** La plateforme filtrée n'a rien à montrer parce que le joueur ne l'a pas liée. */
   const toLink = $derived(
     !data.player && !data.params.q
@@ -272,29 +225,9 @@
 />
 
 <div class="space-y-5">
-  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-    <div class="flex items-baseline gap-4">
-      <h1>{heading}</h1>
-      <p class="tabular text-sm text-muted">{m.count_games({ count: data.total })}</p>
-    </div>
-    {#if canDraw}
-      <div class="flex flex-wrap items-center gap-3 sm:flex-row-reverse">
-        <button
-          type="button"
-          class="btn btn-primary"
-          onclick={() => {
-            drawProblem = undefined;
-            drawing = true;
-          }}
-        >
-          <Dices size={18} aria-hidden="true" />
-          {m.draw_button()}
-        </button>
-        <p class="text-sm text-muted" role="status">
-          {#if drawProblem === 'none'}{m.draw_none()}{:else if drawProblem}{m.action_failed()}{/if}
-        </p>
-      </div>
-    {/if}
+  <div class="flex items-baseline justify-between gap-4">
+    <h1>{heading}</h1>
+    <p class="tabular text-sm text-muted">{m.count_games({ count: data.total })}</p>
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
@@ -411,22 +344,15 @@
             aria-hidden="true"
           />{/if}
       </a>
-      <div class="flex rounded border border-line" role="group" aria-label={m.games_layout()}>
-        {#each views as view (view.value)}
-          <a
-            href={hrefWith({ vue: view.value === 'boites' ? null : view.value })}
-            rel="nofollow"
-            data-sveltekit-reset="false"
-            aria-current={data.params.vue === view.value ? 'true' : undefined}
-            class="flex h-9 items-center gap-2 px-3 text-sm transition-colors hover:text-ink"
-            class:bg-raised={data.params.vue === view.value}
-            class:text-muted={data.params.vue !== view.value}
-          >
-            <view.icon size={16} aria-hidden="true" />
-            {view.label}
-          </a>
-        {/each}
-      </div>
+      <a
+        href={hrefWith({ vue: data.params.vue === 'grille' ? 'liste' : null })}
+        rel="nofollow"
+        data-sveltekit-reset="false"
+        class="btn w-9 px-0"
+        aria-label={data.params.vue === 'grille' ? m.view_list() : m.view_grid()}
+      >
+        {#if data.params.vue === 'grille'}<List size={16} />{:else}<LayoutGrid size={16} />{/if}
+      </a>
     </div>
   </div>
 
@@ -449,15 +375,17 @@
     {:else}
       <Empty title={m.games_none_title()}>{m.games_none_text()}</Empty>
     {/if}
-  {:else if shelf}
-    <GameShelf {games} {hrefOf} onpick={(id, cover) => (picked[id] = cover)} />
   {:else}
-    <!-- Les ornements des cadres dépassent des cartes : il leur faut de la place autour. -->
-    <div class="grid gap-x-9 gap-y-12 px-3 py-7 sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      class={data.params.vue === 'liste'
+        ? 'grid gap-2'
+        : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4'}
+    >
       {#each games as game (game.id)}
         {@const card = {
           game,
           progress: game.progress,
+          layout: data.params.vue,
           versions: game.versions,
           tier: game.tier,
           target: game.target,
@@ -465,14 +393,18 @@
           next: game.next,
           seasonEligible: game.seasonEligible,
           review: game.review,
-          cover: game.cover,
-          theme: game.theme,
-          href: hrefOf(game),
+          href: data.player
+            ? `/jeux/${game.slug}?joueur=${encodeURIComponent(data.player.handle)}`
+            : undefined,
         }}
         {#if data.params.filtre === 'non-possedes'}
           <!-- Un jeu à acheter : la carte qu'il donnera, et la boutique juste dessous. -->
-          <div class="flex flex-col gap-5">
-            <div class="min-w-0"><FramedGameCard {...card} /></div>
+          <div
+            class="flex flex-col gap-1.5 {data.params.vue === 'liste'
+              ? 'sm:flex-row sm:items-center'
+              : ''}"
+          >
+            <div class="min-w-0 flex-1"><GameCard {...card} rarity={game.tier} /></div>
             {#if game.store}
               <a
                 href={game.store}
@@ -486,7 +418,7 @@
             {/if}
           </div>
         {:else}
-          <FramedGameCard {...card} />
+          <GameCard {...card} />
         {/if}
       {/each}
     </div>
@@ -530,19 +462,6 @@
     </nav>
   {/if}
 </div>
-
-{#if drawing}
-  <GameDraw
-    pool={games}
-    draw={drawGame}
-    {hrefOf}
-    onpick={(id, cover) => (picked[id] = cover)}
-    onclose={(problem) => {
-      drawing = false;
-      drawProblem = problem;
-    }}
-  />
-{/if}
 
 <style>
   .tier-filter:hover,

@@ -256,9 +256,13 @@ describe('calcul de la progression', () => {
     await saveProgress(userId, gameId, [
       { platformAchievementId: '1', unlockedAt: new Date(Date.now() - 2 * hour) },
     ]);
+    // L'horloge de la base peut avancer sur celle des tests (Docker sous Windows) : partir de la sienne.
+    const seen = await db.userAchievement.findFirstOrThrow({
+      where: { userId, achievementId: first!.id },
+    });
     await db.userAchievement.updateMany({
       where: { userId, achievementId: { not: first!.id } },
-      data: { createdAt: new Date(Date.now() + 1000) },
+      data: { createdAt: new Date(seen.createdAt.getTime() + 1000) },
     });
     const recent = await recentUnlocks(userId);
     expect(recent.map((unlock) => unlock.title)).toEqual(['T1']);

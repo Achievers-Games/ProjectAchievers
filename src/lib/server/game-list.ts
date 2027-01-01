@@ -51,13 +51,7 @@ const query = z.object({
   // Le jeu qui vient de sortir du tirage au sort.
   sauf: z.string().max(40).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
-  vue: z
-    .preprocess(
-      // Les anciens liens vers la grille et la liste mènent aux cartes.
-      (value) => (value === 'grille' || value === 'liste' ? 'cartes' : value),
-      z.enum(['boites', 'cartes']),
-    )
-    .catch('boites'),
+  vue: z.enum(['grille', 'liste']).catch('grille'),
   // « platine » était l'ancien nom du niveau : les liens déjà partagés restent valables.
   filtre: z
     .preprocess(
@@ -88,8 +82,8 @@ const query = z.object({
     .catch(undefined),
 });
 
-/** Lecture commune à la page Jeux, au chargement au défilement et au tirage d'un jeu à finir. */
-export async function gamesFromUrl(
+/** Lecture commune à la page Jeux et à l'étagère. */
+async function readGames(
   url: URL,
   user: App.Locals['user'],
   recordTiming?: (metric: string, duration: number) => void,
@@ -153,34 +147,9 @@ export async function gamesFromUrl(
         recordTiming,
       );
 
-  // Une image ne se montre aux autres que sur un jeu fini, comme les bannières des profils.
-  const shownCovers =
-    ownerId && canSeeCards(user)
-      ? games.filter((game) => own || (game.progress?.completion ?? 0) >= 100)
-      : [];
-  const [reviews, themes, covers] = await Promise.all([
-    reviewsOfGames(games.map((game) => game.id)),
-    frameThemes(games.map((game) => game.id)),
-    familyCovers(
-      ownerId ?? '',
-      shownCovers.flatMap((game) => game.family ?? []),
-    ),
-  ]);
-
-  const now = Date.now();
+  const reviews = await reviewsOfGames(games.map((game) => game.id));
   return {
-    games: games.map(({ family, updatedAt, ...game }) => {
-      const review = reviews.get(game.id) ?? null;
-      const images = family ? covers.get(family) : undefined;
-      return {
-        ...game,
-        review,
-        floor: floorOf({ ...game, review, updatedAt }, { sort: tri, ongoing, now }),
-        theme: themes.get(game.id) ?? 'classic',
-        cover: images?.cover ?? null,
-        covers: own ? (images?.choices ?? []) : [],
-      };
-    }),
+    games: games.map((game) => ({ ...game, review: reviews.get(game.id) ?? null })),
     total,
     params: {
       ...params,
@@ -191,5 +160,75 @@ export async function gamesFromUrl(
     },
     player: own ? null : player,
     pages: Math.ceil(total / PAGE_SIZE),
+    ownerId,
+    ongoing,
+  };
+}
+
+/** Lecture commune à la page Jeux et au chargement au défilement. */
+export async function gamesFromUrl(
+  url: URL,
+  user: App.Locals['user'],
+  recordTiming?: (metric: string, duration: number) => void,
+) {
+  const { games, total, params, player, pages } = await readGames(url, user, recordTiming);
+  return {
+    games: games.map(
+      ({ family: _family, updatedAt: _updatedAt, heroUrl: _heroUrl, ...game }) => game,
+    ),
+    total,
+    params,
+    player,
+    pages,
+  };
+}
+
+const shelfView = z.enum(['boites', 'cartes']).catch('boites');
+
+/**
+ * L'étagère, en essai dans la modération (`/moderation/jeux`) : les mêmes jeux, avec leur étage, leur
+ * cadre et leurs images de booster. `draw` tire un jeu à finir au lieu de lire une page.
+ */
+export async function shelfFromUrl(
+  url: URL,
+  user: App.Locals['user'],
+  recordTiming?: (metric: string, duration: number) => void,
+  draw = false,
+) {
+  const { games, total, params, player, pages, ownerId, ongoing } = await readGames(
+    url,
+    user,
+    recordTiming,
+    draw,
+  );
+  // Une image ne se montre aux autres que sur un jeu fini, comme les bannières des profils.
+  const shownCovers =
+    ownerId && canSeeCards(user)
+      ? games.filter((game) => !player || (game.progress?.completion ?? 0) >= 100)
+      : [];
+  const [themes, covers] = await Promise.all([
+    frameThemes(games.map((game) => game.id)),
+    familyCovers(
+      ownerId ?? '',
+      shownCovers.flatMap((game) => game.family ?? []),
+    ),
+  ]);
+
+  const now = Date.now();
+  return {
+    games: games.map(({ family, updatedAt, ...game }) => {
+      const images = family ? covers.get(family) : undefined;
+      return {
+        ...game,
+        floor: floorOf({ ...game, updatedAt }, { sort: params.tri, ongoing, now }),
+        theme: themes.get(game.id) ?? 'classic',
+        cover: images?.cover ?? null,
+        covers: player ? [] : (images?.choices ?? []),
+      };
+    }),
+    total,
+    params: { ...params, vue: shelfView.parse(url.searchParams.get('vue') ?? undefined) },
+    player,
+    pages,
   };
 }

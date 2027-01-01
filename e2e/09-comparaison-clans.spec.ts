@@ -126,11 +126,7 @@ test.describe('comparaison par jeu', () => {
     expect(thread).toBeTruthy();
     await page.goto('/u/marco');
     await page.getByRole('link', { name: /Voir les \d+ jeux/ }).click();
-    await expect(page).toHaveURL(/\/jeux\?/);
-    await ready(page);
     await page.locator(`main a[href="${gameHref}"]`).first().click();
-    // Sur l'étagère, la boîte s'ouvre d'abord ; la fiche est un clic plus loin.
-    await page.locator('dialog[open].open').getByRole('link', { name: 'Voir la fiche' }).click();
     const bubble = page.locator(`main a[href="${thread}"]`);
     await expect(bubble).toHaveAttribute('aria-label', 'Commentaires : 1');
     await bubble.click();

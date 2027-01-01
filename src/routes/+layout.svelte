@@ -349,11 +349,10 @@
   </div>
 </header>
 
-<!-- Tant que la page prend tout l'écran, les effets autour des cartes s'arrêtent à ses bords. -->
 <main
   id="contenu"
   aria-busy={preview ? true : undefined}
-  class="mx-auto max-w-6xl max-[1152px]:overflow-x-clip px-4 pb-24 pt-6 md:pb-12"
+  class="mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12"
 >
   {@render children()}
 </main>

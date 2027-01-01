@@ -5,10 +5,27 @@ const shelf = (page: Page) => page.getByTestId('game-shelf');
 const box = (page: Page, name: string) =>
   shelf(page).locator('[data-box]', { hasText: name }).first();
 
+test('l’étagère n’existe que pour la modération', async ({ page, context }) => {
+  const paths = ['', '/suite', '/hasard'].map((path) => `/moderation/jeux${path}`);
+  const check = async (who: string, status: number) => {
+    for (const path of paths)
+      expect((await context.request.get(path)).status(), `${who} ${path}`).toBe(status);
+  };
+  await check('visiteur', 404);
+  await page.goto('/auth/dev?compte=lea');
+  await check('membre', 404);
+  // Sa page Jeux reste celle d'avant.
+  await page.goto('/jeux');
+  await expect(page.locator('main a.game-card').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Afficher en liste' })).toBeVisible();
+  await login(page);
+  await check('modération', 200);
+});
+
 test.describe('étagère des jeux', () => {
   test('sort une boîte au survol, l’ouvre, passe à la suivante et la range', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux');
+    await page.goto('/moderation/jeux');
     await ready(page);
     await closePops(page);
     const hades = box(page, 'Hades');
@@ -21,7 +38,7 @@ test.describe('étagère des jeux', () => {
       'href',
       /\/jeux\/hades/,
     );
-    await expect(page).toHaveURL(/\/jeux$/);
+    await expect(page).toHaveURL(/\/moderation\/jeux$/);
 
     await expect(open).toHaveClass(/\bopen\b/);
     await expect
@@ -43,17 +60,17 @@ test.describe('étagère des jeux', () => {
 
   test('range les jeux par étages selon le tri, sans répéter une étiquette', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux');
+    await page.goto('/moderation/jeux');
     const floors = shelf(page).locator('[data-floor]');
     await expect(
       floors.filter({ has: page.getByRole('heading', { name: 'H', exact: true }) }),
     ).toContainText('Hades');
-    await page.goto('/jeux?tri=progression');
+    await page.goto('/moderation/jeux?tri=progression');
     await expect(floors.first()).toHaveAttribute('data-floor', '100 %');
     await expect(floors.first()).toContainText('Hades');
     for (const sort of ['nom', 'progression', 'recent', 'succes', 'rarete', 'note', 'difficulte'])
       for (const order of ['asc', 'desc']) {
-        await page.goto(`/jeux?tri=${sort}&ordre=${order}`);
+        await page.goto(`/moderation/jeux?tri=${sort}&ordre=${order}`);
         const labels = await floors.evaluateAll((all) =>
           all.map((floor) => floor.getAttribute('data-floor')),
         );
@@ -63,10 +80,8 @@ test.describe('étagère des jeux', () => {
   });
 
   test('tire un jeu à finir, en propose un autre et range tout', async ({ page }) => {
-    await page.goto('/jeux');
-    await expect(page.getByRole('button', { name: 'Trouve un jeu à finir' })).toHaveCount(0);
     await login(page);
-    await page.goto('/jeux');
+    await page.goto('/moderation/jeux');
     await ready(page);
     await closePops(page);
     await page.getByRole('button', { name: 'Trouve un jeu à finir' }).click();
@@ -95,7 +110,7 @@ test.describe('étagère des jeux', () => {
 
   test('dit quand les filtres ne laissent rien à finir', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?q=hades');
+    await page.goto('/moderation/jeux?q=hades');
     await ready(page);
     await closePops(page);
     await page.getByRole('button', { name: 'Trouve un jeu à finir' }).click();
@@ -104,7 +119,8 @@ test.describe('étagère des jeux', () => {
   });
 
   test('mène à la fiche depuis la boîte ouverte au clavier', async ({ page }) => {
-    await page.goto('/jeux?q=hades');
+    await login(page);
+    await page.goto('/moderation/jeux?q=hades');
     await ready(page);
     const link = box(page, 'Hades').getByRole('link');
     await link.focus();
@@ -114,7 +130,8 @@ test.describe('étagère des jeux', () => {
   });
 
   test('ouvre la fiche dans un nouvel onglet avec Ctrl', async ({ page, context }) => {
-    await page.goto('/jeux?q=hades');
+    await login(page);
+    await page.goto('/moderation/jeux?q=hades');
     await ready(page);
     const tab = context.waitForEvent('page');
     await box(page, 'Hades').click({ modifiers: ['ControlOrMeta'] });
@@ -123,7 +140,8 @@ test.describe('étagère des jeux', () => {
   });
 
   test('retourne la boîte ouverte pour montrer l’illustration en grand', async ({ page }) => {
-    await page.goto('/jeux?q=hades');
+    await login(page);
+    await page.goto('/moderation/jeux?q=hades');
     await ready(page);
     await box(page, 'Hades').click();
     const open = page.locator('dialog[open].open');
@@ -150,14 +168,12 @@ test.describe('étagère des jeux', () => {
   });
 
   test('colorie les images selon l’avancement du joueur', async ({ page }) => {
-    await page.goto('/jeux?vue=cartes');
-    await expect(page.locator('a.framed-card .grey')).toHaveCount(0);
     await login(page);
-    await page.goto('/jeux?vue=cartes&filtre=restants');
+    await page.goto('/moderation/jeux?vue=cartes&filtre=restants');
     const cards = page.locator('a.framed-card');
     await expect(cards.first()).toBeVisible();
     await expect(cards.locator('.grey').first()).toBeVisible();
-    await page.goto('/jeux?vue=cartes&filtre=termines');
+    await page.goto('/moderation/jeux?vue=cartes&filtre=termines');
     await expect(cards.first()).toBeVisible();
     await expect(page.locator('a.framed-card .grey')).toHaveCount(0);
   });
@@ -165,7 +181,8 @@ test.describe('étagère des jeux', () => {
   test('donne à chaque carte le cadre de sa catégorie et lance son effet au survol', async ({
     page,
   }) => {
-    await page.goto('/jeux?vue=cartes&q=hades');
+    await login(page);
+    await page.goto('/moderation/jeux?vue=cartes&q=hades');
     await ready(page);
     await closePops(page);
     const card = page.locator('a.framed-card').first();
@@ -203,7 +220,8 @@ test.describe('étagère des jeux', () => {
   });
 
   test('passe des boîtes aux cartes et revient', async ({ page }) => {
-    await page.goto('/jeux');
+    await login(page);
+    await page.goto('/moderation/jeux');
     await ready(page);
     await expect(page.getByRole('link', { name: 'Boîtes', exact: true })).toHaveAttribute(
       'aria-current',
@@ -221,7 +239,8 @@ test.describe('étagère au doigt', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test('le premier appui sort la boîte, le second l’ouvre', async ({ page }) => {
-    await page.goto('/jeux');
+    await login(page);
+    await page.goto('/moderation/jeux');
     await ready(page);
     const first = shelf(page).locator('[data-box]').first();
     await first.tap();
@@ -240,7 +259,8 @@ test.describe('étagère au doigt', () => {
 test('sans JavaScript, chaque boîte mène à sa fiche', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/jeux?q=hades');
+  await login(page);
+  await page.goto('/moderation/jeux?q=hades');
   await box(page, 'Hades').getByRole('link').click();
   await expect(page).toHaveURL(/\/jeux\/hades/);
   await context.close();
