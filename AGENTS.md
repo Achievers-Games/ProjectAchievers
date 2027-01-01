@@ -25,6 +25,10 @@ La commande `connexion` demande un code secret : la personne la lance elle-même
 
 Avant de créer ou de retoucher une carte, lire intégralement `static/_proto/WORKFLOW-CREATION.md`. Pour un nouveau jeu, préparer Relief, Vivante et Mythique ensemble et vérifier chaque articulation dans le rendu sans VFX avant de valider la scène. Suivre la procédure de vérification du document avant de livrer. Consigner dedans les nouvelles règles de fabrication validées pendant le travail.
 
+## Cadres des cartes
+
+Un cadre vaut pour une catégorie de jeux, jamais pour un seul. Le rangement est automatique (`card-theme.ts`, étiquettes Steam) ; un jeu mal rangé se corrige dans `card-frame-games.json`. Dessins : `card-frame-designs.ts` ; effets au survol : `frame-fx.ts` ; page d’essai : `/dev/cadres-cartes`. Ne pas animer de `filter` dans un cadre : la page tombait de 60 à 40 images par seconde.
+
 ## Cadres d’avatar
 
 Le prototype **Éclipse** (`static/avatar-frames/eclipse/`) a été retenu par l’utilisateur et doit être conservé pour une autre saison. Ne pas le remplacer par les essais de la saison « Finish Them ». Les décisions et emplacements sont conservés dans `static/avatar-frames/catalogue.json`.

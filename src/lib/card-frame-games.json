@@ -1,0 +1,68 @@
+{
+  "underworld": { "1145360": "Hades", "1145350": "Hades II" },
+  "forest": {
+    "261570": "Ori and the Blind Forest",
+    "387290": "Ori and the Blind Forest: Definitive Edition",
+    "1057090": "Ori and the Will of the Wisps",
+    "346110": "ARK: Survival Evolved",
+    "582010": "Monster Hunter: World",
+    "1426210": "It Takes Two",
+    "3527290": "PEAK"
+  },
+  "maple": {
+    "814380": "Sekiro: Shadows Die Twice",
+    "2215430": "Ghost of Tsushima",
+    "2358720": "Black Myth: Wukong"
+  },
+  "laboratory": {
+    "400": "Portal",
+    "620": "Portal 2",
+    "70": "Half-Life",
+    "220": "Half-Life 2",
+    "524220": "NieR:Automata",
+    "1462040": "Final Fantasy VII Remake"
+  },
+  "neon": {
+    "271590": "Grand Theft Auto V",
+    "1091500": "Cyberpunk 2077",
+    "2357570": "Overwatch",
+    "2767030": "Marvel Rivals"
+  },
+  "kingdom": {
+    "72850": "The Elder Scrolls V: Skyrim",
+    "292030": "The Witcher 3: Wild Hunt",
+    "582660": "Black Desert",
+    "1086940": "Baldur's Gate 3",
+    "1245620": "ELDEN RING",
+    "367520": "Hollow Knight",
+    "646570": "Slay the Spire",
+    "2868840": "Slay the Spire 2",
+    "1203620": "Enshrouded"
+  },
+  "shadow": {
+    "424840": "Little Nightmares",
+    "1794680": "Vampire Survivors",
+    "3241660": "R.E.P.O."
+  },
+  "tactical": {
+    "730": "Counter-Strike 2",
+    "311210": "Call of Duty: Black Ops III",
+    "359550": "Tom Clancy's Rainbow Six Siege",
+    "1172470": "Apex Legends",
+    "2183900": "Warhammer 40,000: Space Marine 2"
+  },
+  "abyss": { "264710": "Subnautica" },
+  "cosmos": {
+    "230410": "Warframe",
+    "1085660": "Destiny 2",
+    "1172380": "STAR WARS Jedi: Fallen Order",
+    "2074920": "The First Descendant"
+  },
+  "arcade": { "291550": "Brawlhalla" },
+  "frontier": {
+    "49520": "Borderlands 2",
+    "203160": "Tomb Raider",
+    "548430": "Deep Rock Galactic",
+    "1174180": "Red Dead Redemption 2"
+  }
+}

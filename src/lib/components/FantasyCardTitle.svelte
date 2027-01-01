@@ -1,5 +1,6 @@
 <script lang="ts">
   import { unfoldOnReveal, type CardFrameTheme } from '#lib/card-frame';
+  import { FRAME_DESIGNS } from '#lib/card-frame-designs';
   import type { EditionKind } from '#prisma';
 
   let {
@@ -15,6 +16,9 @@
     kind?: EditionKind;
     theme?: CardFrameTheme;
   } = $props();
+  const design = $derived(
+    theme === 'forest' || theme === 'underworld' ? null : FRAME_DESIGNS[theme],
+  );
   const leaves = [
     { x: 14, y: 29, rotate: -75 },
     { x: 23, y: 25, rotate: 25 },
@@ -42,8 +46,14 @@
   class="fantasy-title"
   data-tier={kind.toLowerCase()}
   class:underworld={theme === 'underworld'}
-  class:maple={theme === 'maple'}
-  class:laboratory={theme === 'laboratory'}
+  class:drawn={design}
+  class:cut={design?.outline === 'cut' || design?.outline === 'pixel'}
+  style:--metal={design
+    ? `linear-gradient(168deg, ${design.metal[0]}, ${design.metal[2]} 34%, ${design.metal[1]} 52%, ${design.metal[2]} 78%, ${design.metal[1]})`
+    : undefined}
+  style:--inlay={design
+    ? `linear-gradient(165deg, ${design.body[0]}, ${design.body[1]} 78%)`
+    : undefined}
   class:compact
   use:unfoldOnReveal={reveal}
 >
@@ -128,20 +138,15 @@
   .underworld .stem {
     stroke: #f0ad77;
   }
-  .maple .plate {
-    background: linear-gradient(168deg, #ffc584, #672129 36%, #c17b51 53%, #26181d 79%, #ae5f43);
+  .drawn .plate {
+    background: var(--metal);
   }
-  .maple .inlay {
-    background: linear-gradient(165deg, #3d171e, #181319 70%, #2a181e);
+  .drawn .inlay {
+    background: var(--inlay);
+    box-shadow: none;
   }
-  .laboratory {
+  .cut {
     --plate-cut: polygon(4% 0, 96% 0, 100% 28%, 100% 72%, 96% 100%, 4% 100%, 0 72%, 0 28%);
-  }
-  .laboratory .plate {
-    background: linear-gradient(175deg, #dcefff, #526a81 38%, #83b9fa 50%, #1c344f 74%, #98bfd5);
-  }
-  .laboratory .inlay {
-    background: linear-gradient(165deg, #23374b, #10171f 78%);
   }
   .inset-line {
     fill: none;

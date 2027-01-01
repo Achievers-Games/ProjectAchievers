@@ -8,7 +8,7 @@
   }
 
   export function previewOf(route: string, target: EventTarget | null): PagePreview {
-    const card = target instanceof Element ? target.closest('a.game-card') : null;
+    const card = target instanceof Element ? target.closest('a.game-card, a.framed-card') : null;
     return {
       route,
       title: card?.querySelector('h3')?.textContent?.trim() || null,

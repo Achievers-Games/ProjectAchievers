@@ -1,4 +1,5 @@
 import { canSeeCards } from './cards-launch';
+import { frameThemes } from './frame-themes';
 import { familyCovers } from './game-covers';
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
@@ -151,8 +152,9 @@ export async function gamesFromUrl(
     ownerId && canSeeCards(user)
       ? games.filter((game) => own || (game.progress?.completion ?? 0) >= 100)
       : [];
-  const [reviews, covers] = await Promise.all([
+  const [reviews, themes, covers] = await Promise.all([
     reviewsOfGames(games.map((game) => game.id)),
+    frameThemes(games.map((game) => game.id)),
     familyCovers(
       ownerId ?? '',
       shownCovers.flatMap((game) => game.family ?? []),
@@ -165,6 +167,7 @@ export async function gamesFromUrl(
       return {
         ...game,
         review: reviews.get(game.id) ?? null,
+        theme: themes.get(game.id) ?? 'classic',
         cover: images?.cover ?? null,
         covers: own ? (images?.choices ?? []) : [],
       };

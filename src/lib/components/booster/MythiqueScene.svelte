@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
   import CardBack from '#lib/components/CardBack.svelte';
+  import FrameFx from '#lib/components/FrameFx.svelte';
   import ThemedCardFrame from '#lib/components/ThemedCardFrame.svelte';
   import FantasyCardTitle from '#lib/components/FantasyCardTitle.svelte';
   import { cardTilt } from '#lib/card-tilt';
@@ -177,7 +178,11 @@
         </span>
         {#if phase === 'burst' && revealFrame && !introPending}
           <span class="hero-themed-frame"
-            ><ThemedCardFrame theme={revealFrame} kind="MYTHIQUE" reveal /></span
+            ><FrameFx theme={revealFrame} auto /><ThemedCardFrame
+              theme={revealFrame}
+              kind="MYTHIQUE"
+              reveal
+            /></span
           >
         {/if}
       </span>

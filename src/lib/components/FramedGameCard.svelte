@@ -1,0 +1,308 @@
+<script lang="ts">
+  import '@fontsource/sofia-sans-extra-condensed/latin-900.css';
+  import '@fontsource/sofia-sans-extra-condensed/latin-ext-900.css';
+  import '@fontsource/sofia-sans-extra-condensed/cyrillic-900.css';
+  import type { Platform } from '#prisma';
+  import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
+  import Flame from '@lucide/svelte/icons/flame';
+  import Star from '@lucide/svelte/icons/star';
+  import { m } from '#lib/paraglide/messages';
+  import { stage } from '#lib/actions/stage';
+  import { editionThumb } from '#lib/animated-card';
+  import type { CardFrameTheme } from '#lib/card-frame';
+  import { FRAME_BODIES } from '#lib/card-frame-designs';
+  import { cardTilt } from '#lib/card-tilt';
+  import { isComplete, stepOf, type CardProgress, type NextCopy } from '#lib/collection';
+  import { colorShare, type EditionCover } from '#lib/game-box';
+  import { editionLabel, formatNumber, formatPercent, formatScore } from '#lib/labels';
+  import AnimatedCover from './AnimatedCover.svelte';
+  import ColorFill from './ColorFill.svelte';
+  import CompleteBadge from './CompleteBadge.svelte';
+  import FrameFx from './FrameFx.svelte';
+  import Progress from './Progress.svelte';
+  import ThemedCardFrame from './ThemedCardFrame.svelte';
+
+  /**
+   * La carte d'un jeu dans la vue en cartes : la même que dans les boosters, avec le cadre de sa
+   * catégorie. Le survol l'incline et lance l'effet du cadre.
+   */
+  interface Props {
+    game: {
+      name: string;
+      slug: string;
+      platform: Platform;
+      console?: string | null;
+      headerUrl: string | null;
+      totalAchievements: number;
+    };
+    theme: CardFrameTheme;
+    href: string;
+    progress?: CardProgress | null;
+    versions?: { platform: Platform; console?: string | null; slug: string; completion: number }[];
+    tier?: number;
+    /** Le niveau à gagner, quand la carte n'est pas finie ; sinon `tier`. */
+    target?: number;
+    copies?: number;
+    next?: NextCopy | null;
+    seasonEligible?: boolean;
+    review?: { rating: number; difficulty: number | null; count: number } | null;
+    cover?: EditionCover | null;
+  }
+  let {
+    game,
+    theme,
+    href,
+    progress = null,
+    versions = [],
+    tier = 0,
+    target = 0,
+    copies = 1,
+    next = null,
+    seasonEligible = false,
+    review = null,
+    cover = null,
+  }: Props = $props();
+
+  const complete = $derived(isComplete(progress));
+  const level = $derived(tier || 1);
+  const step = $derived(progress ? stepOf(progress.completion) : 0);
+  /** Un jeu sans succès : ni niveau à viser, ni progression. */
+  const statless = $derived(game.totalAchievements === 0);
+  const goal = $derived(complete || statless ? 0 : target || tier);
+  /** Le cadre grandit avec le jeu : complet à 100 %, ou avec une image Mythique. */
+  const kind = $derived(complete || cover?.kind === 'MYTHIQUE' ? 'MYTHIQUE' : 'VIVANTE');
+  const image = $derived(cover ? editionThumb(cover.assetPath, game.headerUrl) : game.headerUrl);
+  let imageFailed = $state(false);
+  let onStage = $state(false);
+
+  /** L'image peut avoir déjà échoué avant que Svelte ne prenne la main sur la page. */
+  function watchImage(frame: HTMLElement) {
+    const picture = frame.querySelector('img');
+    if (picture?.complete && picture.naturalWidth === 0) imageFailed = true;
+    // Sur le cadre : une action sur l'image ajouterait un gestionnaire en ligne, refusé par la CSP.
+    const onError = () => (imageFailed = true);
+    frame.addEventListener('error', onError, true);
+    return { destroy: () => frame.removeEventListener('error', onError, true) };
+  }
+  const detail = $derived.by(() => {
+    if (!progress)
+      return `${editionLabel(game)} · ${m.count_achievements({ count: game.totalAchievements })}`;
+    if (statless) return m.game_no_achievements();
+    if (next)
+      return m.next_tier({
+        tier: `×${next.copies}`,
+        platform: editionLabel(next),
+        percent: Math.round(next.completion),
+      });
+    if (versions.length > 1)
+      return versions.map((v) => `${editionLabel(v)} ${formatPercent(v.completion)}`).join(' · ');
+    return `${progress.unlockedCount} / ${game.totalAchievements} · ${formatPercent(progress.completion)}`;
+  });
+</script>
+
+<a
+  {href}
+  class="framed-card"
+  data-testid="framed-card"
+  data-fx-host
+  data-theme={theme}
+  data-complete={complete || undefined}
+  data-tier={complete ? level : undefined}
+  data-step={step || undefined}
+  data-next={next?.copies}
+  data-copies={complete && copies > 1 ? copies : undefined}
+  style:--body-light={FRAME_BODIES[theme][0]}
+  style:--body-dark={FRAME_BODIES[theme][1]}
+  use:cardTilt
+>
+  <span class="tilt">
+    <FrameFx {theme} />
+    <span class="body">
+      <span class="art" use:watchImage use:stage={cover ? (active) => (onStage = active) : null}>
+        {#if image && !imageFailed}
+          <img src={image} alt="" loading="lazy" draggable="false" />
+        {:else}
+          <span class="empty"><Gamepad2 size={28} aria-hidden="true" /></span>
+        {/if}
+        {#if cover && onStage}<AnimatedCover {cover} />{/if}
+        <ColorFill percent={colorShare({ ...game, progress })} />
+      </span>
+      <span class="shine"></span>
+      {#if seasonEligible}
+        <span class="season season-badge" title={m.season_badge_help()}>
+          <Flame size={11} aria-hidden="true" />
+          {m.nav_season()}
+        </span>
+      {/if}
+      {#if review}
+        <span class="review tabular" data-testid="card-review">
+          <Star size={11} class="shrink-0 text-gold" aria-hidden="true" />
+          {m.review_out_of({ value: formatScore(review.rating), max: 20 })} ({formatNumber(
+            review.count,
+          )})
+          {#if review.difficulty !== null}
+            · {m.review_difficulty_value({ value: formatScore(review.difficulty) })}
+          {/if}
+        </span>
+      {/if}
+      <span class="plate">
+        <h3 class:long={game.name.length > 26}>{game.name}</h3>
+        {#if progress && !statless}
+          <Progress
+            value={next ? next.completion : progress.completion}
+            tier={complete ? level : 0}
+            {step}
+            label={next
+              ? m.progress_toward_on({ tier: `×${next.copies}`, game: game.name })
+              : m.progress_on({ game: game.name })}
+          />
+        {/if}
+        <span class="detail tabular">
+          <span class="truncate">{detail}</span>
+          {#if complete}
+            <CompleteBadge tier={level} {copies} />
+          {:else if goal}
+            <CompleteBadge tier={goal} goal />
+          {/if}
+        </span>
+      </span>
+    </span>
+    <ThemedCardFrame {theme} {kind} rest />
+  </span>
+</a>
+
+<style>
+  .framed-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 920 / 600;
+    perspective: 1100px;
+    color: #f7f3ff;
+    isolation: isolate;
+    outline: 0;
+  }
+  /* L'effet déborde sur les cartes voisines : celle qu'on regarde passe devant. */
+  .framed-card:is(:hover, :focus-visible, :global([data-fx-on])) {
+    z-index: 2;
+  }
+  .framed-card:focus-visible .body {
+    box-shadow: 0 0 0 4px rgb(var(--accent));
+  }
+  .tilt {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
+    transform: translateY(var(--hover-lift, 0px)) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+  }
+  .body {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: 3%/4.6%;
+    background: radial-gradient(ellipse at 50% 30%, var(--body-light), var(--body-dark) 82%);
+    box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.8);
+    container-type: inline-size;
+  }
+  .art {
+    position: absolute;
+    top: 2.2%;
+    left: 1.6%;
+    right: 1.6%;
+    height: 70%;
+    display: block;
+    overflow: hidden;
+    /* Le gris du haut ne se mélange qu'à l'image. */
+    isolation: isolate;
+    border-radius: 1.6%/3.6%;
+    background: #07060f;
+  }
+  .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .empty {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    opacity: 0.45;
+  }
+  .shine {
+    position: absolute;
+    inset: 0;
+    opacity: calc(var(--shine, 0) * 0.5);
+    background: radial-gradient(
+      circle at var(--light-x, 50%) var(--light-y, 50%),
+      rgb(255 255 255 / 0.5),
+      transparent 42%
+    );
+    mix-blend-mode: soft-light;
+  }
+  .season {
+    position: absolute;
+    top: 7%;
+    left: 5%;
+  }
+  .plate {
+    position: absolute;
+    inset: 73% 9% 3.5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.1cqw;
+    text-align: center;
+  }
+  h3 {
+    overflow: hidden;
+    font:
+      900 clamp(15px, 6.3cqw, 26px) / 1.05 'Sofia Sans Extra Condensed',
+      var(--font-sans);
+    letter-spacing: 0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 2px 5px rgb(0 0 0 / 0.75);
+  }
+  h3.long {
+    font-size: clamp(13px, 5cqw, 21px);
+  }
+  .plate :global(.progress-track) {
+    height: 4px;
+    flex: none;
+    background: rgb(0 0 0 / 0.5);
+  }
+  .detail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    font-size: clamp(10px, 3.3cqw, 12.5px);
+    line-height: 1.2;
+    color: rgb(255 255 255 / 0.74);
+  }
+  .detail :global(.complete-badge) {
+    flex: none;
+    padding: 1px 7px;
+    font-size: 10.5px;
+  }
+  .review {
+    position: absolute;
+    bottom: 31%;
+    left: 4%;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgb(8 6 16 / 0.78);
+    font-size: 11px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tilt {
+      transform: none;
+    }
+  }
+</style>

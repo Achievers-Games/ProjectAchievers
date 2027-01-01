@@ -304,6 +304,13 @@
   .particles circle {
     opacity: 0;
   }
+  :global([data-frame-rest]) :is(.leaf, .corner, .side, .crest, .pendant, .wing) {
+    transform: none;
+    opacity: 1;
+  }
+  :global([data-frame-rest]) .grow {
+    stroke-dashoffset: 0;
+  }
   :global([data-tilting]) .contour path,
   :global([data-frame-open]) .contour path {
     stroke-dashoffset: 0;

@@ -1,6 +1,25 @@
 import type { Action } from 'svelte/action';
 
-export type CardFrameTheme = 'forest' | 'underworld' | 'maple' | 'laboratory';
+/**
+ * Les cadres des cartes. Un cadre vaut pour une catégorie de jeux, jamais pour un seul : les noms
+ * sont ceux que les cartes publiées portent déjà dans leur `edition.json`, ne pas les renommer.
+ */
+export const FRAME_THEMES = [
+  'underworld',
+  'forest',
+  'maple',
+  'laboratory',
+  'neon',
+  'kingdom',
+  'shadow',
+  'tactical',
+  'abyss',
+  'cosmos',
+  'arcade',
+  'frontier',
+  'classic',
+] as const;
+export type CardFrameTheme = (typeof FRAME_THEMES)[number];
 
 /** Laisse peindre le décor au repos avant de lancer le déploiement de révélation. */
 export const unfoldOnReveal: Action<HTMLElement, boolean> = (node, reveal) => {

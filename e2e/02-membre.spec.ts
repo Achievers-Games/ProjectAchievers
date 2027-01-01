@@ -771,13 +771,13 @@ test.describe('membre', () => {
       // Saison finie : plus aucun jeu ne compte, et rien ne doit le laisser croire.
       if (seasonState(SEASON) === 'ended') {
         await page.goto('/jeux?vue=cartes');
-        await expect(page.locator('.game-card').first()).toBeVisible();
+        await expect(page.locator('.framed-card').first()).toBeVisible();
         await expect(page.locator('.season-badge')).toHaveCount(0);
         return;
       }
       await page.goto('/jeux?vue=cartes&filtre=saison&tri=progression');
       await expect(page.locator('.season-badge').first()).toBeVisible();
-      await page.locator('.game-card').first().click();
+      await page.locator('.framed-card').first().click();
       await expect(page.getByText('Ce jeu compte pour la saison.')).toBeVisible();
     } finally {
       for (const row of moved.rows)

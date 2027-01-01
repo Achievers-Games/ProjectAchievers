@@ -1,6 +1,7 @@
 import type { Action } from 'svelte/action';
 import type { CardFrameTheme } from '#lib/card-frame';
 import { CARDS_URL } from '#lib/card-catalogue';
+import { frameThemeOfCard } from '#lib/card-theme';
 import { reportClientError } from '#lib/report';
 import type { EditionKind } from '#prisma';
 
@@ -38,7 +39,7 @@ export interface EditionManifest {
    * `card-intro-reveal` à `revealAt` millisecondes pour faire entrer le titre et le cadre.
    */
   intro?: { revealAt: number };
-  /** Le cadre thématique de la carte ; sans cadre, le cadre standard. */
+  /** Le cadre de la carte ; sans choix, celui de la catégorie de son jeu. */
   frame?: CardFrameTheme;
   /** `fantasy` : le titre calligraphié dans la grille du booster ; sinon la plaque standard. */
   title?: 'fantasy' | 'plaque';
@@ -65,6 +66,7 @@ export function loadManifest(assetPath: string) {
   if (!manifest) {
     manifest = fetch(inFolder(assetPath, 'edition.json'))
       .then((response) => (response.ok ? (response.json() as Promise<EditionManifest>) : null))
+      .then((loaded) => loaded && { ...loaded, frame: loaded.frame ?? frameThemeOfCard(assetPath) })
       .catch(() => null);
     manifests.set(assetPath, manifest);
   }

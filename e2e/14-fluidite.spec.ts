@@ -5,7 +5,7 @@ test.describe('fluidité', () => {
   test('affiche le cadre de la page demandée sans attendre le serveur', async ({ page }) => {
     await page.goto('/jeux?vue=cartes');
     await ready(page);
-    const card = page.locator('a.game-card').first();
+    const card = page.locator('a.framed-card').first();
     const name = await card.locator('h3').innerText();
     let answer = () => {};
     const held = new Promise<void>((resolve) => (answer = resolve));

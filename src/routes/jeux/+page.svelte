@@ -12,7 +12,7 @@
   import Library from '@lucide/svelte/icons/library';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
   import Empty from '#lib/components/Empty.svelte';
-  import GameCard from '#lib/components/GameCard.svelte';
+  import FramedGameCard from '#lib/components/FramedGameCard.svelte';
   import GameShelf from '#lib/components/GameShelf.svelte';
   import TierLegend from '#lib/components/TierLegend.svelte';
   import { PLATFORM_LABELS, tierLabel, tierRule } from '#lib/labels';
@@ -413,7 +413,8 @@
   {:else if shelf}
     <GameShelf {games} {hrefOf} onpick={(id, cover) => (picked[id] = cover)} />
   {:else}
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Les ornements des cadres dépassent des cartes : il leur faut de la place autour. -->
+    <div class="grid gap-x-9 gap-y-12 px-3 py-7 sm:grid-cols-2 lg:grid-cols-3">
       {#each games as game (game.id)}
         {@const card = {
           game,
@@ -426,13 +427,13 @@
           seasonEligible: game.seasonEligible,
           review: game.review,
           cover: game.cover,
-          fill: true,
+          theme: game.theme,
           href: hrefOf(game),
         }}
         {#if data.params.filtre === 'non-possedes'}
           <!-- Un jeu à acheter : la carte qu'il donnera, et la boutique juste dessous. -->
-          <div class="flex flex-col gap-1.5">
-            <div class="min-w-0 flex-1"><GameCard {...card} rarity={game.tier} /></div>
+          <div class="flex flex-col gap-5">
+            <div class="min-w-0"><FramedGameCard {...card} /></div>
             {#if game.store}
               <a
                 href={game.store}
@@ -446,7 +447,7 @@
             {/if}
           </div>
         {:else}
-          <GameCard {...card} />
+          <FramedGameCard {...card} />
         {/if}
       {/each}
     </div>

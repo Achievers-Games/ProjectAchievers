@@ -3,7 +3,9 @@
   import { m } from '#lib/paraglide/messages';
   import { animatedCard, levelFor, loadManifest, type EditionManifest } from '#lib/animated-card';
   import { cardTilt } from '#lib/card-tilt';
+  import { FRAME_BODIES } from '#lib/card-frame-designs';
   import CardBack from './CardBack.svelte';
+  import FrameFx from './FrameFx.svelte';
   import ThemedCardFrame from './ThemedCardFrame.svelte';
   import FantasyCardTitle from './FantasyCardTitle.svelte';
   import type { EditionKind } from '#prisma';
@@ -154,9 +156,13 @@
       class:has-frame={frameTheme !== null}
       data-frame-theme={frameTheme ?? undefined}
       use:cardTilt
+      data-fx-host
       data-edition={edition}
+      style:--body-light={frameTheme ? FRAME_BODIES[frameTheme][0] : undefined}
+      style:--body-dark={frameTheme ? FRAME_BODIES[frameTheme][1] : undefined}
     >
       <div class="inspection-tilt">
+        {#if frameTheme}{#key frameTheme}<FrameFx theme={frameTheme} />{/key}{/if}
         <div class="inspection-flipper" class:show-back={showBack}>
           <div
             class="inspection-front"
@@ -307,6 +313,8 @@
                   />
                 </svg>
               {/if}
+              <FantasyCardTitle name={card.game?.name ?? '—'} kind={card.kind} theme={frameTheme} />
+            {:else if frameTheme}
               <FantasyCardTitle name={card.game?.name ?? '—'} kind={card.kind} theme={frameTheme} />
             {:else}
               <span class="inspection-star">✦</span>
@@ -459,7 +467,7 @@
     width: min(845px, 83vw, calc((100dvh - 22rem) * 920 / 600));
     min-width: min(320px, 83vw);
   }
-  .inspection-plane.has-frame[data-edition='mythique'][data-frame-theme='underworld'] {
+  .inspection-plane.has-frame[data-edition='mythique'] {
     margin-top: clamp(23px, 4vw, 45px);
   }
   .inspection-tilt,
@@ -508,6 +516,9 @@
   }
   .inspection-plane .inspection-front[data-frame-theme] {
     border-color: transparent;
+  }
+  .inspection-plane .inspection-front[data-frame-theme] {
+    background-image: radial-gradient(ellipse at 50% 30%, var(--body-light), var(--body-dark) 82%);
   }
   .inspection-plane .inspection-front[data-frame-theme='forest'] {
     background-image: radial-gradient(ellipse at 50% 10%, #354048, #101d25 69%, #0b151c);

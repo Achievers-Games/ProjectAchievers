@@ -218,6 +218,10 @@
   .outer {
     transition: opacity 240ms ease-in;
   }
+  :global([data-frame-rest]) :is(.corner, .crest, .side) {
+    opacity: 1;
+    transform: none;
+  }
   :global([data-tilting]) .trace path,
   :global([data-frame-open]) .trace path {
     stroke-dashoffset: 0;

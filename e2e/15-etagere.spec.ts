@@ -89,15 +89,34 @@ test.describe('étagère des jeux', () => {
 
   test('colorie les images selon l’avancement du joueur', async ({ page }) => {
     await page.goto('/jeux?vue=cartes');
-    await expect(page.locator('a.game-card .grey')).toHaveCount(0);
+    await expect(page.locator('a.framed-card .grey')).toHaveCount(0);
     await login(page);
     await page.goto('/jeux?vue=cartes&filtre=restants');
-    const cards = page.locator('a.game-card');
+    const cards = page.locator('a.framed-card');
     await expect(cards.first()).toBeVisible();
     await expect(cards.locator('.grey').first()).toBeVisible();
     await page.goto('/jeux?vue=cartes&filtre=termines');
     await expect(cards.first()).toBeVisible();
-    await expect(page.locator('a.game-card .grey')).toHaveCount(0);
+    await expect(page.locator('a.framed-card .grey')).toHaveCount(0);
+  });
+
+  test('donne à chaque carte le cadre de sa catégorie et lance son effet au survol', async ({
+    page,
+  }) => {
+    await page.goto('/jeux?vue=cartes&q=hades');
+    await ready(page);
+    await closePops(page);
+    const card = page.locator('a.framed-card').first();
+    await expect(card).toHaveAttribute('data-theme', 'underworld');
+    const effect = card.locator('.fx canvas').first();
+    await expect(effect).toHaveJSProperty('width', 0);
+    await card.hover();
+    await expect(card).toHaveAttribute('data-fx-on');
+    await expect.poll(() => effect.evaluate((node: HTMLCanvasElement) => node.width)).not.toBe(0);
+    // L'effet s'éteint et rend sa mémoire une fois la carte quittée.
+    await page.mouse.move(2, 2);
+    await expect(card).not.toHaveAttribute('data-fx-on');
+    await expect(effect).toHaveJSProperty('width', 0);
   });
 
   test('passe des boîtes aux cartes et revient', async ({ page }) => {
@@ -108,7 +127,7 @@ test.describe('étagère des jeux', () => {
       'true',
     );
     await page.getByRole('link', { name: 'Cartes', exact: true }).click();
-    await expect(page.locator('a.game-card').first()).toBeVisible();
+    await expect(page.locator('a.framed-card').first()).toBeVisible();
     await expect(shelf(page)).toHaveCount(0);
     await page.getByRole('link', { name: 'Boîtes', exact: true }).click();
     await expect(shelf(page)).toBeVisible();
