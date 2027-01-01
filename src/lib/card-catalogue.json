@@ -805,6 +805,28 @@
         "RELIEF": "modern-warfare",
         "VIVANTE": "modern-warfare"
       }
+    },
+    {
+      "name": "HELLDIVERS™ 2",
+      "steamAppId": "553850",
+      "enabled": true,
+      "version": 1,
+      "fitted": true,
+      "editions": {
+        "RELIEF": "helldivers-2",
+        "VIVANTE": "helldivers-2"
+      }
+    },
+    {
+      "name": "Grounded 2",
+      "steamAppId": "2661300",
+      "enabled": true,
+      "version": 1,
+      "fitted": true,
+      "editions": {
+        "RELIEF": "grounded-2",
+        "VIVANTE": "grounded-2"
+      }
     }
   ]
 }
