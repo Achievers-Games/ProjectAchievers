@@ -7,6 +7,7 @@ import { extractLocaleFromUrl, getLocale } from '#lib/paraglide/runtime';
 import { paraglideMiddleware } from '#lib/paraglide/server';
 import { syncCuratedGuides } from '#lib/server/curated-guides';
 import { fillGuideSteps } from '#lib/server/guide-editions';
+import { linkFrom, withoutLocale } from '#lib/localized-path';
 import { clientAddress } from '#lib/server/client-address';
 import { markRunning, markStopped, warnCrash } from '#lib/server/crash-alert';
 import { secureCookie } from '#lib/server/cookies';
@@ -173,7 +174,7 @@ const secured: Handle = async ({ event, resolve }) => {
       }, STUCK_AFTER).unref()
     : undefined;
 
-  const mutation = changesPublicData(event.request.method, path);
+  const mutation = changesPublicData(event.request.method, withoutLocale(path));
   let response: Response;
   let sessionMs: number | undefined;
   try {
@@ -207,6 +208,9 @@ const secured: Handle = async ({ event, resolve }) => {
       });
     }
   }
+  // Une redirection garde la langue de l'adresse, comme les liens (`localized-links.mjs`).
+  const location = response.headers.get('location');
+  if (location) response.headers.set('location', linkFrom(location, path));
   const csp = response.headers.get('content-security-policy');
   if (path === '/oauth/authorize' && csp) {
     response.headers.set(

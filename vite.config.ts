@@ -4,6 +4,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import adapter from '@sveltejs/adapter-node';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
+import { localizedLinks } from './localized-links.mjs';
 import { paraglideOptions } from './paraglide.options.mjs';
 
 export default defineConfig(({ command }) => ({
@@ -17,7 +18,7 @@ export default defineConfig(({ command }) => ({
     ),
     // Depuis SvelteKit 3, la configuration du kit vit ici : `svelte.config.js` n'est plus lu.
     sveltekit({
-      preprocess: vitePreprocess(),
+      preprocess: [localizedLinks(), vitePreprocess()],
       adapter: adapter(),
       csp: {
         mode: 'auto',

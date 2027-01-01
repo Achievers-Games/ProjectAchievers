@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
+  import { localHref } from '#lib/links';
   import { goto } from '$app/navigation';
   import Search from '@lucide/svelte/icons/search';
   import Avatar from './Avatar.svelte';
@@ -100,7 +101,7 @@
   function select(result: Result | undefined) {
     if (!result) return;
     close();
-    void goto(result.href);
+    void goto(localHref(result.href));
   }
 
   function onKey(event: KeyboardEvent) {

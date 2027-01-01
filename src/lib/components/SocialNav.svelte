@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
   import { page } from '$app/state';
+  import { withoutLocale } from '#lib/localized-path';
   import { invites, unread } from '#lib/stores/chat';
 
   const links = $derived([
@@ -13,7 +14,7 @@
   ]);
 
   const current = (href: string) =>
-    page.url.pathname.startsWith(href === '/clans' ? '/clan' : href);
+    withoutLocale(page.url.pathname).startsWith(href === '/clans' ? '/clan' : href);
 </script>
 
 <nav aria-label={m.nav_community()} class="flex gap-1 overflow-x-auto">

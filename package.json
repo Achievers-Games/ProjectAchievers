@@ -71,6 +71,7 @@
     "eslint-plugin-svelte": "^3.24.0",
     "globals": "^17.13.0",
     "happy-dom": "^21.0.4",
+    "magic-string": "^1.5.4",
     "pg": "^8.23.1",
     "prettier": "^3.2.0",
     "prettier-plugin-svelte": "^4.1.1",

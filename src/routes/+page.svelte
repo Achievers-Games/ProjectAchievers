@@ -3,6 +3,7 @@
   import { revealChildren } from '#lib/actions/reveal';
   import PageBackdrop from '#lib/components/PageBackdrop.svelte';
   import { m } from '#lib/paraglide/messages';
+  import { localHref } from '#lib/links';
   import Seo from '#lib/components/Seo.svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
@@ -84,7 +85,7 @@
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    void goto(`/?${unlockQuery(handle, id)}`, { replace: true, reset: false });
+    void goto(localHref(`/?${unlockQuery(handle, id)}`), { replace: true, reset: false });
   }
 
   $effect(() => {
@@ -167,7 +168,7 @@
       <div class="home-frame"><Podium collectors={data.podium} /></div>
       {#if feed}
         <div class="home-frame">
-          <HomeGuides official={feed.guides.official} community={feed.guides.community} compact />
+          <HomeGuides {...feed.guides} compact />
         </div>
       {/if}
     </div>
@@ -178,7 +179,7 @@
       <dialog
         bind:this={unlockDialog}
         aria-labelledby="unlock-dialog-title"
-        onclose={() => void goto('/', { replace: true, reset: false })}
+        onclose={() => void goto(localHref('/'), { replace: true, reset: false })}
         class="card fixed inset-0 m-auto max-h-[85dvh] w-[min(42rem,calc(100%-1rem))] overflow-auto p-4 backdrop:bg-black/70"
       >
         <form method="dialog" class="mb-2 flex justify-end">
@@ -228,7 +229,7 @@
       <div class="home-frame"><Podium collectors={data.podium} /></div>
       {#if data.guides}
         <div class="home-frame">
-          <HomeGuides official={data.guides.official} community={data.guides.community} compact />
+          <HomeGuides {...data.guides} compact />
         </div>
       {/if}
     </div>

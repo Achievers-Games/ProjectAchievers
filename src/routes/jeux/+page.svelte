@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
+  import { localHref } from '#lib/links';
   import { pageLinks } from '#lib/pagination';
   import Seo from '#lib/components/Seo.svelte';
   import { afterNavigate, goto, snapshot } from '$app/navigation';
@@ -120,7 +121,7 @@
   }
 
   const apply = (changes: Record<string, string | null>) =>
-    goto(hrefWith(changes), { replace: true, reset: false });
+    goto(localHref(hrefWith(changes)), { replace: true, reset: false });
 
   function onSearch(event: Event & { currentTarget: HTMLInputElement }) {
     searchDraft = event.currentTarget.value;

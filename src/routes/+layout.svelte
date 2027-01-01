@@ -29,6 +29,7 @@
   import { celebrate, celebrateOnce, type SitePop } from '#lib/stores/achievement-pop';
   import { LOCALE_LABELS, PROVIDER_LABELS, syncErrorText } from '#lib/labels';
   import { getLocale, locales, setLocale, type Locale } from '#lib/paraglide/runtime';
+  import { withoutLocale } from '#lib/localized-path';
   import { restorePush } from '#lib/push';
   import { subscribeJson } from '#lib/sse';
   import { hasDock, incoming, invites, isChatOpen, unread } from '#lib/stores/chat';
@@ -59,7 +60,7 @@
     ...links.slice(2),
   ]);
 
-  const inSocial = $derived(page.url.pathname.startsWith('/messages'));
+  const inSocial = $derived(withoutLocale(page.url.pathname).startsWith('/messages'));
 
   $effect(() => {
     unread.set(data.unread);
@@ -71,7 +72,8 @@
 
   /** Ces pages marquent leurs invitations comme vues : les compteurs sont à relire une fois chargées. */
   afterNavigate(({ to }) => {
-    if (to?.url.pathname === '/amis' || to?.url.pathname === '/clan') {
+    const path = to && withoutLocale(to.url.pathname);
+    if (path === '/amis' || path === '/clan') {
       void invalidate('app:invites');
     }
   });
@@ -89,7 +91,7 @@
     incoming.set(event);
     incoming.set(null);
     if (event.message.author.id === userId) return;
-    if (page.url.pathname === `/messages/${event.conversationId}`) return;
+    if (withoutLocale(page.url.pathname) === `/messages/${event.conversationId}`) return;
     if (hasDock() && !inSocial && isChatOpen(event.conversationId)) return;
     unread.update((count) => count + 1);
   }
@@ -124,7 +126,7 @@
   const COMMUNITY = ['/communaute', '/messages', '/amis', '/clan', '/retours'];
 
   /** L'entrée du menu s'allume dès le clic, sans attendre la page. */
-  const currentPath = $derived(navigating.to?.url.pathname ?? page.url.pathname);
+  const currentPath = $derived(withoutLocale(navigating.to?.url.pathname ?? page.url.pathname));
   const isActive = (href: string, exact: boolean) => {
     if (href === '/communaute') return COMMUNITY.some((path) => currentPath.startsWith(path));
     return exact ? currentPath === href : currentPath.startsWith(href);
@@ -394,7 +396,7 @@
   <SteamReviewPrompt userId={data.user.id} reviews={data.steamReviews} />
 {/if}
 <CommandPalette bind:open={paletteOpen} />
-{#if page.url.pathname !== '/dev/annonce-saison'}
+{#if withoutLocale(page.url.pathname) !== '/dev/annonce-saison'}
   <SeasonOpeningPrompt announcement={data.seasonAnnouncement} user={data.user} />
 {/if}
 <RewardReveal />

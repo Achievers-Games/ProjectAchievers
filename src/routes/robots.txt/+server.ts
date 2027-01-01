@@ -23,7 +23,9 @@ export const GET: RequestHandler = () =>
       ...UNWANTED.flatMap((bot) => [`User-agent: ${bot}`, 'Disallow: /', '']),
       'User-agent: *',
       'Disallow: /compte',
+      'Disallow: /*/compte',
       'Disallow: /moderation',
+      'Disallow: /*/moderation',
       'Disallow: /auth/',
       // D'anciens liens y menaient : Google les a indexées sans pouvoir les lire. Ouvertes, il y voit
       // le `noindex` posé par `hooks.server.ts` et les retire. La règle la plus longue l'emporte.
