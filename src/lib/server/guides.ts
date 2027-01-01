@@ -1,8 +1,9 @@
 import { error } from '@sveltejs/kit';
-import type { Prisma } from '#prisma';
+import type { Platform, Prisma } from '#prisma';
 import { m } from '#lib/paraglide/messages';
 import { getLocale } from '#lib/paraglide/runtime';
 import { db } from './db';
+import { HEAVY_MIN_AGE, HEAVY_TTL, publicCache } from './public-cache';
 import { fileReport } from './moderation/reports';
 import { editionTitle } from './guide-editions';
 import { countChecklist } from './markdown';
@@ -246,4 +247,92 @@ export async function homeGuides(showAdult = false) {
     })),
     community,
   };
+}
+
+const readGuideIndex = async (showAdult: boolean) => {
+  const game = {
+    select: {
+      slug: true,
+      name: true,
+      platform: true,
+      console: true,
+      headerUrl: true,
+      _count: { select: { players: true } },
+    },
+  } satisfies Prisma.GameDefaultArgs;
+  const [guides, counts] = await Promise.all([
+    db.guide.findMany({
+      where: {
+        status: 'PUBLISHED',
+        game: visibleGames(showAdult),
+        // Les guides que les votes ont repliés (`isBuried`) ne se mettent pas en avant.
+        OR: [{ curatedKey: { not: null } }, { score: { gt: BURIED_SCORE } }],
+      },
+      orderBy: GUIDE_ORDER,
+      select: {
+        id: true,
+        title: true,
+        locale: true,
+        curatedKey: true,
+        steps: true,
+        game,
+      },
+    }),
+    db.$queryRaw<
+      { slug: string; name: string; platform: Platform; console: string | null; guides: number }[]
+    >`
+      SELECT g.slug, g.name, g.platform, g.console, count(DISTINCT a.id)::int AS guides
+      FROM "Guide" x
+      JOIN "Achievement" a ON a.id = x."achievementId"
+      JOIN "Game" g ON g.id = a."gameId"
+      WHERE x.status = 'PUBLISHED' AND (${showAdult} OR NOT g."adultOnly")
+      GROUP BY g.id
+      ORDER BY guides DESC, g.name, g.slug`,
+  ]);
+  return {
+    guides: guides.flatMap(({ game, ...guide }) => (game ? [{ ...guide, game }] : [])),
+    counts,
+  };
+};
+
+/**
+ * Tous les jeux qui ont un guide, une lecture partagée par l'accueil et la page des guides. Environ
+ * 130 ms sur le NAS : les synchronisations ne la relancent pas plus d'une fois toutes les deux minutes.
+ */
+const guideIndex = (showAdult: boolean) =>
+  publicCache.read(
+    `guides:${showAdult}`,
+    () => readGuideIndex(showAdult),
+    HEAVY_TTL,
+    HEAVY_MIN_AGE,
+  );
+
+/** La page des guides : les guides complets par nom de jeu, puis les jeux guidés succès par succès. */
+export async function allGuides(showAdult = false) {
+  const locale = getLocale();
+  const { guides, counts } = await guideIndex(showAdult);
+  const { compare } = new Intl.Collator(locale, { numeric: true });
+  return {
+    guides: guides
+      .map(({ id, steps, game: { _count, ...game }, ...guide }) => ({
+        id,
+        steps,
+        title: editionTitle({ ...guide, steps }, locale) ?? game.name,
+        game,
+      }))
+      .sort((a, b) => compare(a.game.name, b.game.name)),
+    byAchievement: counts,
+  };
+}
+
+const POPULAR_GUIDED = 12;
+
+/** Les jeux les plus joués du site parmi ceux qui ont un guide complet, pour l'accueil. */
+export async function popularGuidedGames(showAdult = false) {
+  const { guides } = await guideIndex(showAdult);
+  const games = new Map(guides.map(({ game }) => [game.slug, game]));
+  return [...games.values()]
+    .sort((a, b) => b._count.players - a._count.players || a.name.localeCompare(b.name))
+    .slice(0, POPULAR_GUIDED)
+    .map(({ slug, name }) => ({ slug, name }));
 }

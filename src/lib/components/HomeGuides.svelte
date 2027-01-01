@@ -18,8 +18,15 @@
   let {
     official,
     community,
+    popular = [],
     compact = false,
-  }: { official: HomeGuide[]; community: HomeGuide[]; compact?: boolean } = $props();
+  }: {
+    official: HomeGuide[];
+    community: HomeGuide[];
+    /** Les jeux les plus joués qui ont un guide complet. */
+    popular?: { slug: string; name: string }[];
+    compact?: boolean;
+  } = $props();
   /** Le texte autour du pseudo, qui devient un lien vers le profil : l'ordre change selon la langue. */
   const [byBefore, byAfter] = $derived(m.home_guides_by({ name: '{name}' }).split('{name}'));
 </script>
@@ -106,4 +113,21 @@
       )}
     {/if}
   </div>
+  {#if popular.length}
+    <div class="space-y-2">
+      <h3 class="text-sm font-semibold text-muted">{m.guides_popular()}</h3>
+      <ul class="flex flex-wrap gap-2">
+        {#each popular as game (game.slug)}
+          <li class="min-w-0">
+            <a
+              href="/jeux/{game.slug}"
+              class="card block truncate px-3 py-1.5 text-sm transition-colors hover:bg-raised"
+              >{game.name}</a
+            >
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+  <a href="/guides" class="btn">{m.guides_all()}</a>
 </section>

@@ -329,6 +329,7 @@ export const load: PageServerLoad = async ({ params, locals, url, depends, setHe
       comments: commentCounts.get(row.id) ?? 0,
     })),
     achievementTotal: rows.length,
+    guidedTotal: rows.filter((row) => row.guided).length,
     secrets: rows.filter((row) => row.secret).length,
     hasMissables: rows.some((row) => row.missable),
     missingMissables: rows.filter((row) => row.missable && !row.unlockedAt).length,

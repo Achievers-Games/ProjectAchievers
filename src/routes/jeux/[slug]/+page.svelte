@@ -137,31 +137,37 @@
   // Pour les moteurs : ce que cherchent les chasseurs de succès (« Hotline Miami succès 100 % »).
   // La plateforme s'ajoute quand le jeu a d'autres versions : deux fiches, deux titres distincts.
   const seoAchievements = $derived(m.count_achievements({ count: data.achievementTotal }));
-  const seoTitle = $derived(
-    data.achievementTotal === 0
-      ? data.game.name
-      : data.versions.length
-        ? m.game_seo_title_platform({
-            game: data.game.name,
-            platform: editionLabel(data.game),
-            achievements: seoAchievements,
-          })
-        : m.game_seo_title({ game: data.game.name, achievements: seoAchievements }),
-  );
+  // Un guide du 100 % ne s'annonce que si la fiche en montre un (`GameGuides`), pas un guide replié.
+  const fullGuides = $derived(data.guides.filter((guide) => !guide.buried).length);
+  const seoTitle = $derived.by(() => {
+    if (data.achievementTotal === 0) return data.game.name;
+    const title = { game: data.game.name, achievements: seoAchievements };
+    if (!data.versions.length) {
+      return fullGuides ? m.game_seo_title(title) : m.game_seo_title_plain(title);
+    }
+    const edition = { ...title, platform: editionLabel(data.game) };
+    return fullGuides
+      ? m.game_seo_title_platform(edition)
+      : m.game_seo_title_platform_plain(edition);
+  });
   // Les vraies informations de la fiche, pas une formule creuse : manquables, temps, guides.
   const completionMinutes = $derived(
     data.completionTime?.median ?? data.lure?.completionistMinutes,
   );
   const seoDescription = $derived(
     [
-      m.game_seo_description({ game: data.game.name, achievements: seoAchievements }),
+      (fullGuides ? m.game_seo_description : m.game_seo_description_plain)({
+        game: data.game.name,
+        achievements: seoAchievements,
+      }),
       data.missables && !data.missables.partial
         ? data.missables.count
           ? m.game_seo_missables({ count: data.missables.count })
           : m.game_seo_no_missables()
         : null,
       completionMinutes ? m.game_seo_time({ hours: hours(completionMinutes) }) : null,
-      data.guides.length ? m.game_seo_guides({ count: data.guides.length }) : null,
+      fullGuides ? m.game_seo_guides({ count: fullGuides }) : null,
+      data.guidedTotal ? m.game_seo_achievement_guides({ count: data.guidedTotal }) : null,
     ]
       .filter(Boolean)
       .join(' '),

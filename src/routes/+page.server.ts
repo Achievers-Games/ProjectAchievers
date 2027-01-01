@@ -14,7 +14,7 @@ import {
 import { linkedPlatforms } from '#lib/server/accounts';
 import { friendUnlocks, loadUnlockDiscussion, unlockThreadFor } from '#lib/server/activity';
 import { commentActions } from '#lib/server/comments';
-import { homeGuides } from '#lib/server/guides';
+import { homeGuides, popularGuidedGames } from '#lib/server/guides';
 import { homeRails } from '#lib/server/home-rails';
 import { randomTagline } from '#lib/taglines';
 import { logger } from '#lib/logger';
@@ -45,15 +45,16 @@ type Viewer = NonNullable<App.Locals['user']>;
 /** Tout ce qui s'affiche sous le carrousel : lu une fois le haut de page parti. */
 async function readFeed(viewer: Viewer) {
   const { time, report } = stopwatch();
-  const [{ recent, almost, stats }, cards, friends, guides, unlocks] = await Promise.all([
+  const [{ recent, almost, stats }, cards, friends, guides, guided, unlocks] = await Promise.all([
     time('dashboard', dashboard(viewer.id, viewer.showAdult)),
     time('cards', cardFeed(viewer.showAdult, 12, viewer.id)),
     time('friends', friendsPlaying(viewer.id, viewer.showAdult)),
     time('guides', homeGuides(viewer.showAdult)),
+    time('guided', popularGuidedGames(viewer.showAdult)),
     time('unlocks', friendUnlocks(viewer)),
   ]);
   report('Suite de l’accueil lente');
-  return { recent, almost, stats, cards, friends, guides, unlocks };
+  return { recent, almost, stats, cards, friends, guides: { ...guides, popular: guided }, unlocks };
 }
 
 /** La suite de la page arrive après elle : une panne y vide une rangée, pas l'accueil. */
@@ -124,17 +125,18 @@ export const load: PageServerLoad = async ({ locals, depends, setHeaders, url })
       backdrop,
     };
   }
-  const [podium, games, cards, banners, guides] = await Promise.all([
+  const [podium, games, cards, banners, guides, guided] = await Promise.all([
     podiumTask,
     homePopularGames(),
     cardFeed(),
     podiumTask.then((podium) => homeBanners(podium[0])),
     homeGuides(),
+    popularGuidedGames(),
   ]);
   return {
     member: null,
     thread: null,
-    guides,
+    guides: { ...guides, popular: guided },
     cards,
     podium,
     banners,

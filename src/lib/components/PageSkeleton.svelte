@@ -20,7 +20,7 @@
 <script lang="ts">
   /** Le cadre de la page demandée, posé par-dessus l'ancienne le temps que son contenu arrive. */
   let { page }: { page: PagePreview } = $props();
-  const GRIDS = ['/', '/jeux', '/boosters', '/boosters/collection', '/clans'];
+  const GRIDS = ['/', '/jeux', '/boosters', '/boosters/collection', '/clans', '/guides'];
 </script>
 
 <div

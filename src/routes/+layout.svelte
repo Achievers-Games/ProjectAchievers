@@ -362,6 +362,7 @@
   <a href="/" class="inline-flex rounded hover:text-ink" aria-label="Achievers"
     ><BrandLogo footer /></a
   >
+  <a href="/guides" class="hover:text-ink">{m.guides_title()}</a>
   <a href="/confidentialite" class="hover:text-ink">{m.privacy()}</a>
   <a href="/contact" class="hover:text-ink">{m.contact_title()}</a>
   <a href="/developpeurs" class="hover:text-ink">{m.nav_developers()}</a>

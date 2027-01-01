@@ -6,13 +6,16 @@ import { db } from './db';
 import {
   BURIED_SCORE,
   GUIDE_ORDER,
+  allGuides,
   deleteGuide,
   editGuide,
   gameGuidesWhere,
   homeGuides,
   isBuried,
+  popularGuidedGames,
   voteGuide,
 } from './guides';
+import { publicCache } from './public-cache';
 import { renderGuide } from './markdown';
 import { anchorHeadings, outlineOf } from '#lib/guide-outline';
 import { PREFIX, identity, setupIntegration } from './test-helpers';
@@ -283,5 +286,42 @@ describe('derniers guides de l’accueil', () => {
     expect(community[0]?.id).toBe(liked.id);
     expect(community.map((guide) => guide.id)).not.toContain(unrated.id);
     expect(community.map((guide) => guide.id)).not.toContain(disliked.id);
+  });
+});
+
+describe('page de tous les guides', () => {
+  it('réunit les jeux qui ont un guide lisible, sans les guides repliés ni les jeux pour adultes', async () => {
+    const author = await player();
+    const guided = await game();
+    const buried = await game();
+    const adult = await db.game.update({
+      where: { id: (await game()).id },
+      data: { adultOnly: true },
+    });
+    const write = (gameId: string, title: string, score = 0) =>
+      db.guide.create({ data: { gameId, authorId: author, contentMd: 'Tout.', title, score } });
+    const full = await write(guided.id, 'Complet');
+    await write(buried.id, 'Replié', BURIED_SCORE);
+    await write(adult.id, 'Adulte');
+    const tip = await achievementGuide(author);
+    const { game: tipGame } = await db.achievement.findUniqueOrThrow({
+      where: { id: tip.achievementId! },
+      select: { game: true },
+    });
+    publicCache.clear();
+
+    const { guides, byAchievement } = await allGuides();
+    const slugs = guides.map((guide) => guide.game.slug);
+    expect(guides.find((guide) => guide.id === full.id)?.game.slug).toBe(guided.slug);
+    expect(slugs).not.toContain(buried.slug);
+    expect(slugs).not.toContain(adult.slug);
+    // Un jeu guidé succès par succès a sa propre liste, avec le nombre de succès expliqués.
+    expect(slugs).not.toContain(tipGame.slug);
+    expect(byAchievement.find((row) => row.slug === tipGame.slug)?.guides).toBe(1);
+    expect((await allGuides(true)).guides.map((guide) => guide.game.slug)).toContain(adult.slug);
+
+    const popular = await popularGuidedGames();
+    expect(popular.length).toBeLessThanOrEqual(12);
+    expect(new Set(popular.map((row) => row.slug)).size).toBe(popular.length);
   });
 });
