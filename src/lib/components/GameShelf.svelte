@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { formatNumber, formatPercent, editionLabel } from '#lib/labels';
+  import type { EditionCover } from '#lib/game-box';
   import { isComplete } from '#lib/collection';
   import GameBoxOpen, { type ShelfGame } from './GameBoxOpen.svelte';
   import GameBoxSide from './GameBoxSide.svelte';
@@ -10,7 +11,15 @@
    * sa couverture ; un clic l'ouvre. Chaque boîte reste un vrai lien vers sa fiche, pour les robots,
    * les nouveaux onglets et les visiteurs sans JavaScript.
    */
-  let { games, hrefOf }: { games: ShelfGame[]; hrefOf: (game: ShelfGame) => string } = $props();
+  let {
+    games,
+    hrefOf,
+    onpick,
+  }: {
+    games: ShelfGame[];
+    hrefOf: (game: ShelfGame) => string;
+    onpick: (gameId: string, cover: EditionCover) => void;
+  } = $props();
 
   let list = $state<HTMLUListElement>();
   let out = $state<string | null>(null);
@@ -106,7 +115,9 @@
       <span class="box">
         <GameBoxSide {game} side="spine" detailed={isOut} complete={isComplete(progress)} />
         {#if isOut}
-          <span class="front"><GameBoxSide {game} side="cover" detailed /></span>
+          <span class="front"
+            ><GameBoxSide {game} side="cover" detailed live={opened === null} /></span
+          >
         {/if}
       </span>
       {#if isOut}
@@ -130,6 +141,7 @@
     {hrefOf}
     {elementOf}
     onclose={closed}
+    {onpick}
     onmove={(index) => (opened = index)}
   />
 {/if}

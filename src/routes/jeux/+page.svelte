@@ -10,7 +10,6 @@
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
   import Library from '@lucide/svelte/icons/library';
-  import List from '@lucide/svelte/icons/list';
   import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
   import Empty from '#lib/components/Empty.svelte';
   import GameCard from '#lib/components/GameCard.svelte';
@@ -18,6 +17,7 @@
   import TierLegend from '#lib/components/TierLegend.svelte';
   import { PLATFORM_LABELS, tierLabel, tierRule } from '#lib/labels';
   import { TIERS, TIER_SLUGS } from '#lib/collection';
+  import type { EditionCover } from '#lib/game-box';
   import type { PageData } from './$types';
 
   type GameListItem = PageData['games'][number];
@@ -33,6 +33,8 @@
   });
 
   let extra = $state<GameListItem[]>([]);
+  /** Les images changées depuis l'ouverture de la page : les suites déjà chargées les ignorent. */
+  let picked = $state<Record<string, EditionCover>>({});
   let loadedPages = $state(0);
   let loadedFor = $state<string | null>(null);
   let loading = $state(false);
@@ -41,7 +43,12 @@
 
   /** Un jeu peut changer de rang entre deux pages : il ne doit pas apparaître deux fois. */
   const games = $derived([
-    ...new Map([...data.games, ...extra].map((game) => [game.id, game])).values(),
+    ...new Map(
+      [...data.games, ...extra].map((game) => [
+        game.id,
+        picked[game.id] ? { ...game, cover: picked[game.id]! } : game,
+      ]),
+    ).values(),
   ]);
   const nextPage = $derived(data.params.page + 1 + loadedPages);
   const hasMore = $derived(nextPage <= data.pages);
@@ -94,12 +101,19 @@
   /** Au retour depuis une fiche, la liste revient telle qu'elle était. */
   snapshot<{
     extra: GameListItem[];
+    picked: Record<string, EditionCover>;
     loadedPages: number;
     loadedFor: string | null;
   }>({
-    capture: () => ({ extra: $state.snapshot(extra), loadedPages, loadedFor }),
+    capture: () => ({
+      extra: $state.snapshot(extra),
+      picked: $state.snapshot(picked),
+      loadedPages,
+      loadedFor,
+    }),
     restore: (saved) => {
       extra = saved.extra;
+      picked = saved.picked ?? {};
       loadedPages = saved.loadedPages;
       loadedFor = saved.loadedFor;
     },
@@ -191,12 +205,11 @@
   };
 
   const views = [
-    { value: 'etagere', label: m.view_shelf(), icon: Library },
-    { value: 'grille', label: m.view_grid(), icon: LayoutGrid },
-    { value: 'liste', label: m.view_list(), icon: List },
+    { value: 'boites', label: m.view_boxes(), icon: Library },
+    { value: 'cartes', label: m.view_cards(), icon: LayoutGrid },
   ];
-  /** Un jeu à acheter porte un lien vers sa boutique : il reste en grille. */
-  const shelf = $derived(data.params.vue === 'etagere' && data.params.filtre !== 'non-possedes');
+  /** Un jeu à acheter porte un lien vers sa boutique : il reste en carte. */
+  const shelf = $derived(data.params.vue === 'boites' && data.params.filtre !== 'non-possedes');
 
   const hrefOf = (game: { slug: string }) =>
     data.player
@@ -362,17 +375,16 @@
       <div class="flex rounded border border-line" role="group" aria-label={m.games_layout()}>
         {#each views as view (view.value)}
           <a
-            href={hrefWith({ vue: view.value === 'etagere' ? null : view.value })}
+            href={hrefWith({ vue: view.value === 'boites' ? null : view.value })}
             rel="nofollow"
             data-sveltekit-reset="false"
             aria-current={data.params.vue === view.value ? 'true' : undefined}
-            class="grid h-9 w-9 place-items-center transition-colors hover:text-ink"
+            class="flex h-9 items-center gap-2 px-3 text-sm transition-colors hover:text-ink"
             class:bg-raised={data.params.vue === view.value}
             class:text-muted={data.params.vue !== view.value}
-            aria-label={view.label}
-            title={view.label}
           >
             <view.icon size={16} aria-hidden="true" />
+            {view.label}
           </a>
         {/each}
       </div>
@@ -399,18 +411,13 @@
       <Empty title={m.games_none_title()}>{m.games_none_text()}</Empty>
     {/if}
   {:else if shelf}
-    <GameShelf {games} {hrefOf} />
+    <GameShelf {games} {hrefOf} onpick={(id, cover) => (picked[id] = cover)} />
   {:else}
-    <div
-      class={data.params.vue === 'liste'
-        ? 'grid gap-2'
-        : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4'}
-    >
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {#each games as game (game.id)}
         {@const card = {
           game,
           progress: game.progress,
-          layout: data.params.vue === 'liste' ? ('liste' as const) : ('grille' as const),
           versions: game.versions,
           tier: game.tier,
           target: game.target,
@@ -418,15 +425,13 @@
           next: game.next,
           seasonEligible: game.seasonEligible,
           review: game.review,
+          cover: game.cover,
+          fill: true,
           href: hrefOf(game),
         }}
         {#if data.params.filtre === 'non-possedes'}
           <!-- Un jeu à acheter : la carte qu'il donnera, et la boutique juste dessous. -->
-          <div
-            class="flex flex-col gap-1.5 {data.params.vue === 'liste'
-              ? 'sm:flex-row sm:items-center'
-              : ''}"
-          >
+          <div class="flex flex-col gap-1.5">
             <div class="min-w-0 flex-1"><GameCard {...card} rarity={game.tier} /></div>
             {#if game.store}
               <a

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxArt, boxBrand, boxPosition, HERO_RATIO, HEADER_RATIO } from './game-box';
+import { boxArt, boxBrand, boxPosition, colorShare, HERO_RATIO, HEADER_RATIO } from './game-box';
 
 const game = {
   name: 'OneShot',
@@ -34,6 +34,27 @@ describe('boîte de jeu', () => {
   it('remplace les logos inutilisables par le nom du jeu', () => {
     const headerUrl = game.headerUrl.replace('420530', '252950');
     expect(boxArt({ ...game, headerUrl }).logo).toBeNull();
+  });
+
+  it('montre l’image gagnée dans un booster à la place du visuel Steam', () => {
+    const cover = {
+      editionId: 'e',
+      kind: 'VIVANTE' as const,
+      assetPath: '/cartes/hades/1/',
+      artwork: null,
+    };
+    expect(boxArt({ ...game, cover })).toMatchObject({
+      hero: '/cartes/hades/1/full.jpg',
+      header: '/cartes/hades/1/thumb.webp',
+      focus: 57,
+    });
+  });
+
+  it('colorie l’image selon l’avancement', () => {
+    const progress = { completion: 40 };
+    expect(colorShare({ ...game, totalAchievements: 10, progress })).toBe(40);
+    expect(colorShare({ ...game, totalAchievements: 10, progress: null })).toBeNull();
+    expect(colorShare({ ...game, totalAchievements: 0, progress })).toBeNull();
   });
 
   it('garde la tranche à gauche de la face, sans sortir de l’image', () => {

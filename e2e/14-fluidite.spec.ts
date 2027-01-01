@@ -3,7 +3,7 @@ import { test, login, ready } from './helpers';
 
 test.describe('fluidité', () => {
   test('affiche le cadre de la page demandée sans attendre le serveur', async ({ page }) => {
-    await page.goto('/jeux?vue=grille');
+    await page.goto('/jeux?vue=cartes');
     await ready(page);
     const card = page.locator('a.game-card').first();
     const name = await card.locator('h3').innerText();
@@ -17,7 +17,7 @@ test.describe('fluidité', () => {
     const skeleton = page.getByTestId('page-skeleton');
     await expect(skeleton).toBeVisible();
     await expect(skeleton).toContainText(name);
-    await expect(page).toHaveURL(/\/jeux\?vue=grille$/);
+    await expect(page).toHaveURL(/\/jeux\?vue=cartes$/);
     answer();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
     await expect(skeleton).toHaveCount(0);

@@ -4,9 +4,14 @@
   import Flame from '@lucide/svelte/icons/flame';
   import Star from '@lucide/svelte/icons/star';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
+  import AnimatedCover from './AnimatedCover.svelte';
   import CardFx from './CardFx.svelte';
+  import ColorFill from './ColorFill.svelte';
   import CompleteBadge from './CompleteBadge.svelte';
   import Progress from './Progress.svelte';
+  import { stage } from '#lib/actions/stage';
+  import { editionThumb } from '#lib/animated-card';
+  import { colorShare, type EditionCover } from '#lib/game-box';
   import { tilt } from '#lib/actions/tilt';
   import { pauseEffects } from '#lib/actions/pause-effects';
   import { editionLabel, formatNumber, formatPercent, formatScore } from '#lib/labels';
@@ -38,6 +43,10 @@
     rarity?: number;
     /** La moyenne des avis de joueurs, quand le jeu en a. */
     review?: { rating: number; difficulty: number | null; count: number } | null;
+    /** L'image gagnée dans un booster, animée tant que la carte est à l'écran. */
+    cover?: EditionCover | null;
+    /** L'image se colorie de bas en haut avec l'avancement. */
+    fill?: boolean;
   }
 
   let {
@@ -54,6 +63,8 @@
     href,
     rarity = 0,
     review = null,
+    cover = null,
+    fill = false,
   }: Props = $props();
   const list = $derived(layout === 'liste');
   const complete = $derived(isComplete(progress));
@@ -65,6 +76,8 @@
     progress ? (!complete && !statless ? target || tier : 0) : statless ? 0 : rarity,
   );
   let imageFailed = $state(false);
+  const image = $derived(cover ? editionThumb(cover.assetPath, game.headerUrl) : game.headerUrl);
+  let onStage = $state(false);
 
   /** L'image peut avoir déjà échoué avant que Svelte ne prenne la main sur la page. */
   function watchImage(frame: HTMLElement) {
@@ -101,13 +114,14 @@
 >
   <div
     use:watchImage
-    class="relative shrink-0 overflow-hidden bg-raised {list
+    use:stage={cover ? (active) => (onStage = active) : null}
+    class="relative isolate shrink-0 overflow-hidden bg-raised {list
       ? 'h-14 w-28'
       : 'aspect-[460/215] w-full'}"
   >
-    {#if game.headerUrl && !imageFailed}
+    {#if image && !imageFailed}
       <img
-        src={game.headerUrl}
+        src={image}
         alt=""
         loading="lazy"
         class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -117,6 +131,8 @@
         <Gamepad2 size={24} />
       </span>
     {/if}
+    {#if cover && onStage}<AnimatedCover {cover} />{/if}
+    {#if fill}<ColorFill percent={colorShare({ ...game, progress })} />{/if}
     {#if seasonEligible && !list}
       <span class="season-badge absolute left-2 top-2" title={m.season_badge_help()}>
         <Flame size={11} aria-hidden="true" />
@@ -131,7 +147,7 @@
     {/if}
     {#if complete}
       {#if level >= HOLO_TIER}<span class="foil" aria-hidden="true"></span>{/if}
-      {#if copies > 1 && !list}<CardFx {copies} image={game.headerUrl} />{/if}
+      {#if copies > 1 && !list}<CardFx {copies} {image} />{/if}
       {#if !list}
         <span class="absolute right-2 top-2"><CompleteBadge tier={level} {copies} /></span>
       {/if}

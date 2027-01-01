@@ -94,7 +94,7 @@ test.describe('visiteur', () => {
   });
 
   test('charge la suite des jeux au défilement et la retrouve au retour', async ({ page }) => {
-    await page.goto('/jeux?vue=grille');
+    await page.goto('/jeux?vue=cartes');
     await ready(page);
     const cards = page.locator('main a[href^="/jeux/"]');
     await expect(cards).toHaveCount(36);

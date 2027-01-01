@@ -7,11 +7,13 @@
     boxBrand,
     boxPosition,
     BRAND_LOGOS,
+    colorShare,
     HEADER_RATIO,
-    HERO_RATIO,
     LOGO_SIZES,
     type BoxGame,
   } from '#lib/game-box';
+  import AnimatedCover from './AnimatedCover.svelte';
+  import ColorFill from './ColorFill.svelte';
   import GameLogo from './GameLogo.svelte';
 
   /** Une face de la boîte. Toutes ses tailles suivent `--u`, la taille d'un millimètre. */
@@ -21,14 +23,28 @@
     complete = false,
     /** La grande image et le logo du jeu : seulement pour une boîte qu'on regarde. */
     detailed = false,
-  }: { game: BoxGame; side: 'spine' | 'cover'; complete?: boolean; detailed?: boolean } = $props();
+    /** L'image d'un booster s'anime. */
+    live = false,
+  }: {
+    game: BoxGame;
+    side: 'spine' | 'cover' | 'jacket';
+    complete?: boolean;
+    detailed?: boolean;
+    live?: boolean;
+  } = $props();
 
   const brand = $derived(boxBrand(game));
   const art = $derived(boxArt(game));
   const logos = $derived(BRAND_LOGOS[brand]);
   const position = (ratio: number, focus: number) => `${boxPosition(side, focus, ratio)}% 50%`;
   /** Le bord gauche d'un en-tête ne porte presque jamais le logo, qui serait coupé sur la tranche. */
-  const headerPosition = $derived(side === 'spine' ? '0% 50%' : position(HEADER_RATIO, 50));
+  const headerPosition = $derived(
+    game.cover
+      ? position(HEADER_RATIO, art.focus)
+      : side === 'spine'
+        ? '0% 50%'
+        : position(HEADER_RATIO, 50),
+  );
   const viewBox = (logo: string) => `0 0 ${(LOGO_SIZES[logo] ?? [24, 24]).join(' ')}`;
   let heroReady = $state(false);
   let failed = $state(false);
@@ -82,13 +98,23 @@
           alt=""
           draggable="false"
           onload={() => (heroReady = true)}
-          style:object-position={position(HERO_RATIO, art.focus)}
+          style:object-position={position(art.heroRatio, art.focus)}
         />
+        {#if live && game.cover}
+          <AnimatedCover
+            cover={game.cover}
+            position={boxPosition(side, art.focus, art.heroRatio)}
+          />
+        {/if}
       </span>
     {/if}
+    <span class="tint"><ColorFill percent={colorShare(game)} /></span>
     {#if side === 'spine'}
       <span class="title" class:long={game.name.length > 27}><span>{game.name}</span></span>
       <span class="sign" class:complete></span>
+    {:else if side === 'jacket'}
+      <span class="folds"></span>
+      <span class="gloss"></span>
     {:else}
       <span class="shade"></span>
       <span class="logo"><GameLogo {game} {detailed} /></span>
@@ -124,6 +150,13 @@
       inset 0 1px 0 rgb(255 255 255 / 0.24),
       inset -1px 0 0 rgb(255 255 255 / 0.17),
       inset 0 -2px 3px rgb(0 0 0 / 0.33);
+  }
+  /* La jaquette dépliée, vue de dos : l'illustration court sur les deux faces. */
+  .jacket {
+    left: 0;
+    width: 100%;
+    border-radius: calc(2.5 * var(--u));
+    pointer-events: auto;
   }
   [data-brand='steam'] {
     --band: #0c0e13;
@@ -173,7 +206,13 @@
     top: calc(4.5 * var(--u));
     bottom: calc(4.5 * var(--u));
     overflow: hidden;
+    /* Le gris du haut ne se mélange qu'à l'image de cette face. */
+    isolation: isolate;
     background: linear-gradient(#2a2740, #12101f);
+  }
+  .jacket .sheet {
+    left: calc(4.5 * var(--u));
+    right: calc(4.5 * var(--u));
   }
   .cover .sheet {
     right: calc(4.5 * var(--u));
@@ -192,7 +231,8 @@
   .spine .band {
     justify-content: center;
   }
-  .cover .band {
+  .cover .band,
+  .jacket .band {
     padding-inline: calc(6 * var(--u));
   }
   .band svg {
@@ -232,6 +272,23 @@
   .art {
     position: absolute;
     inset: calc(19 * var(--u)) 0 0;
+  }
+  /* Sans calque à lui : son mélange doit atteindre l'image, pas un groupe vide. */
+  .tint {
+    position: absolute;
+    inset: calc(19 * var(--u)) 0 0;
+  }
+  .folds {
+    position: absolute;
+    inset: calc(19 * var(--u)) calc(50% - 7 * var(--u)) 0;
+    background: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.4),
+      rgb(255 255 255 / 0.12) 8% 14%,
+      transparent 30% 70%,
+      rgb(255 255 255 / 0.12) 86% 92%,
+      rgb(0 0 0 / 0.4)
+    );
   }
   .art img {
     width: 100%;

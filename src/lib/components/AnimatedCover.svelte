@@ -1,0 +1,52 @@
+<script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
+  import { animatedCard, levelFor } from '#lib/animated-card';
+  import type { EditionCover } from '#lib/game-box';
+
+  /**
+   * L'image animée d'un booster, posée sur son image fixe et cadrée comme elle : elle couvre son
+   * cadre, et `position` a le sens d'`object-position` (en %).
+   */
+  let { cover, position = 50 }: { cover: EditionCover; position?: number } = $props();
+</script>
+
+{#if !prefersReducedMotion.current}
+  <span class="frame" data-card-quality="grid" style:--position={position / 100}>
+    <span class="plane">
+      {#key `${cover.assetPath}${cover.kind}`}
+        <canvas use:animatedCard={{ assetPath: cover.assetPath, level: levelFor(cover.kind) }}
+        ></canvas>
+      {/key}
+    </span>
+  </span>
+{/if}
+
+<style>
+  .frame {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    container-type: size;
+  }
+  .plane {
+    --width: max(100cqw, 100cqh * 460 / 215);
+    --height: max(100cqh, 100cqw * 215 / 460);
+    position: absolute;
+    top: calc((100cqh - var(--height)) / 2);
+    left: calc((100cqw - var(--width)) * var(--position));
+    width: var(--width);
+    height: var(--height);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  canvas:global([data-ready]) {
+    opacity: 1;
+  }
+</style>

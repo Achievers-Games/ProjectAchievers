@@ -339,7 +339,7 @@ test.describe('membre', () => {
 
   test('montre l’avancement vers l’exemplaire suivant', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?vue=grille&q=astro');
+    await page.goto('/jeux?vue=cartes&q=astro');
     const card = page.locator('main a[data-tier][data-next="2"]');
     await expect(card).toBeVisible();
     await expect(card.getByText('×2 : Steam 40 %')).toBeVisible();
@@ -348,7 +348,7 @@ test.describe('membre', () => {
 
   test('marque les paliers de progression', async ({ page }) => {
     await login(page);
-    await page.goto('/jeux?vue=grille&tri=progression');
+    await page.goto('/jeux?vue=cartes&tri=progression');
     await expect(page.locator('main a[data-step]').first()).toBeVisible();
     await expect(page.locator('main a[data-tier] .step-badge')).toHaveCount(0);
   });
@@ -770,12 +770,12 @@ test.describe('membre', () => {
       await login(page);
       // Saison finie : plus aucun jeu ne compte, et rien ne doit le laisser croire.
       if (seasonState(SEASON) === 'ended') {
-        await page.goto('/jeux?vue=grille');
+        await page.goto('/jeux?vue=cartes');
         await expect(page.locator('.game-card').first()).toBeVisible();
         await expect(page.locator('.season-badge')).toHaveCount(0);
         return;
       }
-      await page.goto('/jeux?vue=grille&filtre=saison&tri=progression');
+      await page.goto('/jeux?vue=cartes&filtre=saison&tri=progression');
       await expect(page.locator('.season-badge').first()).toBeVisible();
       await page.locator('.game-card').first().click();
       await expect(page.getByText('Ce jeu compte pour la saison.')).toBeVisible();

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import type { CardProgress } from '#lib/collection';
-  import type { BoxGame } from '#lib/game-box';
+  import type { BoxGame, EditionCover } from '#lib/game-box';
 
   export interface ShelfGame extends BoxGame {
     id: string;
@@ -10,6 +10,8 @@
     tier?: number;
     copies?: number;
     review?: { rating: number } | null;
+    /** Les images des boosters que le joueur peut donner à ce jeu. */
+    covers?: EditionCover[];
   }
 </script>
 
@@ -17,10 +19,13 @@
   import { onMount, tick } from 'svelte';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import RotateCw from '@lucide/svelte/icons/rotate-cw';
   import X from '@lucide/svelte/icons/x';
   import { m } from '#lib/paraglide/messages';
   import { isComplete } from '#lib/collection';
-  import { boxArt, boxBrand } from '#lib/game-box';
+  import { editionThumb } from '#lib/animated-card';
+  import { boxArt, boxBrand, colorShare } from '#lib/game-box';
+  import { postAction } from '#lib/forms';
   import {
     editionLabel,
     formatNumber,
@@ -28,6 +33,8 @@
     formatRelative,
     formatScore,
   } from '#lib/labels';
+  import AnimatedCover from './AnimatedCover.svelte';
+  import ColorFill from './ColorFill.svelte';
   import CompleteBadge from './CompleteBadge.svelte';
   import GameBoxSide from './GameBoxSide.svelte';
   import GameLogo from './GameLogo.svelte';
@@ -40,6 +47,7 @@
     elementOf,
     onclose,
     onmove,
+    onpick,
   }: {
     games: ShelfGame[];
     start: number;
@@ -48,6 +56,7 @@
     elementOf: (slug: string) => HTMLElement | null;
     onclose: (slug: string) => void;
     onmove: (index: number) => void;
+    onpick: (gameId: string, cover: EditionCover) => void;
   } = $props();
 
   // L'étagère suit `index` par `onmove` : `start` ne sert qu'à l'ouverture.
@@ -61,11 +70,17 @@
   let disc = $state<HTMLElement>();
   let shown = $state(false);
   let open = $state(false);
+  /** Retournée, la boîte montre sa jaquette dépliée. */
+  let turned = $state(false);
+  let turning = $state(false);
+  let saving = $state(false);
+  let failed = $state(false);
   let unit = $state(1);
   let busy = true;
 
   const art = $derived(boxArt(game));
   const picture = $derived(art.hero ?? art.header);
+  const share = $derived(colorShare(game));
   const complete = $derived(isComplete(game.progress));
   const focus = $derived(art.hero ? `${art.focus}%` : '50%');
   /** Au-delà, une case par succès ne se lit plus : la barre prend le relais. */
@@ -116,7 +131,9 @@
   }
 
   const FRONT = pose(0, 0, 0.94, 0);
-  const spread = () => pose(67.5 * unit, 0, 1, 0);
+  /** La boîte ouverte tourne autour de sa charnière, au milieu de l'écran. */
+  const spread = (turn = 0, scale = 1) =>
+    `scale3d(${scale}, ${scale}, ${scale}) rotateY(${turn}deg) translate3d(${67.5 * unit}px, 0, 0)`;
   const SWING = 'cubic-bezier(.4, 0, .15, 1)';
 
   async function unfold() {
@@ -131,7 +148,53 @@
     await play(box, [{ transform: FRONT }, { transform: spread() }], 850, SWING);
   }
 
+  async function turn(duration = 900) {
+    const [from, to] = turned ? [180, 0] : [0, 180];
+    turning = true;
+    turned = !turned;
+    await tick();
+    await play(
+      box,
+      [{ transform: spread(from) }, { transform: spread(90, 0.84) }, { transform: spread(to) }],
+      duration,
+      SWING,
+    );
+    turning = false;
+  }
+
+  async function flip() {
+    if (busy) return;
+    busy = true;
+    await turn();
+    busy = false;
+  }
+
+  const editionName = (kind: EditionCover['kind']) =>
+    ({
+      RELIEF: m.edition_relief,
+      VIVANTE: m.edition_vivante,
+      MYTHIQUE: m.edition_mythique,
+    })[kind]();
+
+  async function pick(cover: EditionCover) {
+    if (saving || cover.editionId === game.cover?.editionId) return;
+    saving = true;
+    failed = false;
+    const { id } = game;
+    try {
+      const result = await postAction('image', { editionId: cover.editionId });
+      if (result.type !== 'success') throw new Error(result.type);
+      if (game.id === id) game = { ...game, cover };
+      onpick(id, cover);
+    } catch {
+      failed = true;
+    } finally {
+      saving = false;
+    }
+  }
+
   async function fold(duration = 480) {
+    if (turned) await turn(420);
     open = false;
     void play(lid, [{ transform: hinge(OPEN) }, { transform: hinge(CLOSED) }], duration, SWING);
     await play(box, [{ transform: spread() }, { transform: FRONT }], duration, SWING);
@@ -223,7 +286,7 @@
     await tick();
     if (!open || busy) return;
     void play(lid, [{ transform: hinge(OPEN) }], 1);
-    void play(box, [{ transform: spread() }], 1);
+    void play(box, [{ transform: spread(turned ? 180 : 0) }], 1);
   }
   function onkeydown(event: KeyboardEvent) {
     if (event.key === 'ArrowRight') void move(1);
@@ -281,6 +344,26 @@
         <dd>{formatScore(game.review.rating)}/20</dd>
       {/if}
     </dl>
+    {#if game.covers && game.covers.length > 1}
+      <div class="images" role="group" aria-label={m.box_images()}>
+        <span>{m.box_images()}</span>
+        {#each game.covers as cover (cover.editionId)}
+          {@const name = [editionName(cover.kind), cover.artwork].filter(Boolean).join(' · ')}
+          <button
+            type="button"
+            data-edition={cover.kind}
+            aria-label={name}
+            title={name}
+            aria-pressed={cover.editionId === game.cover?.editionId}
+            disabled={saving}
+            onclick={() => pick(cover)}
+          >
+            <img src={editionThumb(cover.assetPath, null)} alt="" />
+          </button>
+        {/each}
+      </div>
+    {/if}
+    {#if failed}<p class="failure" role="alert">{m.action_failed()}</p>{/if}
     <div class="actions">
       <a href={hrefOf(game)}>{m.box_open_game()}</a>
       <button type="button" onclick={close}>{m.box_put_away()}</button>
@@ -295,6 +378,7 @@
   tabindex="-1"
   class:shown
   class:open
+  class:turned
   oncancel={(event) => {
     event.preventDefault();
     void close();
@@ -310,7 +394,10 @@
       <div class="box" bind:this={box} data-brand={boxBrand(game)} style:--u="{unit}px">
         <div class="tray">
           <div class="disc" bind:this={disc} aria-hidden="true">
-            {#if picture}<img src={picture} alt="" style:object-position="{focus} 50%" />{/if}
+            <span class="print">
+              {#if picture}<img src={picture} alt="" style:object-position="{focus} 50%" />{/if}
+              <ColorFill percent={share} />
+            </span>
             <span class="disc-logo"><GameLogo {game} /></span>
             <span class="hub"></span>
           </div>
@@ -327,12 +414,19 @@
             <div class="paper">
               <div class="strip" aria-hidden="true">
                 {#if picture}<img src={picture} alt="" style:object-position="{focus} 30%" />{/if}
+                {#if game.cover && shown && !turned}
+                  <AnimatedCover cover={game.cover} position={art.focus} />
+                {/if}
+                <ColorFill percent={share} />
                 <span class="strip-logo"><GameLogo {game} align="start" /></span>
               </div>
-              <div class="wide">{@render notice()}</div>
+              <div class="wide" inert={turned}>{@render notice()}</div>
             </div>
           </div>
         </div>
+        {#if turned || turning}
+          <div class="outside"><GameBoxSide {game} side="jacket" detailed live={turned} /></div>
+        {/if}
       </div>
     {/key}
   </div>
@@ -350,6 +444,10 @@
       <ChevronRight size={20} aria-hidden="true" />
     </button>
   {/if}
+  <button type="button" class="round flip" aria-pressed={turned} onclick={flip}>
+    <RotateCw size={18} aria-hidden="true" />
+    {turned ? m.box_flip_back() : m.box_flip()}
+  </button>
   <button type="button" class="round close" aria-label={m.box_put_away()} onclick={close}>
     <X size={20} aria-hidden="true" />
   </button>
@@ -480,9 +578,21 @@
     transform: rotateY(-90deg);
     transform-style: preserve-3d;
   }
+  /* Derrière le plateau et le couvercle ouvert, face au dos. */
+  .outside {
+    position: absolute;
+    top: 0;
+    left: calc(-135 * var(--u));
+    width: calc(270 * var(--u));
+    height: 100%;
+    transform: translateZ(calc(-8 * var(--u))) rotateY(180deg);
+    transform-style: preserve-3d;
+  }
   .lid {
     position: absolute;
     inset: 0;
+    /* Seul l'intérieur reçoit les clics : le couvercle, dans le même plan, en prendrait une partie. */
+    pointer-events: none;
     transform: translateZ(calc(7 * var(--u)));
     transform-origin: 0 50%;
     transform-style: preserve-3d;
@@ -494,8 +604,9 @@
     border-radius: calc(2.5 * var(--u)) 0 0 calc(2.5 * var(--u));
     background: var(--plastic);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24);
+    pointer-events: auto;
     backface-visibility: hidden;
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(0.5px);
   }
   .clip {
     position: absolute;
@@ -528,6 +639,8 @@
     position: relative;
     flex: none;
     height: 37%;
+    overflow: hidden;
+    isolation: isolate;
     background: #17142a;
   }
   .strip img {
@@ -631,6 +744,49 @@
     font-weight: 600;
     text-align: end;
   }
+  .images {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .images > span {
+    margin-right: auto;
+    color: #5c5676;
+  }
+  .images button {
+    flex: 0 1 84px;
+    min-width: 0;
+    aspect-ratio: 460 / 215;
+    overflow: hidden;
+    border-radius: 5px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  .images button[data-edition='RELIEF'] {
+    --edition: #2f7fe0;
+  }
+  .images button[data-edition='VIVANTE'] {
+    --edition: #7a4fe8;
+  }
+  .images button[data-edition='MYTHIQUE'] {
+    --edition: #c9921a;
+  }
+  .images button:hover {
+    outline-color: color-mix(in srgb, var(--edition) 45%, transparent);
+  }
+  .images button[aria-pressed='true'],
+  .images button:focus-visible {
+    outline-color: var(--edition);
+  }
+  .images img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .failure {
+    color: #b3261e;
+    font-size: 14px;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -670,20 +826,17 @@
     background: #dfe2ec;
     box-shadow: 0 calc(1.5 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / 0.65);
   }
-  .disc img {
+  .print {
     position: absolute;
     inset: calc(1.6 * var(--u));
-    width: calc(100% - 3.2 * var(--u));
-    height: calc(100% - 3.2 * var(--u));
+    overflow: hidden;
     border-radius: 50%;
-    object-fit: cover;
+    isolation: isolate;
   }
-  .disc :global(.game-logo img) {
-    position: static;
-    width: auto;
-    height: auto;
-    border-radius: 0;
-    object-fit: contain;
+  .print img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .disc-logo {
     position: absolute;
@@ -751,6 +904,17 @@
     top: 20px;
     right: 20px;
   }
+  .flip {
+    top: 20px;
+    right: 76px;
+    grid-auto-flow: column;
+    gap: 8px;
+    width: auto;
+    padding: 0 16px;
+    border-radius: 22px;
+    font-size: 14px;
+    font-weight: 600;
+  }
   .previous {
     top: calc(50% - 22px);
     left: 20px;
@@ -812,6 +976,10 @@
     .close {
       top: 12px;
       right: 12px;
+    }
+    .flip {
+      top: 12px;
+      right: 66px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

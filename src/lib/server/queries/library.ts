@@ -99,7 +99,16 @@ async function listLibrary(
   return {
     games: page.entries.flatMap((entry) => {
       const card = grouped.get(entry.family);
-      return card ? [{ ...card, seasonEligible: entry.seasonEligible, store: null }] : [];
+      return card
+        ? [
+            {
+              ...card,
+              family: entry.family,
+              seasonEligible: entry.seasonEligible,
+              store: null,
+            },
+          ]
+        : [];
     }),
     total: page.total,
   };
@@ -184,6 +193,7 @@ export async function listGames(
   return {
     games: items.map(({ platformGameId, ...game }) => ({
       ...game,
+      family: null,
       store: shopping ? storeUrl({ ...game, platformGameId }) : null,
       versions: [],
       tier: game.tier ?? 1,

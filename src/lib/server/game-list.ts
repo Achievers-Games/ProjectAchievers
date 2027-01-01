@@ -1,3 +1,5 @@
+import { canSeeCards } from './cards-launch';
+import { familyCovers } from './game-covers';
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Platform } from '#prisma';
@@ -45,7 +47,13 @@ const query = z.object({
   difficulte: z.enum(['facile', 'moyen', 'difficile']).optional().catch(undefined),
   ordre: z.enum(['asc', 'desc']).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
-  vue: z.enum(['etagere', 'grille', 'liste']).catch('etagere'),
+  vue: z
+    .preprocess(
+      // Les anciens liens vers la grille et la liste mènent aux cartes.
+      (value) => (value === 'grille' || value === 'liste' ? 'cartes' : value),
+      z.enum(['boites', 'cartes']),
+    )
+    .catch('boites'),
   // « platine » était l'ancien nom du niveau : les liens déjà partagés restent valables.
   filtre: z
     .preprocess(
@@ -138,10 +146,29 @@ export async function gamesFromUrl(
     recordTiming,
   );
 
-  const reviews = await reviewsOfGames(games.map((game) => game.id));
+  // Une image ne se montre aux autres que sur un jeu fini, comme les bannières des profils.
+  const shownCovers =
+    ownerId && canSeeCards(user)
+      ? games.filter((game) => own || (game.progress?.completion ?? 0) >= 100)
+      : [];
+  const [reviews, covers] = await Promise.all([
+    reviewsOfGames(games.map((game) => game.id)),
+    familyCovers(
+      ownerId ?? '',
+      shownCovers.flatMap((game) => game.family ?? []),
+    ),
+  ]);
 
   return {
-    games: games.map((game) => ({ ...game, review: reviews.get(game.id) ?? null })),
+    games: games.map(({ family, ...game }) => {
+      const images = family ? covers.get(family) : undefined;
+      return {
+        ...game,
+        review: reviews.get(game.id) ?? null,
+        cover: images?.cover ?? null,
+        covers: own ? (images?.choices ?? []) : [],
+      };
+    }),
     total,
     params: {
       ...params,

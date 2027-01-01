@@ -60,17 +60,57 @@ test.describe('étagère des jeux', () => {
     await expect(page.locator('dialog[open]')).toHaveCount(0);
   });
 
-  test('propose l’étagère, la grille et la liste', async ({ page }) => {
+  test('retourne la boîte ouverte pour montrer l’illustration en grand', async ({ page }) => {
+    await page.goto('/jeux?q=hades');
+    await ready(page);
+    await box(page, 'Hades').click();
+    const open = page.locator('dialog[open].open');
+    const flip = open.getByRole('button', { name: 'Retourner la boîte' });
+    await flip.click();
+    const back = open.getByRole('button', { name: 'Revenir à la notice' });
+    // La boîte finit d'abord de s'ouvrir : un clic trop tôt ne la retourne pas.
+    await expect
+      .poll(async () => {
+        if (await flip.isVisible()) await flip.click();
+        return back.count();
+      })
+      .toBe(1);
+    await expect(open.locator('.outside')).toBeVisible();
+    // La notice, de l'autre côté, sort de la navigation au clavier.
+    await expect(open.locator('.wide')).toHaveAttribute('inert');
+    await expect
+      .poll(async () => {
+        if (await back.isVisible()) await back.click();
+        return open.locator('.outside').count();
+      })
+      .toBe(0);
+    await expect(open.getByRole('link', { name: 'Voir la fiche' })).toBeVisible();
+  });
+
+  test('colorie les images selon l’avancement du joueur', async ({ page }) => {
+    await page.goto('/jeux?vue=cartes');
+    await expect(page.locator('a.game-card .grey')).toHaveCount(0);
+    await login(page);
+    await page.goto('/jeux?vue=cartes&filtre=restants');
+    const cards = page.locator('a.game-card');
+    await expect(cards.first()).toBeVisible();
+    await expect(cards.locator('.grey').first()).toBeVisible();
+    await page.goto('/jeux?vue=cartes&filtre=termines');
+    await expect(cards.first()).toBeVisible();
+    await expect(page.locator('a.game-card .grey')).toHaveCount(0);
+  });
+
+  test('passe des boîtes aux cartes et revient', async ({ page }) => {
     await page.goto('/jeux');
     await ready(page);
-    await expect(page.getByRole('link', { name: 'Afficher en étagère' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Boîtes', exact: true })).toHaveAttribute(
       'aria-current',
       'true',
     );
-    await page.getByRole('link', { name: 'Afficher en grille' }).click();
+    await page.getByRole('link', { name: 'Cartes', exact: true }).click();
     await expect(page.locator('a.game-card').first()).toBeVisible();
     await expect(shelf(page)).toHaveCount(0);
-    await page.getByRole('link', { name: 'Afficher en étagère' }).click();
+    await page.getByRole('link', { name: 'Boîtes', exact: true }).click();
     await expect(shelf(page)).toBeVisible();
   });
 });
