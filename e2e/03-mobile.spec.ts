@@ -9,6 +9,7 @@ test.describe('mobile', () => {
     for (const path of [
       '/',
       '/jeux',
+      '/jeux?vue=cartes',
       '/communaute',
       '/jeux/hades',
       '/u/lea',
@@ -22,6 +23,8 @@ test.describe('mobile', () => {
     ]) {
       await page.goto(path);
       await expect(page.getByRole('navigation', { name: 'Navigation mobile' })).toBeVisible();
+      if (path.includes('cartes'))
+        await expect(page.locator('.framed-card canvas').first()).toBeAttached();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
