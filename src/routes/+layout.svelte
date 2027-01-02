@@ -276,14 +276,16 @@
 
     <nav
       aria-label={m.nav_main()}
-      class="hidden items-center gap-1 md:flex {data.cards ? 'lg:ml-4' : 'ml-4'}"
+      class="hidden items-center gap-1 md:flex {data.cards
+        ? 'shrink-0 whitespace-nowrap lg:ml-4'
+        : 'ml-4'}"
     >
       {#each mainLinks as link (link.href)}
         <a
           href={link.href}
           aria-current={isActive(link.href, link.exact) ? 'page' : undefined}
           class="rounded py-1.5 text-sm transition-colors hover:text-ink {data.cards
-            ? 'px-2 lg:px-3'
+            ? 'px-1.5 lg:px-3'
             : 'px-3'}"
           class:text-muted={!isActive(link.href, link.exact)}
           class:bg-raised={isActive(link.href, link.exact)}
@@ -302,12 +304,12 @@
       </a>
     </nav>
 
-    <div class="ml-auto flex items-center gap-1 sm:gap-2">
+    <div class="ml-auto flex items-center gap-1 sm:gap-2 {data.cards ? 'min-w-0' : ''}">
       {#if data.cards}<ShardWallet {...data.cards} />{/if}
       <button
         type="button"
         class="btn w-9 px-0 text-muted {data.cards
-          ? 'xl:w-40 xl:justify-start xl:px-3'
+          ? 'min-w-9 xl:w-40 xl:justify-start xl:px-3'
           : 'lg:w-56 lg:justify-start lg:px-3'}"
         onclick={() => (paletteOpen = true)}
         aria-label={`${m.search_game()} Ctrl K`}
