@@ -149,7 +149,12 @@ async function readGames(
 
   const reviews = await reviewsOfGames(games.map((game) => game.id));
   return {
-    games: games.map((game) => ({ ...game, review: reviews.get(game.id) ?? null })),
+    games: games.map((game) => ({
+      ...game,
+      // Une liste « PS4/PS5 » filtrée sur PS4 montre une boîte PS4.
+      console: game.console && chosen?.consoles.length === 1 ? chosen.consoles[0]! : game.console,
+      review: reviews.get(game.id) ?? null,
+    })),
     total,
     params: {
       ...params,

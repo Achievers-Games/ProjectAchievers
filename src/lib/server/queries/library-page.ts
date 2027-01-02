@@ -38,9 +38,10 @@ export async function libraryPage(
         WHERE ua."userId" = ${ownerId} AND ua."unlockedAt" < ${SEASON.startsAt}
       ),`
     : Prisma.empty;
+  // Avec une plateforme choisie, un jeu possédé ailleurs aussi ne compte que par cette version-là.
   const platform = filters.platform
-    ? Prisma.sql`g.platform = ${filters.platform}::"Platform" ${filters.consoles ? Prisma.sql`AND string_to_array(regexp_replace(COALESCE(g.console, ''), '^Xbox ', ''), '/') && ${filters.consoles}::text[]` : Prisma.empty}`
-    : Prisma.sql`true`;
+    ? Prisma.sql`AND g.platform = ${filters.platform}::"Platform" ${filters.consoles ? Prisma.sql`AND string_to_array(regexp_replace(COALESCE(g.console, ''), '^Xbox ', ''), '/') && ${filters.consoles}::text[]` : Prisma.empty}`
+    : Prisma.empty;
   const ongoing = filters.status === 'restants' || filters.status === 'saison';
   const direction = filters.direction === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`;
   const nameDirection =
@@ -76,13 +77,13 @@ export async function libraryPage(
         ug.completion, ug."lastUnlockedAt", COALESCE(g."familyKey", g.id) AS family,
         COALESCE(g.console, g.platform::text) AS edition,
         ${eligible ? Prisma.sql`sg."gameId" IS NOT NULL` : Prisma.sql`false`} AS started,
-        ${platform} AS matching_platform,
         ${name} AS matching_name,
         row_number() OVER (PARTITION BY COALESCE(g."familyKey", g.id) ORDER BY ug.completion DESC, g.slug) AS position
       FROM "UserGame" ug JOIN "Game" g ON g.id = ug."gameId"
       ${eligible ? Prisma.sql`LEFT JOIN season_games sg ON sg."gameId" = g.id` : Prisma.empty}
       WHERE ug."userId" = ${ownerId} AND ug.hidden = ${filters.status === 'caches'}
         ${filters.showAdult ? Prisma.empty : Prisma.sql`AND NOT g."adultOnly"`}
+        ${platform}
     ), finished AS (
       SELECT DISTINCT family, edition FROM versions WHERE completion >= 100
     ), next_versions AS (
@@ -94,7 +95,7 @@ export async function libraryPage(
       SELECT family, LEAST(count(DISTINCT edition) FILTER (WHERE completion >= 100), 4)::int AS copies,
         COALESCE(max(tier) FILTER (WHERE completion >= 100), 0) AS earned,
         bool_or(started AND completion < 100) AS "seasonEligible",
-        bool_or(matching_platform) AS matching_platform, bool_or(matching_name) AS matching_name
+        bool_or(matching_name) AS matching_name
       FROM versions GROUP BY family
     ), cards AS (
       SELECT best.family, best.name, best."totalAchievements", best."lastUnlockedAt", s."seasonEligible",
@@ -106,7 +107,7 @@ export async function libraryPage(
       FROM versions best JOIN summaries s ON s.family = best.family
       LEFT JOIN next_versions n ON n.family = best.family
       ${reviewed ? Prisma.sql`LEFT JOIN reviews r ON r.family = best.family` : Prisma.empty}
-      WHERE best.position = 1 AND s.matching_platform AND s.matching_name
+      WHERE best.position = 1 AND s.matching_name
         ${filters.tier ? Prisma.sql`AND COALESCE(NULLIF(s.earned, 0), best.tier) = ${filters.tier}` : Prisma.empty}
         ${filters.difficulty ? Prisma.sql`AND r.difficulty >= ${easiest} AND r.difficulty < ${hardest}` : Prisma.empty}
         ${filters.status === 'termines' ? Prisma.sql`AND s.earned > 0` : Prisma.empty}

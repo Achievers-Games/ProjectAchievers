@@ -79,6 +79,22 @@ test.describe('étagère des jeux', () => {
       }
   });
 
+  test('ne montre que les boîtes de la plateforme choisie', async ({ page }) => {
+    await login(page);
+    // Hades est fini sur Steam, PlayStation et Xbox.
+    for (const [filter, brand] of [
+      ['STEAM', 'steam'],
+      ['XBOX', 'xbox'],
+    ] as const) {
+      await page.goto(`/moderation/jeux?plateforme=${filter}`);
+      await expect(box(page, 'Hades')).toBeVisible();
+      const brands = await shelf(page)
+        .locator('.spine')
+        .evaluateAll((all) => all.map((side) => side.getAttribute('data-brand')));
+      expect([...new Set(brands)]).toEqual([brand]);
+    }
+  });
+
   test('tire un jeu à finir, en propose un autre et range tout', async ({ page }) => {
     await login(page);
     await page.goto('/moderation/jeux');

@@ -66,7 +66,14 @@ interface GameFilters {
   draw?: boolean;
 }
 
-/** Bibliothèque d'un joueur : les versions d'un même jeu forment une seule carte. */
+const onConsoles = (names: string[]): Prisma.GameWhereInput => ({
+  OR: names.map((name) => ({ console: { contains: name } })),
+});
+
+/**
+ * Bibliothèque d'un joueur : les versions d'un même jeu forment une seule carte. Une plateforme
+ * choisie ne garde que les siennes : la carte montre cette version et son avancement.
+ */
 async function listLibrary(
   filters: GameFilters,
   ownerId: string,
@@ -87,6 +94,8 @@ async function listLibrary(
       game: {
         AND: [
           where,
+          filters.platform ? { platform: filters.platform } : {},
+          filters.consoles ? onConsoles(filters.consoles) : {},
           { OR: [{ familyKey: { in: families } }, { familyKey: null, id: { in: families } }] },
         ],
       },
@@ -138,9 +147,7 @@ export async function listGames(
   // Un jeu pas encore classé compte comme Bronze, comme sur sa carte.
   if (filters.tier)
     and.push(filters.tier === 1 ? { OR: [{ tier: 1 }, { tier: null }] } : { tier: filters.tier });
-  if (filters.consoles) {
-    and.push({ OR: filters.consoles.map((name) => ({ console: { contains: name } })) });
-  }
+  if (filters.consoles) and.push(onConsoles(filters.consoles));
   const rated =
     byReview || filters.difficulty
       ? await ratedGames({

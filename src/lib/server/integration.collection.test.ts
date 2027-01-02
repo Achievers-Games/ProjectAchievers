@@ -26,6 +26,7 @@ import {
 } from '#lib/collection';
 import { db } from './db';
 import { familyKey, matchFamilies } from './family';
+import { shelfFromUrl } from './game-list';
 import { groupLibrary } from './library';
 import { saveAchievements, upsertGame } from './sync/store';
 import { PREFIX, identity, setupIntegration } from './test-helpers';
@@ -471,6 +472,53 @@ describe('filtres par niveau', () => {
     expect(await names('PS5')).toEqual([`${PREFIX} cross-gen`]);
     expect(await names('PS4')).toEqual([`${PREFIX} cross-gen`]);
     expect(await names('PS3')).toEqual([`${PREFIX} ancien`]);
+  });
+
+  it('ne montre que la version de la plateforme choisie, avec son avancement', async () => {
+    const { ownerId } = await library();
+    const familyKey = `${PREFIX}-${Math.random()}`;
+    for (const [platform, console, completion] of [
+      ['STEAM', null, 40],
+      ['PSN', 'PS4/PS5', 100],
+      ['PSN', 'PS3', 10],
+    ] as const) {
+      const game = await db.game.create({
+        data: {
+          platform,
+          console,
+          familyKey,
+          platformGameId: `${PREFIX}-${Math.random()}`,
+          name: `${PREFIX} partout`,
+          slug: `${PREFIX}-${Math.random().toString(36).slice(2)}`,
+          totalAchievements: 10,
+        },
+      });
+      await db.userGame.create({
+        data: { userId: ownerId, gameId: game.id, completion, unlockedCount: 1, totalCount: 10 },
+      });
+    }
+    const user = { id: ownerId } as App.Locals['user'];
+    const read = async (search: string, draw = false) =>
+      (
+        await shelfFromUrl(
+          new URL(`http://localhost/jeux?q=partout&${search}`),
+          user,
+          undefined,
+          draw,
+        )
+      ).games.map((game) => [game.platform, game.console, game.progress?.completion]);
+    const steam = [['STEAM', null, 40]];
+
+    expect(await read('')).toEqual([['PSN', 'PS4/PS5', 100]]);
+    expect(await read('plateforme=STEAM')).toEqual(steam);
+    expect(await read('plateforme=PS4')).toEqual([['PSN', 'PS4', 100]]);
+    expect(await read('plateforme=PS3')).toEqual([['PSN', 'PS3', 10]]);
+    expect(await read('plateforme=XONE')).toEqual([]);
+    expect(await read('plateforme=STEAM&filtre=termines')).toEqual([]);
+    expect(await read('plateforme=STEAM&filtre=restants')).toEqual(steam);
+    // Fini sur PlayStation, il reste à finir sur Steam.
+    expect(await read('', true)).toEqual([]);
+    expect(await read('plateforme=STEAM', true)).toEqual(steam);
   });
 
   it('garde le niveau d’une carte quand la recherche ne vise qu’une version', async () => {
