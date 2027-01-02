@@ -156,6 +156,7 @@
           <ColorFill percent={colorShare({ ...game, progress })} />
         {/if}
       </span>
+      <span class="shade"></span>
       <span class="shine"></span>
       {#if kind !== 'RELIEF'}<span class="sheen-sweep"></span>{/if}
       {#if seasonEligible}
@@ -256,11 +257,12 @@
     object-fit: cover;
   }
   /* Le nom commence sur le bas de l'image, comme le logo sur la face d'une boîte. */
-  .art::after {
-    content: '';
+  .shade {
     position: absolute;
-    inset: 62% 0 0;
-    background: linear-gradient(transparent, rgb(7 6 15 / 0.82));
+    /* Hors de l'image et 1,5 px plus large : découpé avec elle, il laissait voir son bord. */
+    inset: 54.3% calc(1.6% - 1.5px) calc(13.9% - 1.5px);
+    border-radius: 0 0 1.6% 1.6%/0 0 6% 6%;
+    background: linear-gradient(transparent, rgb(7 6 15 / 0.82) calc(100% - 1.5px));
   }
   .empty {
     display: grid;
