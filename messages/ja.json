@@ -287,6 +287,7 @@
   "draw_none": "この条件で残っているゲームはありません。",
   "box_flip": "ケースを裏返す",
   "box_flip_back": "説明書に戻る",
+  "box_drag_hint": "ケースをドラッグして回転",
   "box_images": "イラスト",
   "box_put_away": "ケースを棚に戻す",
   "box_previous": "前のケース",

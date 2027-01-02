@@ -146,24 +146,44 @@ test.describe('étagère des jeux', () => {
     await box(page, 'Hades').click();
     const open = page.locator('dialog[open].open');
     const flip = open.getByRole('button', { name: 'Retourner la boîte' });
-    await flip.click();
     const back = open.getByRole('button', { name: 'Revenir à la notice' });
-    // La boîte finit d'abord de s'ouvrir : un clic trop tôt ne la retourne pas.
+    const scene = open.locator('.scene');
+    /** Un glissé horizontal sur la boîte, de `share` de la largeur de l'écran. */
+    const swipe = async (share: number) => {
+      const { width, height } = page.viewportSize()!;
+      await page.mouse.move(width / 2, height / 2);
+      await page.mouse.down();
+      await page.mouse.move(width / 2 + width * share, height / 2 + 10, { steps: 12 });
+      // Arrêtée avant d'être lâchée : seul l'angle compte, pas l'élan.
+      await page.waitForTimeout(150);
+      await page.mouse.up();
+    };
+    // La boîte finit d'abord de s'ouvrir : un geste trop tôt ne la retourne pas.
     await expect
       .poll(async () => {
-        if (await flip.isVisible()) await flip.click();
+        if (!(await back.count())) await swipe(0.4);
         return back.count();
       })
       .toBe(1);
     await expect(open.locator('.outside')).toBeVisible();
     // La notice, de l'autre côté, sort de la navigation au clavier.
     await expect(open.locator('.wide')).toHaveAttribute('inert');
-    await expect
-      .poll(async () => {
-        if (await back.isVisible()) await back.click();
-        return open.locator('.outside').count();
-      })
-      .toBe(0);
+    // Un petit geste l'incline, puis elle revient ; le clic qui le suit ne range pas la boîte.
+    await expect(scene).not.toHaveAttribute('data-grabbed');
+    await page.waitForTimeout(700);
+    await swipe(0.05);
+    await expect(back).toHaveCount(1);
+    await page.waitForTimeout(700);
+    await swipe(-0.4);
+    await expect(flip).toHaveCount(1);
+    await expect(open.locator('.outside')).toHaveCount(0);
+    // Au clavier, le bouton reste là.
+    await flip.focus();
+    await page.keyboard.press('Enter');
+    await expect(back).toHaveCount(1);
+    await page.waitForTimeout(1000);
+    await page.keyboard.press('Enter');
+    await expect(open.locator('.outside')).toHaveCount(0);
     await expect(open.getByRole('link', { name: 'Voir la fiche' })).toBeVisible();
   });
 

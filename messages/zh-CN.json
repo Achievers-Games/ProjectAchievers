@@ -287,6 +287,7 @@
   "draw_none": "当前筛选下没有待完成的游戏。",
   "box_flip": "翻转盒子",
   "box_flip_back": "返回说明书",
+  "box_drag_hint": "拖动盒子即可翻转",
   "box_images": "图片",
   "box_put_away": "放回盒子",
   "box_previous": "上一个盒子",

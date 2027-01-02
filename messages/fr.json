@@ -296,6 +296,7 @@
   "draw_none": "Rien à finir avec ces filtres.",
   "box_flip": "Retourner la boîte",
   "box_flip_back": "Revenir à la notice",
+  "box_drag_hint": "Fais glisser la boîte pour la tourner",
   "box_images": "Image",
   "box_put_away": "Ranger la boîte",
   "box_previous": "Boîte précédente",

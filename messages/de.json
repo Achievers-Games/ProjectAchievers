@@ -296,6 +296,7 @@
   "draw_none": "Mit diesen Filtern gibt es nichts abzuschließen.",
   "box_flip": "Hülle umdrehen",
   "box_flip_back": "Zurück zum Heft",
+  "box_drag_hint": "Zieh die Hülle, um sie zu drehen",
   "box_images": "Bild",
   "box_put_away": "Hülle zurückstellen",
   "box_previous": "Vorherige Hülle",

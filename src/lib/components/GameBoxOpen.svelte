@@ -138,8 +138,11 @@
 
   const FRONT = pose(0, 0, 0.94, 0);
   /** La boîte ouverte tourne autour de sa charnière, au milieu de l'écran. */
-  const spread = (turn = 0, scale = 1) =>
-    `scale3d(${scale}, ${scale}, ${scale}) rotateY(${turn}deg) translate3d(${67.5 * unit}px, 0, 0)`;
+  const spread = (turn = 0, scale = 1, tip = 0) =>
+    `scale3d(${scale}, ${scale}, ${scale}) rotateX(${tip}deg) rotateY(${turn}deg) translate3d(${67.5 * unit}px, 0, 0)`;
+  /** De profil, la boîte vient vers l'écran : elle recule un peu, pour ne pas déborder. */
+  const held = (turn: number, tip = 0) =>
+    spread(turn, 1 - 0.16 * Math.sin((turn * Math.PI) / 180) ** 2, tip);
   const SWING = 'cubic-bezier(.4, 0, .15, 1)';
 
   async function unfold() {
@@ -172,6 +175,99 @@
     if (busy) return;
     busy = true;
     await turn();
+    busy = false;
+  }
+
+  /** La boîte suit le doigt ou la souris : un petit geste l'incline, un grand la retourne. */
+  const SLOP = 8;
+  const TURN_AT = 70;
+  /** En pixels par milliseconde : au-delà, c'est un coup sec. */
+  const FLICK = 0.4;
+  const HINT_KEY = 'achievers:box-turned';
+  let grip: {
+    id: number;
+    x: number;
+    y: number;
+    /** Les positions des 100 dernières millisecondes, pour mesurer l'élan au lâcher. */
+    trail: { at: number; x: number }[];
+  } | null = null;
+  let dragging = $state(false);
+  let hinted = $state(false);
+  /** Le clic qui suit un glissé ne doit rien ouvrir ni ranger. */
+  let dragged = false;
+  let angle = 0;
+  let tip = 0;
+
+  function grab(event: PointerEvent) {
+    dragged = false;
+    if (!event.isPrimary || event.button !== 0 || !open) return;
+    if (!(event.target instanceof Element) || !event.target.closest('.scene')) return;
+    grip = { id: event.pointerId, x: event.clientX, y: event.clientY, trail: [] };
+  }
+  function drag(event: PointerEvent) {
+    if (!grip || event.pointerId !== grip.id || !box) return;
+    // Un bouton relâché hors de la fenêtre n'a pas prévenu.
+    if (!event.buttons) return void release();
+    if (!dragging) {
+      // La boîte finit son mouvement : le geste repart d'ici.
+      if (busy) return void Object.assign(grip, { x: event.clientX, y: event.clientY });
+      if (Math.hypot(event.clientX - grip.x, event.clientY - grip.y) < SLOP) return;
+      Object.assign(grip, { x: event.clientX, y: event.clientY });
+      grip.trail = [{ at: event.timeStamp, x: event.clientX }];
+      busy = dragging = dragged = turning = true;
+      angle = tip = 0;
+      const scene = box.parentElement!;
+      scene.dataset.grabbed = '';
+      scene.setPointerCapture(event.pointerId);
+      // Une animation terminée garde la main sur la pose : elle la rend au geste.
+      box.style.transform = held(turned ? 180 : 0);
+      for (const animation of box.getAnimations()) animation.cancel();
+      return;
+    }
+    angle = Math.max(-180, Math.min(180, ((event.clientX - grip.x) / (170 * unit)) * 180));
+    grip.trail = [
+      ...grip.trail.filter(({ at }) => event.timeStamp - at < 100),
+      { at: event.timeStamp, x: event.clientX },
+    ];
+    tip = Math.max(-14, Math.min(14, (grip.y - event.clientY) * 0.08));
+    box.style.transform = held((turned ? 180 : 0) + angle, tip);
+  }
+  async function release(event?: PointerEvent) {
+    if (!grip || (event && event.pointerId !== grip.id)) return;
+    const { trail } = grip;
+    grip = null;
+    if (!dragging) return;
+    dragging = false;
+    delete box?.parentElement?.dataset.grabbed;
+    // L'élan décide en premier : vers l'avant il retourne la boîte, vers l'arrière il la ramène.
+    const now = event?.timeStamp ?? 0;
+    const first = trail.find(({ at }) => now - at < 100);
+    const speed = first ? (trail.at(-1)!.x - first.x) / Math.max(16, now - first.at) : 0;
+    const flick = Math.abs(speed) > FLICK ? Math.sign(speed * angle) : 0;
+    const over =
+      event?.type === 'pointerup' &&
+      (flick ? flick > 0 && Math.abs(angle) > 20 : Math.abs(angle) > TURN_AT);
+    const from = turned ? 180 : 0;
+    const to = over ? 180 * Math.sign(angle) : 0;
+    if (over) {
+      turned = !turned;
+      hinted = false;
+      try {
+        localStorage.setItem(HINT_KEY, '1');
+      } catch {
+        // Stockage refusé : le conseil reviendra.
+      }
+    }
+    await play(
+      box,
+      Array.from({ length: 17 }, (_, step) => {
+        const left = (1 - step / 16) ** 3;
+        return { transform: held(from + to + (angle - to) * left, tip * left) };
+      }),
+      260 + Math.abs(to - angle) * 2.4,
+      'linear',
+    );
+    turning = false;
     busy = false;
   }
 
@@ -258,6 +354,11 @@
   onMount(() => {
     measure();
     dialog?.showModal();
+    try {
+      hinted = !localStorage.getItem(HINT_KEY);
+    } catch {
+      hinted = true;
+    }
     dialog?.focus({ preventScroll: true });
     const { overflow } = document.documentElement.style;
     document.documentElement.style.overflow = 'hidden';
@@ -389,13 +490,24 @@
   class:shown
   class:open
   class:turned
-  class:drawn={onagain}
   oncancel={(event) => {
     event.preventDefault();
     void close();
   }}
   {onkeydown}
   {onclick}
+  onclickcapture={(event) => {
+    // Au clavier, un clic ne suit aucun geste : son `detail` vaut 0.
+    if (!dragged || !event.detail) return;
+    dragged = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }}
+  onpointerdown={grab}
+  onpointermove={drag}
+  onpointerup={release}
+  onpointercancel={release}
+  ondragstart={(event) => event.preventDefault()}
 >
   <div class="backdrop" aria-hidden="true">
     {#if picture}<img src={picture} alt="" style:object-position="{focus} 50%" />{/if}
@@ -462,6 +574,8 @@
       {m.draw_again()}
     </button>
   {/if}
+  {#if hinted}<p class="hint" aria-hidden="true">{m.box_drag_hint()}</p>{/if}
+  <!-- La boîte se tourne en la faisant glisser : ce bouton n'apparaît qu'au clavier. -->
   <button type="button" class="round flip" aria-pressed={turned} onclick={flip}>
     <RotateCw size={18} aria-hidden="true" />
     {turned ? m.box_flip_back() : m.box_flip()}
@@ -518,6 +632,35 @@
     display: grid;
     place-items: center;
     perspective: 2200px;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    /* Rien ne défile ici : tout le geste revient à la boîte. */
+    touch-action: pinch-zoom;
+  }
+  .open .box {
+    cursor: grab;
+  }
+  .scene:global([data-grabbed]),
+  .scene:global([data-grabbed]) :global(*) {
+    cursor: grabbing !important;
+  }
+  .hint {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    padding: 6px 14px;
+    border-radius: 22px;
+    background: rgb(12 11 22 / 0.8);
+    font-size: 14px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity 0.4s;
+  }
+  .open .hint {
+    opacity: 1;
   }
   .box {
     --plastic: #20232c;
@@ -933,6 +1076,10 @@
     font-size: 14px;
     font-weight: 600;
   }
+  .open .flip:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
   .again {
     top: 20px;
     left: 20px;
@@ -1020,19 +1167,15 @@
       top: 12px;
       left: 12px;
     }
-  }
-  /* Trois boutons ne tiennent pas en haut d'un petit téléphone : celui-ci ne garde que son icône. */
-  @media (max-width: 480px) {
-    .drawn .flip {
-      gap: 0;
-      width: 44px;
-      padding: 0;
-      font-size: 0;
+    .hint {
+      top: calc(max(44dvh, 270px) - 38px);
+      bottom: auto;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .backdrop,
     .round,
+    .hint,
     .sheet {
       transition: none;
     }

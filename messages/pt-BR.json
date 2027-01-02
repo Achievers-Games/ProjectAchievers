@@ -296,6 +296,7 @@
   "draw_none": "Nada para terminar com esses filtros.",
   "box_flip": "Virar a caixa",
   "box_flip_back": "Voltar ao folheto",
+  "box_drag_hint": "Arraste a caixa para virá-la",
   "box_images": "Imagem",
   "box_put_away": "Guardar a caixa",
   "box_previous": "Caixa anterior",

@@ -296,6 +296,7 @@
   "draw_none": "Nothing to finish with these filters.",
   "box_flip": "Flip the box",
   "box_flip_back": "Back to the booklet",
+  "box_drag_hint": "Drag the box to turn it",
   "box_images": "Artwork",
   "box_put_away": "Put the box away",
   "box_previous": "Previous box",

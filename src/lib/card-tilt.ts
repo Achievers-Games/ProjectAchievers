@@ -74,7 +74,9 @@ export function cardTilt(node: HTMLElement, enabled = true) {
   }
 
   function move(event: PointerEvent) {
-    if (!enabled || media.matches || event.pointerType === 'touch') return;
+    if (!enabled || media.matches) return;
+    // Au doigt, seul un objet qu'on tient (`data-grabbed`) suit le geste tout de suite.
+    if (event.pointerType === 'touch' && !('grabbed' in node.dataset)) return;
     if (node.hasAttribute('data-dragging')) {
       stop();
       return;
