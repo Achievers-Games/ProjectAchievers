@@ -112,9 +112,12 @@ test('ouvre un booster offert, agrandit une carte et la met sur la boîte', asyn
   await expect(sheet(page)).toContainText('2 / 5');
   // Le démo n'a pas forcément chaque jeu : on avance jusqu'à une carte dont il a la boîte.
   const set = sheet(page).getByRole('button', { name: 'Mettre en fond de la boîte' });
-  for (let i = 0; i < 5 && !(await set.isVisible()); i++) await page.keyboard.press('ArrowRight');
-  await closePops(page);
-  await set.click();
+  // Une annonce peut arriver après coup et couvrir le bouton : on la ferme, puis on réessaie.
+  await expect(async () => {
+    await closePops(page);
+    if (!(await set.isVisible())) await page.keyboard.press('ArrowRight');
+    await set.click({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   await expect(sheet(page).getByRole('button', { name: 'En fond de ta boîte' })).toBeDisabled();
   await page.keyboard.press('Escape');
   await expect(sheet(page)).toHaveCount(0);

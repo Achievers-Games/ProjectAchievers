@@ -141,43 +141,46 @@
   </div>
 </div>
 
-{#each floors as floor (floor.id)}
-  <section class="floor" id={floor.id}>
-    <header>
-      <h2>{floorTitle(floor.key)}</h2>
-      <span class="tabular">{floor.have} / {floor.all}</span>
-    </header>
-    <ul>
-      {#each floor.slots as slot (slot.id)}
-        {@const edition = ownedEdition(slot, only) ?? ownedEdition(slot, bestOwned(slot))}
-        <li>
-          <button
-            type="button"
-            class="tile-btn"
-            onclick={() => (opened = slot.id)}
-            aria-label={m.booster_inspect({
-              name: [slot.name, slot.artwork].filter(Boolean).join(', '),
-            })}
-          >
-            {#if edition}<CollectionCard {slot} {edition} />{:else}<MissingCard {slot} />{/if}
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </section>
-{:else}
-  <p class="none">
-    {m.collection_no_match()}
-    <button
-      type="button"
-      onclick={() => {
-        q = '';
-        show = 'all';
-        only = null;
-      }}>{m.collection_reset()}</button
-    >
-  </p>
-{/each}
+<!-- Les effets des cadres dépassent des cartes : sans cette coupe, la page glisserait de côté. -->
+<div class="-mx-4 px-4 max-[1200px]:overflow-x-clip">
+  {#each floors as floor (floor.id)}
+    <section class="floor" id={floor.id}>
+      <header>
+        <h2>{floorTitle(floor.key)}</h2>
+        <span class="tabular">{floor.have} / {floor.all}</span>
+      </header>
+      <ul>
+        {#each floor.slots as slot (slot.id)}
+          {@const edition = ownedEdition(slot, only) ?? ownedEdition(slot, bestOwned(slot))}
+          <li>
+            <button
+              type="button"
+              class="tile-btn"
+              onclick={() => (opened = slot.id)}
+              aria-label={m.booster_inspect({
+                name: [slot.name, slot.artwork].filter(Boolean).join(', '),
+              })}
+            >
+              {#if edition}<CollectionCard {slot} {edition} />{:else}<MissingCard {slot} />{/if}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {:else}
+    <p class="none">
+      {m.collection_no_match()}
+      <button
+        type="button"
+        onclick={() => {
+          q = '';
+          show = 'all';
+          only = null;
+        }}>{m.collection_reset()}</button
+      >
+    </p>
+  {/each}
+</div>
 
 <style>
   .top {
