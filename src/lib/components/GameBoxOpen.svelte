@@ -1,8 +1,11 @@
 <script module lang="ts">
   import type { CardProgress } from '#lib/collection';
   import type { BoxGame, EditionCover } from '#lib/game-box';
+  import type { Floor } from '#lib/shelf-floors';
 
   export interface ShelfGame extends BoxGame {
+    /** L'étage où la boîte est rangée : son étiquette s'affiche pendant un défilement rapide. */
+    floor?: Floor;
     id: string;
     totalAchievements: number;
     progress: CardProgress | null;
@@ -28,6 +31,8 @@
   import { editionThumb } from '#lib/animated-card';
   import { cardTilt } from '#lib/card-tilt';
   import { boxArt, boxBrand, colorShare } from '#lib/game-box';
+  import { holdScroll } from '#lib/hold-scroll';
+  import { floorLabel } from '#lib/shelf-floors';
   import { postAction } from '#lib/forms';
   import {
     editionLabel,
@@ -52,6 +57,7 @@
     onmove,
     onpick,
     onagain,
+    onmore,
   }: {
     games: ShelfGame[];
     start: number;
@@ -63,6 +69,8 @@
     onpick: (gameId: string, cover: EditionCover) => void;
     /** Tirée au sort, la boîte propose d'en tirer une autre, une fois rangée. */
     onagain?: () => void;
+    /** Charge la suite de la liste ; absent quand tout est là. */
+    onmore?: () => void;
   } = $props();
 
   // L'étagère suit `index` par `onmove` : `start` ne sert qu'à l'ouverture.
@@ -83,9 +91,20 @@
   let failed = $state(false);
   let unit = $state(1);
   let busy = true;
+  let closing = false;
+  let queued: 1 | -1 | null = null;
+  /** Flèche tenue : les jeux défilent, sans leurs grandes images. */
+  let racing = $state(false);
+  /** La suite se demande quand il reste moins de jeux que cela devant. */
+  const AHEAD = 40;
 
   const art = $derived(boxArt(game));
-  const picture = $derived(art.hero ?? art.header);
+  const label = $derived(game.floor && floorLabel(game.floor));
+  /** Le fond garde son image pendant un défilement : il suit le dernier jeu regardé à l'arrêt. */
+  // svelte-ignore state_referenced_locally
+  let rested = $state.raw(game);
+  const rest = $derived(boxArt(rested));
+  const backdrop = $derived(rest.hero ?? rest.header);
   const share = $derived(colorShare(game));
   const complete = $derived(isComplete(game.progress));
   const focus = $derived(art.hero ? `${art.focus}%` : '50%');
@@ -118,7 +137,7 @@
   function measure() {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     unit = narrow()
-      ? Math.min((width - 24) / 287, (Math.max(height * 0.44, 270) - 40) / 171)
+      ? Math.min((width - 24) / 287, (Math.max(height * 0.44, 270) - 104) / 171)
       : Math.min((height - 90) / 171, (width - 170) / 289, 4.2);
   }
 
@@ -175,7 +194,7 @@
     if (busy) return;
     busy = true;
     await turn();
-    busy = false;
+    free();
   }
 
   /** La boîte suit le doigt ou la souris : un petit geste l'incline, un grand la retourne. */
@@ -268,7 +287,7 @@
       'linear',
     );
     turning = false;
-    busy = false;
+    free();
   }
 
   const editionName = (kind: EditionCover['kind']) =>
@@ -286,7 +305,7 @@
     try {
       const result = await postAction('image', { editionId: cover.editionId });
       if (result.type !== 'success') throw new Error(result.type);
-      if (game.id === id) game = { ...game, cover };
+      if (game.id === id) rested = game = { ...game, cover };
       onpick(id, cover);
     } catch {
       failed = true;
@@ -304,7 +323,8 @@
 
   async function close(done = onclose) {
     if (busy) return;
-    busy = true;
+    arrows.release();
+    busy = closing = true;
     await fold();
     elementOf(game.slug)?.scrollIntoView({ block: 'nearest' });
     const { x, y, scale } = shelved();
@@ -321,34 +341,90 @@
     done(game.slug);
   }
 
-  async function move(step: 1 | -1) {
-    if (busy || games.length < 2) return;
-    busy = true;
-    const away = window.innerWidth / 2;
-    await fold(300);
-    // Le fondu porte sur la scène : posé sur la boîte, il l'aplatirait.
-    const scene = box?.parentElement ?? undefined;
-    void play(scene, [{ opacity: 1 }, { opacity: 0 }], 260, 'ease-in');
-    await play(
-      box,
-      [{ transform: FRONT }, { transform: pose(-step * away, 0, 0.8, step * 50) }],
-      260,
-      'ease-in',
-    );
-    index = (index + step + games.length) % games.length;
+  /** Pose tout de suite la boîte ouverte et de face, d'où qu'elle vienne. */
+  function faceOn() {
+    grip = null;
+    turned = false;
+    for (const node of [box, lid]) for (const old of node?.getAnimations() ?? []) old.cancel();
+    if (box) box.style.transform = spread();
+    if (lid) lid.style.transform = hinge(OPEN);
+  }
+
+  function show(next: number) {
+    index = next;
     game = games[index] as ShelfGame;
+    failed = false;
+    if (games.length - index < AHEAD) onmore?.();
+  }
+
+  /** La boîte d'à côté arrive déjà ouverte ; un appui n'attend pas la fin du précédent. */
+  function step(direction: 1 | -1) {
+    if (games.length < 2 || closing) return;
+    // La boîte s'ouvre ou se retourne encore : le pas se fera juste après.
+    if (busy) return void (queued = direction);
+    const next = index + direction;
+    // La suite n'est pas chargée : on ne fait pas encore le tour.
+    if (onmore && (next < 0 || next >= games.length)) return void onmore();
+    show((next + games.length) % games.length);
+    rested = game;
     onmove(index);
-    await tick();
-    const settle = 'cubic-bezier(.2, .8, .2, 1)';
-    void play(scene, [{ opacity: 0 }, { opacity: 1 }], 380, settle);
-    await play(
-      box,
-      [{ transform: pose(step * away, 0, 0.8, -step * 50) }, { transform: FRONT }],
-      380,
-      settle,
+    faceOn();
+    const scene = box?.parentElement ?? undefined;
+    for (const old of scene?.getAnimations() ?? []) old.cancel();
+    void play(
+      scene,
+      [
+        {
+          transform: `translateX(${direction * Math.min(160, window.innerWidth * 0.12)}px)`,
+          opacity: 0.2,
+        },
+        { transform: 'none', opacity: 1 },
+      ],
+      240,
+      'cubic-bezier(.16, 1, .3, 1)',
     );
-    await unfold();
+    preload();
+  }
+
+  const arrows = holdScroll({
+    onstep: step,
+    onstart: () => {
+      if (busy || closing) return;
+      faceOn();
+      racing = true;
+    },
+    onscroll: (direction, count) => {
+      if (closing) return false;
+      if (!racing) return true;
+      const end = direction > 0 ? games.length - 1 : 0;
+      const next = Math.max(0, Math.min(games.length - 1, index + direction * count));
+      if (next !== index) show(next);
+      // Au bout de ce qui est chargé, on attend la suite sans lâcher.
+      return index !== end || (direction > 0 && Boolean(onmore));
+    },
+    onstop: () => {
+      if (!racing) return;
+      racing = false;
+      rested = game;
+      onmove(index);
+      preload();
+    },
+  });
+
+  /** Les grandes images des deux voisines, pour qu'elles soient là au prochain appui. */
+  function preload() {
+    for (const near of [games[index + 1], games[index - 1]]) {
+      const hero = near && boxArt(near).hero;
+      if (hero) new Image().src = hero;
+    }
+  }
+
+  /** La boîte est prête : un appui arrivé trop tôt passe maintenant. */
+  function free() {
     busy = false;
+    const direction = queued;
+    queued = null;
+    if (direction) step(direction);
   }
 
   onMount(() => {
@@ -381,9 +457,10 @@
         950,
       );
       await unfold();
-      busy = false;
+      free();
     })();
     return () => {
+      arrows.release();
       document.documentElement.style.overflow = overflow;
     };
   });
@@ -396,11 +473,22 @@
     void play(box, [{ transform: spread(turned ? 180 : 0) }], 1);
   }
   function onkeydown(event: KeyboardEvent) {
-    if (event.key === 'ArrowRight') void move(1);
-    else if (event.key === 'ArrowLeft') void move(-1);
-    else return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
+    // Le clavier répète la touche tenue : c'est `holdScroll` qui mesure le temps.
+    if (!event.repeat) arrows.press(event.key === 'ArrowRight' ? 1 : -1);
   }
+  const arrowButton = (direction: 1 | -1) => ({
+    onpointerdown: (event: PointerEvent) => {
+      if (event.isPrimary && event.button === 0) arrows.press(direction);
+    },
+    // Au clavier, un clic ne suit aucun geste : son `detail` vaut 0.
+    onclick: (event: MouseEvent) => {
+      if (!event.detail) step(direction);
+    },
+    // Un doigt qui reste posé ouvrirait le menu du navigateur.
+    oncontextmenu: (event: Event) => event.preventDefault(),
+  });
   /** Un clic dans le vide range la boîte. */
   function onclick(event: MouseEvent) {
     if (event.target instanceof Element && !event.target.closest('.box, .sheet, button, a'))
@@ -408,7 +496,13 @@
   }
 </script>
 
-<svelte:window {onresize} />
+<svelte:window
+  {onresize}
+  onkeyup={(event) => event.key.startsWith('Arrow') && arrows.release()}
+  onpointerup={arrows.release}
+  onpointercancel={arrows.release}
+  onblur={arrows.release}
+/>
 
 {#snippet notice()}
   <div class="notice" class:complete>
@@ -482,6 +576,16 @@
   </div>
 {/snippet}
 
+<!-- L'en-tête, léger et souvent déjà chargé, tient la place de la grande image. -->
+{#snippet artwork(top: string)}
+  {#key game.id}
+    {#if art.header}<img src={art.header} alt="" style:object-position="50% {top}" />{/if}
+    {#if art.hero && !racing}
+      <img class="large" src={art.hero} alt="" style:object-position="{focus} {top}" />
+    {/if}
+  {/key}
+{/snippet}
+
 <!-- Le clic dans le vide double la croix et Échap. -->
 <dialog
   bind:this={dialog}
@@ -490,6 +594,7 @@
   class:shown
   class:open
   class:turned
+  class:racing
   oncancel={(event) => {
     event.preventDefault();
     void close();
@@ -510,63 +615,64 @@
   ondragstart={(event) => event.preventDefault()}
 >
   <div class="backdrop" aria-hidden="true">
-    {#if picture}<img src={picture} alt="" style:object-position="{focus} 50%" />{/if}
+    {#if backdrop}
+      <img src={backdrop} alt="" style:object-position="{rest.hero ? rest.focus : 50}% 50%" />{/if}
   </div>
   <!-- Les calques de la jaquette suivent la souris ; sans hôte, rien ne leur parvient sous les reflets. -->
   <div class="scene" use:cardTilt>
-    {#key game.id}
-      <div class="box" bind:this={box} data-brand={boxBrand(game)} style:--u="{unit}px">
-        <div class="tray">
-          <div class="disc" bind:this={disc} aria-hidden="true">
-            <span class="print">
-              {#if picture}<img src={picture} alt="" style:object-position="{focus} 50%" />{/if}
-              <ColorFill percent={share} />
-            </span>
-            <span class="disc-logo"><GameLogo {game} /></span>
-            <span class="hub"></span>
-          </div>
+    <div class="box" bind:this={box} data-brand={boxBrand(game)} style:--u="{unit}px">
+      <div class="tray">
+        <div class="disc" bind:this={disc} aria-hidden="true">
+          <span class="print">
+            {@render artwork('50%')}
+            <ColorFill percent={share} />
+          </span>
+          <span class="disc-logo"><GameLogo {game} detailed={!racing} /></span>
+          <span class="hub"></span>
         </div>
-        <div class="wall top"></div>
-        <div class="wall bottom"></div>
-        <div class="wall right"></div>
-        <div class="back-spine"><GameBoxSide {game} side="spine" detailed {complete} /></div>
-        <div class="lid" bind:this={lid}>
-          <GameBoxSide {game} side="cover" detailed />
-          <div class="inside">
-            <i class="clip high"></i>
-            <i class="clip low"></i>
-            <div class="paper">
-              <div class="strip" aria-hidden="true">
-                {#if picture}<img src={picture} alt="" style:object-position="{focus} 30%" />{/if}
-                {#if game.cover && shown && !turned}
-                  <AnimatedCover cover={game.cover} position={art.focus} />
-                {/if}
-                <ColorFill percent={share} />
-                <span class="strip-logo"><GameLogo {game} align="start" /></span>
-              </div>
-              <div class="wide" inert={turned}>{@render notice()}</div>
-            </div>
-          </div>
-        </div>
-        {#if turned || turning}
-          <div class="outside"><GameBoxSide {game} side="jacket" detailed live={turned} /></div>
-        {/if}
       </div>
-    {/key}
+      <div class="wall top"></div>
+      <div class="wall bottom"></div>
+      <div class="wall right"></div>
+      <div class="back-spine">
+        {#if !racing}{#key game.id}
+            <GameBoxSide {game} side="spine" detailed {complete} />
+          {/key}{/if}
+      </div>
+      <div class="lid" bind:this={lid}>
+        {#if !racing}{#key game.id}<GameBoxSide {game} side="cover" detailed />{/key}{/if}
+        <div class="inside">
+          <i class="clip high"></i>
+          <i class="clip low"></i>
+          <div class="paper">
+            <div class="strip" aria-hidden="true">
+              {@render artwork('30%')}
+              {#if game.cover && shown && !turned && !racing}
+                {#key game.id}<AnimatedCover cover={game.cover} position={art.focus} />{/key}
+              {/if}
+              <ColorFill percent={share} />
+              <span class="strip-logo"><GameLogo {game} detailed={!racing} align="start" /></span>
+            </div>
+            <div class="wide" inert={turned}>{@render notice()}</div>
+          </div>
+        </div>
+      </div>
+      {#if turned || turning}
+        <div class="outside"><GameBoxSide {game} side="jacket" detailed live={turned} /></div>
+      {/if}
+    </div>
   </div>
   <div class="sheet">{@render notice()}</div>
   {#if games.length > 1}
-    <button
-      type="button"
-      class="round previous"
-      aria-label={m.box_previous()}
-      onclick={() => move(-1)}
-    >
+    <button type="button" class="round previous" aria-label={m.box_previous()} {...arrowButton(-1)}>
       <ChevronLeft size={20} aria-hidden="true" />
     </button>
-    <button type="button" class="round next" aria-label={m.box_next()} onclick={() => move(1)}>
+    <button type="button" class="round next" aria-label={m.box_next()} {...arrowButton(1)}>
       <ChevronRight size={20} aria-hidden="true" />
     </button>
+  {/if}
+  {#if label}
+    <p class="letter" class:word={label.length > 3} aria-hidden="true"><span>{label}</span></p>
   {/if}
   {#if onagain}
     <button type="button" class="round again" onclick={() => close(onagain)}>
@@ -805,6 +911,8 @@
     background: #17142a;
   }
   .strip img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -995,6 +1103,8 @@
     isolation: isolate;
   }
   .print img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1105,6 +1215,44 @@
     top: calc(50% - 22px);
     right: 20px;
   }
+  .previous,
+  .next {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Le repère d'un défilement rapide : la lettre, ou le palier du tri. */
+  .letter {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s 0.25s;
+  }
+  .racing .letter {
+    opacity: 1;
+    transition: opacity 0.1s;
+  }
+  .letter span {
+    min-width: 1.35em;
+    padding: 0.1em 0.2em 0.14em;
+    border-radius: 0.14em;
+    background: rgb(12 11 22 / 0.88);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+    color: #fff;
+    font:
+      900 clamp(130px, 30vmin, 260px) / 1 'Sofia Sans Extra Condensed',
+      var(--font-sans);
+    text-align: center;
+  }
+  .letter.word span {
+    max-width: 90vw;
+    padding: 0.35em 0.7em;
+    font-size: clamp(30px, 7vmin, 60px);
+  }
   .sheet {
     display: none;
   }
@@ -1113,10 +1261,23 @@
       inset: 0 0 auto;
       height: max(44dvh, 270px);
     }
-    .wide,
+    .wide {
+      display: none;
+    }
+    /* Dans les coins, sous la boîte : à portée de pouce. */
     .previous,
     .next {
-      display: none;
+      top: calc(max(44dvh, 270px) - 52px);
+    }
+    .previous {
+      left: 12px;
+    }
+    .next {
+      right: 12px;
+    }
+    .letter {
+      inset: 0 0 auto;
+      height: max(44dvh, 270px);
     }
     .strip {
       height: 100%;

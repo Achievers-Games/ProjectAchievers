@@ -445,7 +445,12 @@
       <Empty title={m.games_none_title()}>{m.games_none_text()}</Empty>
     {/if}
   {:else if shelf}
-    <GameShelf {games} {hrefOf} onpick={(id, cover) => (picked[id] = cover)} />
+    <GameShelf
+      {games}
+      {hrefOf}
+      onpick={(id, cover) => (picked[id] = cover)}
+      onmore={hasMore && !failed ? loadMore : undefined}
+    />
   {:else}
     <!-- Les ornements des cadres dépassent des cartes : il leur faut de la place autour. -->
     <div class="grid gap-x-9 gap-y-12 px-3 py-7 sm:grid-cols-2 lg:grid-cols-3">

@@ -15,10 +15,13 @@
     games,
     hrefOf,
     onpick,
+    onmore,
   }: {
     games: (ShelfGame & { floor: Floor })[];
     hrefOf: (game: ShelfGame) => string;
     onpick: (gameId: string, cover: EditionCover) => void;
+    /** Charge la suite de la liste ; absent quand tout est là. */
+    onmore?: () => void;
   } = $props();
 
   /** Le plus petit téléphone en range au moins autant : assez d'étiquettes pour chaque rangée. */
@@ -156,6 +159,7 @@
     {elementOf}
     onclose={closed}
     {onpick}
+    {onmore}
     onmove={(index) => (opened = index)}
   />
 {/if}

@@ -41,12 +41,32 @@ test.describe('étagère des jeux', () => {
     await expect(page).toHaveURL(/\/moderation\/jeux$/);
 
     await expect(open).toHaveClass(/\bopen\b/);
-    await expect
-      .poll(async () => {
-        await page.keyboard.press('ArrowRight');
-        return open.getAttribute('aria-label');
-      })
-      .not.toBe('Hades');
+    // Un appui arrivé pendant l'ouverture n'est pas perdu : la boîte suivante arrive déjà ouverte.
+    await page.keyboard.press('ArrowRight');
+    await expect(open).not.toHaveAttribute('aria-label', 'Hades');
+    await expect(open).toHaveClass(/\bopen\b/);
+    await page.keyboard.press('ArrowLeft');
+    await expect(open).toHaveAttribute('aria-label', 'Hades');
+    await expect(open).toHaveClass(/\bopen\b/);
+    await expect(open.locator('.lid')).toHaveCSS('transform', /matrix3d\(-0\.99/);
+
+    // Tenue, la flèche défile jusqu'au bout et montre la lettre en grand.
+    const letter = open.locator('.letter');
+    await expect(letter).toHaveCSS('opacity', '0');
+    // Le jeu de données est si court que le défilement tient entre deux lectures de la page.
+    await open.evaluate((dialog: HTMLElement) =>
+      new MutationObserver(() => {
+        if (dialog.classList.contains('racing')) dialog.dataset.raced = '';
+      }).observe(dialog, { attributeFilter: ['class'] }),
+    );
+    await page.keyboard.down('ArrowRight');
+    await expect(open).toHaveAttribute('data-raced');
+    await expect(letter).not.toHaveText('');
+    await expect(open).not.toHaveClass(/\bracing\b/);
+    await page.keyboard.up('ArrowRight');
+    const last = await shelf(page).locator('[data-box]').last().locator('a').textContent();
+    expect(last).toContain((await open.getAttribute('aria-label'))!);
+    await expect(letter).toHaveCSS('opacity', '0');
 
     await expect
       .poll(async () => {
@@ -283,7 +303,11 @@ test.describe('étagère au doigt', () => {
     await expect(first).toHaveClass(/\bout\b/);
     await expect(page.locator('dialog[open]')).toHaveCount(0);
     await first.tap();
-    await expect(page.locator('dialog[open] .sheet').getByRole('link')).toBeVisible();
+    const open = page.locator('dialog[open]');
+    await expect(open.locator('.sheet').getByRole('link')).toBeVisible();
+    const name = (await open.getAttribute('aria-label'))!;
+    await open.getByRole('button', { name: 'Boîte suivante' }).tap();
+    await expect(open).not.toHaveAttribute('aria-label', name);
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
