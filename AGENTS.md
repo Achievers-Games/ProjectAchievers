@@ -43,6 +43,10 @@ Chaque tri range les boîtes par étages, avec une étiquette sur la planche (de
 
 Direction retenue par l’utilisateur (janvier 2027) : on maintient le logo, qui se remplit jusqu’à 100 % (Relief), 200 % (Vivante) ou 300 % (Mythique), puis cinq lumières identiques donnent les cartes une à une. Règles à garder : la carte reste toujours entière dans son cadre, jamais zoomée en plein écran ; l’image d’une Vivante ou d’une Mythique ne se montre pas avant que son dos éclate, même en noir et blanc ; pas de fausse Vivante avant une Mythique ; 300 % reste affiché environ 1,7 s avec un seul son ; le dos a la taille exacte de la carte. `BoosterReveal.svelte` mène la scène, `src/lib/booster-reveal/` porte le fond, les étincelles et les sons ; page d’essai : `/dev/boosters`. Sur téléphone, rien ne doit animer `filter` ou `box-shadow`, et le fond s’arrête dès qu’un décor le recouvre.
 
+## Collection et solde d’éclats
+
+Réservés à la modération tant que `CARDS_OPENED_AT` vaut `null` (demande de l’utilisateur, janvier 2027) : `canSeeCards` décide côté serveur, `+layout.server.ts` rend `cards: null` aux autres, et ni le menu, ni la barre du téléphone, ni les données de la page ne changent pour eux (`e2e/17-collection.spec.ts`). `/boosters/collection` montre une place par illustration ; d’une carte à trouver, le serveur ne donne que le nom du jeu et la rareté, jamais l’image. `CardSheet.svelte` est la fiche d’une carte, la même depuis la collection et à la fin d’un booster ; ses formulaires passent par `submitInPlace`, sinon la fin du booster se ferme.
+
 ## Cadres d’avatar
 
 Le prototype **Éclipse** (`static/avatar-frames/eclipse/`) a été retenu par l’utilisateur et doit être conservé pour une autre saison. Ne pas le remplacer par les essais de la saison « Finish Them ». Les décisions et emplacements sont conservés dans `static/avatar-frames/catalogue.json`.

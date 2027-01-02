@@ -2575,10 +2575,8 @@
   "steam_trust_pace": "Выявлено по темпу, без пакета: слишком много достижений для сыгранного времени, получены по одному",
   "steam_trust_playtime_reference": "Steam сообщает об игровом времени {time}. Ориентир составляет {expected}.",
   "boosters_title": "Бустеры",
-  "boosters_help": "Открывайте бустеры, чтобы собирать анимированные издания всех игр, даже тех, которых у вас нет. Издание видно в профиле, когда игра пройдена на 100 %.",
   "boosters_shards": "Осколков: {count}",
   "boosters_daily": "Бесплатные бустеры: {count}/{max}",
-  "boosters_next_golden": "Следующий бустер золотой: минимум одна Vivante.",
   "boosters_pity": "Mythique гарантирована не позже чем через {count} бустеров.",
   "boosters_open_daily": "Открыть бесплатный бустер",
   "boosters_buy": "Открыть бустер ({price} осколков)",
@@ -2591,7 +2589,6 @@
   "boosters_rates": "Шансы на карту",
   "boosters_rate_edition": "Издание",
   "boosters_rate_chance": "Шанс",
-  "boosters_rates_help": "Пять карт в бустере. Каждый 10-й бустер золотой и содержит минимум одну Vivante; после {pity} бустеров без Mythique последняя карта будет ею.",
   "boosters_history": "Последние бустеры",
   "boosters_new": "Новая",
   "boosters_duplicate": [
@@ -2633,17 +2630,9 @@
   "booster_open_next_shards": "Открыть следующий ({price} осколков)",
   "collection_link": "Моя коллекция",
   "collection_title": "Моя коллекция",
-  "collection_help": "Карты, которые выпали тебе в бустерах. Нажми на карту, чтобы рассмотреть её.",
-  "collection_empty": "Пока нет карт: открой бустер, чтобы начать коллекцию.",
   "collection_open": "Открыть бустер",
-  "collection_progress": "Прогресс по изданиям",
-  "collection_to_discover": "Ещё не открыто: {count}",
-  "collection_complete": "Все открыты",
-  "collection_filter": "Фильтр по изданию",
-  "collection_all": "Все · {count}",
   "collection_search": "Найти игру",
   "collection_no_match": "Подходящих карт нет.",
-  "collection_more": "Показать ещё",
   "collection_owned_by": "есть у {share} коллекционеров",
   "collection_obtained": "Получена {date}",
   "booster_clue_genre": "Жанр: {genre}",
@@ -2653,7 +2642,6 @@
   "collection_banner_equipped": "Баннер профиля установлен",
   "collection_banner_remove": "Убрать анимированный баннер",
   "collection_banner_removed": "Анимированный баннер убран",
-  "collection_banner_help": "Пройдите игру на 100 %, чтобы установить одну из её карт как баннер публичного профиля.",
   "collection_banner_ineligible": "Эту карту нельзя использовать как баннер.",
   "collection_banner_preview": "Просмотр баннера",
   "collection_banner_mobile": "Вид на телефоне",
@@ -2867,5 +2855,125 @@
         "c=*": "{n} отзыва"
       }
     }
-  ]
+  ],
+  "nav_collection": "Коллекция",
+  "shards_afford": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "Хватит на {n} бустер.",
+        "c=few": "Хватит на {n} бустера.",
+        "c=*": "Хватит на {n} бустеров."
+      }
+    }
+  ],
+  "shards_log": "Последние операции",
+  "shards_log_empty": "Операций пока нет.",
+  "shards_from_achievement": "Достижение получено",
+  "shards_from_completion": "Игра пройдена на 100 %",
+  "shards_from_starter": "Стартовый баланс",
+  "shards_from_booster": "Бустер куплен",
+  "shards_from_duplicate": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} дубликат",
+        "c=few": "{n} дубликата",
+        "c=*": "{n} дубликатов"
+      }
+    }
+  ],
+  "shards_from_revoked": "Осколки отозваны",
+  "shards_earn": "Как получить осколки",
+  "shards_earn_help": "Зависит от доли игроков, получивших достижение.",
+  "shards_step_over": "Больше {from}",
+  "shards_step_between": "От {from} до {to}",
+  "shards_step_under": "Меньше {to}",
+  "shards_completion_bonus": "Игра, пройденная на 100 %, приносит ещё от {min} до {max} осколков в зависимости от уровня.",
+  "boosters_next_is_golden": "Следующий — золотой",
+  "boosters_next_is_golden_help": "Минимум одна Vivante гарантирована.",
+  "boosters_free": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} бесплатный бустер",
+        "c=few": "{n} бесплатных бустера",
+        "c=*": "{n} бесплатных бустеров"
+      }
+    }
+  ],
+  "boosters_free_help": "Новый каждый день в полночь, в запасе не больше {max}.",
+  "boosters_none_left": "Бесплатных бустеров нет",
+  "boosters_none_left_help": "Следующий появится в полночь.",
+  "boosters_purchase": "Купить бустер",
+  "boosters_golden_left": "осталось открыть: {count}",
+  "boosters_golden_now": "следующий",
+  "boosters_opened_progress": "Открыто бустеров: {count} из {total}",
+  "boosters_pity_title": "Гарантированная Mythique",
+  "boosters_pity_left": "не позже чем через {count} бустеров",
+  "boosters_pack_cards": "Карт: {count}",
+  "edition_relief_help": "Изображение с глубиной",
+  "edition_vivante_help": "Изображение оживает",
+  "edition_mythique_help": "С анимацией и собственным вступлением",
+  "collection_of": "из {total} карт",
+  "collection_offer_now": "можно открыть сейчас",
+  "collection_offer_shards": "за осколки",
+  "collection_show": "Показать",
+  "collection_show_all": "Все",
+  "collection_show_owned": "Мои карты",
+  "collection_show_missing": "Не найдены",
+  "collection_sort": "Упорядочить",
+  "collection_sort_universe": "Мир",
+  "collection_sort_rarity": "Редкость",
+  "collection_sort_date": "Дата",
+  "collection_sort_name": "Название",
+  "collection_today": "Последние 24 часа",
+  "collection_reset": "Показать всё",
+  "collection_editions": "Издания этой карты",
+  "collection_won": "Получена",
+  "collection_new_card": "Новая карта",
+  "collection_missing_help": "У вас ещё нет этой карты. Она может выпасть из любого бустера, даже если у вас нет игры.",
+  "collection_game_progress": "Ваш прогресс: {progress}",
+  "collection_game_absent": "Этой игры нет в вашей библиотеке.",
+  "collection_guide": "Гайд на 100 %",
+  "collection_steam_page": "Страница в Steam",
+  "collection_universe": "Мир «{name}»",
+  "box_take_out": "Достать коробку",
+  "box_set_image": "Поставить на коробку",
+  "box_image_set": "На вашей коробке",
+  "booster_recap_hint": "Нажмите на карту, чтобы рассмотреть её.",
+  "universe_neon": "Неон",
+  "universe_kingdom": "Королевство",
+  "universe_underworld": "Преисподняя",
+  "universe_forest": "Природа",
+  "universe_maple": "Восток",
+  "universe_laboratory": "Лаборатория",
+  "universe_shadow": "Хоррор",
+  "universe_tactical": "Война",
+  "universe_cosmos": "Космос",
+  "universe_abyss": "Бездна",
+  "universe_arcade": "Аркада",
+  "universe_frontier": "Фронтир",
+  "universe_classic": "Achievers"
 }

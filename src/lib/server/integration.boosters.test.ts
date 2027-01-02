@@ -3,15 +3,10 @@ import 'dotenv/config';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { BOOSTER_PRICE } from '#lib/boosters';
 import { db } from './db';
-import {
-  BoosterError,
-  boosterState,
-  collectionPage,
-  collectionSummary,
-  decodeCursor,
-  editionPool,
-  openBooster,
-} from './boosters';
+import { BoosterError, boosterState, editionPool, openBooster, wallet } from './boosters';
+import { collectionSlots } from './card-collection';
+import { recentShards } from './shards';
+import { countCards } from '#lib/card-collection';
 import { profileCardBanner, resolveCardBanner } from './card-banner';
 import { syncCardCatalogue } from './card-catalogue';
 import { saveAchievements, saveProgress, upsertGame } from './sync/store';
@@ -160,7 +155,7 @@ describe('ouverture d’un booster', () => {
 
     const opened = await openBooster(user.id, 'DAILY');
     expect(opened.cards.every((card) => card.editionId === edition.id)).toBe(true);
-    expect(await collectionSummary(user.id)).toMatchObject({ owned: { RELIEF: 1 } });
+    expect(countCards(await collectionSlots(user.id), 'RELIEF').have).toBe(1);
     // Sans le jeu fini à 100 %, la carte reste dans la collection, pas en bannière.
     expect(await resolveCardBanner(user.id, edition.id)).toBeNull();
   });
@@ -210,70 +205,52 @@ describe('la collection', () => {
     expect(await profileCardBanner(user.id)).toBeNull();
   });
 
-  it('montre les cartes obtenues et compte celles qui restent à découvrir', async () => {
+  it('montre les cartes obtenues, et ne dit que la rareté de celles qui manquent', async () => {
     const user = await player();
     const { game, edition } = await playedGameWithRelief(user.id);
 
-    expect(await collectionSummary(user.id)).toEqual({
-      owned: { RELIEF: 0, VIVANTE: 0, MYTHIQUE: 0 },
-      missing: { RELIEF: 1, VIVANTE: 0, MYTHIQUE: 0 },
-    });
-    expect((await collectionPage(user.id)).cards).toEqual([]);
+    const [before] = await collectionSlots(user.id);
+    expect(before).toMatchObject({ slug: game.slug, kinds: ['RELIEF'], owned: [], coverId: null });
+    // Ni image ni identifiant : la surprise ne se lit pas dans la page.
+    expect(JSON.stringify(before)).not.toContain(edition.assetPath);
+    expect(JSON.stringify(before)).not.toContain(edition.id);
 
     await openBooster(user.id, 'DAILY');
-    const summary = await collectionSummary(user.id);
+    const slots = await collectionSlots(user.id);
     // Les doublons du même booster ne créent pas de seconde carte.
-    expect(summary.owned.RELIEF).toBe(1);
-    expect(summary.missing.RELIEF).toBe(0);
-    const page = await collectionPage(user.id);
-    expect(page.next).toBeNull();
-    expect(page.cards).toHaveLength(1);
-    expect(page.cards[0]).toMatchObject({
-      editionId: edition.id,
-      kind: 'RELIEF',
-      game: { slug: game.slug, headerUrl: `${edition.assetPath}/full.jpg` },
+    expect(slots).toHaveLength(1);
+    expect(slots[0]).toMatchObject({
+      coverId: edition.id,
+      owned: [{ editionId: edition.id, kind: 'RELIEF', assetPath: edition.assetPath }],
     });
     // Un seul propriétaire : la carte est comptée une fois, même tirée cinq fois.
     expect((await db.gameEdition.findUniqueOrThrow({ where: { id: edition.id } })).ownerCount).toBe(
       1,
     );
-    expect(page.cards[0]!.ownerShare).toBeGreaterThan(0);
+    expect(slots[0]!.owned[0]!.ownerShare).toBeGreaterThan(0);
+
+    // Retirée des boosters, la carte reste à son propriétaire et disparaît chez les autres.
+    await db.cardFamily.update({
+      where: { familyKey: edition.familyKey },
+      data: { enabled: false },
+    });
+    expect(await collectionSlots(user.id)).toMatchObject([{ bannerCompletion: null }]);
+    expect(await collectionSlots((await player()).id)).toEqual([]);
   });
 
-  it('lit la collection par pages, filtrée par rareté et par nom de jeu', async () => {
-    const user = await player();
-    const editions = [];
-    for (let i = 0; i < 5; i++) editions.push((await playedGameWithRelief(user.id)).edition);
-    const named = await db.game.findFirstOrThrow({
-      where: { familyKey: editions[2]!.familyKey },
-      select: { id: true },
+  it('résume les derniers mouvements d’éclats, les doublons d’un booster ensemble', async () => {
+    const user = await player(BOOSTER_PRICE);
+    await playedGameWithRelief(user.id);
+    await openBooster(user.id, 'SHARDS');
+    const moves = await recentShards(user.id);
+    expect(moves).toHaveLength(2);
+    expect(moves.find((move) => move.reason === 'BOOSTER')?.shards).toBe(-BOOSTER_PRICE);
+    // Une seule carte au catalogue : la première est neuve, les quatre autres sont en double.
+    expect(moves.find((move) => move.reason === 'DUPLICATE')).toMatchObject({
+      cards: 4,
+      shards: 4,
     });
-    await db.game.update({ where: { id: named.id }, data: { name: `${PREFIX} Lanterne unique` } });
-    // Des dates d'obtention distinctes : la plus récente d'abord.
-    await db.userEdition.createMany({
-      data: editions.map((edition, index) => ({
-        userId: user.id,
-        editionId: edition.id,
-        obtainedAt: new Date(Date.UTC(2026, 0, 1 + index)),
-      })),
-    });
-
-    const first = await collectionPage(user.id, { limit: 2 });
-    expect(first.cards.map((card) => card.editionId)).toEqual([editions[4]!.id, editions[3]!.id]);
-    expect(first.next).not.toBeNull();
-    const second = await collectionPage(user.id, { limit: 2, cursor: decodeCursor(first.next) });
-    expect(second.cards.map((card) => card.editionId)).toEqual([editions[2]!.id, editions[1]!.id]);
-    const third = await collectionPage(user.id, { limit: 2, cursor: decodeCursor(second.next) });
-    expect(third.cards.map((card) => card.editionId)).toEqual([editions[0]!.id]);
-    expect(third.next).toBeNull();
-
-    expect(
-      (await collectionPage(user.id, { search: 'lanterne' })).cards.map((card) => card.editionId),
-    ).toEqual([editions[2]!.id]);
-    expect((await collectionPage(user.id, { kind: 'MYTHIQUE' })).cards).toEqual([]);
-    expect((await collectionPage(user.id, { kind: 'RELIEF' })).cards).toHaveLength(5);
-    // Une adresse abîmée repart du début au lieu d'échouer.
-    expect(decodeCursor('pas-un-curseur')).toBeNull();
+    expect(await wallet(user.id)).toEqual({ shards: 4, daily: 1 });
   });
 });
 

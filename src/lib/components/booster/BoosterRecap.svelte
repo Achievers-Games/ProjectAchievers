@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages';
   import { cardLabel, editionName, type RevealCard } from '#lib/booster-reveal/reveal';
+  import Maximize from '@lucide/svelte/icons/maximize-2';
   import RevealedCard from './RevealedCard.svelte';
 
   /**
@@ -66,6 +67,7 @@
           {:else}
             <span class="framed"><RevealedCard {card} /></span>
           {/if}
+          <span class="zoom"><Maximize size={16} aria-hidden="true" /></span>
         </button>
         <p>
           <b>{editionName[card.kind]()}</b>
@@ -76,6 +78,7 @@
       </li>
     {/each}
   </ul>
+  <p class="hint">{m.booster_recap_hint()}</p>
   <div class="actions">
     {#if next}
       <button
@@ -191,6 +194,37 @@
     flex-wrap: wrap;
     gap: 10px;
     justify-content: center;
+  }
+  .hint {
+    font-size: 14px;
+  }
+  li button {
+    position: relative;
+  }
+  .zoom {
+    position: absolute;
+    z-index: 3;
+    top: 7%;
+    right: 5%;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(8 6 16 / 0.8);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  li button:is(:hover, :focus-visible) .zoom {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .zoom {
+      width: 26px;
+      height: 26px;
+      opacity: 0.85;
+    }
   }
   @keyframes land {
     from {

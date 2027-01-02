@@ -1,5 +1,12 @@
 import type { ShardReason } from '#prisma';
-import { capGains, GAME_SHARD_CAP, partShards, shardsFor, STARTER_CAP } from '#lib/shards';
+import {
+  capGains,
+  GAME_SHARD_CAP,
+  partShards,
+  shardsFor,
+  STARTER_CAP,
+  type ShardMove,
+} from '#lib/shards';
 import { logger } from '#lib/logger';
 import { db } from './db';
 import { cardsOpenedAt, shardsStart } from './cards-launch';
@@ -406,4 +413,44 @@ export async function catchUpShards(userId: string) {
     gained += await db.$transaction((tx) => creditCompletion(tx, userId, gameId, from));
   }
   return gained;
+}
+
+/** Les derniers mouvements du joueur ; les doublons d'un même booster n'en font qu'un. */
+export async function recentShards(userId: string, limit = 6): Promise<ShardMove[]> {
+  const rows = await db.shardEntry.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    // Un booster rend au plus cinq doublons, et son achat.
+    take: limit * 6,
+    select: { id: true, reason: true, refId: true, delta: true, gameId: true, createdAt: true },
+  });
+  const groups = Map.groupBy(rows, (row) =>
+    row.reason === 'DUPLICATE' ? row.refId.replace(/:\d+$/, '') : row.id,
+  );
+  const moves = [...groups.values()].slice(0, limit);
+  const first = moves.map((group) => group[0]!);
+  const [games, achievements] = await Promise.all([
+    db.game.findMany({
+      where: { id: { in: first.flatMap((row) => row.gameId ?? []) } },
+      select: { id: true, name: true },
+    }),
+    db.achievement.findMany({
+      where: {
+        id: { in: first.flatMap((row) => (row.reason === 'ACHIEVEMENT' ? row.refId : [])) },
+      },
+      select: { id: true, globalRarity: true },
+    }),
+  ]);
+  return moves.map((group) => {
+    const row = group[0]!;
+    return {
+      id: row.id,
+      reason: row.reason,
+      shards: group.reduce((sum, entry) => sum + entry.delta, 0),
+      at: row.createdAt,
+      game: games.find((game) => game.id === row.gameId)?.name ?? null,
+      rarity: achievements.find((entry) => entry.id === row.refId)?.globalRarity ?? null,
+      cards: row.reason === 'DUPLICATE' ? group.length : 0,
+    };
+  });
 }

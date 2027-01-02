@@ -2525,7 +2525,6 @@
   "steam_trust_pace": "Repéré au rythme, sans lot : trop de succès pour le temps joué, débloqués un par un",
   "steam_trust_playtime_reference": "Steam indique {time} de jeu. Le repère est de {expected}.",
   "boosters_title": "Boosters",
-  "boosters_help": "Ouvre des boosters pour collectionner les éditions animées de tous les jeux, même ceux que tu n'as pas. Une édition se montre sur ton profil une fois le jeu fini à 100 %.",
   "boosters_shards": [
     {
       "declarations": [
@@ -2543,7 +2542,6 @@
     }
   ],
   "boosters_daily": "Boosters offerts : {count}/{max}",
-  "boosters_next_golden": "Ton prochain booster est doré : une Vivante au moins.",
   "boosters_pity": "Mythique garantie dans {count} boosters au plus.",
   "boosters_open_daily": "Ouvrir un booster offert",
   "boosters_buy": "Ouvrir un booster ({price} éclats)",
@@ -2556,7 +2554,6 @@
   "boosters_rates": "Taux par carte",
   "boosters_rate_edition": "Édition",
   "boosters_rate_chance": "Chance",
-  "boosters_rates_help": "Cinq cartes par booster. Chaque 10e booster est doré et contient au moins une Vivante ; au {pity}e booster sans Mythique, la dernière carte en est une.",
   "boosters_history": "Derniers boosters",
   "boosters_new": "Nouvelle",
   "boosters_duplicate": [
@@ -2597,17 +2594,9 @@
   "booster_open_next_shards": "Ouvrir le suivant ({price} éclats)",
   "collection_link": "Voir ma collection",
   "collection_title": "Ma collection",
-  "collection_help": "Les cartes que tu as tirées dans tes boosters. Touche une carte pour l’admirer.",
-  "collection_empty": "Aucune carte pour l’instant : ouvre un booster pour commencer ta collection.",
   "collection_open": "Ouvrir un booster",
-  "collection_progress": "Progression par édition",
-  "collection_to_discover": "{count} à découvrir",
-  "collection_complete": "Toutes découvertes",
-  "collection_filter": "Filtrer par édition",
-  "collection_all": "Toutes · {count}",
   "collection_search": "Chercher un jeu",
   "collection_no_match": "Aucune carte ne correspond.",
-  "collection_more": "Afficher plus",
   "collection_owned_by": "possédée par {share} des collectionneurs",
   "collection_obtained": "Obtenue le {date}",
   "booster_clue_genre": "Genre : {genre}",
@@ -2617,7 +2606,6 @@
   "collection_banner_equipped": "Bannière de profil équipée",
   "collection_banner_remove": "Retirer la bannière animée",
   "collection_banner_removed": "Bannière animée retirée",
-  "collection_banner_help": "Termine un jeu à 100 % pour équiper une de ses cartes en bannière publique.",
   "collection_banner_ineligible": "Cette carte ne peut pas servir de bannière.",
   "collection_banner_preview": "Aperçu de la bannière",
   "collection_banner_mobile": "Format mobile",
@@ -2825,5 +2813,122 @@
         "c=*": "{n} avis"
       }
     }
-  ]
+  ],
+  "nav_collection": "Collection",
+  "shards_afford": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "De quoi acheter {n} booster.",
+        "c=*": "De quoi acheter {n} boosters."
+      }
+    }
+  ],
+  "shards_log": "Derniers mouvements",
+  "shards_log_empty": "Aucun mouvement pour l’instant.",
+  "shards_from_achievement": "Succès débloqué",
+  "shards_from_completion": "Jeu fini à 100 %",
+  "shards_from_starter": "Capital de départ",
+  "shards_from_booster": "Booster acheté",
+  "shards_from_duplicate": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} carte en double",
+        "c=*": "{n} cartes en double"
+      }
+    }
+  ],
+  "shards_from_revoked": "Éclats repris",
+  "shards_earn": "Gagner des éclats",
+  "shards_earn_help": "Selon la part de joueurs qui ont le succès.",
+  "shards_step_over": "Plus de {from}",
+  "shards_step_between": "De {from} à {to}",
+  "shards_step_under": "Moins de {to}",
+  "shards_completion_bonus": "Un jeu fini à 100 % ajoute de {min} à {max} éclats selon son niveau.",
+  "boosters_next_is_golden": "Le prochain est doré",
+  "boosters_next_is_golden_help": "Au moins une Vivante dedans, c’est garanti.",
+  "boosters_free": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} booster offert",
+        "c=*": "{n} boosters offerts"
+      }
+    }
+  ],
+  "boosters_free_help": "Un nouveau chaque jour à minuit, {max} en réserve au maximum.",
+  "boosters_none_left": "Plus de booster offert",
+  "boosters_none_left_help": "Le prochain arrive à minuit.",
+  "boosters_purchase": "Acheter un booster",
+  "boosters_golden_left": "encore {count} à ouvrir",
+  "boosters_golden_now": "c’est le prochain",
+  "boosters_opened_progress": "{count} boosters ouverts sur {total}",
+  "boosters_pity_title": "Mythique garantie",
+  "boosters_pity_left": "dans {count} boosters au plus",
+  "boosters_pack_cards": "{count} cartes",
+  "edition_relief_help": "L’image a de la profondeur",
+  "edition_vivante_help": "L’image s’anime",
+  "edition_mythique_help": "Animée, avec son intro",
+  "collection_of": "sur {total} cartes",
+  "collection_offer_now": "à ouvrir maintenant",
+  "collection_offer_shards": "avec tes éclats",
+  "collection_show": "Afficher",
+  "collection_show_all": "Toutes",
+  "collection_show_owned": "Mes cartes",
+  "collection_show_missing": "À trouver",
+  "collection_sort": "Ranger par",
+  "collection_sort_universe": "Univers",
+  "collection_sort_rarity": "Rareté",
+  "collection_sort_date": "Date",
+  "collection_sort_name": "Nom",
+  "collection_today": "Dernières 24 heures",
+  "collection_reset": "Tout afficher",
+  "collection_editions": "Éditions de cette carte",
+  "collection_won": "Gagnée",
+  "collection_new_card": "Nouvelle carte",
+  "collection_missing_help": "Tu n’as pas encore cette carte. Elle peut sortir de n’importe quel booster, même si tu n’as pas le jeu.",
+  "collection_game_progress": "Tu en es à {progress}",
+  "collection_game_absent": "Tu n’as pas ce jeu dans ta bibliothèque.",
+  "collection_guide": "Guide 100 %",
+  "collection_steam_page": "Page Steam",
+  "collection_universe": "Univers {name}",
+  "box_take_out": "Sortir la boîte",
+  "box_set_image": "Mettre en fond de la boîte",
+  "box_image_set": "En fond de ta boîte",
+  "booster_recap_hint": "Touche une carte pour la voir en grand.",
+  "universe_neon": "Néon",
+  "universe_kingdom": "Royaume",
+  "universe_underworld": "Enfers",
+  "universe_forest": "Nature",
+  "universe_maple": "Orient",
+  "universe_laboratory": "Laboratoire",
+  "universe_shadow": "Horreur",
+  "universe_tactical": "Guerre",
+  "universe_cosmos": "Cosmos",
+  "universe_abyss": "Abysses",
+  "universe_arcade": "Arcade",
+  "universe_frontier": "Frontière",
+  "universe_classic": "Achievers"
 }

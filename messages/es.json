@@ -2525,7 +2525,6 @@
   "steam_trust_pace": "Detectado por el ritmo, sin lote: demasiados logros para el tiempo jugado, desbloqueados uno a uno",
   "steam_trust_playtime_reference": "Steam indica {time} de juego. La estimación de referencia es {expected}.",
   "boosters_title": "Sobres",
-  "boosters_help": "Abre sobres para coleccionar las ediciones animadas de todos los juegos, incluso los que no tienes. Una edición se muestra en tu perfil cuando el juego está completado al 100 %.",
   "boosters_shards": [
     {
       "declarations": [
@@ -2543,7 +2542,6 @@
     }
   ],
   "boosters_daily": "Sobres gratis: {count}/{max}",
-  "boosters_next_golden": "Tu próximo sobre es dorado: al menos una Vivante.",
   "boosters_pity": "Mythique garantizada en {count} sobres como máximo.",
   "boosters_open_daily": "Abrir un sobre gratis",
   "boosters_buy": "Abrir un sobre ({price} fragmentos)",
@@ -2556,7 +2554,6 @@
   "boosters_rates": "Probabilidad por carta",
   "boosters_rate_edition": "Edición",
   "boosters_rate_chance": "Probabilidad",
-  "boosters_rates_help": "Cinco cartas por sobre. Cada 10.º sobre es dorado y trae al menos una Vivante; tras {pity} sobres sin Mythique, la última carta lo es.",
   "boosters_history": "Últimos sobres",
   "boosters_new": "Nueva",
   "boosters_duplicate": [
@@ -2597,17 +2594,9 @@
   "booster_open_next_shards": "Abrir el siguiente ({price} fragmentos)",
   "collection_link": "Ver mi colección",
   "collection_title": "Mi colección",
-  "collection_help": "Las cartas que sacaste de tus sobres. Toca una carta para admirarla.",
-  "collection_empty": "Aún no tienes cartas: abre un sobre para empezar tu colección.",
   "collection_open": "Abrir un sobre",
-  "collection_progress": "Progreso por edición",
-  "collection_to_discover": "{count} por descubrir",
-  "collection_complete": "Todas descubiertas",
-  "collection_filter": "Filtrar por edición",
-  "collection_all": "Todas · {count}",
   "collection_search": "Buscar un juego",
   "collection_no_match": "Ninguna carta coincide.",
-  "collection_more": "Mostrar más",
   "collection_owned_by": "la tiene el {share} de los coleccionistas",
   "collection_obtained": "Obtenida el {date}",
   "booster_clue_genre": "Género: {genre}",
@@ -2617,7 +2606,6 @@
   "collection_banner_equipped": "Banner de perfil equipado",
   "collection_banner_remove": "Quitar banner animado",
   "collection_banner_removed": "Banner animado eliminado",
-  "collection_banner_help": "Completa un juego al 100 % para usar una de sus cartas como banner de tu perfil público.",
   "collection_banner_ineligible": "Esta carta no se puede usar como banner.",
   "collection_banner_preview": "Vista previa del banner",
   "collection_banner_mobile": "Vista móvil",
@@ -2825,5 +2813,137 @@
         "c=*": "{n} reseñas"
       }
     }
-  ]
+  ],
+  "nav_collection": "Colección",
+  "shards_afford": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "Te alcanza para {n} sobre.",
+        "c=*": "Te alcanza para {n} sobres."
+      }
+    }
+  ],
+  "shards_log": "Últimos movimientos",
+  "shards_log_empty": "Aún no hay movimientos.",
+  "shards_from_achievement": "Logro desbloqueado",
+  "shards_from_completion": "Juego completado al 100 %",
+  "shards_from_starter": "Saldo inicial",
+  "shards_from_booster": "Sobre comprado",
+  "shards_from_duplicate": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} carta repetida",
+        "c=*": "{n} cartas repetidas"
+      }
+    }
+  ],
+  "shards_from_revoked": "Fragmentos retirados",
+  "shards_earn": "Ganar fragmentos",
+  "shards_earn_help": "Según el porcentaje de jugadores que tienen el logro.",
+  "shards_step_over": "Más del {from}",
+  "shards_step_between": "Del {from} al {to}",
+  "shards_step_under": "Menos del {to}",
+  "shards_completion_bonus": "Un juego completado al 100 % suma de {min} a {max} fragmentos según su nivel.",
+  "boosters_next_is_golden": "El próximo es dorado",
+  "boosters_next_is_golden_help": "Al menos una Vivante, garantizado.",
+  "boosters_free": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "{n} sobre gratis",
+        "c=*": "{n} sobres gratis"
+      }
+    }
+  ],
+  "boosters_free_help": "Uno nuevo cada día a medianoche, hasta {max} en reserva.",
+  "boosters_none_left": "No quedan sobres gratis",
+  "boosters_none_left_help": "El siguiente llega a medianoche.",
+  "boosters_purchase": "Comprar un sobre",
+  "boosters_golden_left": [
+    {
+      "declarations": [
+        "input count",
+        "local c = count: plural",
+        "local n = count: number"
+      ],
+      "selectors": [
+        "c"
+      ],
+      "match": {
+        "c=one": "falta {n} por abrir",
+        "c=*": "faltan {n} por abrir"
+      }
+    }
+  ],
+  "boosters_golden_now": "es el próximo",
+  "boosters_opened_progress": "{count} de {total} sobres abiertos",
+  "boosters_pity_title": "Mythique garantizada",
+  "boosters_pity_left": "en {count} sobres como máximo",
+  "boosters_pack_cards": "{count} cartas",
+  "edition_relief_help": "La imagen tiene profundidad",
+  "edition_vivante_help": "La imagen se anima",
+  "edition_mythique_help": "Animada, con su intro",
+  "collection_of": "de {total} cartas",
+  "collection_offer_now": "para abrir ahora",
+  "collection_offer_shards": "con tus fragmentos",
+  "collection_show": "Mostrar",
+  "collection_show_all": "Todas",
+  "collection_show_owned": "Mis cartas",
+  "collection_show_missing": "Por encontrar",
+  "collection_sort": "Ordenar por",
+  "collection_sort_universe": "Universo",
+  "collection_sort_rarity": "Rareza",
+  "collection_sort_date": "Fecha",
+  "collection_sort_name": "Nombre",
+  "collection_today": "Últimas 24 horas",
+  "collection_reset": "Mostrar todo",
+  "collection_editions": "Ediciones de esta carta",
+  "collection_won": "Conseguida",
+  "collection_new_card": "Carta nueva",
+  "collection_missing_help": "Aún no tienes esta carta. Puede salir en cualquier sobre, aunque no tengas el juego.",
+  "collection_game_progress": "Vas por el {progress}",
+  "collection_game_absent": "No tienes este juego en tu biblioteca.",
+  "collection_guide": "Guía del 100 %",
+  "collection_steam_page": "Página de Steam",
+  "collection_universe": "Universo {name}",
+  "box_take_out": "Sacar la caja",
+  "box_set_image": "Poner en la caja",
+  "box_image_set": "En tu caja",
+  "booster_recap_hint": "Toca una carta para verla en grande.",
+  "universe_neon": "Neón",
+  "universe_kingdom": "Reino",
+  "universe_underworld": "Inframundo",
+  "universe_forest": "Naturaleza",
+  "universe_maple": "Oriente",
+  "universe_laboratory": "Laboratorio",
+  "universe_shadow": "Terror",
+  "universe_tactical": "Guerra",
+  "universe_cosmos": "Cosmos",
+  "universe_abyss": "Abismo",
+  "universe_arcade": "Arcade",
+  "universe_frontier": "Frontera",
+  "universe_classic": "Achievers"
 }

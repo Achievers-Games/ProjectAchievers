@@ -1,6 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { Prisma, type BoosterKind, type BoosterSource, type EditionKind } from '#prisma';
-import { editionThumb, withEditionStill } from '#lib/animated-card';
+import type { BoosterKind, BoosterSource, EditionKind } from '#prisma';
 import {
   BOOSTER_PRICE,
   canDraw,
@@ -61,6 +60,15 @@ export async function editionPool(tx: Tx | typeof db): Promise<Pool> {
   return pool;
 }
 
+/** Le solde d'éclats et les boosters offerts, montrés en haut de chaque page. */
+export async function wallet(userId: string) {
+  const user = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { shards: true, dailyBoosters: true, dailyAt: true },
+  });
+  return { shards: user.shards, daily: dailyStock(user.dailyBoosters, dailyFrom(user.dailyAt)) };
+}
+
 /** Ce que la page des boosters affiche : solde, boosters offerts, garantie, éditions possibles. */
 export async function boosterState(userId: string) {
   const [user, pool, hidden] = await Promise.all([
@@ -81,6 +89,7 @@ export async function boosterState(userId: string) {
     playtimeHidden: hidden,
     shards: user.shards,
     daily: dailyStock(user.dailyBoosters, dailyFrom(user.dailyAt)),
+    opened: user.boostersOpened,
     nextGolden: normalKind(user.boostersOpened) === 'GOLDEN',
     pityMythique: user.pityMythique,
     eligible: Object.fromEntries(EDITIONS.map((kind) => [kind, pool[kind].length])) as Record<
@@ -311,173 +320,4 @@ export async function editionAssets(editionIds: string[]) {
     select: { id: true, assetPath: true, artwork: true },
   });
   return new Map(rows.map(({ id, ...edition }) => [id, edition]));
-}
-
-/** Une carte de la collection d'un joueur, prête à afficher. */
-export interface CollectionCard {
-  enabled: boolean;
-  editionId: string;
-  familyKey: string;
-  kind: EditionKind;
-  /** La mise à jour d'où vient l'illustration : elle distingue deux cartes du même jeu. */
-  artwork: string | null;
-  assetPath: string;
-  /** La miniature des grilles : légère, contrairement à l'image fixe en grand. */
-  thumbUrl: string | null;
-  obtainedAt: Date;
-  /** Part des collectionneurs qui possèdent aussi cette édition, entre 0 et 1. */
-  ownerShare: number | null;
-  game: { name: string; slug: string; headerUrl: string | null } | null;
-}
-
-/** Une page de collection : de la plus rare à la plus courante, puis de la plus récente. */
-export const COLLECTION_PAGE = 48;
-
-const RANK = Prisma.sql`CASE e.kind WHEN 'MYTHIQUE' THEN 2 WHEN 'VIVANTE' THEN 1 ELSE 0 END`;
-
-/** Où reprendre la lecture : la dernière carte de la page précédente, encodée dans l'adresse. */
-interface Cursor {
-  rank: number;
-  obtainedAt: string;
-  editionId: string;
-}
-const encodeCursor = (cursor: Cursor) => Buffer.from(JSON.stringify(cursor)).toString('base64url');
-export function decodeCursor(value: string | null): Cursor | null {
-  if (!value) return null;
-  try {
-    const cursor = JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Cursor;
-    if (
-      typeof cursor.rank === 'number' &&
-      typeof cursor.editionId === 'string' &&
-      !Number.isNaN(Date.parse(cursor.obtainedAt))
-    ) {
-      return cursor;
-    }
-  } catch {
-    // Une adresse abîmée repart du début.
-  }
-  return null;
-}
-
-/** Les collectionneurs du site, pour donner la rareté réelle d'une carte. Recompté par minute. */
-let collectorCache: { at: number; count: Promise<number> } | null = null;
-function collectorCount() {
-  if (!collectorCache || Date.now() - collectorCache.at > 60_000) {
-    collectorCache = {
-      at: Date.now(),
-      count: db.user.count({ where: { boostersOpened: { gt: 0 } } }),
-    };
-  }
-  return collectorCache.count;
-}
-
-/**
- * Les compteurs de la collection, calculés en base sans charger les cartes : celles possédées
- * par rareté, et celles qui restent à découvrir parmi tout ce qui sort des boosters.
- */
-export async function collectionSummary(userId: string) {
-  const [owned, missing] = await Promise.all([
-    db.$queryRaw<{ kind: EditionKind; count: number }[]>`
-      SELECT e.kind, count(*)::int AS count
-      FROM "UserEdition" ue JOIN "GameEdition" e ON e.id = ue."editionId"
-      WHERE ue."userId" = ${userId}
-      GROUP BY e.kind`,
-    db.$queryRaw<{ kind: EditionKind; count: number }[]>`
-      SELECT e.kind, count(*)::int AS count
-      FROM "GameEdition" e
-      JOIN "CardFamily" f ON f."familyKey" = e."familyKey" AND f.enabled AND NOT e.retired
-        AND EXISTS (SELECT 1 FROM "Game" g WHERE g."familyKey" = e."familyKey")
-        AND NOT EXISTS (SELECT 1 FROM "Game" g WHERE g."familyKey" = e."familyKey" AND g."adultOnly")
-      WHERE NOT EXISTS (
-        SELECT 1 FROM "UserEdition" mine WHERE mine."userId" = ${userId} AND mine."editionId" = e.id
-      )
-      GROUP BY e.kind`,
-  ]);
-  const byKind = (rows: { kind: EditionKind; count: number }[]) =>
-    Object.fromEntries(
-      EDITIONS.map((kind) => [kind, rows.find((row) => row.kind === kind)?.count ?? 0]),
-    ) as Record<EditionKind, number>;
-  return { owned: byKind(owned), missing: byKind(missing) };
-}
-
-/**
- * Une page de la collection, filtrée par rareté et par nom de jeu. La lecture reprend après la
- * dernière carte vue : une page coûte le même prix au début et au bout d'une grande collection.
- */
-export async function collectionPage(
-  userId: string,
-  options: {
-    kind?: EditionKind | null;
-    search?: string;
-    cursor?: Cursor | null;
-    limit?: number;
-  } = {},
-) {
-  const limit = options.limit ?? COLLECTION_PAGE;
-  const search = options.search?.trim();
-  const cursor = options.cursor;
-  const rows = await db.$queryRaw<
-    {
-      editionId: string;
-      obtainedAt: Date;
-      familyKey: string;
-      kind: EditionKind;
-      artwork: string | null;
-      assetPath: string;
-      ownerCount: number;
-      enabled: boolean;
-      rank: number;
-    }[]
-  >`
-    SELECT ue."editionId", ue."obtainedAt", e."familyKey", e.kind, e.artwork, e."assetPath",
-      e."ownerCount", f.enabled, ${RANK} AS rank
-    FROM "UserEdition" ue
-    JOIN "GameEdition" e ON e.id = ue."editionId"
-    JOIN "CardFamily" f ON f."familyKey" = e."familyKey"
-    WHERE ue."userId" = ${userId}
-      ${options.kind ? Prisma.sql`AND e.kind = ${options.kind}::"EditionKind"` : Prisma.empty}
-      ${
-        search
-          ? Prisma.sql`AND EXISTS (
-              SELECT 1 FROM "Game" g WHERE g."familyKey" = e."familyKey" AND g.name ILIKE ${`%${search}%`}
-            )`
-          : Prisma.empty
-      }
-      ${
-        cursor
-          ? Prisma.sql`AND (${RANK}, ue."obtainedAt", ue."editionId")
-              < (${cursor.rank}, ${new Date(cursor.obtainedAt)}, ${cursor.editionId})`
-          : Prisma.empty
-      }
-    ORDER BY rank DESC, ue."obtainedAt" DESC, ue."editionId" DESC
-    LIMIT ${limit + 1}`;
-  const page = rows.slice(0, limit);
-  const [art, collectors] = await Promise.all([
-    familyArt(page.map((row) => row.familyKey)),
-    collectorCount(),
-  ]);
-  const cards: CollectionCard[] = page.map((row) => ({
-    enabled: row.enabled,
-    editionId: row.editionId,
-    familyKey: row.familyKey,
-    kind: row.kind,
-    artwork: row.artwork,
-    assetPath: row.assetPath,
-    thumbUrl: editionThumb(row.assetPath, art.get(row.familyKey)?.headerUrl ?? null),
-    obtainedAt: row.obtainedAt,
-    ownerShare: collectors ? Math.min(1, row.ownerCount / collectors) : null,
-    game: withEditionStill(art.get(row.familyKey), row.assetPath),
-  }));
-  const last = page.at(-1);
-  return {
-    cards,
-    next:
-      rows.length > limit && last
-        ? encodeCursor({
-            rank: last.rank,
-            obtainedAt: last.obtainedAt.toISOString(),
-            editionId: last.editionId,
-          })
-        : null,
-  };
 }

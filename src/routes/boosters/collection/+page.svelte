@@ -1,356 +1,424 @@
 <script lang="ts">
-  import { cardPosition } from '#lib/card-art';
-  import { m } from '#lib/paraglide/messages';
-  import { getLocale } from '#lib/paraglide/runtime';
-  import { enhance } from '$app/forms';
-  import { page } from '$app/state';
-  import CardInspection from '#lib/components/CardInspection.svelte';
-  import CardBannerChoice from '#lib/components/CardBannerChoice.svelte';
-  import Empty from '#lib/components/Empty.svelte';
+  import Search from '@lucide/svelte/icons/search';
+  import { editionName } from '#lib/booster-reveal/reveal';
   import { EDITIONS } from '#lib/boosters';
-  import { cardTilt } from '#lib/card-tilt';
-  import { submitWithToast } from '#lib/forms';
+  import {
+    bestOwned,
+    collectionFloors,
+    countCards,
+    filterSlots,
+    KIND_COLORS,
+    ownedEdition,
+    type CollectionFloorKey,
+    type CollectionShow,
+    type CollectionSort,
+  } from '#lib/card-collection';
+  import CardSheet from '#lib/components/collection/CardSheet.svelte';
+  import CollectionCard from '#lib/components/collection/CollectionCard.svelte';
+  import CollectionTabs from '#lib/components/collection/CollectionTabs.svelte';
+  import MissingCard from '#lib/components/collection/MissingCard.svelte';
+  import Pack from '#lib/components/collection/Pack.svelte';
+  import { formatNumber, universeLabel } from '#lib/labels';
+  import { m } from '#lib/paraglide/messages';
   import type { EditionKind } from '#prisma';
 
-  let { data, form } = $props();
-  const submitBanner = submitWithToast({ reset: false });
+  let { data } = $props();
 
-  const editionName: Record<EditionKind, () => string> = {
-    RELIEF: () => m.edition_relief(),
-    VIVANTE: () => m.edition_vivante(),
-    MYTHIQUE: () => m.edition_mythique(),
-  };
-  const RAREST_FIRST = [...EDITIONS].reverse();
+  let sort = $state<CollectionSort>('univers');
+  let show = $state<CollectionShow>('all');
+  let only = $state<EditionKind | null>(null);
+  let q = $state('');
+  let opened = $state<string | null>(null);
 
-  type Card = (typeof data.cards)[number];
-  /**
-   * Les cartes affichées : la première page chargée par le serveur, puis celles qu'« Afficher
-   * plus » ajoute. Les ajouts valent pour un filtre : en changer repart de la première page.
-   */
-  let added = $state<{ from: string | null; cards: Card[]; next: string | null } | null>(null);
-  let loading = $state(false);
-  const sameView = $derived(added !== null && added.from === data.next);
-  const cards = $derived(sameView ? [...data.cards, ...added!.cards] : data.cards);
-  const next = $derived(sameView ? added!.next : data.next);
-  const total = $derived(EDITIONS.reduce((sum, kind) => sum + data.owned[kind], 0));
-  const toDiscover = $derived(EDITIONS.reduce((sum, kind) => sum + data.missing[kind], 0));
+  const daily = $derived(data.cards?.daily ?? 0);
+  const total = $derived(countCards(data.slots));
+  const floors = $derived(collectionFloors(filterSlots(data.slots, { q, show, only }), sort));
+  const order = $derived(floors.flatMap((floor) => floor.slots));
+  const sheet = $derived(data.slots.find((slot) => slot.id === opened) ?? null);
 
-  /** L'adresse de la collection avec un autre filtre, la recherche gardée. */
-  function filterUrl(kind: EditionKind | null) {
-    const url = new URL(page.url.href);
-    url.searchParams.delete('curseur');
-    if (kind) url.searchParams.set('edition', kind.toLowerCase());
-    else url.searchParams.delete('edition');
-    return `${url.pathname}${url.search}`;
+  function move(direction: -1 | 1) {
+    const index = order.findIndex((slot) => slot.id === opened);
+    opened = order.at((index + direction) % order.length)?.id ?? opened;
   }
 
-  async function more() {
-    if (!next || loading) return;
-    loading = true;
-    try {
-      const url = new URL('/boosters/collection/cartes', page.url.origin);
-      if (data.filter.kind) url.searchParams.set('edition', data.filter.kind.toLowerCase());
-      if (data.filter.search) url.searchParams.set('q', data.filter.search);
-      url.searchParams.set('curseur', next);
-      const response = await fetch(url);
-      if (!response.ok) return;
-      const loaded = (await response.json()) as { cards: Card[]; next: string | null };
-      added = {
-        from: data.next,
-        cards: [...(sameView ? added!.cards : []), ...loaded.cards],
-        next: loaded.next,
-      };
-    } finally {
-      loading = false;
-    }
-  }
-
-  let inspected = $state<number | null>(null);
-  const obtained = (date: Date | string) =>
-    m.collection_obtained({
-      date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long' }).format(new Date(date)),
-    });
-  const share = (value: number) =>
-    new Intl.NumberFormat(getLocale(), {
-      style: 'percent',
-      maximumFractionDigits: value < 0.01 ? 2 : value < 0.1 ? 1 : 0,
-    }).format(value);
-  /** La date d'obtention, et la part des collectionneurs qui ont aussi la carte. */
-  const status = (card: Card) =>
-    card.ownerShare === null
-      ? obtained(card.obtainedAt)
-      : `${obtained(card.obtainedAt)} · ${m.collection_owned_by({ share: share(card.ownerShare) })}`;
-  const move = (direction: number) => {
-    if (inspected === null) return;
-    inspected = (inspected + direction + cards.length) % cards.length;
+  const SHOWS = [
+    ['all', m.collection_show_all],
+    ['owned', m.collection_show_owned],
+    ['missing', m.collection_show_missing],
+  ] as const;
+  const SORTS = [
+    ['univers', m.collection_sort_universe],
+    ['rarete', m.collection_sort_rarity],
+    ['date', m.collection_sort_date],
+    ['nom', m.collection_sort_name],
+  ] as const;
+  const PERIODS = {
+    day: m.collection_today,
+    week: m.floor_week,
+    month: m.floor_month,
+    older: m.floor_older,
   };
+  function floorTitle(key: CollectionFloorKey) {
+    if (key.by === 'univers') return universeLabel(key.theme);
+    if (key.by === 'rarete')
+      return key.kind ? editionName[key.kind]() : m.collection_show_missing();
+    return key.by === 'date' ? PERIODS[key.period]() : key.letter;
+  }
 </script>
 
 <svelte:head><title>{m.collection_title()} — Project Achievers</title></svelte:head>
 
-{#if inspected !== null && cards[inspected]}
-  <CardInspection
-    card={cards[inspected]}
-    position={inspected + 1}
-    total={cards.length}
-    status={status(cards[inspected])}
-    introOnOpen
-    onclose={() => (inspected = null)}
-    onprevious={() => move(-1)}
-    onnext={() => move(1)}
+{#if sheet && data.user}
+  <CardSheet
+    slot={sheet}
+    person={data.user}
+    bannerEditionId={data.bannerEditionId}
+    onclose={() => (opened = null)}
+    onmove={move}
   />
 {/if}
 
-<div class="mx-auto max-w-4xl space-y-6">
-  <div class="space-y-1">
-    <a href="/boosters" class="text-sm text-muted">← {m.boosters_title()}</a>
-    <h1>{m.collection_title()}</h1>
-    <p class="text-sm text-muted">{m.collection_help()}</p>
+<CollectionTabs current="collection" {daily} />
+
+<section class="top">
+  <div class="sum">
+    <p class="total">
+      <b>{formatNumber(total.have)}</b>
+      {m.collection_of({ total: formatNumber(total.all) })}
+    </p>
+    <div class="kinds">
+      {#each EDITIONS.toReversed() as kind (kind)}
+        {@const count = countCards(data.slots, kind)}
+        <button
+          type="button"
+          style:--c={KIND_COLORS[kind]}
+          aria-pressed={only === kind}
+          onclick={() => (only = only === kind ? null : kind)}
+        >
+          <span>{editionName[kind]()}</span><b class="tabular">{count.have} / {count.all}</b>
+          <i><i style:width="{count.all ? (count.have / count.all) * 100 : 0}%"></i></i>
+        </button>
+      {/each}
+    </div>
   </div>
+  <a class="offer" href="/boosters">
+    <span class="minis" aria-hidden="true"
+      >{#each { length: Math.max(1, Math.min(3, daily)) } as _, i (i)}<span style:--i={i}
+          ><Pack still /></span
+        >{/each}</span
+    >
+    <span
+      ><b>{daily ? m.boosters_free({ count: daily }) : m.collection_open()}</b><small
+        >{daily ? m.collection_offer_now() : m.collection_offer_shards()}</small
+      ></span
+    >
+  </a>
+</section>
 
-  {#if total || data.bannerEditionId}
-    <div class="card flex flex-wrap items-center justify-between gap-3 p-4">
-      <p class="text-sm text-muted">{m.collection_banner_help()}</p>
-      {#if data.bannerEditionId}
-        <form method="POST" action="?/banner" use:enhance={submitBanner}>
-          <button class="btn" name="editionId" value="">{m.collection_banner_remove()}</button>
-        </form>
-      {/if}
-    </div>
-  {/if}
-  {#if form?.error}<p class="text-sm" role="alert">{form.error}</p>{/if}
+<div class="tools">
+  <label class="find"
+    ><Search size={15} aria-hidden="true" /><input
+      class="input"
+      type="search"
+      placeholder={m.collection_search()}
+      aria-label={m.collection_search()}
+      bind:value={q}
+    /></label
+  >
+  <div class="seg" role="group" aria-label={m.collection_show()}>
+    {#each SHOWS as [id, name] (id)}<button
+        type="button"
+        aria-pressed={show === id}
+        onclick={() => (show = id)}>{name()}</button
+      >{/each}
+  </div>
+  <div class="seg sort" role="group" aria-label={m.collection_sort()}>
+    {#each SORTS as [id, name] (id)}<button
+        type="button"
+        aria-pressed={sort === id}
+        onclick={() => (sort = id)}>{name()}</button
+      >{/each}
+  </div>
+</div>
 
-  {#if !total}
-    <Empty title={m.collection_empty()}>
-      {#snippet action()}<a href="/boosters" class="btn btn-primary">{m.collection_open()}</a
-        >{/snippet}
-    </Empty>
-  {:else}
-    <section class="card grid grid-cols-3 gap-3 p-4" aria-label={m.collection_progress()}>
-      {#each RAREST_FIRST as kind (kind)}
-        <div class="stat" data-edition={kind.toLowerCase()}>
-          <span class="stat-name">{editionName[kind]()}</span>
-          <span class="stat-count">{data.owned[kind]}</span>
-          <span class="text-xs text-muted">
-            {data.missing[kind]
-              ? m.collection_to_discover({ count: data.missing[kind] })
-              : m.collection_complete()}
-          </span>
-        </div>
-      {/each}
-    </section>
-
-    <div class="flex flex-wrap items-center gap-2" role="group" aria-label={m.collection_filter()}>
-      <a
-        href={filterUrl(null)}
-        class="btn"
-        class:btn-primary={data.filter.kind === null}
-        aria-current={data.filter.kind === null ? 'page' : undefined}
-        data-sveltekit-noscroll>{m.collection_all({ count: total })}</a
-      >
-      {#each RAREST_FIRST as kind (kind)}
-        {#if data.owned[kind]}
-          <a
-            href={filterUrl(kind)}
-            class="btn"
-            class:btn-primary={data.filter.kind === kind}
-            aria-current={data.filter.kind === kind ? 'page' : undefined}
-            data-sveltekit-noscroll>{editionName[kind]()} · {data.owned[kind]}</a
-          >
-        {/if}
-      {/each}
-      <form
-        method="GET"
-        class="ml-auto flex gap-2"
-        data-sveltekit-noscroll
-        data-sveltekit-keepfocus
-      >
-        {#if data.filter.kind}<input
-            type="hidden"
-            name="edition"
-            value={data.filter.kind.toLowerCase()}
-          />{/if}
-        <input
-          type="search"
-          name="q"
-          value={data.filter.search}
-          aria-label={m.collection_search()}
-          placeholder={m.collection_search()}
-          class="input max-w-xs"
-        />
-      </form>
-    </div>
-    {#if toDiscover}
-      <p class="text-sm text-muted">{m.collection_to_discover({ count: toDiscover })}</p>
-    {/if}
-
-    {#if !cards.length}
-      <Empty title={m.collection_no_match()} />
-    {/if}
-    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      {#each cards as card, index (card.editionId)}
-        <li use:cardTilt>
+{#each floors as floor (floor.id)}
+  <section class="floor" id={floor.id}>
+    <header>
+      <h2>{floorTitle(floor.key)}</h2>
+      <span class="tabular">{floor.have} / {floor.all}</span>
+    </header>
+    <ul>
+      {#each floor.slots as slot (slot.id)}
+        {@const edition = ownedEdition(slot, only) ?? ownedEdition(slot, bestOwned(slot))}
+        <li>
           <button
             type="button"
-            class="tile"
-            data-edition={card.kind.toLowerCase()}
-            onclick={() => (inspected = index)}
-            aria-label={m.booster_inspect({ name: card.game?.name ?? '—' })}
+            class="tile-btn"
+            onclick={() => (opened = slot.id)}
+            aria-label={m.booster_inspect({
+              name: [slot.name, slot.artwork].filter(Boolean).join(', '),
+            })}
           >
-            <span class="tile-surface">
-              <span class="art">
-                {#if card.thumbUrl}<img
-                    src={card.thumbUrl}
-                    style:object-position="{cardPosition(card.thumbUrl)}% 50%"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />{:else}<span class="empty-art" aria-hidden="true">✦</span>{/if}
-                <span class="badge">{editionName[card.kind]()}</span>
-              </span>
-              <span class="caption">
-                <span class="name">{card.game?.name ?? '—'}</span>
-                {#if card.artwork}<span class="date artwork">{card.artwork}</span>{/if}
-                <span class="date">{obtained(card.obtainedAt)}</span>
-              </span>
-            </span>
+            {#if edition}<CollectionCard {slot} {edition} />{:else}<MissingCard {slot} />{/if}
           </button>
-          {#if data.user}
-            <div class="mt-2">
-              <CardBannerChoice
-                {card}
-                person={data.user}
-                equipped={card.editionId === data.bannerEditionId}
-              />
-            </div>
-          {/if}
         </li>
       {/each}
     </ul>
-    {#if next}
-      <div class="flex justify-center">
-        <button type="button" class="btn" onclick={more} disabled={loading} aria-busy={loading}
-          >{m.collection_more()}</button
-        >
-      </div>
-    {/if}
-  {/if}
-</div>
+  </section>
+{:else}
+  <p class="none">
+    {m.collection_no_match()}
+    <button
+      type="button"
+      onclick={() => {
+        q = '';
+        show = 'all';
+        only = null;
+      }}>{m.collection_reset()}</button
+    >
+  </p>
+{/each}
 
 <style>
-  [data-edition='relief'] {
-    --edition: #60a5fa;
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+    margin-bottom: 24px;
   }
-  [data-edition='vivante'] {
-    --edition: #a78bfa;
+  .sum {
+    display: grid;
+    gap: 14px;
+    align-content: space-between;
   }
-  [data-edition='mythique'] {
-    --edition: #fbbf24;
+  .total {
+    font-size: 17px;
+    color: rgb(var(--muted));
   }
-  .stat {
+  .total b {
+    margin-right: 4px;
+    font-size: 46px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: rgb(var(--ink));
+  }
+  .kinds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kinds button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 6px;
+    padding: 10px 12px;
+    border: 1px solid rgb(var(--line));
+    border-radius: 8px;
+    background: rgb(var(--surface));
+    text-align: left;
+    font-size: 14px;
+  }
+  .kinds button:hover {
+    background: rgb(var(--raised));
+  }
+  .kinds button[aria-pressed='true'] {
+    border-color: var(--c);
+    box-shadow: inset 0 0 0 1px var(--c);
+  }
+  .kinds span {
+    font-weight: 600;
+    color: var(--c);
+  }
+  .kinds > button > i {
+    grid-column: 1 / -1;
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: rgb(var(--raised));
+  }
+  .kinds i i {
+    display: block;
+    height: 100%;
+    border-radius: 9px;
+    background: var(--c);
+  }
+  .offer {
+    position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding-left: 0.75rem;
-    border-left: 3px solid var(--edition);
+    align-items: center;
+    gap: 18px;
+    overflow: hidden;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: linear-gradient(120deg, #2453c4, #5b34c8 60%, #a33a94);
+    text-align: left;
+    color: #fff;
   }
-  .stat-name {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--edition);
+  .offer:hover {
+    filter: brightness(1.1);
   }
-  .stat-count {
-    font-size: 1.5rem;
-    font-weight: 600;
+  .offer b {
+    display: block;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .offer small {
+    font-size: 14px;
+    opacity: 0.88;
+  }
+  .minis {
+    position: relative;
+    flex: none;
+    width: 92px;
+    height: 104px;
+  }
+  .minis span {
+    position: absolute;
+    top: 2px;
+    left: 12px;
+    width: 66px;
+    transform-origin: 50% 120%;
+    transform: rotate(calc((var(--i) - 1) * 12deg));
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.4));
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .find {
+    position: relative;
+    width: 220px;
+  }
+  .find :global(svg) {
+    position: absolute;
+    left: 11px;
+    top: 11px;
+    color: rgb(var(--muted));
+  }
+  .find input {
+    padding-left: 34px;
+  }
+  .seg {
+    display: flex;
+    border: 1px solid rgb(var(--line));
+    border-radius: 6px;
+    background: rgb(var(--surface));
+  }
+  .seg button {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 5px;
+    font-size: 14px;
+    color: rgb(var(--muted));
+    white-space: nowrap;
+  }
+  .seg button:hover {
+    color: rgb(var(--ink));
+  }
+  .seg button[aria-pressed='true'] {
+    background: rgb(var(--raised));
+    color: rgb(var(--ink));
+  }
+  .sort {
+    margin-left: auto;
+  }
+  .floor {
+    margin-bottom: 38px;
+    scroll-margin-top: 76px;
+  }
+  .floor header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .floor header::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    height: 1px;
+    background: rgb(var(--line));
+  }
+  .floor h2 {
+    font-size: 20px;
     line-height: 1.2;
   }
-  li {
-    perspective: 900px;
+  .floor header span {
+    order: 2;
+    font-size: 14px;
+    color: rgb(var(--muted));
   }
-  .tile {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-align: left;
-    cursor: zoom-in;
-  }
-  .tile-surface {
-    display: block;
-    overflow: hidden;
-    border-radius: 0.75rem;
-    border: 1px solid var(--edition);
-    background: var(--color-surface, rgb(255 255 255 / 0.04));
-    box-shadow: 0 0 18px color-mix(in srgb, var(--edition) 30%, transparent);
-    transform: translateY(var(--hover-lift, 0px)) rotateX(var(--tilt-x, 0deg))
-      rotateY(var(--tilt-y, 0deg));
-    transition: box-shadow 200ms ease;
-  }
-  .tile:hover .tile-surface,
-  .tile:focus-visible .tile-surface {
-    box-shadow: 0 0 28px color-mix(in srgb, var(--edition) 55%, transparent);
-  }
-  .tile:focus-visible {
-    outline: none;
-  }
-  .tile:focus-visible .tile-surface {
-    outline: 2px solid var(--edition);
-    outline-offset: 3px;
-  }
-  .art {
-    position: relative;
-    display: block;
-    aspect-ratio: 274 / 143;
-    background: color-mix(in srgb, var(--edition) 20%, black);
-  }
-  .art img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .empty-art {
+  ul {
     display: grid;
-    place-items: center;
-    height: 100%;
-    font-size: 2rem;
-    color: var(--edition);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 20px;
   }
-  .badge {
-    position: absolute;
-    left: 0.5rem;
-    top: 0.5rem;
-    border-radius: 999px;
-    padding: 0.1rem 0.55rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: black;
-    background: var(--edition);
+  .tile-btn {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    text-align: left;
   }
-  .caption {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding: 0.5rem 0.75rem;
+  .none {
+    padding: 50px 0;
+    text-align: center;
+    color: rgb(var(--muted));
   }
-  .name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.875rem;
-    font-weight: 500;
+  .none button {
+    color: rgb(var(--ink));
+    text-decoration: underline;
   }
-  .artwork {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  @media (max-width: 860px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .top {
+      grid-template-columns: 1fr;
+    }
+    .sort {
+      margin-left: 0;
+    }
   }
-  .date {
-    font-size: 0.75rem;
-    color: var(--color-muted, rgb(255 255 255 / 0.6));
+  @media (max-width: 560px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 14px;
+    }
+    .kinds {
+      gap: 8px;
+    }
+    .kinds button {
+      grid-template-columns: 1fr;
+      gap: 3px;
+      padding: 9px 10px;
+    }
+    .kinds i {
+      margin-top: 4px;
+    }
+    .kinds i i {
+      margin: 0;
+    }
+    .find {
+      width: 100%;
+    }
+    .seg {
+      flex: 1 1 100%;
+    }
+    .seg button {
+      flex: 1;
+      height: 40px;
+      padding: 0 6px;
+    }
+    .minis {
+      width: 78px;
+      height: 78px;
+    }
+    .minis span {
+      width: 50px;
+    }
   }
 </style>

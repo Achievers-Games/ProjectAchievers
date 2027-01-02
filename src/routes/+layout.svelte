@@ -7,6 +7,7 @@
   import Compass from '@lucide/svelte/icons/compass';
   import Flame from '@lucide/svelte/icons/flame';
   import Gamepad2 from '@lucide/svelte/icons/gamepad-2';
+  import Layers from '@lucide/svelte/icons/layers';
   import Languages from '@lucide/svelte/icons/languages';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Search from '@lucide/svelte/icons/search';
@@ -18,6 +19,7 @@
   import ChatDock from '#lib/components/ChatDock.svelte';
   import CommandPalette from '#lib/components/CommandPalette.svelte';
   import NotificationBell from '#lib/components/NotificationBell.svelte';
+  import ShardWallet from '#lib/components/collection/ShardWallet.svelte';
   import PageSkeleton, { previewOf, type PagePreview } from '#lib/components/PageSkeleton.svelte';
   import PushPrompt from '#lib/components/PushPrompt.svelte';
   import SteamPrivacyPrompt from '#lib/components/SteamPrivacyPrompt.svelte';
@@ -54,10 +56,23 @@
     },
   ]);
 
+  const collection = $derived({
+    href: '/boosters/collection',
+    label: m.nav_collection(),
+    icon: Layers,
+    exact: false,
+  });
+  /** La collection n'apparaît que pour ceux qui voient les cartes : le serveur le décide. */
+  const mainLinks = $derived([
+    ...links.slice(0, 2),
+    ...(data.cards ? [collection] : []),
+    ...links.slice(2, 3),
+  ]);
+  /** Cinq places en bas du téléphone : la collection prend celle du profil, que l'avatar ouvre déjà. */
   const mobileLinks = $derived([
     ...links.slice(0, 2),
     { href: '/saison', label: m.nav_season(), icon: Flame, exact: false },
-    ...links.slice(2),
+    ...(data.cards ? [collection, ...links.slice(2, 3)] : links.slice(2)),
   ]);
 
   const inSocial = $derived(withoutLocale(page.url.pathname).startsWith('/messages'));
@@ -129,6 +144,8 @@
   const currentPath = $derived(withoutLocale(navigating.to?.url.pathname ?? page.url.pathname));
   const isActive = (href: string, exact: boolean) => {
     if (href === '/communaute') return COMMUNITY.some((path) => currentPath.startsWith(path));
+    // Les boosters et la collection ne font qu'une entrée.
+    if (href === collection.href) return currentPath.startsWith('/boosters');
     return exact ? currentPath === href : currentPath.startsWith(href);
   };
 
@@ -257,12 +274,17 @@
       ><BrandLogo /></a
     >
 
-    <nav aria-label={m.nav_main()} class="ml-4 hidden items-center gap-1 md:flex">
-      {#each links.slice(0, 3) as link (link.href)}
+    <nav
+      aria-label={m.nav_main()}
+      class="hidden items-center gap-1 md:flex {data.cards ? 'lg:ml-4' : 'ml-4'}"
+    >
+      {#each mainLinks as link (link.href)}
         <a
           href={link.href}
           aria-current={isActive(link.href, link.exact) ? 'page' : undefined}
-          class="rounded px-3 py-1.5 text-sm transition-colors hover:text-ink"
+          class="rounded py-1.5 text-sm transition-colors hover:text-ink {data.cards
+            ? 'px-2 lg:px-3'
+            : 'px-3'}"
           class:text-muted={!isActive(link.href, link.exact)}
           class:bg-raised={isActive(link.href, link.exact)}
         >
@@ -281,20 +303,28 @@
     </nav>
 
     <div class="ml-auto flex items-center gap-1 sm:gap-2">
+      {#if data.cards}<ShardWallet {...data.cards} />{/if}
       <button
         type="button"
-        class="btn w-9 px-0 text-muted lg:w-56 lg:justify-start lg:px-3"
+        class="btn w-9 px-0 text-muted {data.cards
+          ? 'xl:w-40 xl:justify-start xl:px-3'
+          : 'lg:w-56 lg:justify-start lg:px-3'}"
         onclick={() => (paletteOpen = true)}
         aria-label={`${m.search_game()} Ctrl K`}
       >
         <Search size={15} aria-hidden="true" />
         <!-- Le texte visible fait partie du nom accessible : c'est ce que les lecteurs d'écran
              annoncent, et un nom qui le masquerait ferait mentir le bouton. -->
-        <span class="hidden truncate lg:inline">{m.search_game()}</span>
-        <kbd class="ml-auto hidden text-xs lg:inline" aria-hidden="true">Ctrl K</kbd>
+        <span class="hidden truncate {data.cards ? 'xl:inline' : 'lg:inline'}"
+          >{m.search_game()}</span
+        >
+        <kbd class="ml-auto hidden text-xs {data.cards ? '' : 'lg:inline'}" aria-hidden="true"
+          >Ctrl K</kbd
+        >
       </button>
 
-      <span class="btn relative w-9 px-0 text-muted">
+      <!-- Le solde d'éclats prend de la place : la langue et l'actualisation la lui laissent sur petit écran. -->
+      <span class="btn relative w-9 px-0 text-muted {data.cards ? 'max-lg:hidden' : ''}">
         <Languages size={15} aria-hidden="true" />
         <select
           class="absolute inset-0 cursor-pointer opacity-0"
@@ -323,7 +353,7 @@
         <NotificationBell count={noticeCount} />
         <button
           type="button"
-          class="btn w-9 px-0 text-muted"
+          class="btn w-9 px-0 text-muted {data.cards ? 'max-lg:hidden' : ''}"
           onclick={refresh}
           disabled={syncing}
           aria-label={m.refresh_label()}

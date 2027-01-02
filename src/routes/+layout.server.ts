@@ -3,6 +3,8 @@ import { pushPublicKey } from '#lib/server/push';
 import { themeOf } from '#lib/theme';
 import { pendingInvites, unreadCount } from '#lib/server/social';
 import { unseenNotices } from '#lib/server/notifications';
+import { wallet } from '#lib/server/boosters';
+import { canSeeCards } from '#lib/server/cards-launch';
 import { steamPrivacy } from '#lib/server/sync/steam-http';
 import { steamReviewState } from '#lib/steam-review-state';
 import type { LayoutServerLoad } from './$types';
@@ -57,7 +59,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends }) => {
   depends('app:invites');
   depends('app:notices');
   const started = performance.now();
-  const [unread, invites, unseen, steam, steamReviews] = locals.user
+  const [unread, invites, unseen, steam, steamReviews, cards] = locals.user
     ? await Promise.all([
         unreadCount(locals.user.id),
         pendingInvites(locals.user.id),
@@ -68,8 +70,10 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends }) => {
           select: { playtimeHidden: true, syncError: true },
         }),
         playerSteamReviews(locals.user.id),
+        // Les éclats et les boosters n'existent pas pour qui ne les voit pas encore.
+        canSeeCards(locals.user) ? wallet(locals.user.id) : null,
       ])
-    : [0, { friends: 0, clans: 0 }, 0, null, []];
+    : [0, { friends: 0, clans: 0 }, 0, null, [], null];
   const elapsed = Math.round(performance.now() - started);
   // Mesure du 21/12 : l'accueil connecté reste lent alors que ses propres lectures sont gardées.
   if (elapsed >= 300) log.warn('Lectures du compte lentes', { durationMs: elapsed });
@@ -88,6 +92,8 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends }) => {
     notices: { unseen },
     steamPrivacy: steam && steamPrivacy(steam),
     steamReviews,
+    /** Le solde d'éclats et l'entrée « Collection » du menu ; `null` pour les joueurs. */
+    cards,
     pushKey: pushPublicKey(),
     user: locals.user && {
       id: locals.user.id,

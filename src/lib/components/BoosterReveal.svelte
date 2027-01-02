@@ -35,7 +35,7 @@
     onclose,
     next = null,
     collectionHref = null,
-    inspectionActions,
+    sheet,
   }: {
     cards: RevealCard[];
     kind: BoosterKind;
@@ -44,7 +44,18 @@
     next?: { label: string; open: () => void } | null;
     /** La page de la collection, proposée dans le récapitulatif. */
     collectionHref?: string | null;
-    inspectionActions?: Snippet<[RevealCard]>;
+    /** La fiche d'une carte touchée dans le récapitulatif ; sans elle, la carte s'inspecte seule. */
+    sheet?: Snippet<
+      [
+        {
+          card: RevealCard;
+          position: number;
+          total: number;
+          onclose: () => void;
+          onmove: (direction: -1 | 1) => void;
+        },
+      ]
+    >;
   } = $props();
 
   type Stage = 'waiting' | 'rising' | 'dealing' | 'cards' | 'recap';
@@ -713,21 +724,27 @@
 
   {#if inspected !== null}
     {@const card = sorted[inspected]!}
-    <CardInspection
-      {card}
-      position={inspected + 1}
-      total={sorted.length}
-      status={card.duplicate ? m.boosters_duplicate({ count: card.shards }) : m.boosters_new()}
-      introOnOpen
-      onclose={() => (inspected = null)}
-      onprevious={() => move(-1)}
-      onnext={() => move(1)}
-      onreplay={() => sounds.reveal(RANK[card.kind])}
-    >
-      {#snippet actions()}
-        {@render inspectionActions?.(card)}
-      {/snippet}
-    </CardInspection>
+    {#if sheet}
+      {@render sheet({
+        card,
+        position: inspected + 1,
+        total: sorted.length,
+        onclose: () => (inspected = null),
+        onmove: move,
+      })}
+    {:else}
+      <CardInspection
+        {card}
+        position={inspected + 1}
+        total={sorted.length}
+        status={card.duplicate ? m.boosters_duplicate({ count: card.shards }) : m.boosters_new()}
+        introOnOpen
+        onclose={() => (inspected = null)}
+        onprevious={() => move(-1)}
+        onnext={() => move(1)}
+        onreplay={() => sounds.reveal(RANK[card.kind])}
+      />
+    {/if}
   {/if}
 </dialog>
 

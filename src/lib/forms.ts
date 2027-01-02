@@ -1,4 +1,5 @@
 import { deserialize, type SubmitFunction } from '$app/forms';
+import { invalidateAll } from '$app/navigation';
 import { m } from '#lib/paraglide/messages';
 import { toast } from '#lib/stores/toast';
 
@@ -48,4 +49,22 @@ export const submitWithToast =
         onSuccess?.(formElement);
       }
     };
+  };
+
+/**
+ * Le même retour, sans toucher au `form` de la page : pour un formulaire posé dans une scène qui en
+ * dépend, comme la fin d'un booster, que `update` ferait disparaître.
+ */
+export const submitInPlace =
+  (onSuccess?: () => void): SubmitFunction =>
+  () =>
+  async ({ result }) => {
+    if (result.type !== 'success') {
+      const message = result.type === 'failure' ? result.data?.error : null;
+      toast(String(message ?? m.action_failed()), 'error');
+      return;
+    }
+    if (result.data?.success) toast(String(result.data.success));
+    onSuccess?.();
+    await invalidateAll();
   };

@@ -8,19 +8,31 @@
    * L'image animée d'un booster, posée sur son image fixe et cadrée comme elle : elle couvre son
    * cadre, et `position` a le sens d'`object-position` (en %).
    */
-  let { cover, position = 50 }: { cover: EditionCover; position?: number } = $props();
+  let {
+    cover,
+    position = 50,
+    quality = 'grid',
+    onready,
+  }: {
+    cover: EditionCover;
+    position?: number;
+    /** `full` pour une carte montrée seule en grand. */
+    quality?: 'grid' | 'full';
+    onready?: (canvas: HTMLCanvasElement) => void;
+  } = $props();
 </script>
 
 {#if !prefersReducedMotion.current}
   <span
     class="frame"
-    data-card-quality="grid"
+    data-card-quality={quality === 'grid' ? 'grid' : undefined}
     style:--position={position / 100}
     style:--ratio={cardRatio(cover.assetPath)}
   >
     <span class="plane">
       {#key `${cover.assetPath}${cover.kind}`}
-        <canvas use:animatedCard={{ assetPath: cover.assetPath, level: levelFor(cover.kind) }}
+        <canvas
+          use:animatedCard={{ assetPath: cover.assetPath, level: levelFor(cover.kind), onready }}
         ></canvas>
       {/key}
     </span>

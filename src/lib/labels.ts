@@ -1,6 +1,8 @@
+import type { CardFrameTheme } from '#lib/card-frame';
 import { RARITY_STEPS } from '#lib/collection';
 import type { RarityClass } from '#lib/score';
-import type { Platform, Provider, TrophyType } from '#prisma';
+import type { ShardMove } from '#lib/shards';
+import type { Platform, Provider, ShardReason, TrophyType } from '#prisma';
 import { m } from '#lib/paraglide/messages';
 import { getLocale, type Locale } from '#lib/paraglide/runtime';
 
@@ -167,4 +169,43 @@ export function formatRelative(value: Date | string, now = Date.now()): string {
     if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
   }
   return m.just_now();
+}
+
+/** L'univers d'une carte, du nom de son cadre. */
+const UNIVERSE_LABELS: Record<CardFrameTheme, () => string> = {
+  underworld: m.universe_underworld,
+  forest: m.universe_forest,
+  maple: m.universe_maple,
+  laboratory: m.universe_laboratory,
+  neon: m.universe_neon,
+  kingdom: m.universe_kingdom,
+  shadow: m.universe_shadow,
+  tactical: m.universe_tactical,
+  abyss: m.universe_abyss,
+  cosmos: m.universe_cosmos,
+  arcade: m.universe_arcade,
+  frontier: m.universe_frontier,
+  classic: m.universe_classic,
+};
+export const universeLabel = (theme: CardFrameTheme) => UNIVERSE_LABELS[theme]();
+
+/** Une part entre 0 et 1, plus précise quand elle est petite : 42 %, 3,1 %, 0,05 %. */
+export const formatShare = (value: number, digits = value < 0.01 ? 2 : value < 0.1 ? 1 : 0) =>
+  new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: digits }).format(
+    value,
+  );
+
+const SHARD_LABELS: Record<Exclude<ShardReason, 'DUPLICATE'>, () => string> = {
+  ACHIEVEMENT: m.shards_from_achievement,
+  COMPLETION: m.shards_from_completion,
+  STARTER: m.shards_from_starter,
+  BOOSTER: m.shards_from_booster,
+  REVOKED: m.shards_from_revoked,
+};
+/** Un mouvement d'éclats : le jeu d'abord, puis ce qui a rapporté. */
+export function shardMoveText({ reason, game, rarity, cards }: Omit<ShardMove, 'id' | 'at'>) {
+  const why =
+    reason === 'DUPLICATE' ? m.shards_from_duplicate({ count: cards }) : SHARD_LABELS[reason]();
+  const detail = rarity ? `${why} · ${formatShare(rarity / 100, 1)}` : why;
+  return game ? { title: game, detail } : { title: why, detail: '' };
 }

@@ -1,7 +1,22 @@
+import type { ShardReason } from '#prisma';
+
 /**
  * Les éclats, la monnaie des boosters de cartes. Un succès rapporte selon sa rareté : la monnaie
  * récompense la difficulté, pas le volume. Valeurs de départ, à calibrer sur l'activité réelle.
  */
+
+/** Un mouvement d'éclats, prêt à afficher. */
+export interface ShardMove {
+  id: string;
+  reason: ShardReason;
+  shards: number;
+  at: Date | string;
+  game: string | null;
+  /** Part des joueurs qui ont ce succès, en %. */
+  rarity: number | null;
+  /** Cartes en double recyclées ensemble, d'un même booster. */
+  cards: number;
+}
 
 /** Éclats d'un succès selon la part de joueurs qui l'ont, du plus courant au plus rare. */
 export const SHARD_STEPS = [

@@ -3,7 +3,7 @@ import { db } from '../db';
 import { GUIDE_ORDER, gameGuidesWhere } from '../guides';
 import { publicUser, visibleGames } from './shared';
 
-const OFFICIAL_GUIDE = { curatedKey: { not: null }, status: 'PUBLISHED' } as const;
+export const OFFICIAL_GUIDE = { curatedKey: { not: null }, status: 'PUBLISHED' } as const;
 
 export const gameBySlug = (slug: string) => db.game.findUnique({ where: { slug } });
 

@@ -5,6 +5,7 @@
   import Avatar from '#lib/components/Avatar.svelte';
   import ProfileCardArt from '#lib/components/ProfileCardArt.svelte';
   import { cssArt } from '#lib/art';
+  import { submitInPlace } from '#lib/forms';
   import { m } from '#lib/paraglide/messages';
   import { getLocale } from '#lib/paraglide/runtime';
   import { toast } from '#lib/stores/toast';
@@ -45,7 +46,9 @@
 
 {#if card.bannerCompletion === 100}
   {#if equipped}
-    <p class="text-sm text-muted">{m.collection_banner_equipped()}</p>
+    <form method="POST" action="/boosters/collection?/banner" use:enhance={submitInPlace()}>
+      <button class="btn" name="editionId" value="">{m.collection_banner_remove()}</button>
+    </form>
   {:else}
     <button
       type="button"
